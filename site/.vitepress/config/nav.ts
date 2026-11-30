@@ -1,9 +1,11 @@
 import type { DefaultTheme } from 'vitepress'
 
-// 旧版教程归档在 tutorial/legacy/ 下（issue #35），网址统一带 /legacy/ 前缀。
-// 新版教程的入口等目录规划定下来后再加。
+// 教程分三条线（issue #35）：入门（旧入门+进阶合并）、Qt 源码分析（旧专家）、journey（待建）。
+// 旧版整套归档在 tutorial/legacy/，停止维护，只作素材。
 export const navZh: DefaultTheme.NavItem[] = [
   { text: '首页', link: '/' },
+  { text: '入门', link: '/beginner/' },
+  { text: 'Qt 源码分析', link: '/expert/' },
   {
     text: '旧版教程',
     items: [

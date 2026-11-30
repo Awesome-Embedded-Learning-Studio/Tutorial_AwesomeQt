@@ -4,28 +4,32 @@
 
 ## 这是什么
 
-**AwesomeQt** —— 聚焦 C++ / QtWidgets 的 Qt 6 中文深度教程，三层递进（入门 137 ✅ / 进阶 134 ✅ / 专家 19/102 进行中）+ 可复用实例库（`src/` 下 `widget/` `app/` `model/` `industrial/`，`AwesomeQt::` 命名空间），VitePress 建站。隶属 Awesome-Embedded-Learning-Studio。不摊 QML 深度 / PySide6。
+**AwesomeQt** —— 聚焦 C++ / QtWidgets 的 Qt 6 中文深度教程，三条线：入门（旧入门+进阶合并，144 篇）/ Qt 源码分析（旧专家，77 篇）/ journey（做项目、做控件，规划中）+ 可复用实例库（`src/` 下 `widget/` `app/` `model/` `industrial/`，`AwesomeQt::` 命名空间），VitePress 建站。隶属 Awesome-Embedded-Learning-Studio。不摊 QML 深度 / PySide6。
 
 ## 重构进行中（2026-11-24 起）
 
 仓库正在整体重构，起因和进度见 [issue #35](https://github.com/Awesome-Embedded-Learning-Studio/Tutorial_AwesomeQt/issues/35)。
 
-- 旧教程（原来的 `tutorial/beginner`、`advanced`、`expert`、`engineering`）已经整套归档到 `tutorial/legacy/`，停止维护，只作为新教程的素材。不要往 `tutorial/legacy/` 里写新文章，也不要修改里面的旧文。
-- 新站点和新文章从零开发，目录对着已经知道的题目重新规划。
+- 新结构三条线：`tutorial/beginner/`（入门，旧入门和旧进阶同一主题合成一页，上半部分是用法，末尾「进阶」段是内部机制）、`tutorial/expert/`（Qt 源码分析，旧专家原样搬）、journey（规划中，按做项目、做控件组织，分 UI 和嵌入式两个方向）。
+- `tutorial/beginner/` 和 `tutorial/expert/` 的文章由 `scripts/merge_legacy.py` 从 `tutorial/legacy/` 生成，不要直接改这两个目录里的文章。要改内容先改脚本或者改 legacy 源文再重跑；`tutorial/beginner/index.md` 是手写的入口页，脚本重跑会保留。
+- 旧教程整套归档在 `tutorial/legacy/`，停止维护，只作为素材。不要往 `tutorial/legacy/` 里写新文章，也不要修改里面的旧文。
 - 下文「金科玉律」里的文章结构要求和「你来做什么」里的贡献流程，是给旧教程定的。新教程的规范定下来之前，它们不套用到新内容上，本文件会随之更新。
 
 ## 目录结构
 
 ```
+tutorial/beginner/{00-environment-setup,01-qtbase,...}/  入门（脚本生成，勿直接改）
+tutorial/expert/                                        Qt 源码分析（脚本生成，勿直接改）
 tutorial/legacy/{beginner,advanced,expert,engineering}/ 旧版教程归档（已停止维护，只作素材）
-tutorial/index.md                                      站点首页（新版开发期间的占位页）
+tutorial/index.md                                      站点首页
+scripts/merge_legacy.py                                从 legacy 生成 beginner/expert，带断链校验
 src/examples/{beginner,advanced,expert,experiment}/ 教程配套示例（每目录独立 CMake，约 275 个）
 src/{widget,app,model,industrial}/                 实例库代码根（AwesomeQt:: 命名空间）
 site/.vitepress/config/shared.ts                   站点配置单一真相源（改 markdown 插件/head 只改这里）
 site/.vitepress/{plugins,theme}/                   自定义 markdown 插件与主题
 scripts/build.ts                                   分卷并行构建 + 增量缓存 + 搜索索引合并
 scripts/document/check_links.py                    死链检查
-qt_src/qt6.9.1/                                    Qt 6.9.1 源码（gitignore，专家层取证用，不入库）
+qt_src/qt6.9.1/                                    Qt 6.9.1 源码（gitignore，源码分析取证用，不入库）
 ```
 
 ## 金科玉律（所有 agent 必读）
