@@ -20,11 +20,10 @@
 /// QMap<int, quint16> as a virtual register store. The API mirrors how
 /// QModbusClient::sendReadRequest / sendWriteRequest work with QModbusDataUnit,
 /// so the code structure transfers directly to real hardware deployments.
-class ModbusManager : public QObject
-{
+class ModbusManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the manager and initializes the register map.
     /// @param[in] parent  Parent QObject for ownership via Qt object tree.
     explicit ModbusManager(QObject* parent = nullptr);
@@ -63,7 +62,7 @@ public:
     /// @brief Returns a const reference to the internal register map.
     const RegisterMap& registerMap() const;
 
-private:
+  private:
     /// @brief Converts an IEEE 754 float to two quint16 values (big-endian).
     /// @param[in] value  The float to convert.
     /// @param[out] highWord  Upper 16 bits of the IEEE 754 representation.
@@ -71,7 +70,7 @@ private:
     /// @note Modbus convention transmits the high-order register first.
     static void floatToRegisters(float value, quint16& highWord, quint16& lowWord);
 
-    RegisterMap m_registerMap;                ///< Register metadata and formatting
-    QMap<int, quint16> m_registerStore;       ///< Virtual register store: offset -> value
-    int m_simulatedServerId;                  ///< Current simulated server ID
+    RegisterMap m_registerMap;          ///< Register metadata and formatting
+    QMap<int, quint16> m_registerStore; ///< Virtual register store: offset -> value
+    int m_simulatedServerId;            ///< Current simulated server ID
 };

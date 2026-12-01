@@ -23,8 +23,7 @@
 
 /// @brief 创建"下载管理器"演示面板，展示 openPersistentEditor + 自定义委托。
 /// @return 包含完整演示控件的 QWidget 指针。
-static QWidget* createDownloadPanel()
-{
+static QWidget* createDownloadPanel() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
@@ -40,12 +39,9 @@ static QWidget* createDownloadPanel()
     // 模拟 6 个下载任务，初始进度各不相同
     const int kProgressValues[] = {100, 75, 42, 18, 5, 0};
     const QString kFileNames[] = {
-        QStringLiteral("qt-base-6.9.1.tar.xz"),
-        QStringLiteral("awesome-library.dll"),
-        QStringLiteral("tutorial-video.mp4"),
-        QStringLiteral("dataset-v2.csv"),
-        QStringLiteral("plugin-pack.zip"),
-        QStringLiteral("backup-2026-05-18.tar.gz"),
+        QStringLiteral("qt-base-6.9.1.tar.xz"), QStringLiteral("awesome-library.dll"),
+        QStringLiteral("tutorial-video.mp4"),   QStringLiteral("dataset-v2.csv"),
+        QStringLiteral("plugin-pack.zip"),      QStringLiteral("backup-2026-05-18.tar.gz"),
     };
 
     for (int i = 0; i < 6; ++i) {
@@ -79,7 +75,7 @@ static QWidget* createDownloadPanel()
                 int increment = 5 + (std::rand() % 16);
                 int newVal = qMin(current + increment, 100);
                 model->setData(idx, newVal, Qt::DisplayRole);
-                break;  // 每次只推进一个任务
+                break; // 每次只推进一个任务
             }
         }
     });
@@ -93,18 +89,16 @@ static QWidget* createDownloadPanel()
 
 /// @brief 创建"拖拽排序"演示面板。
 /// @return 包含 DragDropListView 的 QWidget 指针。
-static QWidget* createDragDropPanel()
-{
+static QWidget* createDragDropPanel() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
-    auto* title = new QLabel(
-        QStringLiteral("Drag & Drop Reorder - InternalMove mode"));
+    auto* title = new QLabel(QStringLiteral("Drag & Drop Reorder - InternalMove mode"));
     title->setStyleSheet(QStringLiteral("font-weight: bold; font-size: 13px;"));
 
-    auto* hint = new QLabel(
-        QStringLiteral("Drag items to reorder. Uses setDragEnabled + setAcceptDrops "
-                       "+ InternalMove + MoveAction."));
+    auto* hint =
+        new QLabel(QStringLiteral("Drag items to reorder. Uses setDragEnabled + setAcceptDrops "
+                                  "+ InternalMove + MoveAction."));
     hint->setWordWrap(true);
 
     auto* listView = new DragDropListView;
@@ -116,8 +110,7 @@ static QWidget* createDragDropPanel()
     return container;
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 主窗口用 QSplitter 上下分割两个演示面板

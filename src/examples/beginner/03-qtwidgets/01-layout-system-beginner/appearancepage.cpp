@@ -9,34 +9,30 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-AppearancePage::AppearancePage(QWidget *parent) : QWidget(parent)
-{
-    auto *mainLayout = new QVBoxLayout(this);
+AppearancePage::AppearancePage(QWidget* parent) : QWidget(parent) {
+    auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(20, 20, 20, 20);
     mainLayout->setSpacing(15);
 
-    auto *fontGroup = new QGroupBox("字体设置");
-    auto *fontGrid = new QGridLayout(fontGroup);
+    auto* fontGroup = new QGroupBox("字体设置");
+    auto* fontGrid = new QGridLayout(fontGroup);
     fontGrid->setSpacing(10);
 
-    auto *sizeLabel = new QLabel("字体大小:");
-    auto *sizeSpin = new QSpinBox;
+    auto* sizeLabel = new QLabel("字体大小:");
+    auto* sizeSpin = new QSpinBox;
     sizeSpin->setRange(8, 36);
     sizeSpin->setValue(12);
 
-    auto *sizeSlider = new QSlider(Qt::Horizontal);
+    auto* sizeSlider = new QSlider(Qt::Horizontal);
     sizeSlider->setRange(8, 36);
     sizeSlider->setValue(12);
 
-    connect(sizeSlider, &QSlider::valueChanged,
-            sizeSpin, &QSpinBox::setValue);
-    connect(sizeSpin, QOverload<int>::of(&QSpinBox::valueChanged),
-            sizeSlider, &QSlider::setValue);
+    connect(sizeSlider, &QSlider::valueChanged, sizeSpin, &QSpinBox::setValue);
+    connect(sizeSpin, QOverload<int>::of(&QSpinBox::valueChanged), sizeSlider, &QSlider::setValue);
 
-    auto *fontLabel = new QLabel("字体族:");
-    auto *fontCombo = new QComboBox;
-    fontCombo->addItems({"Arial", "Helvetica", "Times New Roman",
-                         "Courier New", "Verdana"});
+    auto* fontLabel = new QLabel("字体族:");
+    auto* fontCombo = new QComboBox;
+    fontCombo->addItems({"Arial", "Helvetica", "Times New Roman", "Courier New", "Verdana"});
 
     fontGrid->addWidget(sizeLabel, 0, 0);
     fontGrid->addWidget(sizeSpin, 0, 1);
@@ -49,20 +45,18 @@ AppearancePage::AppearancePage(QWidget *parent) : QWidget(parent)
 
     mainLayout->addWidget(fontGroup);
 
-    auto *colorGroup = new QGroupBox("颜色主题");
-    auto *colorGrid = new QGridLayout(colorGroup);
+    auto* colorGroup = new QGroupBox("颜色主题");
+    auto* colorGrid = new QGridLayout(colorGroup);
     colorGrid->setSpacing(8);
 
-    QStringList colors = {"#E74C3C", "#3498DB", "#2ECC71",
-                          "#F39C12", "#9B59B6", "#1ABC9C"};
-    QStringList names = {"红色", "蓝色", "绿色",
-                         "橙色", "紫色", "青色"};
+    QStringList colors = {"#E74C3C", "#3498DB", "#2ECC71", "#F39C12", "#9B59B6", "#1ABC9C"};
+    QStringList names = {"红色", "蓝色", "绿色", "橙色", "紫色", "青色"};
 
     for (int i = 0; i < colors.size(); ++i) {
         int row = i / 3;
         int col = i % 3;
 
-        auto *btn = new QPushButton(names[i]);
+        auto* btn = new QPushButton(names[i]);
         QString style = QString("QPushButton {"
                                 "  background-color: %1;"
                                 "  color: white;"
@@ -70,7 +64,8 @@ AppearancePage::AppearancePage(QWidget *parent) : QWidget(parent)
                                 "  border-radius: 4px;"
                                 "  padding: 8px;"
                                 "  font-weight: bold;"
-                                "}").arg(colors[i]);
+                                "}")
+                            .arg(colors[i]);
         btn->setStyleSheet(style);
         colorGrid->addWidget(btn, row, col);
     }

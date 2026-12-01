@@ -28,7 +28,6 @@ extern QJsonArray kItems;
 void initSampleData();
 
 /// @brief 构造带时间戳的 JSON 响应
-QHttpServerResponse makeJsonResponse(
-    const QJsonObject &data,
-    QHttpServerResponse::StatusCode code
-    = QHttpServerResponse::StatusCode::Ok);
+QHttpServerResponse
+makeJsonResponse(const QJsonObject& data,
+                 QHttpServerResponse::StatusCode code = QHttpServerResponse::StatusCode::Ok);

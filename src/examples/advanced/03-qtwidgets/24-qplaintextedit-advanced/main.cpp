@@ -10,8 +10,7 @@
 
 #include <QApplication>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 设置等宽字体，使行号和代码文本对齐更整齐
@@ -22,20 +21,19 @@ int main(int argc, char* argv[])
     editor.setFont(editorFont);
 
     // 预填充一些示例文本
-    editor.setPlainText(
-        QStringLiteral("#include <QApplication>\n"
-                       "#include <QPlainTextEdit>\n"
-                       "\n"
-                       "int main(int argc, char *argv[])\n"
-                       "{\n"
-                       "    QApplication app(argc, argv);\n"
-                       "\n"
-                       "    QPlainTextEdit editor;\n"
-                       "    editor.setPlainText(\"Hello, Qt!\");\n"
-                       "    editor.show();\n"
-                       "\n"
-                       "    return app.exec();\n"
-                       "}\n"));
+    editor.setPlainText(QStringLiteral("#include <QApplication>\n"
+                                       "#include <QPlainTextEdit>\n"
+                                       "\n"
+                                       "int main(int argc, char *argv[])\n"
+                                       "{\n"
+                                       "    QApplication app(argc, argv);\n"
+                                       "\n"
+                                       "    QPlainTextEdit editor;\n"
+                                       "    editor.setPlainText(\"Hello, Qt!\");\n"
+                                       "    editor.show();\n"
+                                       "\n"
+                                       "    return app.exec();\n"
+                                       "}\n"));
 
     editor.setWindowTitle(QStringLiteral("Line Number Editor Demo"));
     editor.resize(600, 400);

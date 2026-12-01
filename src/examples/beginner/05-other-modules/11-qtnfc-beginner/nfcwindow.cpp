@@ -18,18 +18,16 @@
 // NFC 标签读写演示窗口
 // ========================================
 
-NfcWindow::NfcWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+NfcWindow::NfcWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("Qt NFC 标签读写工具");
     resize(600, 500);
 
-    auto *central = new QWidget(this);
+    auto* central = new QWidget(this);
     setCentralWidget(central);
-    auto *mainLayout = new QVBoxLayout(central);
+    auto* mainLayout = new QVBoxLayout(central);
 
     // 顶部状态
-    auto *topLayout = new QHBoxLayout();
+    auto* topLayout = new QHBoxLayout();
     status_label_ = new QLabel("NFC 状态: 检查中...", this);
     start_button_ = new QPushButton("启动 NFC 检测", this);
     topLayout->addWidget(status_label_, 1);
@@ -37,21 +35,20 @@ NfcWindow::NfcWindow(QWidget *parent)
     mainLayout->addLayout(topLayout);
 
     // 写入区域
-    auto *writeGroup = new QWidget(this);
-    auto *writeLayout = new QVBoxLayout(writeGroup);
+    auto* writeGroup = new QWidget(this);
+    auto* writeLayout = new QVBoxLayout(writeGroup);
     writeLayout->setContentsMargins(0, 0, 0, 0);
 
-    writeLayout->addWidget(
-        new QLabel("写入内容（下次靠近标签时写入）:", this));
+    writeLayout->addWidget(new QLabel("写入内容（下次靠近标签时写入）:", this));
 
-    auto *uriLayout = new QHBoxLayout();
+    auto* uriLayout = new QHBoxLayout();
     uri_layout_ = new QLineEdit(this);
     uri_layout_->setPlaceholderText("输入 URI（如 https://www.qt.io）");
     uriLayout->addWidget(new QLabel("URI:", this));
     uriLayout->addWidget(uri_layout_);
     writeLayout->addLayout(uriLayout);
 
-    auto *textLayout = new QHBoxLayout();
+    auto* textLayout = new QHBoxLayout();
     text_layout_ = new QLineEdit(this);
     text_layout_->setPlaceholderText("输入文本内容");
     textLayout->addWidget(new QLabel("文本:", this));
@@ -67,32 +64,26 @@ NfcWindow::NfcWindow(QWidget *parent)
     // 日志区
     log_text_ = new QTextEdit(this);
     log_text_->setReadOnly(true);
-    log_text_->setPlaceholderText(
-        "NFC 操作日志将显示在这里...\n"
-        "提示：此示例需要 NFC 硬件支持（主要在 Android 上工作）");
+    log_text_->setPlaceholderText("NFC 操作日志将显示在这里...\n"
+                                  "提示：此示例需要 NFC 硬件支持（主要在 Android 上工作）");
     mainLayout->addWidget(log_text_, 1);
 
     // 信号连接
-    connect(start_button_, &QPushButton::clicked,
-            this, &NfcWindow::startDetection);
-    connect(write_button_, &QPushButton::clicked,
-            this, &NfcWindow::writeToTarget);
+    connect(start_button_, &QPushButton::clicked, this, &NfcWindow::startDetection);
+    connect(write_button_, &QPushButton::clicked, this, &NfcWindow::writeToTarget);
 
     // 初始检查 NFC 可用性
     checkNfcAvailability();
 }
 
 /// 检查设备 NFC 是否可用
-void NfcWindow::checkNfcAvailability()
-{
+void NfcWindow::checkNfcAvailability() {
     QNearFieldManager tempManager(this);
     if (tempManager.isSupported()) {
-        status_label_->setText(
-            "NFC 状态: 可用 - 点击\"启动 NFC 检测\"开始");
+        status_label_->setText("NFC 状态: 可用 - 点击\"启动 NFC 检测\"开始");
     } else {
-        status_label_->setText(
-            "NFC 状态: 不可用 - "
-            "此设备/平台不支持 NFC（请在 Android 设备上测试）");
+        status_label_->setText("NFC 状态: 不可用 - "
+                               "此设备/平台不支持 NFC（请在 Android 设备上测试）");
         start_button_->setEnabled(false);
         appendLog("NFC 不可用。可能原因：");
         appendLog("  - 当前平台不支持 QtNfc（Linux/Windows 桌面）");
@@ -100,13 +91,12 @@ void NfcWindow::checkNfcAvailability()
         appendLog("  - Android 未声明 NFC 权限");
         appendLog("  - iOS 上 NFC 功能受限");
         appendLog("\n程序可以编译和运行，"
-                 "但 NFC 功能需要实际硬件。");
+                  "但 NFC 功能需要实际硬件。");
     }
 }
 
 /// 启动 NFC 标签检测
-void NfcWindow::startDetection()
-{
+void NfcWindow::startDetection() {
     nfc_manager_ = new QNearFieldManager(this);
 
     if (!nfc_manager_->isSupported()) {
@@ -114,14 +104,11 @@ void NfcWindow::startDetection()
         return;
     }
 
-    connect(nfc_manager_, &QNearFieldManager::targetDetected,
-            this, &NfcWindow::onTargetDetected);
-    connect(nfc_manager_, &QNearFieldManager::targetLost,
-            this, &NfcWindow::onTargetLost);
+    connect(nfc_manager_, &QNearFieldManager::targetDetected, this, &NfcWindow::onTargetDetected);
+    connect(nfc_manager_, &QNearFieldManager::targetLost, this, &NfcWindow::onTargetLost);
 
     // 启动检测，支持 NDEF 访问
-    nfc_manager_->startTargetDetection(
-        QNearFieldTarget::NdefAccess);
+    nfc_manager_->startTargetDetection(QNearFieldTarget::NdefAccess);
 
     start_button_->setEnabled(false);
     status_label_->setText("NFC 状态: 检测中 - 请将标签靠近设备...");
@@ -129,12 +116,10 @@ void NfcWindow::startDetection()
 }
 
 /// 检测到 NFC 标签
-void NfcWindow::onTargetDetected(QNearFieldTarget *target)
-{
+void NfcWindow::onTargetDetected(QNearFieldTarget* target) {
     appendLog("--- 检测到 NFC 标签 ---");
     appendLog("  UID: " + target->uid().toHex());
-    appendLog("  类型: " + QString::number(
-        static_cast<int>(target->type())));
+    appendLog("  类型: " + QString::number(static_cast<int>(target->type())));
 
     current_target_ = target;
     write_button_->setEnabled(true);
@@ -149,19 +134,16 @@ void NfcWindow::onTargetDetected(QNearFieldTarget *target)
     appendLog("  正在读取 NDEF 消息...");
 
     // 读取成功
-    connect(target, &QNearFieldTarget::ndefMessageRead,
-            this, &NfcWindow::onNdefRead,
+    connect(target, &QNearFieldTarget::ndefMessageRead, this, &NfcWindow::onNdefRead,
             Qt::UniqueConnection);
 
     // 读取/写入错误
-    connect(target, &QNearFieldTarget::error,
-            this, &NfcWindow::onTargetError,
+    connect(target, &QNearFieldTarget::error, this, &NfcWindow::onTargetError,
             Qt::UniqueConnection);
 }
 
 /// 标签移开
-void NfcWindow::onTargetLost(QNearFieldTarget *target)
-{
+void NfcWindow::onTargetLost(QNearFieldTarget* target) {
     appendLog("--- NFC 标签已移开 ---");
     if (target == current_target_) {
         current_target_ = nullptr;
@@ -171,10 +153,8 @@ void NfcWindow::onTargetLost(QNearFieldTarget *target)
 }
 
 /// NDEF 消息读取完成
-void NfcWindow::onNdefRead(const QNdefMessage &message)
-{
-    appendLog("  读取到 " + QString::number(message.size())
-            + " 条 NDEF 记录:");
+void NfcWindow::onNdefRead(const QNdefMessage& message) {
+    appendLog("  读取到 " + QString::number(message.size()) + " 条 NDEF 记录:");
 
     if (message.isEmpty()) {
         appendLog("  (空标签 - 没有 NDEF 数据)");
@@ -182,47 +162,34 @@ void NfcWindow::onNdefRead(const QNdefMessage &message)
     }
 
     for (int i = 0; i < message.size(); ++i) {
-        const QNdefRecord &record = message.at(i);
+        const QNdefRecord& record = message.at(i);
 
         // 检查记录类型：NFC 文本记录 (TNF=1, type="T")
-        if (record.typeNameFormat() == QNdefRecord::NfcRtd
-            && record.type() == "T") {
+        if (record.typeNameFormat() == QNdefRecord::NfcRtd && record.type() == "T") {
             QNdefNfcTextRecord text(record);
-            appendLog(QString("    [%1] 文本记录: \"%2\"")
-                .arg(i)
-                .arg(text.text()));
+            appendLog(QString("    [%1] 文本记录: \"%2\"").arg(i).arg(text.text()));
             appendLog(QString("        locale: %1, encoding: %2")
-                .arg(text.locale())
-                .arg(text.encoding()
-                     == QNdefNfcTextRecord::Utf8 ? "UTF-8"
-                                                  : "UTF-16"));
-        } else if (record.typeNameFormat() == QNdefRecord::NfcRtd
-                   && record.type() == "U") {
+                          .arg(text.locale())
+                          .arg(text.encoding() == QNdefNfcTextRecord::Utf8 ? "UTF-8" : "UTF-16"));
+        } else if (record.typeNameFormat() == QNdefRecord::NfcRtd && record.type() == "U") {
             // NFC URI 记录
             QNdefNfcUriRecord uri(record);
-            appendLog(QString("    [%1] URI 记录: %2")
-                .arg(i)
-                .arg(uri.uri().toString()));
+            appendLog(QString("    [%1] URI 记录: %2").arg(i).arg(uri.uri().toString()));
         } else {
-            appendLog(QString("    [%1] 未知记录类型: %2")
-                .arg(i)
-                .arg(record.type().toHex()));
+            appendLog(QString("    [%1] 未知记录类型: %2").arg(i).arg(record.type().toHex()));
             appendLog(QString("        载荷 (%1 bytes): %2")
-                .arg(record.payload().size())
-                .arg(QString::fromUtf8(record.payload())
-                     .left(80)));
+                          .arg(record.payload().size())
+                          .arg(QString::fromUtf8(record.payload()).left(80)));
         }
     }
 
     // 输出 NDEF 消息序列化后的大小
     QByteArray raw = message.toByteArray();
-    appendLog(QString("  NDEF 总大小: %1 字节")
-            .arg(raw.size()));
+    appendLog(QString("  NDEF 总大小: %1 字节").arg(raw.size()));
 }
 
 /// 写入 NDEF 消息到当前标签
-void NfcWindow::writeToTarget()
-{
+void NfcWindow::writeToTarget() {
     if (!current_target_) {
         appendLog("没有可用的标签");
         return;
@@ -260,8 +227,7 @@ void NfcWindow::writeToTarget()
     appendLog(QString("  NDEF 消息大小: %1 字节").arg(raw.size()));
 
     // 写入
-    auto requestId = current_target_->writeNdefMessages(
-        QList<QNdefMessage>() << message);
+    auto requestId = current_target_->writeNdefMessages(QList<QNdefMessage>() << message);
 
     if (!requestId.isValid()) {
         appendLog("  写入请求失败（标签可能只读或空间不足）");
@@ -270,21 +236,20 @@ void NfcWindow::writeToTarget()
 
     appendLog("  正在写入...");
 
-    connect(current_target_,
-            &QNearFieldTarget::requestCompleted,
-            this, [this](const QNearFieldTarget::RequestId &id) {
-        Q_UNUSED(id)
-        appendLog("  请求已完成！");
-    }, Qt::UniqueConnection);
+    connect(
+        current_target_, &QNearFieldTarget::requestCompleted, this,
+        [this](const QNearFieldTarget::RequestId& id) {
+            Q_UNUSED(id)
+            appendLog("  请求已完成！");
+        },
+        Qt::UniqueConnection);
 }
 
 /// NFC 操作错误
 void NfcWindow::onTargetError(QNearFieldTarget::Error error,
-                               const QNearFieldTarget::RequestId &id)
-{
+                              const QNearFieldTarget::RequestId& id) {
     Q_UNUSED(id)
-    appendLog("  NFC 错误: " + QString::number(
-        static_cast<int>(error)));
+    appendLog("  NFC 错误: " + QString::number(static_cast<int>(error)));
 
     // 常见错误码参考
     switch (error) {
@@ -330,8 +295,7 @@ void NfcWindow::onTargetError(QNearFieldTarget::Error error,
 }
 
 /// 追加日志
-void NfcWindow::appendLog(const QString &text)
-{
+void NfcWindow::appendLog(const QString& text) {
     log_text_->append(text);
     qDebug() << "[NFC]" << text;
 }

@@ -16,18 +16,17 @@
 // ============================================================================
 // MainWindow: 完整的主窗口配置
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 关闭事件：保存窗口状态
-    void closeEvent(QCloseEvent *event) override;
+    void closeEvent(QCloseEvent* event) override;
 
-private:
+  private:
     /// @brief 初始化中央控件
     void initCentralWidget();
 
@@ -58,26 +57,26 @@ private:
     /// @brief 更新字符统计
     void updateCharCount();
 
-private:
+  private:
     // 中央控件
-    QPlainTextEdit *m_editor = nullptr;
+    QPlainTextEdit* m_editor = nullptr;
 
     // 菜单 Action
-    QAction *m_newAction = nullptr;
-    QAction *m_openAction = nullptr;
-    QAction *m_saveAction = nullptr;
-    QMenu *m_viewMenu = nullptr;
+    QAction* m_newAction = nullptr;
+    QAction* m_openAction = nullptr;
+    QAction* m_saveAction = nullptr;
+    QMenu* m_viewMenu = nullptr;
 
     // 工具栏
-    QToolBar *m_fileToolBar = nullptr;
-    QToolBar *m_editToolBar = nullptr;
+    QToolBar* m_fileToolBar = nullptr;
+    QToolBar* m_editToolBar = nullptr;
 
     // 状态栏控件
-    QLabel *m_positionLabel = nullptr;
-    QLabel *m_charCountLabel = nullptr;
+    QLabel* m_positionLabel = nullptr;
+    QLabel* m_charCountLabel = nullptr;
 
     // Dock 窗口
-    QDockWidget *m_outlineDock = nullptr;
-    QDockWidget *m_outputDock = nullptr;
-    QDockWidget *m_propertiesDock = nullptr;
+    QDockWidget* m_outlineDock = nullptr;
+    QDockWidget* m_outputDock = nullptr;
+    QDockWidget* m_propertiesDock = nullptr;
 };

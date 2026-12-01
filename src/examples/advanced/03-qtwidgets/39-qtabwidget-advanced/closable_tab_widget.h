@@ -13,16 +13,15 @@
 /// - setTabsClosable + tabCloseRequested 可关闭标签页的完整链路
 /// - tabBar() 访问内部 QTabBar 进行细粒度定制（setTabButton、setIconSize）
 /// - documentMode 配合 QSS 实现跨平台一致的现代标签页风格
-class ClosableTabWidget : public QWidget
-{
+class ClosableTabWidget : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面布局与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit ClosableTabWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 创建包含 QTextEdit 的新标签页并添加到 QTabWidget。
     /// @note 每个新标签页标题为"未命名 N"，N 从计数器递增。
     void addNewTab();
@@ -39,7 +38,7 @@ private:
     /// @note 展示如何通过 tabBar() 访问 QTabWidget 未直接暴露的 QTabBar 接口。
     void attachProgressButton(int index);
 
-private:
-    QTabWidget* m_tabWidget;         // 核心标签页控件
-    int m_tabCounter;                // 标签命名计数器
+  private:
+    QTabWidget* m_tabWidget; // 核心标签页控件
+    int m_tabCounter;        // 标签命名计数器
 };

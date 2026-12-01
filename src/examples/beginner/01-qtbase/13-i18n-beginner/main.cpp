@@ -6,11 +6,11 @@
 // 4. 复数形式处理
 // 5. 消歧义字符串用法
 
-#include <QApplication>        // 应用程序类
+#include <QApplication> // 应用程序类
 
 #include "i18nwindow.h"
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     // 创建应用程序实例
     QApplication app(argc, argv);
 

@@ -12,11 +12,10 @@
 /// 左侧用粗体显示字体名称（使用对应字体渲染），
 /// 右侧用对应字体渲染预览文本 "AaBbCc 123"，
 /// 让用户在下拉列表中直接看到字体效果。
-class FontPreviewDelegate : public QStyledItemDelegate
-{
+class FontPreviewDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit FontPreviewDelegate(QObject* parent = nullptr);
@@ -32,10 +31,9 @@ public:
     /// @param[in] option 绘制选项。
     /// @param[in] index  当前项的 Model 索引。
     /// @return 推荐的行尺寸。
-    QSize sizeHint(const QStyleOptionViewItem& option,
-                   const QModelIndex& index) const override;
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
-private:
+  private:
     /// @brief 预览用的固定示例文本。
     static constexpr const char* kPreviewText = "AaBbCc 123";
 };

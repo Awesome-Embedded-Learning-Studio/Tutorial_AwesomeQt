@@ -6,17 +6,14 @@
 #include <QJsonObject>
 #include <QDebug>
 
-void demoPostRequest(QNetworkAccessManager *manager)
-{
+void demoPostRequest(QNetworkAccessManager* manager) {
     qDebug() << "\n=== Demo 2: HTTP POST Request ===";
 
     QNetworkRequest request(QUrl("https://httpbin.org/post"));
 
     // 设置 Content-Type 为 JSON
-    request.setHeader(QNetworkRequest::ContentTypeHeader,
-                      "application/json");
-    request.setHeader(QNetworkRequest::UserAgentHeader,
-                      "QtNetworkTutorial/1.0");
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    request.setHeader(QNetworkRequest::UserAgentHeader, "QtNetworkTutorial/1.0");
 
     // 构造 JSON 请求体
     QJsonObject json;
@@ -28,7 +25,7 @@ void demoPostRequest(QNetworkAccessManager *manager)
 
     qDebug() << "  [POST] Sending JSON:" << jsonData;
 
-    QNetworkReply *reply = manager->post(request, jsonData);
+    QNetworkReply* reply = manager->post(request, jsonData);
 
     QObject::connect(reply, &QNetworkReply::finished, [=]() {
         if (reply->error() != QNetworkReply::NoError) {
@@ -37,8 +34,7 @@ void demoPostRequest(QNetworkAccessManager *manager)
             return;
         }
 
-        int statusCode = reply->attribute(
-            QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         qDebug() << "  [POST] HTTP Status:" << statusCode;
 
         QByteArray data = reply->readAll();
@@ -56,8 +52,7 @@ void demoPostRequest(QNetworkAccessManager *manager)
             }
             if (response.contains("headers")) {
                 QJsonObject headers = response["headers"].toObject();
-                qDebug() << "  [POST] Content-Type sent:"
-                         << headers["Content-Type"].toString();
+                qDebug() << "  [POST] Content-Type sent:" << headers["Content-Type"].toString();
             }
         }
 

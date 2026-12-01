@@ -24,8 +24,7 @@
 // 主函数：演示 UDP 单播、广播和数据报收发
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "=== Qt UDP Socket Basic Example ===\n";
@@ -41,15 +40,11 @@ int main(int argc, char *argv[])
 
     // 延迟 500ms 后发送单播消息给自己
     QTimer::singleShot(500, [&sender, kPort]() {
-        sender.sendUnicast(
-            "Hello via UDP unicast!",
-            QHostAddress::LocalHost, kPort);
+        sender.sendUnicast("Hello via UDP unicast!", QHostAddress::LocalHost, kPort);
     });
 
     // 延迟 1500ms 后发送广播消息
-    QTimer::singleShot(1500, [&sender, kPort]() {
-        sender.sendBroadcast("DISCOVER", kPort);
-    });
+    QTimer::singleShot(1500, [&sender, kPort]() { sender.sendBroadcast("DISCOVER", kPort); });
 
     // 延迟 2500ms 后发送多条消息（演示数据报边界）
     QTimer::singleShot(2500, [&sender, kPort]() {

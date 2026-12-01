@@ -22,9 +22,7 @@
 /// @param[in] parent Parent widget for Qt ownership.
 /// @return Pointer to the newly created page widget.
 /// @note The widget is created on the heap with Qt parent ownership.
-static QWidget* createPage(const QColor& color, const QString& title,
-                           QWidget* parent = nullptr)
-{
+static QWidget* createPage(const QColor& color, const QString& title, QWidget* parent = nullptr) {
     auto* page = new QWidget(parent);
     page->setAutoFillBackground(true);
 
@@ -44,8 +42,7 @@ static QWidget* createPage(const QColor& color, const QString& title,
     return page;
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -83,30 +80,26 @@ int main(int argc, char* argv[])
     auto updateLabel = [stacked, indexLabel]() {
         int idx = stacked->currentIndex();
         int total = stacked->count();
-        indexLabel->setText(
-            QString("Page: %1 / %2").arg(idx + 1).arg(total));
+        indexLabel->setText(QString("Page: %1 / %2").arg(idx + 1).arg(total));
     };
 
     // Connect navigation buttons to slide animation
-    QObject::connect(nextBtn, &QPushButton::clicked, stacked,
-                     [stacked]() {
-                         int next = stacked->currentIndex() + 1;
-                         if (next < stacked->count()) {
-                             stacked->setCurrentIndex(next);
-                         }
-                     });
+    QObject::connect(nextBtn, &QPushButton::clicked, stacked, [stacked]() {
+        int next = stacked->currentIndex() + 1;
+        if (next < stacked->count()) {
+            stacked->setCurrentIndex(next);
+        }
+    });
 
-    QObject::connect(prevBtn, &QPushButton::clicked, stacked,
-                     [stacked]() {
-                         int prev = stacked->currentIndex() - 1;
-                         if (prev >= 0) {
-                             stacked->setCurrentIndex(prev);
-                         }
-                     });
+    QObject::connect(prevBtn, &QPushButton::clicked, stacked, [stacked]() {
+        int prev = stacked->currentIndex() - 1;
+        if (prev >= 0) {
+            stacked->setCurrentIndex(prev);
+        }
+    });
 
     // Update the label when the logical current index changes
-    QObject::connect(stacked, &QStackedWidget::currentChanged, stacked,
-                     updateLabel);
+    QObject::connect(stacked, &QStackedWidget::currentChanged, stacked, updateLabel);
 
     window->show();
     return app.exec();

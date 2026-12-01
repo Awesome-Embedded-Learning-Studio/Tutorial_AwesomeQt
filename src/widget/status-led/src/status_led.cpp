@@ -23,10 +23,14 @@ namespace AwesomeQt {
 // ============================================================================
 QColor StatusLED::statusColor(Status s) const {
     switch (s) {
-        case Status::NORMAL:  return QColor(0, 200, 0);     // 绿
-        case Status::WARNING: return QColor(255, 180, 0);   // 琥珀
-        case Status::ERROR:   return QColor(255, 40, 40);   // 红
-        case Status::OFFLINE: return QColor(160, 160, 160); // 灰
+    case Status::NORMAL:
+        return QColor(0, 200, 0); // 绿
+    case Status::WARNING:
+        return QColor(255, 180, 0); // 琥珀
+    case Status::ERROR:
+        return QColor(255, 40, 40); // 红
+    case Status::OFFLINE:
+        return QColor(160, 160, 160); // 灰
     }
     return QColor(160, 160, 160); // 兜底（理论上不可达）
 }
@@ -68,11 +72,10 @@ void StatusLED::initBreathingAnimation() {
     breathing_anim_->setKeyValueAt(0.5, 1.0);
     breathing_anim_->setEasingCurve(QEasingCurve::InOutSine);
     breathing_anim_->setLoopCount(-1); // 无限
-    connect(breathing_anim_, &QVariantAnimation::valueChanged, this,
-            [this](const QVariant& value) {
-                breathing_factor_ = value.toDouble();
-                update();
-            });
+    connect(breathing_anim_, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+        breathing_factor_ = value.toDouble();
+        update();
+    });
 }
 
 void StatusLED::initBlinkTimer() {
@@ -138,14 +141,14 @@ void StatusLED::setBlinkMode(BlinkMode mode) {
     breathing_factor_ = 0.0;
 
     switch (mode) {
-        case BlinkMode::None:
-            break;
-        case BlinkMode::OnOff:
-            onoff_timer_->start();
-            break;
-        case BlinkMode::Breathing:
-            breathing_anim_->start();
-            break;
+    case BlinkMode::None:
+        break;
+    case BlinkMode::OnOff:
+        onoff_timer_->start();
+        break;
+    case BlinkMode::Breathing:
+        breathing_anim_->start();
+        break;
     }
     update();
 }
@@ -200,11 +203,8 @@ QColor StatusLED::applyDisplayTransform(const QColor& base) const {
         const QColor dim = base.darker(280);
         const QColor bright = base.lighter(140);
         const double t = breathing_factor_; // 0..1
-        auto lerp = [](int a, int b, double f) {
-            return static_cast<int>(a + (b - a) * f);
-        };
-        return QColor(lerp(dim.red(), bright.red(), t),
-                      lerp(dim.green(), bright.green(), t),
+        auto lerp = [](int a, int b, double f) { return static_cast<int>(a + (b - a) * f); };
+        return QColor(lerp(dim.red(), bright.red(), t), lerp(dim.green(), bright.green(), t),
                       lerp(dim.blue(), bright.blue(), t));
     }
     return base;

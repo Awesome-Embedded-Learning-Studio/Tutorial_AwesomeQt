@@ -17,11 +17,10 @@
 /// Wraps QDomDocument to provide high-level operations on SVG elements:
 /// color changes, visibility toggling, text updates, and generic attribute
 /// manipulation. All elements are located by their XML id attribute.
-class SvgController : public QObject
-{
+class SvgController : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs an SVG controller with an empty document.
     /// @param[in] parent  Parent QObject for ownership management.
     explicit SvgController(QObject* parent = nullptr);
@@ -57,8 +56,7 @@ public:
     /// @param[in] attr       Attribute name (e.g. "r", "width", "transform").
     /// @param[in] value      Attribute value as a string.
     /// @return true if the element was found and updated, false otherwise.
-    bool setElementAttribute(const QString& elementId, const QString& attr,
-                             const QString& value);
+    bool setElementAttribute(const QString& elementId, const QString& attr, const QString& value);
 
     /// @brief Serializes the SVG document to a UTF-8 byte array.
     /// @return QByteArray containing the full SVG XML content.
@@ -69,7 +67,7 @@ public:
     /// @return true if the file was written successfully, false on error.
     bool saveToFile(const QString& path) const;
 
-private:
+  private:
     /// @brief Finds a QDomElement by its id attribute.
     /// @param[in] elementId  The id value to search for.
     /// @return The matching element, or a null element if not found.
@@ -83,5 +81,5 @@ private:
     [[nodiscard]] QDomElement findElementByIdRecursive(const QDomElement& parent,
                                                        const QString& elementId) const;
 
-    QDomDocument m_doc;  ///< The in-memory SVG DOM document.
+    QDomDocument m_doc; ///< The in-memory SVG DOM document.
 };

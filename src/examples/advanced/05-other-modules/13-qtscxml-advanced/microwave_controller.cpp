@@ -12,16 +12,10 @@
 
 #include <cstdio>
 
-MicrowaveController::MicrowaveController(QObject* parent)
-    : QObject(parent)
-    , m_machine(nullptr)
-{
-}
+MicrowaveController::MicrowaveController(QObject* parent) : QObject(parent), m_machine(nullptr) {}
 
-bool MicrowaveController::loadMachine(const QString& filePath)
-{
-    std::fprintf(stderr, "[INFO] Loading SCXML from: %s\n",
-                 filePath.toUtf8().constData());
+bool MicrowaveController::loadMachine(const QString& filePath) {
+    std::fprintf(stderr, "[INFO] Loading SCXML from: %s\n", filePath.toUtf8().constData());
 
     // fromFile creates a new QScxmlStateMachine on the heap; parent it here
     m_machine = QScxmlStateMachine::fromFile(filePath);
@@ -59,20 +53,17 @@ bool MicrowaveController::loadMachine(const QString& filePath)
     return true;
 }
 
-void MicrowaveController::submitEvent(const QString& eventName)
-{
+void MicrowaveController::submitEvent(const QString& eventName) {
     if (m_machine == nullptr || !m_machine->isRunning()) {
         std::fprintf(stderr, "[WARN] Cannot submit event: machine not running\n");
         return;
     }
 
-    std::fprintf(stderr, ">> Submitting event: %s\n",
-                 eventName.toUtf8().constData());
+    std::fprintf(stderr, ">> Submitting event: %s\n", eventName.toUtf8().constData());
     m_machine->submitEvent(eventName);
 }
 
-void MicrowaveController::setData(const QString& name, const QVariant& value)
-{
+void MicrowaveController::setData(const QString& name, const QVariant& value) {
     if (m_machine == nullptr) {
         std::fprintf(stderr, "[WARN] Cannot set data: machine not loaded\n");
         return;
@@ -86,18 +77,15 @@ void MicrowaveController::setData(const QString& name, const QVariant& value)
 
     // setScxmlProperty uses the SCXML data id as the property name
     if (!dm->setScxmlProperty(name, value, QString())) {
-        std::fprintf(stderr, "[WARN] Failed to set data: %s = %s\n",
-                     name.toUtf8().constData(),
+        std::fprintf(stderr, "[WARN] Failed to set data: %s = %s\n", name.toUtf8().constData(),
                      value.toString().toUtf8().constData());
     } else {
-        std::fprintf(stderr, "[DATA] Set: %s = %s\n",
-                     name.toUtf8().constData(),
+        std::fprintf(stderr, "[DATA] Set: %s = %s\n", name.toUtf8().constData(),
                      value.toString().toUtf8().constData());
     }
 }
 
-QVariant MicrowaveController::getData(const QString& name) const
-{
+QVariant MicrowaveController::getData(const QString& name) const {
     if (m_machine == nullptr) {
         return {};
     }
@@ -110,25 +98,22 @@ QVariant MicrowaveController::getData(const QString& name) const
     return dm->scxmlProperty(name);
 }
 
-bool MicrowaveController::isInState(const QString& stateName) const
-{
+bool MicrowaveController::isInState(const QString& stateName) const {
     if (m_machine == nullptr) {
         return false;
     }
     return m_machine->isActive(stateName);
 }
 
-void MicrowaveController::connectStateHandlers()
-{
+void MicrowaveController::connectStateHandlers() {
     if (m_machine == nullptr) {
         return;
     }
 
     // Connect to the log signal from <log> elements in the SCXML file
-    connect(m_machine, &QScxmlStateMachine::log,
-            this, [](const QString& label, const QString& msg) {
-                std::fprintf(stderr, "[SCXML LOG] %s: %s\n",
-                             label.toUtf8().constData(),
+    connect(m_machine, &QScxmlStateMachine::log, this,
+            [](const QString& label, const QString& msg) {
+                std::fprintf(stderr, "[SCXML LOG] %s: %s\n", label.toUtf8().constData(),
                              msg.toUtf8().constData());
             });
 

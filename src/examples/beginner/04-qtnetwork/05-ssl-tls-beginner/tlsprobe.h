@@ -3,4 +3,4 @@
 
 #include <QString>
 
-void probeTlsInfo(const QString &hostname, quint16 port = 443);
+void probeTlsInfo(const QString& hostname, quint16 port = 443);

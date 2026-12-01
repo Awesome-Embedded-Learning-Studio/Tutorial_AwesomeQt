@@ -16,8 +16,7 @@
 // demoAtomicWrite
 // ---------------------------------------------------------------------------
 
-void demoAtomicWrite(const QString& dirPath)
-{
+void demoAtomicWrite(const QString& dirPath) {
     qDebug() << "\n=== QSaveFile 原子写入 ===";
 
     QString filePath = dirPath + "/atomic_test.txt";
@@ -70,8 +69,7 @@ void demoAtomicWrite(const QString& dirPath)
 // demoMemoryMappedFile
 // ---------------------------------------------------------------------------
 
-void demoMemoryMappedFile(const QString& dirPath)
-{
+void demoMemoryMappedFile(const QString& dirPath) {
     qDebug() << "\n=== QFile::map() 内存映射 ===";
 
     QString filePath = dirPath + "/mapped_test.bin";
@@ -98,12 +96,10 @@ void demoMemoryMappedFile(const QString& dirPath)
         uchar* mapped = file.map(0, file.size());
         if (mapped) {
             qDebug() << "内存映射成功，大小:" << file.size() << "字节";
-            qDebug() << "前 16 字节:"
-                     << QByteArray(reinterpret_cast<char*>(mapped), 16).toHex(' ');
-            qDebug() << "最后 16 字节:"
-                     << QByteArray(
-                            reinterpret_cast<char*>(mapped + file.size() - 16), 16)
-                            .toHex(' ');
+            qDebug() << "前 16 字节:" << QByteArray(reinterpret_cast<char*>(mapped), 16).toHex(' ');
+            qDebug()
+                << "最后 16 字节:"
+                << QByteArray(reinterpret_cast<char*>(mapped + file.size() - 16), 16).toHex(' ');
 
             // 修改映射内容需要 ReadOnly 改为 ReadWrite，此处只做读取演示
 
@@ -126,8 +122,7 @@ void demoMemoryMappedFile(const QString& dirPath)
 // demoFileSystemWatcher
 // ---------------------------------------------------------------------------
 
-void demoFileSystemWatcher(const QString& dirPath)
-{
+void demoFileSystemWatcher(const QString& dirPath) {
     qDebug() << "\n=== QFileSystemWatcher 文件监控 ===";
 
     QFileSystemWatcher watcher;
@@ -150,23 +145,19 @@ void demoFileSystemWatcher(const QString& dirPath)
     int dirChangeCount = 0;
     int fileChangeCount = 0;
 
-    QObject::connect(
-        &watcher, &QFileSystemWatcher::directoryChanged,
-        [&](const QString& path) {
-            dirChangeCount++;
-            qDebug() << "  [目录变化] " << path << "(第" << dirChangeCount << "次)";
-        });
+    QObject::connect(&watcher, &QFileSystemWatcher::directoryChanged, [&](const QString& path) {
+        dirChangeCount++;
+        qDebug() << "  [目录变化] " << path << "(第" << dirChangeCount << "次)";
+    });
 
-    QObject::connect(
-        &watcher, &QFileSystemWatcher::fileChanged,
-        [&](const QString& path) {
-            fileChangeCount++;
-            qDebug() << "  [文件变化] " << path << "(第" << fileChangeCount << "次)";
-            // 文件被修改后可能需要重新添加监控（某些系统会移除监控）
-            if (QFile::exists(path)) {
-                watcher.addPath(path);
-            }
-        });
+    QObject::connect(&watcher, &QFileSystemWatcher::fileChanged, [&](const QString& path) {
+        fileChangeCount++;
+        qDebug() << "  [文件变化] " << path << "(第" << fileChangeCount << "次)";
+        // 文件被修改后可能需要重新添加监控（某些系统会移除监控）
+        if (QFile::exists(path)) {
+            watcher.addPath(path);
+        }
+    });
 
     // 触发一些文件变化
     qDebug() << "\n--- 修改监控的文件 ---";

@@ -14,8 +14,7 @@
 #include <QVector>
 
 /// @brief A single contact entry with name, category, and phone number.
-struct Contact
-{
+struct Contact {
     QString name;
     QString category;
     QString phone;
@@ -27,19 +26,13 @@ struct Contact
 ///   - kNameRole     ("name")     — contact display name
 ///   - kCategoryRole ("category") — grouping category for section headers
 ///   - kPhoneRole    ("phone")    — phone number string
-class ContactModel : public QAbstractListModel
-{
+class ContactModel : public QAbstractListModel {
     Q_OBJECT
     QML_ELEMENT
 
-public:
+  public:
     /// @brief Custom role IDs exported to QML via roleNames().
-    enum class Role : int
-    {
-        kNameRole = Qt::DisplayRole + 1,
-        kCategoryRole,
-        kPhoneRole
-    };
+    enum class Role : int { kNameRole = Qt::DisplayRole + 1, kCategoryRole, kPhoneRole };
     Q_ENUM(Role)
 
     /// @brief Constructs the model with sample data.
@@ -59,6 +52,6 @@ public:
     /// @brief Returns the mapping from role IDs to QML property names.
     QHash<int, QByteArray> roleNames() const override;
 
-private:
-    QVector<Contact> m_contacts;  ///< In-memory contact list
+  private:
+    QVector<Contact> m_contacts; ///< In-memory contact list
 };

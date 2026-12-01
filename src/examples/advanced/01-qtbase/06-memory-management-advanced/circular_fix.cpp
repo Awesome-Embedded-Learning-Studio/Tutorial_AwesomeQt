@@ -9,23 +9,19 @@
 // NodeA 实现
 // ============================================================================
 
-NodeA::NodeA(const QString& name) : m_name(name)
-{
+NodeA::NodeA(const QString& name) : m_name(name) {
     qDebug() << "  [构造] NodeA:" << m_name;
 }
 
-NodeA::~NodeA()
-{
+NodeA::~NodeA() {
     qDebug() << "  [析构] NodeA:" << m_name;
 }
 
-void NodeA::setPartner(const QSharedPointer<NodeB>& partner)
-{
-    m_partner = partner;  // 强引用
+void NodeA::setPartner(const QSharedPointer<NodeB>& partner) {
+    m_partner = partner; // 强引用
 }
 
-QString NodeA::name() const
-{
+QString NodeA::name() const {
     return m_name;
 }
 
@@ -33,28 +29,23 @@ QString NodeA::name() const
 // NodeB 实现
 // ============================================================================
 
-NodeB::NodeB(const QString& name) : m_name(name)
-{
+NodeB::NodeB(const QString& name) : m_name(name) {
     qDebug() << "  [构造] NodeB:" << m_name;
 }
 
-NodeB::~NodeB()
-{
+NodeB::~NodeB() {
     qDebug() << "  [析构] NodeB:" << m_name;
 }
 
-void NodeB::setPartner(const QSharedPointer<NodeA>& partner)
-{
-    m_weakPartner = partner;  // 弱引用，不阻止析构
+void NodeB::setPartner(const QSharedPointer<NodeA>& partner) {
+    m_weakPartner = partner; // 弱引用，不阻止析构
 }
 
-QSharedPointer<NodeA> NodeB::getPartner() const
-{
+QSharedPointer<NodeA> NodeB::getPartner() const {
     return m_weakPartner.toStrongRef();
 }
 
-QString NodeB::name() const
-{
+QString NodeB::name() const {
     return m_name;
 }
 
@@ -62,8 +53,7 @@ QString NodeB::name() const
 // demoCircularReference
 // ============================================================================
 
-void demoCircularReference()
-{
+void demoCircularReference() {
     qDebug() << "\n=== 循环引用演示 ===";
 
     // --- 问题演示：QSharedPointer 双向强引用会导致内存泄漏 ---

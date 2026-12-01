@@ -3,14 +3,13 @@
 #include <QPaintEvent>
 #include <QWidget>
 
-class CircularGauge : public QWidget
-{
+class CircularGauge : public QWidget {
     Q_OBJECT
     // QPropertyAnimation 需要通过 Q_PROPERTY 驱动值渐变
     Q_PROPERTY(double value READ value WRITE setAnimatedValue NOTIFY valueChanged)
 
-public:
-    explicit CircularGauge(const QString &title, QWidget *parent = nullptr);
+  public:
+    explicit CircularGauge(const QString& title, QWidget* parent = nullptr);
 
     /// @brief 布局系统查询推荐尺寸
     QSize sizeHint() const override;
@@ -26,14 +25,14 @@ public:
     /// @brief 由 QPropertyAnimation 直接调用，驱动值的渐变
     void setAnimatedValue(double newValue);
 
-signals:
+  signals:
     void valueChanged(double newValue);
 
-protected:
+  protected:
     /// @brief 所有自定义绘制逻辑都在这里完成
-    void paintEvent(QPaintEvent *event) override;
+    void paintEvent(QPaintEvent* event) override;
 
-private:
+  private:
     /// @brief 根据进度比例返回弧线颜色（绿 → 黄 → 红）
     QColor getArcColor(double ratio) const;
 

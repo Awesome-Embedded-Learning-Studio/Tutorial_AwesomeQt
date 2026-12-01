@@ -18,12 +18,8 @@
 #include <QTextEdit>
 
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
-    , m_screenInfoLabel(nullptr)
-    , m_dockLeft(nullptr)
-    , m_dockRight(nullptr)
-    , m_isFullscreen(false)
-{
+    : QMainWindow(parent), m_screenInfoLabel(nullptr), m_dockLeft(nullptr), m_dockRight(nullptr),
+      m_isFullscreen(false) {
     setWindowTitle(tr("QMainWindow Advanced Demo"));
 
     // 中央控件
@@ -41,10 +37,8 @@ MainWindow::MainWindow(QWidget* parent)
 
     // @note 屏幕添加/移除时更新信息
     // qGuiApp 是 QGuiApplication* 全局指针，类型正确可直接连接信号
-    connect(qGuiApp, &QGuiApplication::screenAdded,
-            this, &MainWindow::updateScreenInfo);
-    connect(qGuiApp, &QGuiApplication::screenRemoved,
-            this, &MainWindow::updateScreenInfo);
+    connect(qGuiApp, &QGuiApplication::screenAdded, this, &MainWindow::updateScreenInfo);
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, &MainWindow::updateScreenInfo);
 
     // @note 使用定时器定期刷新屏幕信息（简化实现，避免 QWindow 信号依赖）
     auto* refreshTimer = new QTimer(this);
@@ -55,8 +49,7 @@ MainWindow::MainWindow(QWidget* parent)
     resize(800, 600);
 }
 
-void MainWindow::keyPressEvent(QKeyEvent* event)
-{
+void MainWindow::keyPressEvent(QKeyEvent* event) {
     if (event->key() == Qt::Key_F11) {
         toggleFullscreen();
     } else {
@@ -64,8 +57,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
     }
 }
 
-void MainWindow::moveToScreen()
-{
+void MainWindow::moveToScreen() {
     auto* action = qobject_cast<QAction*>(sender());
     if (!action) {
         return;
@@ -84,8 +76,7 @@ void MainWindow::moveToScreen()
     setGeometry(screenGeometry);
 }
 
-void MainWindow::toggleFullscreen()
-{
+void MainWindow::toggleFullscreen() {
     if (m_isFullscreen) {
         // 恢复正常模式
         showNormal();
@@ -103,8 +94,7 @@ void MainWindow::toggleFullscreen()
     }
 }
 
-void MainWindow::updateScreenInfo()
-{
+void MainWindow::updateScreenInfo() {
     QScreen* currentScreen = screen();
     if (!currentScreen) {
         m_screenInfoLabel->setText(tr("Screen: Unknown"));
@@ -116,23 +106,20 @@ void MainWindow::updateScreenInfo()
     const qreal dpi = currentScreen->logicalDotsPerInch();
     const qreal scaleFactor = currentScreen->devicePixelRatio();
 
-    m_screenInfoLabel->setText(
-        tr("Screen: %1 | %2x%3 | DPI: %4 | Scale: %5")
-            .arg(name)
-            .arg(resolution.width())
-            .arg(resolution.height())
-            .arg(dpi, 0, 'f', 1)
-            .arg(scaleFactor, 0, 'f', 1));
+    m_screenInfoLabel->setText(tr("Screen: %1 | %2x%3 | DPI: %4 | Scale: %5")
+                                   .arg(name)
+                                   .arg(resolution.width())
+                                   .arg(resolution.height())
+                                   .arg(dpi, 0, 'f', 1)
+                                   .arg(scaleFactor, 0, 'f', 1));
 }
 
-void MainWindow::setupMenus()
-{
+void MainWindow::setupMenus() {
     auto* viewMenu = menuBar()->addMenu(tr("&View"));
 
     // 全屏切换
     auto* fullscreenAction = viewMenu->addAction(tr("Toggle Fullscreen (F11)"));
-    connect(fullscreenAction, &QAction::triggered,
-            this, &MainWindow::toggleFullscreen);
+    connect(fullscreenAction, &QAction::triggered, this, &MainWindow::toggleFullscreen);
 
     viewMenu->addSeparator();
 
@@ -144,21 +131,18 @@ void MainWindow::setupMenus()
         const QList<QScreen*> screens = QGuiApplication::screens();
         for (int i = 0; i < screens.size(); ++i) {
             QScreen* scr = screens.at(i);
-            auto* action = screenMenu->addAction(
-                tr("Screen %1: %2 (%3x%4)")
-                    .arg(i + 1)
-                    .arg(scr->name())
-                    .arg(scr->size().width())
-                    .arg(scr->size().height()));
+            auto* action = screenMenu->addAction(tr("Screen %1: %2 (%3x%4)")
+                                                     .arg(i + 1)
+                                                     .arg(scr->name())
+                                                     .arg(scr->size().width())
+                                                     .arg(scr->size().height()));
             action->setData(i);
-            connect(action, &QAction::triggered,
-                    this, &MainWindow::moveToScreen);
+            connect(action, &QAction::triggered, this, &MainWindow::moveToScreen);
         }
     });
 }
 
-void MainWindow::setupDockWidgets()
-{
+void MainWindow::setupDockWidgets() {
     m_dockLeft = new QDockWidget(tr("File Tree"), this);
     m_dockLeft->setWidget(new QTextEdit(this));
     addDockWidget(Qt::LeftDockWidgetArea, m_dockLeft);

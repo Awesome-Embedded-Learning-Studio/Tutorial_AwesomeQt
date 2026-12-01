@@ -24,24 +24,23 @@ class QVideoWidget;
 class QComboBox;
 class QLabel;
 
-class CameraWindow : public QMainWindow
-{
+class CameraWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit CameraWindow(QWidget *parent = nullptr);
+  public:
+    explicit CameraWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// 切换到指定索引的摄像头设备
     void initCamera(int index);
 
     QList<QCameraDevice> devices_;
-    QCamera *camera_ = nullptr;
-    QMediaCaptureSession *session_ = nullptr;
-    QImageCapture *capture_ = nullptr;
-    QVideoWidget *video_widget_ = nullptr;
-    QComboBox *camera_combo_ = nullptr;
-    QLabel *status_label_ = nullptr;
+    QCamera* camera_ = nullptr;
+    QMediaCaptureSession* session_ = nullptr;
+    QImageCapture* capture_ = nullptr;
+    QVideoWidget* video_widget_ = nullptr;
+    QComboBox* camera_combo_ = nullptr;
+    QLabel* status_label_ = nullptr;
 };
 
 #endif // CAMERAWINDOW_H

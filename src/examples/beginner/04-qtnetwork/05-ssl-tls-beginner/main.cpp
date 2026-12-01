@@ -29,8 +29,7 @@
 // 主函数
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "=== Qt SSL/TLS Basic Example ===";
@@ -51,9 +50,7 @@ int main(int argc, char *argv[])
     probeTlsInfo("example.com");
 
     // 延迟 2000ms 后运行示例 3（等前一个连接完成）
-    QTimer::singleShot(2000, [&app]() {
-        demoHttpsRequest("example.com", "/");
-    });
+    QTimer::singleShot(2000, [&app]() { demoHttpsRequest("example.com", "/"); });
 
     // 延迟 8000ms 后退出（给所有连接足够时间完成）
     QTimer::singleShot(8000, [&app]() {

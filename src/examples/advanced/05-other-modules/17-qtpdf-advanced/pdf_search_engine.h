@@ -20,11 +20,10 @@ class QPdfDocument;
 /// extract text from individual pages, search across all pages, and
 /// list bookmark titles. All heavy operations are synchronous since
 /// QPdfDocument::load() blocks until the document is ready.
-class PdfSearchEngine : public QObject
-{
+class PdfSearchEngine : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the engine with an optional parent for ownership.
     /// @param[in] parent Parent QObject for Qt object-tree lifetime management.
     explicit PdfSearchEngine(QObject* parent = nullptr);
@@ -65,12 +64,12 @@ public:
     /// @note Bookmarks are retrieved from QPdfDocument's built-in outline model.
     QStringList getBookmarkNames() const;
 
-signals:
+  signals:
     /// @brief Emitted after search() completes with the total match count.
     /// @param matchCount Number of pages that matched the query.
     void searchCompleted(int matchCount);
 
-private:
+  private:
     /// @brief Extracts text from a single page using QPdfDocument's text extraction.
     /// @param[in] page Zero-based page index.
     /// @return Extracted text content.
@@ -79,5 +78,5 @@ private:
     ///       extracting text from the page's text content.
     QString doGetPageText(int page) const;
 
-    QPdfDocument* m_document;  ///< Owned child QObject — the PDF document handle.
+    QPdfDocument* m_document; ///< Owned child QObject — the PDF document handle.
 };

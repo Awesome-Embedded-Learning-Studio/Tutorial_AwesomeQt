@@ -17,20 +17,18 @@
 ///
 /// 发送端调用 fragment() 将大数据拆成适合 MTU 的小片；
 /// 接收端调用 processFragment() 逐片提交，全部到齐后发射 messageAssembled 信号。
-class FragmentHandler : public QObject
-{
+class FragmentHandler : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 分片协议头部固定长度（3 字节）。
     static constexpr int kHeaderSize = 3;
 
     /// @brief 头部各字段在字节流中的偏移量。
-    enum HeaderOffset : int
-    {
-        kOffsetTotalFragments = 0,   ///< 总分片数（1 字节，最多 255 片）
-        kOffsetFragmentIndex = 1,    ///< 当前分片序号（1 字节，从 0 起）
-        kOffsetMessageId     = 2     ///< 消息标识（1 字节，用于区分不同消息）
+    enum HeaderOffset : int {
+        kOffsetTotalFragments = 0, ///< 总分片数（1 字节，最多 255 片）
+        kOffsetFragmentIndex = 1,  ///< 当前分片序号（1 字节，从 0 起）
+        kOffsetMessageId = 2       ///< 消息标识（1 字节，用于区分不同消息）
     };
 
     /// @brief 构造函数。
@@ -53,20 +51,19 @@ public:
     /// @return 未完成重组的消息条数。
     int pendingMessageCount() const;
 
-signals:
+  signals:
     /// @brief 全部分片到齐、重组完成时发射。
     /// @param completeData 重组后的完整原始数据（不含任何分片头部）。
     void messageAssembled(const QByteArray& completeData);
 
-private:
+  private:
     /// @brief 单条消息的重组状态。
-    struct ReassemblyState
-    {
-        quint8 totalFragments = 0;           ///< 期望收到的总片数
-        quint8 receivedCount  = 0;           ///< 已收到的片数
-        QMap<int, QByteArray> fragments;     ///< 按 fragmentIndex 存储的负载
+    struct ReassemblyState {
+        quint8 totalFragments = 0;       ///< 期望收到的总片数
+        quint8 receivedCount = 0;        ///< 已收到的片数
+        QMap<int, QByteArray> fragments; ///< 按 fragmentIndex 存储的负载
     };
 
-    quint8 m_nextMessageId;   ///< 下一条待发送消息的 ID（回绕 0~255）
-    QMap<quint8, ReassemblyState> m_reassembly;   ///< 按 messageId 索引的重组状态表
+    quint8 m_nextMessageId;                     ///< 下一条待发送消息的 ID（回绕 0~255）
+    QMap<quint8, ReassemblyState> m_reassembly; ///< 按 messageId 索引的重组状态表
 };

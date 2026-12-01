@@ -19,24 +19,19 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-PrintMainWindow::PrintMainWindow(QWidget* parent)
-    : QMainWindow(parent)
-    , m_textEdit(nullptr)
-{
+PrintMainWindow::PrintMainWindow(QWidget* parent) : QMainWindow(parent), m_textEdit(nullptr) {
     setupUI();
 
     setWindowTitle(tr("QPrinter Advanced Demo"));
     resize(700, 500);
 }
 
-void PrintMainWindow::setupUI()
-{
+void PrintMainWindow::setupUI() {
     auto* centralWidget = new QWidget(this);
     auto* layout = new QVBoxLayout(centralWidget);
 
     m_textEdit = new QTextEdit;
-    m_textEdit->setPlaceholderText(
-        tr("Type or paste content here, then click 'Print to PDF'..."));
+    m_textEdit->setPlaceholderText(tr("Type or paste content here, then click 'Print to PDF'..."));
     layout->addWidget(m_textEdit);
 
     auto* printButton = new QPushButton(tr("Print to PDF"));
@@ -46,10 +41,9 @@ void PrintMainWindow::setupUI()
     setCentralWidget(centralWidget);
 }
 
-void PrintMainWindow::printToPdf()
-{
-    const QString filePath = QFileDialog::getSaveFileName(
-        this, tr("Save PDF"), QString(), tr("PDF Files (*.pdf)"));
+void PrintMainWindow::printToPdf() {
+    const QString filePath =
+        QFileDialog::getSaveFileName(this, tr("Save PDF"), QString(), tr("PDF Files (*.pdf)"));
     if (filePath.isEmpty()) {
         return;
     }
@@ -119,9 +113,7 @@ void PrintMainWindow::printToPdf()
     painter.end();
 }
 
-qreal PrintMainWindow::drawHeader(QPainter& painter, const QRectF& pageRect,
-                                  const QString& title)
-{
+qreal PrintMainWindow::drawHeader(QPainter& painter, const QRectF& pageRect, const QString& title) {
     QFont headerFont("Sans Serif", 9);
     headerFont.setBold(true);
     painter.setFont(headerFont);
@@ -146,9 +138,8 @@ qreal PrintMainWindow::drawHeader(QPainter& painter, const QRectF& pageRect,
     return lineY - pageRect.top() + 12.0;
 }
 
-qreal PrintMainWindow::drawFooter(QPainter& painter, const QRectF& pageRect,
-                                  int pageNumber, int totalPages)
-{
+qreal PrintMainWindow::drawFooter(QPainter& painter, const QRectF& pageRect, int pageNumber,
+                                  int totalPages) {
     QFont footerFont("Sans Serif", 8);
     painter.setFont(footerFont);
 

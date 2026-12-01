@@ -9,14 +9,13 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     // 设置 OpenGL 表面格式（请求 3.3 Core Profile）
     QSurfaceFormat format;
     format.setVersion(3, 3);
     format.setProfile(QSurfaceFormat::CoreProfile);
     format.setDepthBufferSize(24);
-    format.setSamples(4);  // 4x MSAA 抗锯齿
+    format.setSamples(4); // 4x MSAA 抗锯齿
     QSurfaceFormat::setDefaultFormat(format);
 
     QApplication app(argc, argv);

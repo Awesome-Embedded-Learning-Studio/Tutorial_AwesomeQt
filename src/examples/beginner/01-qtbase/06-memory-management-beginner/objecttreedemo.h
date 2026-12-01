@@ -6,19 +6,15 @@
 #include "task.h"
 
 // 演示对象树机制的类
-class ObjectTreeDemo : public QObject
-{
+class ObjectTreeDemo : public QObject {
     Q_OBJECT
 
-public:
-    explicit ObjectTreeDemo(QObject* parent = nullptr)
-        : QObject(parent)
-    {
+  public:
+    explicit ObjectTreeDemo(QObject* parent = nullptr) : QObject(parent) {
         qDebug() << "\n=== 演示 1：对象树自动清理 ===";
     }
 
-    void demonstrate()
-    {
+    void demonstrate() {
         // 创建父对象（栈上分配，自动析构）
         QObject* parent = new QObject(this);
 

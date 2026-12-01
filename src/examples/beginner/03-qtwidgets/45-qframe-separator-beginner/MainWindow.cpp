@@ -19,9 +19,8 @@
 // ============================================================================
 // 工具函数：创建一条水平分隔线 (HLine + Sunken)
 // ============================================================================
-QFrame *createHSeparator(int height)
-{
-    auto *separator = new QFrame;
+QFrame* createHSeparator(int height) {
+    auto* separator = new QFrame;
     separator->setFrameShape(QFrame::HLine);
     separator->setFrameShadow(QFrame::Sunken);
     separator->setFixedHeight(height);
@@ -31,9 +30,8 @@ QFrame *createHSeparator(int height)
 // ============================================================================
 // 工具函数：创建一条垂直分隔线 (VLine + Sunken)
 // ============================================================================
-QFrame *createVSeparator(int width)
-{
-    auto *separator = new QFrame;
+QFrame* createVSeparator(int width) {
+    auto* separator = new QFrame;
     separator->setFrameShape(QFrame::VLine);
     separator->setFrameShadow(QFrame::Sunken);
     separator->setFixedWidth(width);
@@ -43,21 +41,19 @@ QFrame *createVSeparator(int width)
 // ============================================================================
 // 工具函数：创建带标题的水平分隔线 (线 - 文字 - 线)
 // ============================================================================
-QLayout *createTitleSeparator(const QString &title)
-{
-    auto *layout = new QHBoxLayout;
+QLayout* createTitleSeparator(const QString& title) {
+    auto* layout = new QHBoxLayout;
     layout->setContentsMargins(0, 6, 0, 6);
 
-    auto *leftLine = new QFrame;
+    auto* leftLine = new QFrame;
     leftLine->setFrameShape(QFrame::HLine);
     leftLine->setFrameShadow(QFrame::Sunken);
     leftLine->setFixedHeight(2);
 
-    auto *titleLabel = new QLabel(title);
-    titleLabel->setStyleSheet(
-        "color: #555; font-weight: bold; padding: 0 8px;");
+    auto* titleLabel = new QLabel(title);
+    titleLabel->setStyleSheet("color: #555; font-weight: bold; padding: 0 8px;");
 
-    auto *rightLine = new QFrame;
+    auto* rightLine = new QFrame;
     rightLine->setFrameShape(QFrame::HLine);
     rightLine->setFrameShadow(QFrame::Sunken);
     rightLine->setFixedHeight(2);
@@ -72,36 +68,31 @@ QLayout *createTitleSeparator(const QString &title)
 // ============================================================================
 // 工具函数：创建一个带边框的容器 QFrame
 // ============================================================================
-QFrame *createBorderedContainer()
-{
-    auto *container = new QFrame;
+QFrame* createBorderedContainer() {
+    auto* container = new QFrame;
     container->setFrameShape(QFrame::StyledPanel);
     container->setFrameShadow(QFrame::Raised);
     container->setLineWidth(1);
-    container->setStyleSheet(
-        "QFrame {"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 6px;"
-        "  background-color: #FAFAFA;"
-        "}");
+    container->setStyleSheet("QFrame {"
+                             "  border: 1px solid #CCC;"
+                             "  border-radius: 6px;"
+                             "  background-color: #FAFAFA;"
+                             "}");
     return container;
 }
 
 // ============================================================================
 // MainWindow: QFrame 分隔线综合演示
 // ============================================================================
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QFrame 分隔线综合演示");
     resize(680, 520);
     initToolbar();
     initCentralWidget();
 }
 
-void MainWindow::initToolbar()
-{
-    auto *toolbar = addToolBar("Main Toolbar");
+void MainWindow::initToolbar() {
+    auto* toolbar = addToolBar("Main Toolbar");
     toolbar->setMovable(false);
 
     // 文件操作组
@@ -125,32 +116,31 @@ void MainWindow::initToolbar()
     toolbar->addAction("About");
 }
 
-void MainWindow::initCentralWidget()
-{
-    auto *centralWidget = new QWidget;
-    auto *mainHLayout = new QHBoxLayout(centralWidget);
+void MainWindow::initCentralWidget() {
+    auto* centralWidget = new QWidget;
+    auto* mainHLayout = new QHBoxLayout(centralWidget);
     mainHLayout->setContentsMargins(8, 8, 8, 8);
 
     // ==============================================================
     // 左侧：主内容区域
     // ==============================================================
-    auto *contentFrame = createBorderedContainer();
-    auto *contentLayout = new QVBoxLayout(contentFrame);
+    auto* contentFrame = createBorderedContainer();
+    auto* contentLayout = new QVBoxLayout(contentFrame);
     contentLayout->setContentsMargins(12, 12, 12, 12);
 
     // --- 个人信息区域 ---
     contentLayout->addLayout(createTitleSeparator("个人信息"));
 
-    auto *nameLayout = new QHBoxLayout;
+    auto* nameLayout = new QHBoxLayout;
     nameLayout->addWidget(new QLabel("姓名:"));
-    auto *nameEdit = new QLineEdit;
+    auto* nameEdit = new QLineEdit;
     nameEdit->setPlaceholderText("请输入姓名");
     nameLayout->addWidget(nameEdit, 1);
     contentLayout->addLayout(nameLayout);
 
-    auto *emailLayout = new QHBoxLayout;
+    auto* emailLayout = new QHBoxLayout;
     emailLayout->addWidget(new QLabel("邮箱:"));
-    auto *emailEdit = new QLineEdit;
+    auto* emailEdit = new QLineEdit;
     emailEdit->setPlaceholderText("请输入邮箱");
     emailLayout->addWidget(emailEdit, 1);
     contentLayout->addLayout(emailLayout);
@@ -161,16 +151,16 @@ void MainWindow::initCentralWidget()
     // --- 工作信息区域 ---
     contentLayout->addLayout(createTitleSeparator("工作信息"));
 
-    auto *deptLayout = new QHBoxLayout;
+    auto* deptLayout = new QHBoxLayout;
     deptLayout->addWidget(new QLabel("部门:"));
-    auto *deptEdit = new QLineEdit;
+    auto* deptEdit = new QLineEdit;
     deptEdit->setPlaceholderText("请输入部门");
     deptLayout->addWidget(deptEdit, 1);
     contentLayout->addLayout(deptLayout);
 
-    auto *posLayout = new QHBoxLayout;
+    auto* posLayout = new QHBoxLayout;
     posLayout->addWidget(new QLabel("职位:"));
-    auto *posEdit = new QLineEdit;
+    auto* posEdit = new QLineEdit;
     posEdit->setPlaceholderText("请输入职位");
     posLayout->addWidget(posEdit, 1);
     contentLayout->addLayout(posLayout);
@@ -179,10 +169,9 @@ void MainWindow::initCentralWidget()
 
     // --- 底部：addSpacing 演示 ---
     contentLayout->addWidget(createHSeparator());
-    auto *spacingNote = new QLabel(
-        "上方表单使用 QFrame 分隔线划分区域，"
-        "而不是 addSpacing。分隔线提供可见的视觉分界，"
-        "addSpacing 只产生透明间距。");
+    auto* spacingNote = new QLabel("上方表单使用 QFrame 分隔线划分区域，"
+                                   "而不是 addSpacing。分隔线提供可见的视觉分界，"
+                                   "addSpacing 只产生透明间距。");
     spacingNote->setWordWrap(true);
     spacingNote->setStyleSheet("color: #888; font-size: 11px;");
     contentLayout->addWidget(spacingNote);
@@ -190,30 +179,29 @@ void MainWindow::initCentralWidget()
     // ==============================================================
     // 垂直分隔线：分隔主内容与右侧状态面板
     // ==============================================================
-    auto *vSeparator = createVSeparator();
+    auto* vSeparator = createVSeparator();
 
     // ==============================================================
     // 右侧：状态面板
     // ==============================================================
-    auto *sideFrame = createBorderedContainer();
+    auto* sideFrame = createBorderedContainer();
     sideFrame->setFixedWidth(160);
-    auto *sideLayout = new QVBoxLayout(sideFrame);
+    auto* sideLayout = new QVBoxLayout(sideFrame);
     sideLayout->setContentsMargins(10, 10, 10, 10);
 
     sideLayout->addWidget(new QLabel("状态面板"));
 
-    auto *statusLabel = new QLabel("就绪");
+    auto* statusLabel = new QLabel("就绪");
     statusLabel->setStyleSheet("color: #4CAF50; font-weight: bold;");
     sideLayout->addWidget(statusLabel);
 
     sideLayout->addWidget(createHSeparator());
 
-    auto *infoLabel = new QLabel(
-        "QFrame 分隔线数量:\n"
-        "  工具栏 VLine: 2\n"
-        "  区域 HLine: 4\n"
-        "  侧栏 VLine: 1\n"
-        "  总计: 7 条");
+    auto* infoLabel = new QLabel("QFrame 分隔线数量:\n"
+                                 "  工具栏 VLine: 2\n"
+                                 "  区域 HLine: 4\n"
+                                 "  侧栏 VLine: 1\n"
+                                 "  总计: 7 条");
     infoLabel->setWordWrap(true);
     infoLabel->setStyleSheet("color: #666; font-size: 11px;");
     sideLayout->addWidget(infoLabel);

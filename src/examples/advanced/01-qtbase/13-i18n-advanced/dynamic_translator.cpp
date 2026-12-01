@@ -14,9 +14,7 @@
 // TranslatorManager 实现
 // ============================================================
 
-TranslatorManager::TranslatorManager(QCoreApplication* app)
-    : m_app(app)
-{
+TranslatorManager::TranslatorManager(QCoreApplication* app) : m_app(app) {
     // 支持的语言列表（BCP 47 格式）
     m_supportedLanguages = {
         {"zh_CN", "简体中文"},
@@ -26,9 +24,7 @@ TranslatorManager::TranslatorManager(QCoreApplication* app)
     };
 }
 
-bool TranslatorManager::switchLanguage(const QString& localeName,
-                                       const QString& searchPath)
-{
+bool TranslatorManager::switchLanguage(const QString& localeName, const QString& searchPath) {
     qDebug() << "  [TranslatorManager] 尝试切换语言到:" << localeName;
 
     // 第 1 步：移除当前已安装的翻译器
@@ -51,11 +47,10 @@ bool TranslatorManager::switchLanguage(const QString& localeName,
     bool loaded = m_currentTranslator->load(qmFile);
     if (!loaded) {
         // 尝试不带目录前缀的路径（兼容不同的部署结构）
-        loaded = m_currentTranslator->load(
-            QLocale(localeName),       // 目标区域
-            "app",                     // 文件名前缀
-            ".",                       // 前缀和区域名之间的分隔符
-            searchPath                 // 搜索目录
+        loaded = m_currentTranslator->load(QLocale(localeName), // 目标区域
+                                           "app",               // 文件名前缀
+                                           ".",                 // 前缀和区域名之间的分隔符
+                                           searchPath           // 搜索目录
         );
     }
 
@@ -75,18 +70,15 @@ bool TranslatorManager::switchLanguage(const QString& localeName,
     return true;
 }
 
-QString TranslatorManager::currentLocale() const
-{
+QString TranslatorManager::currentLocale() const {
     return m_currentLocale;
 }
 
-const QList<QPair<QString, QString>>& TranslatorManager::supportedLanguages() const
-{
+const QList<QPair<QString, QString>>& TranslatorManager::supportedLanguages() const {
     return m_supportedLanguages;
 }
 
-void TranslatorManager::printStatus() const
-{
+void TranslatorManager::printStatus() const {
     qDebug() << "  [状态] 当前语言:" << m_currentLocale;
     qDebug() << "  [状态] 翻译器已加载:" << (m_currentTranslator != nullptr);
 }
@@ -96,8 +88,7 @@ void TranslatorManager::printStatus() const
 // ============================================================
 
 /// @brief 演示 tr() 宏与 QT_TR_NOOP 的使用方式。
-static void demoTranslationAPI()
-{
+static void demoTranslationAPI() {
     qDebug() << "  [tr() 宏用法] 演示可翻译字符串的标记方式";
     qDebug() << "  ----------------------------------------";
 
@@ -132,8 +123,7 @@ static void demoTranslationAPI()
 }
 
 /// @brief 演示动态切换语言（模拟运行时切换）。
-static void demoDynamicSwitching()
-{
+static void demoDynamicSwitching() {
     qDebug() << "  [动态语言切换] 模拟运行时切换语言";
     qDebug() << "  ----------------------------------------";
 
@@ -171,8 +161,7 @@ static void demoDynamicSwitching()
 /// - 中文：不区分单复数
 /// - 阿拉伯语：有 6 种不同的复数形式
 /// - 俄语：有 4 种复数形式
-static void demoPluralForms()
-{
+static void demoPluralForms() {
     qDebug() << "  [复数形式] 演示翻译系统中的复数处理";
     qDebug() << "  ----------------------------------------";
 
@@ -181,9 +170,8 @@ static void demoPluralForms()
     qDebug() << "  [模拟翻译结果（英语规则）]";
     for (int count : counts) {
         // 在实际项目中，这里使用 tr("%n file(s) found", nullptr, count)
-        QString msg = QCoreApplication::translate("PluralDemo",
-                                                   "%n message(s) found",
-                                                   nullptr, count);
+        QString msg =
+            QCoreApplication::translate("PluralDemo", "%n message(s) found", nullptr, count);
         qDebug() << "    n =" << count << "->" << msg;
     }
 
@@ -199,8 +187,7 @@ static void demoPluralForms()
     qDebug() << "  开发者只需传入 n 参数，无需手动判断语言";
 }
 
-void runTranslatorDemo()
-{
+void runTranslatorDemo() {
     qDebug() << "\n[演示 3] tr() 宏与翻译 API 用法";
     qDebug() << "========================================";
     demoTranslationAPI();

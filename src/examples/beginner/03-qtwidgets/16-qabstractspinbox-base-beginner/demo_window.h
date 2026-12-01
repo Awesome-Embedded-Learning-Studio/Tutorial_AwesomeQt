@@ -9,25 +9,24 @@
 class QDoubleSpinBox;
 class QLabel;
 
-class DemoWindow : public QWidget
-{
+class DemoWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DemoWindow(QWidget *parent = nullptr);
+  public:
+    explicit DemoWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 更新 16 进制信息标签
     void updateHexInfo(int value);
 
-private:
-    QDoubleSpinBox *m_lockedSpin = nullptr;
-    QLabel *m_hexInfoLabel = nullptr;
-    QLabel *m_vcLabel = nullptr;
-    QLabel *m_efLabel = nullptr;
+  private:
+    QDoubleSpinBox* m_lockedSpin = nullptr;
+    QLabel* m_hexInfoLabel = nullptr;
+    QLabel* m_vcLabel = nullptr;
+    QLabel* m_efLabel = nullptr;
     int m_valueChangedCount = 0;
     int m_editingFinishedCount = 0;
 };

@@ -16,16 +16,14 @@ namespace {
 /// 圆角半径
 constexpr int kBorderRadius = 16;
 /// 背景色：85% 不透明度的白色
-constexpr int kBgAlpha = 217;  // 255 * 0.85 ≈ 217
-}
+constexpr int kBgAlpha = 217; // 255 * 0.85 ≈ 217
+} // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-FramelessWidget::FramelessWidget(QWidget* parent)
-    : QWidget(parent)
-{
+FramelessWidget::FramelessWidget(QWidget* parent) : QWidget(parent) {
     // 去掉系统边框和标题栏
     setWindowFlags(Qt::FramelessWindowHint);
 
@@ -58,14 +56,14 @@ FramelessWidget::FramelessWidget(QWidget* parent)
     titleLayout->addWidget(closeButton);
 
     // 内容区域
-    auto* contentLabel = new QLabel(
-        QStringLiteral("这是一个无边框半透明窗口。\n\n"
-                       "核心知识点：\n"
-                       "1. WA_TranslucentBackground + WA_NoSystemBackground\n"
-                       "2. FramelessWindowHint 去除系统边框\n"
-                       "3. mousePressEvent + mouseMoveEvent 手动拖动\n"
-                       "4. paintEvent 自定义圆角半透明背景\n\n"
-                       "拖动标题栏移动窗口，点击 X 关闭。"));
+    auto* contentLabel =
+        new QLabel(QStringLiteral("这是一个无边框半透明窗口。\n\n"
+                                  "核心知识点：\n"
+                                  "1. WA_TranslucentBackground + WA_NoSystemBackground\n"
+                                  "2. FramelessWindowHint 去除系统边框\n"
+                                  "3. mousePressEvent + mouseMoveEvent 手动拖动\n"
+                                  "4. paintEvent 自定义圆角半透明背景\n\n"
+                                  "拖动标题栏移动窗口，点击 X 关闭。"));
     contentLabel->setWordWrap(true);
     contentLabel->setStyleSheet(QStringLiteral("color: #555; font-size: 13px;"));
 
@@ -79,8 +77,7 @@ FramelessWidget::FramelessWidget(QWidget* parent)
 // paintEvent——圆角半透明背景
 // ─────────────────────────────────────────────────────────────────────────────
 
-void FramelessWidget::paintEvent(QPaintEvent* /*event*/)
-{
+void FramelessWidget::paintEvent(QPaintEvent* /*event*/) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
@@ -100,8 +97,7 @@ void FramelessWidget::paintEvent(QPaintEvent* /*event*/)
 // 鼠标拖动
 // ─────────────────────────────────────────────────────────────────────────────
 
-void FramelessWidget::mousePressEvent(QMouseEvent* event)
-{
+void FramelessWidget::mousePressEvent(QMouseEvent* event) {
     // 只响应左键拖动，且限定在顶部 40px 的标题栏区域
     if (event->button() == Qt::LeftButton && event->position().y() < 40) {
         // 偏移量 = 鼠标全局坐标 - 窗口左上角坐标
@@ -110,8 +106,7 @@ void FramelessWidget::mousePressEvent(QMouseEvent* event)
     QWidget::mousePressEvent(event);
 }
 
-void FramelessWidget::mouseMoveEvent(QMouseEvent* event)
-{
+void FramelessWidget::mouseMoveEvent(QMouseEvent* event) {
     // 左键按住时更新窗口位置
     if (event->buttons() & Qt::LeftButton) {
         // 窗口新位置 = 鼠标全局坐标 - 偏移量

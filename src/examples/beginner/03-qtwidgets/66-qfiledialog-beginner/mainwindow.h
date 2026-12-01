@@ -18,19 +18,18 @@
 // ============================================================================
 // MainWindow: 演示 QFileDialog 四种静态方法
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 使用 QStandardPaths 获取合理的起始目录
     QString defaultStartDir() const;
 
     /// @brief 读取文件内容到 m_textEdit
-    bool loadFile(const QString &path);
+    bool loadFile(const QString& path);
 
     // ====================================================================
     // 打开单个文件
@@ -45,7 +44,7 @@ private:
     // ====================================================================
     // 点击文件列表切换显示
     // ====================================================================
-    void onFileItemClicked(QListWidgetItem *item);
+    void onFileItemClicked(QListWidgetItem* item);
 
     // ====================================================================
     // 保存文件
@@ -57,8 +56,8 @@ private:
     // ====================================================================
     void onSelectDirectory();
 
-    QTextEdit *m_textEdit = nullptr;
-    QListWidget *m_fileList = nullptr;
+    QTextEdit* m_textEdit = nullptr;
+    QListWidget* m_fileList = nullptr;
     QString m_currentFilePath;
     QStringList m_filePaths;
 };

@@ -14,8 +14,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -27,7 +26,7 @@ int main(int argc, char* argv[])
 
     // ── UnitSpinBox ──
     auto* spinBox = new UnitSpinBox;
-    spinBox->setValue(512 * 1024);  // 初始值 512 KB
+    spinBox->setValue(512 * 1024); // 初始值 512 KB
 
     // ── 信息标签 ──
     auto* displayLabel = new QLabel;

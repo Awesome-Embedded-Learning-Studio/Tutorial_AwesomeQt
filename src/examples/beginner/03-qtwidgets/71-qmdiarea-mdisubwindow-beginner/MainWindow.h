@@ -15,14 +15,13 @@ class QTextEdit;
 // ============================================================================
 // MainWindow: MDI 多文档界面主窗口
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     void setupMenus();
     void setupToolBar();
 
@@ -46,7 +45,7 @@ private:
     // ====================================================================
     // 活动子窗口切换
     // ====================================================================
-    void onSubWindowActivated(QMdiSubWindow *subWindow);
+    void onSubWindowActivated(QMdiSubWindow* subWindow);
 
     // ====================================================================
     // 动态构建窗口菜单
@@ -59,12 +58,12 @@ private:
     void updateStatusBar();
 
     /// @brief 获取活动子窗口中的 QTextEdit
-    QTextEdit *activeTextEdit() const;
+    QTextEdit* activeTextEdit() const;
 
-    QMdiArea *m_mdiArea = nullptr;
-    QMenu *m_windowMenu = nullptr;
-    QAction *m_closeAction = nullptr;
-    QAction *m_copyAction = nullptr;
-    QAction *m_pasteAction = nullptr;
+    QMdiArea* m_mdiArea = nullptr;
+    QMenu* m_windowMenu = nullptr;
+    QAction* m_closeAction = nullptr;
+    QAction* m_copyAction = nullptr;
+    QAction* m_pasteAction = nullptr;
     int m_documentCounter = 0;
 };

@@ -20,11 +20,10 @@ class QLabel;
 /// - 内部值以 quintptr 存储（无符号整数，足够容纳地址宽度）
 /// - validate 只允许 0-9、a-f、A-F 以及可选的 "0x" 前缀
 /// - stepBy 根据光标所在数位决定步进量，体验类似十六进制编辑器
-class HexSpinBox : public QAbstractSpinBox
-{
+class HexSpinBox : public QAbstractSpinBox {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针。
     explicit HexSpinBox(QWidget* parent = nullptr);
@@ -50,12 +49,12 @@ public:
     /// @param[in] max 最大值。
     void setRange(quintptr min, quintptr max);
 
-Q_SIGNALS:
+  Q_SIGNALS:
     /// @brief 值发生变化时发射。
     /// @param newValue 新的十六进制值。
     void hexValueChanged(quintptr newValue);
 
-protected:
+  protected:
     // ── QAbstractSpinBox 虚函数重写 ──
 
     /// @brief 验证输入文本是否为合法的十六进制表示。
@@ -75,7 +74,7 @@ protected:
     /// 值到达边界时禁用对应方向的箭头。
     StepEnabled stepEnabled() const override;
 
-private:
+  private:
     /// @brief 从显示文本中解析出十六进制数值。
     /// @param[in] text 输入文本。
     /// @return 解析结果，解析失败返回 0。

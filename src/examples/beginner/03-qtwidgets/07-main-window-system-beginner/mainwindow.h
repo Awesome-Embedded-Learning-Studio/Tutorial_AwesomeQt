@@ -20,17 +20,16 @@ class QAction;
 // ============================================================================
 // MainWindow: 简易文本编辑器
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-protected:
-    void closeEvent(QCloseEvent *event) override;
+  protected:
+    void closeEvent(QCloseEvent* event) override;
 
-private:
+  private:
     // 菜单栏构建
     void setupMenuBar();
 
@@ -44,10 +43,9 @@ private:
     void setupDockWidgets();
 
     /// @brief 设置文件信息面板中指定行的属性和值
-    void setFileInfoRow(int row, const QString &property,
-                        const QString &value);
+    void setFileInfoRow(int row, const QString& property, const QString& value);
 
-private slots:
+  private slots:
     // 文件操作
     void onNewFile();
     void onOpenFile();
@@ -57,20 +55,20 @@ private slots:
     void updateCursorPosition();
     void updateFileInfo();
 
-private:
+  private:
     // ---- 成员变量 ----
-    QTextEdit *m_textEdit = nullptr;
-    QLabel *m_positionLabel = nullptr;
-    QLabel *m_charCountLabel = nullptr;
-    QDockWidget *m_fileInfoDock = nullptr;
-    QTableWidget *m_fileInfoTable = nullptr;
+    QTextEdit* m_textEdit = nullptr;
+    QLabel* m_positionLabel = nullptr;
+    QLabel* m_charCountLabel = nullptr;
+    QDockWidget* m_fileInfoDock = nullptr;
+    QTableWidget* m_fileInfoTable = nullptr;
 
     // QAction 成员变量：菜单和工具栏共享
-    QAction *m_newAction = nullptr;
-    QAction *m_openAction = nullptr;
-    QAction *m_saveAction = nullptr;
-    QAction *m_copyAction = nullptr;
-    QAction *m_pasteAction = nullptr;
+    QAction* m_newAction = nullptr;
+    QAction* m_openAction = nullptr;
+    QAction* m_saveAction = nullptr;
+    QAction* m_copyAction = nullptr;
+    QAction* m_pasteAction = nullptr;
 
     QString m_currentFilePath;
 };

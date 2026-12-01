@@ -12,15 +12,13 @@
 ///
 /// 展示三种用法：无返回值任务、带返回值任务、带参数任务。
 /// QFuture::result() 会阻塞当前线程直到异步结果就绪。
-void demoConcurrentRun()
-{
+void demoConcurrentRun() {
     qDebug() << "\n--- QtConcurrent::run() 异步执行演示 ---";
 
     // 示例 1：无返回值的异步任务
     qDebug() << "[Concurrent] 提交无返回值异步任务...";
     QFuture<void> future1 = QtConcurrent::run([]() {
-        qDebug() << "[Concurrent] 无返回值任务在线程"
-                 << QThread::currentThreadId() << "执行";
+        qDebug() << "[Concurrent] 无返回值任务在线程" << QThread::currentThreadId() << "执行";
         QThread::msleep(100);
         qDebug() << "[Concurrent] 无返回值任务完成";
     });
@@ -32,15 +30,14 @@ void demoConcurrentRun()
     // 示例 2：带返回值的异步任务
     qDebug() << "\n[Concurrent] 提交带返回值异步任务...";
     QFuture<int> future2 = QtConcurrent::run([]() -> int {
-        qDebug() << "[Concurrent] 计算任务在线程"
-                 << QThread::currentThreadId() << "执行";
+        qDebug() << "[Concurrent] 计算任务在线程" << QThread::currentThreadId() << "执行";
         QThread::msleep(150);
         // 模拟复杂计算
         int result = 0;
         for (int i = 1; i <= 100; ++i) {
             result += i;
         }
-        return result;  // 返回计算结果 5050
+        return result; // 返回计算结果 5050
     });
 
     // 在等待期间可以检查状态
@@ -49,8 +46,7 @@ void demoConcurrentRun()
 
     // result() 会阻塞直到结果就绪
     int result = future2.result();
-    qDebug() << "[Concurrent] 异步计算结果:" << result
-             << "（预期 5050）";
+    qDebug() << "[Concurrent] 异步计算结果:" << result << "（预期 5050）";
 
     // 示例 3：带参数的异步任务
     qDebug() << "\n[Concurrent] 提交带参数的异步任务...";
@@ -68,11 +64,10 @@ void demoConcurrentRun()
 ///
 /// QFutureWatcher 将 QFuture 状态变化转为 Qt 信号（finished、resultReadyAt），
 /// 配合局部事件循环实现非阻塞等待，避免冻结 GUI。
-void demoFutureWatcher()
-{
+void demoFutureWatcher() {
     qDebug() << "\n--- QFutureWatcher 异步监控演示 ---";
 
-    QEventLoop loop;  // 局部事件循环，用于等待异步结果
+    QEventLoop loop; // 局部事件循环，用于等待异步结果
 
     // 创建 QFutureWatcher 监控异步任务
     QFutureWatcher<QString> watcher;
@@ -87,14 +82,13 @@ void demoFutureWatcher()
             qDebug() << "[FutureWatcher] 结果" << (i + 1) << ":" << results[i];
         }
 
-        loop.quit();  // 退出局部事件循环
+        loop.quit(); // 退出局部事件循环
     });
 
     // 连接 resultReadyAt 信号：每个结果就绪时逐个触发
-    QObject::connect(&watcher, &QFutureWatcher<QString>::resultReadyAt,
-        [](int index) {
-            qDebug() << "[FutureWatcher] resultReadyAt 信号，索引:" << index;
-        });
+    QObject::connect(&watcher, &QFutureWatcher<QString>::resultReadyAt, [](int index) {
+        qDebug() << "[FutureWatcher] resultReadyAt 信号，索引:" << index;
+    });
 
     // 提交异步计算任务
     qDebug() << "[FutureWatcher] 提交多个异步计算...";
@@ -108,7 +102,7 @@ void demoFutureWatcher()
     watcher.setFuture(future);
 
     qDebug() << "[FutureWatcher] 进入事件循环，等待异步完成...";
-    loop.exec();  // 进入事件循环，等待 finished 信号
+    loop.exec(); // 进入事件循环，等待 finished 信号
     qDebug() << "[FutureWatcher] 监控完成";
 }
 
@@ -116,8 +110,7 @@ void demoFutureWatcher()
 ///
 /// 同时提交三个耗时任务，并行执行后逐个等待结果。
 /// 总耗时接近最慢的单个任务，而非串行累加。
-void demoMultipleConcurrent()
-{
+void demoMultipleConcurrent() {
     qDebug() << "\n--- 多任务并发执行演示 ---";
 
     QElapsedTimer timer;
@@ -148,7 +141,7 @@ void demoMultipleConcurrent()
     f3.waitForFinished();
 
     qint64 elapsed = timer.elapsed();
-    qDebug() << "[多任务] 三个任务的结果:" << f1.result() << "+" << f2.result()
-             << "+" << f3.result() << "=" << (f1.result() + f2.result() + f3.result());
+    qDebug() << "[多任务] 三个任务的结果:" << f1.result() << "+" << f2.result() << "+"
+             << f3.result() << "=" << (f1.result() + f2.result() + f3.result());
     qDebug() << "[多任务] 并行总耗时:" << elapsed << "ms（串行需要 ~450ms）";
 }

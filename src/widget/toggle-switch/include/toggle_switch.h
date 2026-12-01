@@ -20,8 +20,10 @@ class ToggleSwitch : public QWidget {
     // —— Q_PROPERTY：checked / handlePos / 轨道两色 均可被动画/Designer 驱动 ——
     Q_PROPERTY(bool checked READ checked WRITE setChecked NOTIFY toggled)
     Q_PROPERTY(qreal handlePos READ handlePos WRITE setHandlePos NOTIFY handlePosChanged)
-    Q_PROPERTY(QColor trackColorOn READ trackColorOn WRITE setTrackColorOn NOTIFY trackColorOnChanged)
-    Q_PROPERTY(QColor trackColorOff READ trackColorOff WRITE setTrackColorOff NOTIFY trackColorOffChanged)
+    Q_PROPERTY(
+        QColor trackColorOn READ trackColorOn WRITE setTrackColorOn NOTIFY trackColorOnChanged)
+    Q_PROPERTY(
+        QColor trackColorOff READ trackColorOff WRITE setTrackColorOff NOTIFY trackColorOffChanged)
 
   public:
     explicit ToggleSwitch(QWidget* parent = nullptr);
@@ -60,12 +62,12 @@ class ToggleSwitch : public QWidget {
     void init_animation();
     void animate_to(bool checked);
     QRectF track_rect() const;
-    qreal handle_range() const;   // 滑块可移动的水平行程（像素），可能为 0 或负
+    qreal handle_range() const; // 滑块可移动的水平行程（像素），可能为 0 或负
     qreal x_to_pos(qreal x) const;
 
     bool checked_{false};
-    qreal handle_pos_{0.0};            // 实际绘制位置（动画产物），0=关 1=开
-    QColor track_on_{QColor(0, 170, 0)};     // 开：绿
+    qreal handle_pos_{0.0};                   // 实际绘制位置（动画产物），0=关 1=开
+    QColor track_on_{QColor(0, 170, 0)};      // 开：绿
     QColor track_off_{QColor(190, 190, 190)}; // 关：灰
 
     QPropertyAnimation* handle_anim_{nullptr};

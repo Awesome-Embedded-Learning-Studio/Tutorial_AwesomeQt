@@ -10,17 +10,17 @@
  * 6. 线程安全的日志输出
  */
 
-#include <QCoreApplication>      // 应用程序核心类
-#include <QDebug>                // 调试输出
-#include <QLoggingCategory>      // 日志类别
-#include <QFile>                 // 文件操作
-#include <QTextStream>           // 文本流
-#include <QDateTime>             // 日期时间
-#include <QThread>               // 线程类
-#include <QMutex>                // 互斥锁
-#include <QMutexLocker>          // 互斥锁保护器
-#include <QCommandLineParser>    // 命令行解析
-#include <QElapsedTimer>         // 计时器
+#include <QCoreApplication>   // 应用程序核心类
+#include <QDebug>             // 调试输出
+#include <QLoggingCategory>   // 日志类别
+#include <QFile>              // 文件操作
+#include <QTextStream>        // 文本流
+#include <QDateTime>          // 日期时间
+#include <QThread>            // 线程类
+#include <QMutex>             // 互斥锁
+#include <QMutexLocker>       // 互斥锁保护器
+#include <QCommandLineParser> // 命令行解析
+#include <QElapsedTimer>      // 计时器
 #include <QStringList>
 
 #include "networkmanager.h"
@@ -34,8 +34,8 @@ Q_LOGGING_CATEGORY(databaseLog, "app.database")
 Q_LOGGING_CATEGORY(perfLog, "app.performance")
 
 // ========== 全局变量（用于文件日志） ==========
-QFile *g_logFile = nullptr;              // 日志文件指针
-QMutex g_logMutex;                       // 保护文件写入的互斥锁
+QFile* g_logFile = nullptr; // 日志文件指针
+QMutex g_logMutex;          // 保护文件写入的互斥锁
 
 // ========== 自定义消息处理器 ==========
 
@@ -45,8 +45,7 @@ QMutex g_logMutex;                       // 保护文件写入的互斥锁
  * @param context 消息上下文（文件名、行号、函数名、类别）
  * @param msg 消息内容
  */
-void customMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
+void customMessageHandler(QtMsgType type, const QMessageLogContext& context, const QString& msg) {
     // 获取当前时间戳
     QString timestamp = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
 
@@ -58,7 +57,7 @@ void customMessageHandler(QtMsgType type, const QMessageLogContext &context, con
 
     // 根据消息类型确定级别字符串
     QString level;
-    FILE *outputStream = stderr;  // 默认输出到标准错误
+    FILE* outputStream = stderr; // 默认输出到标准错误
 
     switch (type) {
     case QtDebugMsg:
@@ -72,7 +71,7 @@ void customMessageHandler(QtMsgType type, const QMessageLogContext &context, con
         break;
     case QtCriticalMsg:
         level = "ERROR";
-        outputStream = stderr;  // 错误也输出到 stderr
+        outputStream = stderr; // 错误也输出到 stderr
         break;
     case QtFatalMsg:
         level = "FATAL";
@@ -108,8 +107,7 @@ void customMessageHandler(QtMsgType type, const QMessageLogContext &context, con
 
 // ========== 主函数 ==========
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // ========== 命令行参数解析 ==========
@@ -119,20 +117,16 @@ int main(int argc, char *argv[])
     parser.addVersionOption();
 
     // --verbose 参数：启用详细日志
-    QCommandLineOption verboseOption(QStringList() << "v" << "verbose",
-                                    "启用详细日志输出");
+    QCommandLineOption verboseOption(QStringList() << "v" << "verbose", "启用详细日志输出");
     parser.addOption(verboseOption);
 
     // --log-file 参数：指定日志文件路径
-    QCommandLineOption logFileOption(QStringList() << "l" << "log-file",
-                                    "指定日志文件路径",
-                                    "file");
+    QCommandLineOption logFileOption(QStringList() << "l" << "log-file", "指定日志文件路径",
+                                     "file");
     parser.addOption(logFileOption);
 
     // --rules 参数：设置日志规则
-    QCommandLineOption rulesOption("rules",
-                                  "设置日志规则（如：'*.debug=true'）",
-                                  "rules");
+    QCommandLineOption rulesOption("rules", "设置日志规则（如：'*.debug=true'）", "rules");
     parser.addOption(rulesOption);
 
     parser.process(app);
@@ -141,8 +135,7 @@ int main(int argc, char *argv[])
     QString logFilePath = parser.value(logFileOption);
     if (logFilePath.isEmpty()) {
         // 默认使用当前日期作为日志文件名
-        logFilePath = QString("app_%1.log")
-                          .arg(QDateTime::currentDateTime().toString("yyyyMMdd"));
+        logFilePath = QString("app_%1.log").arg(QDateTime::currentDateTime().toString("yyyyMMdd"));
     }
 
     g_logFile = new QFile(logFilePath);
@@ -222,7 +215,7 @@ int main(int argc, char *argv[])
     networkMgr.connectToServer("https://example.com/api");
     networkMgr.connectToServer("https://example.com/api");
 
-    networkMgr.downloadData(1024 * 100);  // 100KB
+    networkMgr.downloadData(1024 * 100); // 100KB
 
     qDebug() << "";
 
@@ -232,8 +225,8 @@ int main(int argc, char *argv[])
     DatabaseManager dbMgr;
     dbMgr.connect();
     dbMgr.executeQuery("SELECT * FROM users");
-    dbMgr.executeQuery("");  // 空查询，会产生警告
-    dbMgr.executeQuery("DROP TABLE users");  // 危险操作，会产生错误
+    dbMgr.executeQuery("");                 // 空查询，会产生警告
+    dbMgr.executeQuery("DROP TABLE users"); // 危险操作，会产生错误
 
     qDebug() << "";
 

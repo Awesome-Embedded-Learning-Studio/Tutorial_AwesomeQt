@@ -1,0 +1,58 @@
+# C++ 格式门禁：钉死 clang-format 版本，按仓库根 .clang-format 对全部入库的 C/C++ 文件
+# 做 `--dry-run --Werror`，有不合规即阻断。
+# 本地对应检查：`clang-format --dry-run --Werror --style=file <文件>` 或 `pre-commit run clang-format`。
+# 本地与 CI 的 clang-format 版本不一致时，以这里的版本为准。
+name: Format Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.clang-format'
+      - '.github/workflows/format-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.clang-format'
+      - '.github/workflows/format-check.yml'
+
+jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned clang-format
+        run: |
+          python3 -m pip install --quiet 'clang-format==19.1.7'
+          clang-format --version
+
+      - name: Collect tracked C/C++ files
+        id: files
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files -- '*.c' '*.h' '*.cpp' '*.hpp' '*.cc' '*.hh' '*.cxx')
+          if [ ! -f .clang-format ]; then
+            echo '::error::missing .clang-format'
+            exit 1
+          fi
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo 'no C/C++ files to check'
+          fi
+          {
+            printf 'files<<__EOF__\n'
+            printf '%s\n' "${files[@]}"
+            printf '__EOF__\n'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: clang-format --dry-run --Werror
+        shell: bash
+        run: |
+          set -euo pipefail
+          files="${{ steps.files.outputs.files }}"
+          [ -z "${files//[$' \t\n']}" ] && { echo 'nothing to check'; exit 0; }
+          # shellcheck disable=SC2086
+          clang-format --dry-run --Werror --style=file $files

@@ -14,27 +14,26 @@ class QLabel;
 // ============================================================================
 // MainWindow: QTreeView 综合演示（文件浏览器）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 点击文件/文件夹时更新信息面板
-    void onItemClicked(const QModelIndex &index);
+    void onItemClicked(const QModelIndex& index);
 
     /// @brief 路径导航——跳转到用户输入的目录
     void onNavigate();
 
-private:
-    QTreeView *m_treeView = nullptr;
-    QFileSystemModel *m_fsModel = nullptr;
-    QLineEdit *m_pathInput = nullptr;
-    QLabel *m_infoLabel = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QTreeView* m_treeView = nullptr;
+    QFileSystemModel* m_fsModel = nullptr;
+    QLineEdit* m_pathInput = nullptr;
+    QLabel* m_infoLabel = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

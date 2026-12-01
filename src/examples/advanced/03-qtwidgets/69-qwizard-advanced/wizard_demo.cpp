@@ -15,10 +15,7 @@
 // ChoicePage
 // ============================================================================
 
-ChoicePage::ChoicePage(QWidget* parent)
-    : QWizardPage(parent)
-    , m_choiceCombo(nullptr)
-{
+ChoicePage::ChoicePage(QWidget* parent) : QWizardPage(parent), m_choiceCombo(nullptr) {
     setTitle(tr("Choose Configuration Type"));
     setSubTitle(tr("Select a type to determine which options are available."));
 
@@ -36,8 +33,7 @@ ChoicePage::ChoicePage(QWidget* parent)
     registerField("choiceIndex*", m_choiceCombo, "currentIndex", "currentIndexChanged");
 }
 
-int ChoicePage::nextId() const
-{
+int ChoicePage::nextId() const {
     // @note 根据用户选择返回不同页面 ID，实现非线性跳转。
     // QWizard 会跳转到 nextId() 返回的页面，跳过中间不相关的页面。
     const int choice = m_choiceCombo->currentData().toInt();
@@ -47,8 +43,7 @@ int ChoicePage::nextId() const
     return static_cast<int>(WizardPageId::kPathBPage);
 }
 
-int ChoicePage::selectedChoice() const
-{
+int ChoicePage::selectedChoice() const {
     return m_choiceCombo->currentData().toInt();
 }
 
@@ -56,8 +51,7 @@ int ChoicePage::selectedChoice() const
 // PathAPage
 // ============================================================================
 
-PathAPage::PathAPage(QWidget* parent) : QWizardPage(parent)
-{
+PathAPage::PathAPage(QWidget* parent) : QWizardPage(parent) {
     setTitle(tr("Type A — Quick Setup"));
     setSubTitle(tr("Enter a name for your quick configuration."));
 
@@ -73,8 +67,7 @@ PathAPage::PathAPage(QWidget* parent) : QWizardPage(parent)
     registerField("projectNameA*", nameEdit);
 }
 
-int PathAPage::nextId() const
-{
+int PathAPage::nextId() const {
     // @note 无论哪条路径，最终都汇合到汇总页。
     return static_cast<int>(WizardPageId::kSummaryPage);
 }
@@ -83,8 +76,7 @@ int PathAPage::nextId() const
 // PathBPage
 // ============================================================================
 
-PathBPage::PathBPage(QWidget* parent) : QWizardPage(parent)
-{
+PathBPage::PathBPage(QWidget* parent) : QWizardPage(parent) {
     setTitle(tr("Type B — Advanced Setup"));
     setSubTitle(tr("Configure advanced parameters."));
 
@@ -99,8 +91,7 @@ PathBPage::PathBPage(QWidget* parent) : QWizardPage(parent)
     registerField("moduleNameB*", moduleEdit);
 }
 
-int PathBPage::nextId() const
-{
+int PathBPage::nextId() const {
     return static_cast<int>(WizardPageId::kSummaryPage);
 }
 
@@ -108,10 +99,7 @@ int PathBPage::nextId() const
 // SummaryPage
 // ============================================================================
 
-SummaryPage::SummaryPage(QWidget* parent)
-    : QWizardPage(parent)
-    , m_summaryLabel(nullptr)
-{
+SummaryPage::SummaryPage(QWidget* parent) : QWizardPage(parent), m_summaryLabel(nullptr) {
     setTitle(tr("Summary"));
     setSubTitle(tr("Review your choices before finishing."));
 
@@ -122,8 +110,7 @@ SummaryPage::SummaryPage(QWidget* parent)
     layout->addWidget(m_summaryLabel);
 }
 
-void SummaryPage::initializePage()
-{
+void SummaryPage::initializePage() {
     // @note initializePage 在页面显示前调用，此时前序页面的字段值已经可用。
     // 通过 field() 读取注册的字段，动态构建汇总文本。
     const int choice = field("choiceIndex").toInt();
@@ -144,8 +131,7 @@ void SummaryPage::initializePage()
     m_summaryLabel->setText(summary);
 }
 
-int SummaryPage::nextId() const
-{
+int SummaryPage::nextId() const {
     // @note 返回 -1 表示这是最后一页，QWizard 将显示 "Finish" 按钮。
     return -1;
 }
@@ -154,8 +140,7 @@ int SummaryPage::nextId() const
 // DemoWizard
 // ============================================================================
 
-DemoWizard::DemoWizard(QWidget* parent) : QWizard(parent)
-{
+DemoWizard::DemoWizard(QWidget* parent) : QWizard(parent) {
     setWindowTitle(tr("QWizard — Non-linear Navigation"));
     setOption(QWizard::HaveHelpButton, false);
 
@@ -169,7 +154,6 @@ DemoWizard::DemoWizard(QWidget* parent) : QWizard(parent)
 
     // @note 自定义按钮布局：仅保留 Back、Next/Finish、Cancel，
     //       移除默认的 Help 和 Commit 按钮。
-    setButtonLayout({QWizard::BackButton, QWizard::Stretch,
-                     QWizard::NextButton, QWizard::FinishButton,
-                     QWizard::CancelButton});
+    setButtonLayout({QWizard::BackButton, QWizard::Stretch, QWizard::NextButton,
+                     QWizard::FinishButton, QWizard::CancelButton});
 }

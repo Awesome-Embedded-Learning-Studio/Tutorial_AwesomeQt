@@ -4,13 +4,11 @@
 #include <QSerialPort>
 #include <QSerialPortInfo>
 
-void demoSerialConfiguration()
-{
+void demoSerialConfiguration() {
     qDebug() << "=== Demo 2: Serial Port Configuration ===";
 
     // 尝试找到第一个可用的串口设备
-    const QList<QSerialPortInfo> ports =
-        QSerialPortInfo::availablePorts();
+    const QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
 
     if (ports.isEmpty()) {
         qDebug() << "  No serial ports available for configuration demo.";
@@ -18,7 +16,7 @@ void demoSerialConfiguration()
 
         // 即使没有真实设备，也展示配置 API 的用法
         QSerialPort serial;
-        serial.setPortName("COM3");  // 示例端口名
+        serial.setPortName("COM3"); // 示例端口名
         serial.setBaudRate(QSerialPort::Baud115200);
         serial.setDataBits(QSerialPort::Data8);
         serial.setParity(QSerialPort::NoParity);

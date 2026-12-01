@@ -11,9 +11,8 @@
 #include <QDebug>
 #include <QStringLiteral>
 
-auto main(int argc, char* argv[]) -> int
-{
-    using namespace Qt::StringLiterals;        // Brings operator""_s into scope
+auto main(int argc, char* argv[]) -> int {
+    using namespace Qt::StringLiterals; // Brings operator""_s into scope
 
     QGuiApplication app(argc, argv);
 
@@ -28,16 +27,13 @@ auto main(int argc, char* argv[]) -> int
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreated, &app,
-        [url](QObject* obj, const QUrl& objUrl)
-        {
+        [url](QObject* obj, const QUrl& objUrl) {
             // @note If QML fails to load, exit immediately to surface the error
-            if (!obj && url == objUrl)
-            {
+            if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);
             }
         },
-        Qt::QueuedConnection
-    );
+        Qt::QueuedConnection);
 
     engine.load(url);
 

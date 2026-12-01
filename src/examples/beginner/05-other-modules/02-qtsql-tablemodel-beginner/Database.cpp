@@ -8,10 +8,9 @@
 // ============================================================================
 // 初始化数据库：建表 + 插入测试数据
 // ============================================================================
-bool initDatabase()
-{
+bool initDatabase() {
     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName(":memory:");  // 使用内存数据库，程序退出后自动释放
+    db.setDatabaseName(":memory:"); // 使用内存数据库，程序退出后自动释放
 
     if (!db.open()) {
         qWarning() << "数据库打开失败:" << db.lastError().text();
@@ -19,15 +18,13 @@ bool initDatabase()
     }
 
     QSqlQuery query;
-    query.exec(
-        "CREATE TABLE employees ("
-        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
-        "  name TEXT NOT NULL,"
-        "  department TEXT,"
-        "  salary REAL,"
-        "  hire_date TEXT"
-        ")"
-    );
+    query.exec("CREATE TABLE employees ("
+               "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+               "  name TEXT NOT NULL,"
+               "  department TEXT,"
+               "  salary REAL,"
+               "  hire_date TEXT"
+               ")");
 
     // 插入测试数据
     query.exec("INSERT INTO employees (name, department, salary, hire_date) "

@@ -19,12 +19,8 @@
 #include <QVBoxLayout>
 
 RichTextWidget::RichTextWidget(QWidget* parent)
-    : QWidget(parent)
-    , m_textEdit(nullptr)
-    , m_infoLabel(nullptr)
-    , m_boldButton(nullptr)
-    , m_italicButton(nullptr)
-{
+    : QWidget(parent), m_textEdit(nullptr), m_infoLabel(nullptr), m_boldButton(nullptr),
+      m_italicButton(nullptr) {
     auto* mainLayout = new QVBoxLayout(this);
 
     // 工具栏：格式化按钮
@@ -41,8 +37,7 @@ RichTextWidget::RichTextWidget(QWidget* parent)
     mainLayout->addWidget(m_infoLabel);
 
     // 文档内容变化时刷新统计信息
-    connect(m_textEdit, &QTextEdit::textChanged, this,
-            &RichTextWidget::updateDocumentInfo);
+    connect(m_textEdit, &QTextEdit::textChanged, this, &RichTextWidget::updateDocumentInfo);
 
     // 光标位置变化时也刷新（选中范围可能改变格式状态）
     connect(m_textEdit, &QTextEdit::cursorPositionChanged, this,
@@ -52,15 +47,13 @@ RichTextWidget::RichTextWidget(QWidget* parent)
     updateDocumentInfo();
 }
 
-void RichTextWidget::toggleBold()
-{
+void RichTextWidget::toggleBold() {
     auto cursor = m_textEdit->textCursor();
 
     // QTextCharFormat 用于描述字符级属性：字体、颜色、粗体、斜体等
     QTextCharFormat fmt;
-    fmt.setFontWeight(cursor.charFormat().fontWeight() == QFont::Bold
-                          ? QFont::Normal
-                          : QFont::Bold);
+    fmt.setFontWeight(cursor.charFormat().fontWeight() == QFont::Bold ? QFont::Normal
+                                                                      : QFont::Bold);
 
     // mergeCharFormat 会将 fmt 中已设置的属性合并到选中区域，
     // 未设置的属性保持不变——这是"切换"语义的关键
@@ -68,8 +61,7 @@ void RichTextWidget::toggleBold()
     m_textEdit->setTextCursor(cursor);
 }
 
-void RichTextWidget::toggleItalic()
-{
+void RichTextWidget::toggleItalic() {
     auto cursor = m_textEdit->textCursor();
 
     QTextCharFormat fmt;
@@ -78,14 +70,12 @@ void RichTextWidget::toggleItalic()
     m_textEdit->setTextCursor(cursor);
 }
 
-void RichTextWidget::pickTextColor()
-{
+void RichTextWidget::pickTextColor() {
     auto cursor = m_textEdit->textCursor();
     QColor initial = cursor.charFormat().foreground().color();
 
     // QColorDialog 提供标准的颜色选择界面
-    QColor chosen = QColorDialog::getColor(initial, this,
-                                           QStringLiteral("选择文字颜色"));
+    QColor chosen = QColorDialog::getColor(initial, this, QStringLiteral("选择文字颜色"));
     if (!chosen.isValid()) {
         return; // 用户取消
     }
@@ -96,8 +86,7 @@ void RichTextWidget::pickTextColor()
     m_textEdit->setTextCursor(cursor);
 }
 
-void RichTextWidget::alignCenter()
-{
+void RichTextWidget::alignCenter() {
     auto cursor = m_textEdit->textCursor();
 
     // QTextBlockFormat 用于段落级属性：对齐、缩进、行距等
@@ -109,8 +98,7 @@ void RichTextWidget::alignCenter()
     m_textEdit->setTextCursor(cursor);
 }
 
-void RichTextWidget::alignLeft()
-{
+void RichTextWidget::alignLeft() {
     auto cursor = m_textEdit->textCursor();
 
     QTextBlockFormat blockFmt = cursor.blockFormat();
@@ -119,23 +107,19 @@ void RichTextWidget::alignLeft()
     m_textEdit->setTextCursor(cursor);
 }
 
-void RichTextWidget::updateDocumentInfo()
-{
+void RichTextWidget::updateDocumentInfo() {
     // QTextDocument 是 QTextEdit 底层的文档模型，
     // 持有全部文本内容、格式信息和文档结构
     auto* doc = m_textEdit->document();
 
-    int blockCount = doc->blockCount();     // 段落数（每个 \n 分隔一个 block）
-    int charCount  = doc->characterCount(); // 字符数（含不可见字符如段落分隔符）
+    int blockCount = doc->blockCount();    // 段落数（每个 \n 分隔一个 block）
+    int charCount = doc->characterCount(); // 字符数（含不可见字符如段落分隔符）
 
     m_infoLabel->setText(
-        QStringLiteral("段落数: %1  |  字符数: %2")
-            .arg(blockCount)
-            .arg(charCount));
+        QStringLiteral("段落数: %1  |  字符数: %2").arg(blockCount).arg(charCount));
 }
 
-auto RichTextWidget::createToolbarLayout() -> QHBoxLayout*
-{
+auto RichTextWidget::createToolbarLayout() -> QHBoxLayout* {
     auto* layout = new QHBoxLayout;
 
     m_boldButton = new QPushButton(QStringLiteral("B 粗体"), this);
@@ -158,22 +142,16 @@ auto RichTextWidget::createToolbarLayout() -> QHBoxLayout*
     layout->addWidget(leftButton);
     layout->addStretch(); // 按钮靠左，右侧弹性空白
 
-    connect(m_boldButton, &QPushButton::clicked, this,
-            &RichTextWidget::toggleBold);
-    connect(m_italicButton, &QPushButton::clicked, this,
-            &RichTextWidget::toggleItalic);
-    connect(colorButton, &QPushButton::clicked, this,
-            &RichTextWidget::pickTextColor);
-    connect(centerButton, &QPushButton::clicked, this,
-            &RichTextWidget::alignCenter);
-    connect(leftButton, &QPushButton::clicked, this,
-            &RichTextWidget::alignLeft);
+    connect(m_boldButton, &QPushButton::clicked, this, &RichTextWidget::toggleBold);
+    connect(m_italicButton, &QPushButton::clicked, this, &RichTextWidget::toggleItalic);
+    connect(colorButton, &QPushButton::clicked, this, &RichTextWidget::pickTextColor);
+    connect(centerButton, &QPushButton::clicked, this, &RichTextWidget::alignCenter);
+    connect(leftButton, &QPushButton::clicked, this, &RichTextWidget::alignLeft);
 
     return layout;
 }
 
-auto RichTextWidget::createInfoLabel() -> QLabel*
-{
+auto RichTextWidget::createInfoLabel() -> QLabel* {
     auto* label = new QLabel(this);
     label->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
     return label;

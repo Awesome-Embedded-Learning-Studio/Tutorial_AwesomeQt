@@ -8,16 +8,13 @@
 
 #include <QPainter>
 
-CircleButton::CircleButton(const QString &text, QWidget *parent)
-    : QAbstractButton(parent)
-{
+CircleButton::CircleButton(const QString& text, QWidget* parent) : QAbstractButton(parent) {
     setText(text);
     setFixedSize(80, 80);
     setFocusPolicy(Qt::StrongFocus);
 }
 
-void CircleButton::paintEvent(QPaintEvent *event)
-{
+void CircleButton::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event)
 
     QPainter painter(this);
@@ -43,12 +40,10 @@ void CircleButton::paintEvent(QPaintEvent *event)
     painter.drawText(rect(), Qt::AlignCenter, text());
 }
 
-bool CircleButton::hitButton(const QPoint &pos) const
-{
+bool CircleButton::hitButton(const QPoint& pos) const {
     return QLineF(rect().center(), pos).length() <= width() / 2.0;
 }
 
-QSize CircleButton::sizeHint() const
-{
+QSize CircleButton::sizeHint() const {
     return QSize(80, 80);
 }

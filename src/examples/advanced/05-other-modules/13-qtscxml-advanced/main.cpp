@@ -14,7 +14,7 @@
 /// Corresponding tutorial: Advanced 05-Other-Modules/13-QtScxml.
 
 #include "microwave_controller.h"
-#include "scxml_source_path.h"                                       // CMake-configured SCXML source dir
+#include "scxml_source_path.h" // CMake-configured SCXML source dir
 
 #include <QCoreApplication>
 #include <QFile>
@@ -24,17 +24,15 @@
 #include <functional>
 
 /// @brief Prints a separator line for readability in console output.
-static void printSeparator()
-{
+static void printSeparator() {
     std::fprintf(stderr, "===================================================="
-                          "============================\n");
+                         "============================\n");
 }
 
 /// @brief Prints a step header to the console.
 /// @param[in] step  The step number.
 /// @param[in] title The step description.
-static void printStep(int step, const char* title)
-{
+static void printStep(int step, const char* title) {
     std::fprintf(stderr, "\n");
     printSeparator();
     std::fprintf(stderr, "  Step %d: %s\n", step, title);
@@ -46,21 +44,18 @@ static void printStep(int step, const char* title)
 /// @param[in] func     Callable to invoke after the delay.
 /// @note SCXML events are processed asynchronously by the Qt event loop.
 ///       We use delays to allow the state machine to stabilize between steps.
-static void after(int delayMs, std::function<void()> func)
-{
+static void after(int delayMs, std::function<void()> func) {
     QTimer::singleShot(delayMs, std::move(func));
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     MicrowaveController controller;
 
     // Resolve the SCXML file path: check alongside the executable first,
     // then fall back to the source directory (typical for build trees).
-    QString scxmlPath = QCoreApplication::applicationDirPath()
-                        + "/microwave.scxml";
+    QString scxmlPath = QCoreApplication::applicationDirPath() + "/microwave.scxml";
     if (!QFile::exists(scxmlPath)) {
         scxmlPath = QStringLiteral(SCXML_SOURCE_DIR) + "/microwave.scxml";
     }
@@ -71,9 +66,9 @@ int main(int argc, char* argv[])
     }
 
     // Delay constants for the demo steps (ms)
-    constexpr int kInitDelay   = 200;   // Wait for initial state to settle
-    constexpr int kStepDelay   = 300;   // Wait between each demo step
-    constexpr int kQuitDelay   = 300;   // Pause before auto-quit
+    constexpr int kInitDelay = 200; // Wait for initial state to settle
+    constexpr int kStepDelay = 300; // Wait between each demo step
+    constexpr int kQuitDelay = 300; // Pause before auto-quit
 
     after(kInitDelay, [&controller]() {
         // ---- Step 1: Set data model values ----
@@ -107,45 +102,34 @@ int main(int argc, char* argv[])
                                      controller.isInState("cooking") ? "YES" : "NO");
 
                         // ---- Step 4: Submit timerDone to simulate complete ----
-                        printStep(4,
-                            "Submit timerDone event (simulates cooking complete)");
+                        printStep(4, "Submit timerDone event (simulates cooking complete)");
                         controller.submitEvent("timerDone");
                         after(kStepDelay, [&controller]() {
                             std::fprintf(stderr, "  In done state?     %s\n",
-                                         controller.isInState("done")
-                                             ? "YES" : "NO");
+                                         controller.isInState("done") ? "YES" : "NO");
 
                             // ---- Step 5: Summary ----
-                            printStep(5,
-                                "Demo complete -- all transitions demonstrated");
-                            std::fprintf(stderr,
-                                "  Final state machine summary:\n");
-                            std::fprintf(stderr, "    timer     = %s\n",
-                                controller.getData("timer").toString()
-                                    .toUtf8().constData());
-                            std::fprintf(stderr, "    powerLevel= %s\n",
-                                controller.getData("powerLevel").toString()
-                                    .toUtf8().constData());
+                            printStep(5, "Demo complete -- all transitions demonstrated");
+                            std::fprintf(stderr, "  Final state machine summary:\n");
+                            std::fprintf(
+                                stderr, "    timer     = %s\n",
+                                controller.getData("timer").toString().toUtf8().constData());
+                            std::fprintf(
+                                stderr, "    powerLevel= %s\n",
+                                controller.getData("powerLevel").toString().toUtf8().constData());
                             std::fprintf(stderr, "    idle?      %s\n",
-                                controller.isInState("idle")
-                                    ? "YES" : "NO");
+                                         controller.isInState("idle") ? "YES" : "NO");
                             std::fprintf(stderr, "    doorOpen?  %s\n",
-                                controller.isInState("doorOpen")
-                                    ? "YES" : "NO");
+                                         controller.isInState("doorOpen") ? "YES" : "NO");
                             std::fprintf(stderr, "    cooking?   %s\n",
-                                controller.isInState("cooking")
-                                    ? "YES" : "NO");
+                                         controller.isInState("cooking") ? "YES" : "NO");
                             std::fprintf(stderr, "    paused?    %s\n",
-                                controller.isInState("paused")
-                                    ? "YES" : "NO");
+                                         controller.isInState("paused") ? "YES" : "NO");
                             std::fprintf(stderr, "    done?      %s\n",
-                                controller.isInState("done")
-                                    ? "YES" : "NO");
+                                         controller.isInState("done") ? "YES" : "NO");
 
                             // Auto-quit after the demo
-                            after(kQuitDelay, []() {
-                                QCoreApplication::quit();
-                            });
+                            after(kQuitDelay, []() { QCoreApplication::quit(); });
                         });
                     });
                 });

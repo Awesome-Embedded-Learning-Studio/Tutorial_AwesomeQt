@@ -14,14 +14,14 @@ Q_DECLARE_LOGGING_CATEGORY(databaseLog)
 class DatabaseManager : public QObject {
     Q_OBJECT
 
-public:
-    DatabaseManager(QObject *parent = nullptr) : QObject(parent) {}
+  public:
+    DatabaseManager(QObject* parent = nullptr) : QObject(parent) {}
 
     /**
      * 执行数据库查询
      * @param query SQL 查询语句
      */
-    void executeQuery(const QString &query) {
+    void executeQuery(const QString& query) {
         qCDebug(databaseLog) << "执行查询:" << query;
 
         if (query.isEmpty()) {

@@ -19,16 +19,15 @@ class QLabel;
 /// 提供 Bold / Italic / 颜色 / 对齐等格式按钮，并通过 QTextCursor
 /// 和 QTextCharFormat / QTextBlockFormat 对选中文字或段落施加格式。
 /// 底部状态栏实时显示文档的 block 数和字符数。
-class RichTextWidget : public QWidget
-{
+class RichTextWidget : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化 UI 布局与信号槽连接。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit RichTextWidget(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 切换选中文字的粗体状态。
     void toggleBold();
 
@@ -47,7 +46,7 @@ private slots:
     /// @brief 刷新底部状态栏中的文档结构信息。
     void updateDocumentInfo();
 
-private:
+  private:
     /// @brief 创建格式工具栏按钮并水平排列。
     /// @return 包含所有工具按钮的布局。
     auto createToolbarLayout() -> QHBoxLayout*;
@@ -57,7 +56,7 @@ private:
     auto createInfoLabel() -> QLabel*;
 
     QTextEdit* m_textEdit;       ///< 富文本编辑区域
-    QLabel*    m_infoLabel;      ///< 文档结构信息展示
+    QLabel* m_infoLabel;         ///< 文档结构信息展示
     QPushButton* m_boldButton;   ///< 粗体切换按钮
     QPushButton* m_italicButton; ///< 斜体切换按钮
 };

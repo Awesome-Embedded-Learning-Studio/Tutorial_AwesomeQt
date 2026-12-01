@@ -3,21 +3,20 @@
 
 #include <QWidget>
 
-class ImageDisplayWidget : public QWidget
-{
+class ImageDisplayWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit ImageDisplayWidget(QWidget *parent = nullptr);
+  public:
+    explicit ImageDisplayWidget(QWidget* parent = nullptr);
 
-    void setPixmap(const QPixmap &pixmap);
+    void setPixmap(const QPixmap& pixmap);
     void setFitMode(bool fit);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
-    void resizeEvent(QResizeEvent *event) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
+    void resizeEvent(QResizeEvent* event) override;
 
-private:
+  private:
     /// @brief 生成默认的演示图片（棋盘格 + 渐变）
     void generateDefaultImage();
 

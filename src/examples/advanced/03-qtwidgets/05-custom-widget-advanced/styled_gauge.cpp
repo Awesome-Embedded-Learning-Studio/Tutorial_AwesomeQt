@@ -36,10 +36,7 @@ static constexpr int kPenWidth = 8;
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-StyledGauge::StyledGauge(QWidget* parent)
-    : QWidget(parent)
-    , m_progress(0)
-{
+StyledGauge::StyledGauge(QWidget* parent) : QWidget(parent), m_progress(0) {
     // 设置 heightForWidth 标志：必须先取出 QSizePolicy，修改后再设回去
     // sizePolicy() 返回的是拷贝，链式调用 setHeightForWidth 不会生效
     QSizePolicy sp(QSizePolicy::Preferred, QSizePolicy::Preferred);
@@ -51,38 +48,33 @@ StyledGauge::StyledGauge(QWidget* parent)
 // 属性访问器
 // ─────────────────────────────────────────────────────────────────────────────
 
-int StyledGauge::progress() const
-{
+int StyledGauge::progress() const {
     return m_progress;
 }
 
-void StyledGauge::setProgress(int value)
-{
+void StyledGauge::setProgress(int value) {
     const int clamped = qBound(0, value, 100);
     if (clamped == m_progress) {
         return;
     }
     m_progress = clamped;
     Q_EMIT progressChanged(m_progress);
-    update();    // 触发重绘
+    update(); // 触发重绘
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 尺寸约束
 // ─────────────────────────────────────────────────────────────────────────────
 
-QSize StyledGauge::sizeHint() const
-{
+QSize StyledGauge::sizeHint() const {
     return QSize(kDefaultSize, kDefaultSize);
 }
 
-QSize StyledGauge::minimumSizeHint() const
-{
+QSize StyledGauge::minimumSizeHint() const {
     return QSize(kMinSize, kMinSize);
 }
 
-int StyledGauge::heightForWidth(int w) const
-{
+int StyledGauge::heightForWidth(int w) const {
     // 1:1 宽高比——布局系统分配多宽，高度就请求多高
     return w;
 }
@@ -91,8 +83,7 @@ int StyledGauge::heightForWidth(int w) const
 // 绘制
 // ─────────────────────────────────────────────────────────────────────────────
 
-void StyledGauge::paintEvent(QPaintEvent* event)
-{
+void StyledGauge::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
 
     // 使用 QStylePainter 代替 QPainter——内部持有当前平台的 QStyle 指针
@@ -106,11 +97,8 @@ void StyledGauge::paintEvent(QPaintEvent* event)
     const int side = qMin(width(), height());
     // 扣除线条宽度，让弧线不被控件边缘截断
     const int penW = qMin(kPenWidth, side / 6);
-    const QRectF arcRect(
-        (width() - side) / 2.0 + penW,
-        (height() - side) / 2.0 + penW,
-        side - 2.0 * penW,
-        side - 2.0 * penW);
+    const QRectF arcRect((width() - side) / 2.0 + penW, (height() - side) / 2.0 + penW,
+                         side - 2.0 * penW, side - 2.0 * penW);
 
     // ── 背景弧线 ──
     // 从系统 palette 取中灰色作为背景轨道，避免硬编码颜色
@@ -131,11 +119,6 @@ void StyledGauge::paintEvent(QPaintEvent* event)
     // ── 中央文本 ──
     // 使用 QStylePainter::drawItemText 而非 QPainter::drawText
     // drawItemText 会自动使用系统 palette 和对齐方式，风格感知
-    painter.drawItemText(
-        rect(),
-        Qt::AlignCenter,
-        opt.palette,
-        opt.state & QStyle::State_Enabled,
-        QStringLiteral("%1%").arg(m_progress),
-        QPalette::Text);
+    painter.drawItemText(rect(), Qt::AlignCenter, opt.palette, opt.state & QStyle::State_Enabled,
+                         QStringLiteral("%1%").arg(m_progress), QPalette::Text);
 }

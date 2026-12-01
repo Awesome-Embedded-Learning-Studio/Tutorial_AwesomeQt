@@ -20,14 +20,13 @@
 // ============================================================================
 // FontPreviewTool: 字体预览工具，覆盖 QFontComboBox 核心用法
 // ============================================================================
-class FontPreviewTool : public QWidget
-{
+class FontPreviewTool : public QWidget {
     Q_OBJECT
 
-public:
-    explicit FontPreviewTool(QWidget *parent = nullptr);
+  public:
+    explicit FontPreviewTool(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
     /// @brief 字体过滤器变化
@@ -37,13 +36,13 @@ private:
     /// @brief 根据当前所有控件的设置更新预览字体
     void updatePreviewFont();
 
-private:
-    QFontComboBox *m_fontCombo = nullptr;
-    QComboBox *m_filterCombo = nullptr;
-    QComboBox *m_writingSystemCombo = nullptr;
-    QComboBox *m_sizeCombo = nullptr;
-    QCheckBox *m_boldCheck = nullptr;
-    QCheckBox *m_italicCheck = nullptr;
-    QTextEdit *m_previewEdit = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QFontComboBox* m_fontCombo = nullptr;
+    QComboBox* m_filterCombo = nullptr;
+    QComboBox* m_writingSystemCombo = nullptr;
+    QComboBox* m_sizeCombo = nullptr;
+    QCheckBox* m_boldCheck = nullptr;
+    QCheckBox* m_italicCheck = nullptr;
+    QTextEdit* m_previewEdit = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

@@ -21,8 +21,7 @@ namespace {
 
 /// 书写系统枚举值到示例预览文本的映射表。
 /// 用于在选中字体后，根据当前书写系统显示对应的示例文字。
-struct WritingSystemSample
-{
+struct WritingSystemSample {
     QFontDatabase::WritingSystem ws;
     const char* text;
 };
@@ -48,9 +47,7 @@ static const WritingSystemSample kWritingSystemSamples[] = {
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-FilteredFontCombo::FilteredFontCombo(QWidget* parent)
-    : QWidget(parent)
-{
+FilteredFontCombo::FilteredFontCombo(QWidget* parent) : QWidget(parent) {
     auto* mainLayout = new QVBoxLayout(this);
 
     // 标题
@@ -117,8 +114,7 @@ FilteredFontCombo::FilteredFontCombo(QWidget* parent)
 // 填充书写系统下拉框
 // ─────────────────────────────────────────────────────────────────────────────
 
-void FilteredFontCombo::populateWritingSystems()
-{
+void FilteredFontCombo::populateWritingSystems() {
     // 在最前面插入 "Any" 选项表示不过滤
     m_writingSystemCombo->addItem(QStringLiteral("Any（不过滤）"),
                                   static_cast<int>(QFontDatabase::Any));
@@ -129,8 +125,7 @@ void FilteredFontCombo::populateWritingSystems()
         if (ws == QFontDatabase::Any) {
             continue;
         }
-        m_writingSystemCombo->addItem(QFontDatabase::writingSystemName(ws),
-                                      static_cast<int>(ws));
+        m_writingSystemCombo->addItem(QFontDatabase::writingSystemName(ws), static_cast<int>(ws));
     }
 }
 
@@ -138,10 +133,9 @@ void FilteredFontCombo::populateWritingSystems()
 // 根据书写系统过滤字体列表
 // ─────────────────────────────────────────────────────────────────────────────
 
-void FilteredFontCombo::applyWritingSystemFilter()
-{
-    auto ws = static_cast<QFontDatabase::WritingSystem>(
-        m_writingSystemCombo->currentData().toInt());
+void FilteredFontCombo::applyWritingSystemFilter() {
+    auto ws =
+        static_cast<QFontDatabase::WritingSystem>(m_writingSystemCombo->currentData().toInt());
 
     // setWritingSystem 触发 QFontComboBox 内部模型重建
     m_fontCombo->setWritingSystem(ws);
@@ -154,8 +148,7 @@ void FilteredFontCombo::applyWritingSystemFilter()
 // 更新预览标签
 // ─────────────────────────────────────────────────────────────────────────────
 
-void FilteredFontCombo::updatePreview()
-{
+void FilteredFontCombo::updatePreview() {
     QFont font = m_fontCombo->currentFont();
     QString sample = sampleTextForCurrentWritingSystem();
 
@@ -165,19 +158,17 @@ void FilteredFontCombo::updatePreview()
     m_previewLabel->setText(sample);
 
     // 更新信息标签
-    m_infoLabel->setText(
-        QStringLiteral("当前字体: %1 | 书写系统: %2")
-            .arg(font.family(), m_writingSystemCombo->currentText()));
+    m_infoLabel->setText(QStringLiteral("当前字体: %1 | 书写系统: %2")
+                             .arg(font.family(), m_writingSystemCombo->currentText()));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 获取当前书写系统对应的示例文本
 // ─────────────────────────────────────────────────────────────────────────────
 
-QString FilteredFontCombo::sampleTextForCurrentWritingSystem() const
-{
-    auto ws = static_cast<QFontDatabase::WritingSystem>(
-        m_writingSystemCombo->currentData().toInt());
+QString FilteredFontCombo::sampleTextForCurrentWritingSystem() const {
+    auto ws =
+        static_cast<QFontDatabase::WritingSystem>(m_writingSystemCombo->currentData().toInt());
 
     for (const auto& entry : kWritingSystemSamples) {
         if (entry.ws == ws) {

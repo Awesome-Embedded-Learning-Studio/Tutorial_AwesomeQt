@@ -34,9 +34,7 @@ static constexpr int kDefaultSingleStep = 5;
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-SliderSizeDemo::SliderSizeDemo(QWidget* parent)
-    : QWidget(parent)
-{
+SliderSizeDemo::SliderSizeDemo(QWidget* parent) : QWidget(parent) {
     auto* mainLayout = new QVBoxLayout(this);
 
     mainLayout->addWidget(createParamSection());
@@ -55,8 +53,7 @@ SliderSizeDemo::SliderSizeDemo(QWidget* parent)
 // 参数控制区域
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* SliderSizeDemo::createParamSection()
-{
+QWidget* SliderSizeDemo::createParamSection() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
@@ -117,8 +114,7 @@ QWidget* SliderSizeDemo::createParamSection()
 // QScrollBar 演示区域
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* SliderSizeDemo::createScrollBarSection()
-{
+QWidget* SliderSizeDemo::createScrollBarSection() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
@@ -137,8 +133,7 @@ QWidget* SliderSizeDemo::createScrollBarSection()
 // 公式计算结果显示区域
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* SliderSizeDemo::createFormulaSection()
-{
+QWidget* SliderSizeDemo::createFormulaSection() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
@@ -169,8 +164,7 @@ QWidget* SliderSizeDemo::createFormulaSection()
 // 核心计算逻辑
 // ─────────────────────────────────────────────────────────────────────────────
 
-void SliderSizeDemo::updateDisplay()
-{
+void SliderSizeDemo::updateDisplay() {
     const int minVal = m_minSpin->value();
     const int maxVal = m_maxSpin->value();
     const int pageStep = m_pageStepSpin->value();
@@ -214,23 +208,21 @@ void SliderSizeDemo::updateDisplay()
         warnings << QStringLiteral("max <= min，滚动条无有效范围");
     } else if (divider <= 0) {
         // 理论上 divider = range + pageStep，pageStep >= 1 所以不会为 0
-        m_resultLabel->setText(
-            QStringLiteral("divider = %1，无法计算").arg(divider));
+        m_resultLabel->setText(QStringLiteral("divider = %1，无法计算").arg(divider));
     } else {
         const int sliderSize = pageStep * availableLength / divider;
         const double ratio = static_cast<double>(sliderSize) / availableLength * 100.0;
 
-        m_resultLabel->setText(
-            QStringLiteral("range = %1, divider = %2\n"
-                           "sliderSize = %3 / %4 * %5 = %6 px\n"
-                           "手柄占 groove 比例: %7%")
-                .arg(range)
-                .arg(divider)
-                .arg(pageStep)
-                .arg(divider)
-                .arg(availableLength)
-                .arg(sliderSize)
-                .arg(QString::number(ratio, 'f', 1)));
+        m_resultLabel->setText(QStringLiteral("range = %1, divider = %2\n"
+                                              "sliderSize = %3 / %4 * %5 = %6 px\n"
+                                              "手柄占 groove 比例: %7%")
+                                   .arg(range)
+                                   .arg(divider)
+                                   .arg(pageStep)
+                                   .arg(divider)
+                                   .arg(availableLength)
+                                   .arg(sliderSize)
+                                   .arg(QString::number(ratio, 'f', 1)));
 
         // 手柄过小警告
         if (sliderSize < 20) {
@@ -244,17 +236,16 @@ void SliderSizeDemo::updateDisplay()
         // pageStep > max - min + pageStep 意味着 range < 0，已在上面处理
     } else if (range > 0 && pageStep >= range) {
         // pageStep >= range 时手柄几乎撑满，用户几乎无法滚动
-        warnings << QStringLiteral(
-            "pageStep(%1) >= range(%2)，手柄几乎撑满 groove，滚动空间极小")
-                     .arg(pageStep)
-                     .arg(range);
+        warnings << QStringLiteral("pageStep(%1) >= range(%2)，手柄几乎撑满 groove，滚动空间极小")
+                        .arg(pageStep)
+                        .arg(range);
     }
 
     if (singleStep > pageStep) {
         warnings << QStringLiteral(
-            "singleStep(%1) > pageStep(%2)，方向键步进比点击 groove 还大，语义不合理")
-                     .arg(singleStep)
-                     .arg(pageStep);
+                        "singleStep(%1) > pageStep(%2)，方向键步进比点击 groove 还大，语义不合理")
+                        .arg(singleStep)
+                        .arg(pageStep);
     }
 
     if (pageStep <= 0) {

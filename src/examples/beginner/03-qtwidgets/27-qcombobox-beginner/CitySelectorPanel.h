@@ -12,14 +12,13 @@
 // ============================================================================
 // CitySelectorPanel: 城市信息选择器，覆盖 QComboBox 四种核心用法
 // ============================================================================
-class CitySelectorPanel : public QWidget
-{
+class CitySelectorPanel : public QWidget {
     Q_OBJECT
 
-public:
-    explicit CitySelectorPanel(QWidget *parent = nullptr);
+  public:
+    explicit CitySelectorPanel(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -30,23 +29,23 @@ private:
     void onReadonlyComboChanged(int index);
 
     /// @brief 可编辑下拉文本变化
-    void onEditableComboTextChanged(const QString &text);
+    void onEditableComboTextChanged(const QString& text);
 
     /// @brief 自定义 Model 下拉选项变化
     void onModelComboChanged(int index);
 
     /// @brief 追加一条操作日志
-    void appendLog(const QString &message);
+    void appendLog(const QString& message);
 
-private:
-    QComboBox *m_readonlyCombo = nullptr;
-    QLabel *m_readonlyLabel = nullptr;
+  private:
+    QComboBox* m_readonlyCombo = nullptr;
+    QLabel* m_readonlyLabel = nullptr;
 
-    QComboBox *m_editableCombo = nullptr;
-    QLabel *m_editableLabel = nullptr;
+    QComboBox* m_editableCombo = nullptr;
+    QLabel* m_editableLabel = nullptr;
 
-    QComboBox *m_modelCombo = nullptr;
-    QLabel *m_modelLabel = nullptr;
+    QComboBox* m_modelCombo = nullptr;
+    QLabel* m_modelLabel = nullptr;
 
-    QPlainTextEdit *m_logEdit = nullptr;
+    QPlainTextEdit* m_logEdit = nullptr;
 };

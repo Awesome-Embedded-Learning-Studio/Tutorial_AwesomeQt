@@ -7,20 +7,19 @@
 
 class QLabel;
 
-class SimpleImageViewer : public QWidget
-{
+class SimpleImageViewer : public QWidget {
     Q_OBJECT
 
-public:
-    explicit SimpleImageViewer(QWidget *parent = nullptr);
+  public:
+    explicit SimpleImageViewer(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 动态生成一个简易文件夹图标（不需要图片文件）
     QIcon createFolderIcon();
 
     void openFile();
 
     bool m_fitMode = true;
-    QLabel *m_infoLabel = nullptr;
-    ImageDisplayWidget *m_imageWidget = nullptr;
+    QLabel* m_infoLabel = nullptr;
+    ImageDisplayWidget* m_imageWidget = nullptr;
 };

@@ -20,8 +20,7 @@
 // 主函数
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     // 设置高 DPI 缩放（Qt 6 默认启用，这里显式声明确保一致性）
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
         Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
@@ -39,8 +38,8 @@ int main(int argc, char *argv[])
     const QUrl url(QString::fromUtf8("qrc:/qt/qml/PhysicsScene/Main.qml"));
 
     QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreated,
-        &app, [url](QObject *obj, const QUrl &objUrl) {
+        &engine, &QQmlApplicationEngine::objectCreated, &app,
+        [url](QObject* obj, const QUrl& objUrl) {
             // QML 加载失败时退出程序
             if (!obj && url == objUrl) {
                 qCritical() << "QML 文件加载失败:" << url;

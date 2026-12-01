@@ -20,20 +20,19 @@ class QVideoWidget;
 class QSlider;
 class QLabel;
 
-class PlayerWindow : public QMainWindow
-{
+class PlayerWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit PlayerWindow(QWidget *parent = nullptr);
+  public:
+    explicit PlayerWindow(QWidget* parent = nullptr);
 
-private:
-    QMediaPlayer *player_;
-    QAudioOutput *audio_output_;
-    QVideoWidget *video_widget_;
-    QSlider *progress_slider_;
-    QLabel *time_label_;
-    QLabel *error_label_;
+  private:
+    QMediaPlayer* player_;
+    QAudioOutput* audio_output_;
+    QVideoWidget* video_widget_;
+    QSlider* progress_slider_;
+    QLabel* time_label_;
+    QLabel* error_label_;
 };
 
 #endif // PLAYERWINDOW_H

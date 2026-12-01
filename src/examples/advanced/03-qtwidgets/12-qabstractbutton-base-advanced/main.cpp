@@ -17,8 +17,7 @@
 /// @brief 将 Qt::CheckState 转为可读字符串。
 /// @param[in] state 三态枚举值。
 /// @return 可读状态文本。
-static QString stateToString(Qt::CheckState state)
-{
+static QString stateToString(Qt::CheckState state) {
     switch (state) {
     case Qt::Unchecked:
         return QStringLiteral("Unchecked");
@@ -30,8 +29,7 @@ static QString stateToString(Qt::CheckState state)
     return QStringLiteral("Unknown");
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -74,34 +72,36 @@ int main(int argc, char* argv[])
 
     // 用 lambda 捕获数组指针，连接 stateChanged 信号更新对应标签
     for (int i = 0; i < 3; ++i) {
-        QObject::connect(buttons[i], &TriStateButton::stateChanged, stateLabels[i],
-                         [stateLabels, buttons, summary, i](int state) {
-                             stateLabels[i]->setText(
-                                 QStringLiteral("状态: %1").arg(stateToString(static_cast<Qt::CheckState>(state))));
+        QObject::connect(
+            buttons[i], &TriStateButton::stateChanged, stateLabels[i],
+            [stateLabels, buttons, summary, i](int state) {
+                stateLabels[i]->setText(
+                    QStringLiteral("状态: %1")
+                        .arg(stateToString(static_cast<Qt::CheckState>(state))));
 
-                             // 汇总：统计三种状态各有多少按钮
-                             int unchecked = 0;
-                             int partial = 0;
-                             int checked = 0;
-                             for (int j = 0; j < 3; ++j) {
-                                 switch (buttons[j]->checkState()) {
-                                 case Qt::Unchecked:
-                                     ++unchecked;
-                                     break;
-                                 case Qt::PartiallyChecked:
-                                     ++partial;
-                                     break;
-                                 case Qt::Checked:
-                                     ++checked;
-                                     break;
-                                 }
-                             }
-                             summary->setText(
-                                 QStringLiteral("汇总 — Unchecked: %1 | PartiallyChecked: %2 | Checked: %3")
-                                     .arg(unchecked)
-                                     .arg(partial)
-                                     .arg(checked));
-                         });
+                // 汇总：统计三种状态各有多少按钮
+                int unchecked = 0;
+                int partial = 0;
+                int checked = 0;
+                for (int j = 0; j < 3; ++j) {
+                    switch (buttons[j]->checkState()) {
+                    case Qt::Unchecked:
+                        ++unchecked;
+                        break;
+                    case Qt::PartiallyChecked:
+                        ++partial;
+                        break;
+                    case Qt::Checked:
+                        ++checked;
+                        break;
+                    }
+                }
+                summary->setText(
+                    QStringLiteral("汇总 — Unchecked: %1 | PartiallyChecked: %2 | Checked: %3")
+                        .arg(unchecked)
+                        .arg(partial)
+                        .arg(checked));
+            });
     }
 
     window->setWindowTitle(QStringLiteral("TriStateButton Demo"));

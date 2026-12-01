@@ -15,23 +15,22 @@ class TimelineScrollArea;
 // ============================================================================
 // DemoWindow: 主演示窗口
 // ============================================================================
-class DemoWindow : public QWidget
-{
+class DemoWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DemoWindow(QWidget *parent = nullptr);
+  public:
+    explicit DemoWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 更新位置标签
     void updatePositionLabel();
 
-private:
-    TimelineScrollArea *m_timeline = nullptr;
-    QLabel *m_positionLabel = nullptr;
-    QPushButton *m_policyBtn = nullptr;
+  private:
+    TimelineScrollArea* m_timeline = nullptr;
+    QLabel* m_positionLabel = nullptr;
+    QPushButton* m_policyBtn = nullptr;
     bool m_policyToggle = false;
 };

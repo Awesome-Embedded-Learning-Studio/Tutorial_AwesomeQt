@@ -9,22 +9,20 @@
 #include <QVector>
 
 /// 任务数据结构体——Model 的底层数据载体。
-struct Task
-{
-    QString name;       ///< 任务名称
-    int priority;       ///< 优先级（1-10）
-    int progress;       ///< 进度百分比（0-100）
+struct Task {
+    QString name; ///< 任务名称
+    int priority; ///< 优先级（1-10）
+    int progress; ///< 进度百分比（0-100）
 };
 
 /// 自定义表格模型，管理 Task 列表并提供完整的增删改查能力。
 ///
 /// 重写六个虚函数：rowCount、columnCount、data、headerData、flags、setData。
 /// 数据变更通过 dataChanged 信号和 beginInsertRows/endInsertRows 函数对通知 View。
-class TaskTableModel : public QAbstractTableModel
-{
+class TaskTableModel : public QAbstractTableModel {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit TaskTableModel(QObject* parent = nullptr);
@@ -73,6 +71,6 @@ public:
     /// @param[in] row 要移除的行号。
     void removeTask(int row);
 
-private:
-    QVector<Task> m_tasks;  ///< 底层任务数据
+  private:
+    QVector<Task> m_tasks; ///< 底层任务数据
 };

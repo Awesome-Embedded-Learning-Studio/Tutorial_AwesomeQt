@@ -15,11 +15,10 @@
 /// Routes demo://hello to a greeting page and demo://info to a page
 /// that displays request metadata. All other demo:// URLs return a
 /// "not found" page.
-class CustomSchemeHandler : public QWebEngineUrlSchemeHandler
-{
+class CustomSchemeHandler : public QWebEngineUrlSchemeHandler {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the handler.
     /// @param[in] parent  Parent QObject for ownership via Qt object tree.
     explicit CustomSchemeHandler(QObject* parent = nullptr);
@@ -29,7 +28,7 @@ public:
     /// @note Ownership of @p request is NOT transferred — QtWebEngine deletes it.
     void requestStarted(QWebEngineUrlRequestJob* request) override;
 
-private:
+  private:
     /// @brief Generates the HTML page for demo://hello.
     /// @return UTF-8 encoded HTML bytes.
     static QByteArray helloPageHtml();

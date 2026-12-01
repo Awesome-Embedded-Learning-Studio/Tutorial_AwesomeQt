@@ -7,23 +7,17 @@
 
 #include <QDebug>
 
-ChatBackend::ChatBackend(QObject* parent)
-    : QObject(parent)
-{
-}
+ChatBackend::ChatBackend(QObject* parent) : QObject(parent) {}
 
-QString ChatBackend::lastMessage() const
-{
+QString ChatBackend::lastMessage() const {
     return m_lastMessage;
 }
 
-int ChatBackend::messageCount() const
-{
+int ChatBackend::messageCount() const {
     return m_messageCount;
 }
 
-void ChatBackend::sendMessage(const QString& text)
-{
+void ChatBackend::sendMessage(const QString& text) {
     if (text.isEmpty()) {
         return;
     }
@@ -40,8 +34,7 @@ void ChatBackend::sendMessage(const QString& text)
     generateAutoResponse(text);
 }
 
-QStringList ChatBackend::getMessageHistory()
-{
+QStringList ChatBackend::getMessageHistory() {
     QStringList result;
     for (const auto& entry : m_history) {
         result.append(entry);
@@ -49,12 +42,9 @@ QStringList ChatBackend::getMessageHistory()
     return result;
 }
 
-void ChatBackend::generateAutoResponse(const QString& userText)
-{
+void ChatBackend::generateAutoResponse(const QString& userText) {
     // Simple echo-style response for demonstration purposes.
-    QString response = QString("Echo: you said \"%1\" (msg #%2)")
-                           .arg(userText)
-                           .arg(m_messageCount);
+    QString response = QString("Echo: you said \"%1\" (msg #%2)").arg(userText).arg(m_messageCount);
 
     ++m_messageCount;
     m_lastMessage = response;

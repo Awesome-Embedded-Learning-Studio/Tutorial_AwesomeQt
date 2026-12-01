@@ -18,13 +18,12 @@
 #include <QString>
 
 /// @brief JSON/CBOR 演示类，展示复杂 JSON 构建、格式对比、解析错误处理和 CBOR 二进制格式。
-class JsonStreamDemo
-{
-public:
+class JsonStreamDemo {
+  public:
     /// @brief 执行全部 JSON/CBOR 演示：构建、内存分析、解析、CBOR 对比。
     static void runAll();
 
-private:
+  private:
     /// @brief 构建多层嵌套的复杂 JSON 文档。
     /// @return 包含用户信息的完整 JSON 文档。
     static QJsonDocument buildComplexJson();

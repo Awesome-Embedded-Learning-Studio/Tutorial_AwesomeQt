@@ -11,11 +11,10 @@
 ///
 /// 只重写 paint()，编辑功能回退到默认实现。
 /// Delegate 的设计哲学是"按列定制"：只重写需要的列，其他列回退默认行为。
-class ProgressDelegate : public QStyledItemDelegate
-{
+class ProgressDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit ProgressDelegate(QObject* parent = nullptr);

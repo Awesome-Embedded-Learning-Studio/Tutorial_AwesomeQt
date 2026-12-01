@@ -9,15 +9,14 @@
 ///
 /// 对应教程：进阶层 01-QtBase/13-国际化。
 
-#include <QDebug>                // 调试输出
-#include <QLocale>               // 区域设置
-#include <QCoreApplication>      // 核心应用类（非 GUI）
+#include <QDebug>           // 调试输出
+#include <QLocale>          // 区域设置
+#include <QCoreApplication> // 核心应用类（非 GUI）
 
-#include "dynamic_translator.h"  // 翻译器管理演示
-#include "localize_demo.h"       // QLocale 格式化演示
+#include "dynamic_translator.h" // 翻译器管理演示
+#include "localize_demo.h"      // QLocale 格式化演示
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 设置应用程序信息（翻译系统会使用这些信息）

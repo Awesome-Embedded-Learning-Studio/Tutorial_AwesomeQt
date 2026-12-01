@@ -9,27 +9,24 @@
 
 #include "mainwindow.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QPushButton {"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 4px;"
-        "  background-color: #FAFAFA;"
-        "}"
-        "QPushButton:hover { background-color: #E8E8E8; }"
-        "QPushButton:pressed { background-color: #DDD; }"
-        "QLineEdit, QSpinBox, QTextEdit {"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 4px;"
-        "  padding: 4px 8px;"
-        "}"
-        "QLineEdit:focus, QSpinBox:focus, QTextEdit:focus {"
-        "  border-color: #3498DB;"
-        "}"
-    );
+    app.setStyleSheet("QPushButton {"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 4px;"
+                      "  background-color: #FAFAFA;"
+                      "}"
+                      "QPushButton:hover { background-color: #E8E8E8; }"
+                      "QPushButton:pressed { background-color: #DDD; }"
+                      "QLineEdit, QSpinBox, QTextEdit {"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 4px;"
+                      "  padding: 4px 8px;"
+                      "}"
+                      "QLineEdit:focus, QSpinBox:focus, QTextEdit:focus {"
+                      "  border-color: #3498DB;"
+                      "}");
 
     MainWindow window;
     window.show();

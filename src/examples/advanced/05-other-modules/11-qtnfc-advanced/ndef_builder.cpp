@@ -9,13 +9,9 @@
 #include <QDebug>
 #include <QUrl>
 
-NdefBuilder::NdefBuilder(QObject* parent) : QObject(parent)
-{
-}
+NdefBuilder::NdefBuilder(QObject* parent) : QObject(parent) {}
 
-QNdefNfcTextRecord NdefBuilder::buildTextRecord(
-    const QString& text, const QString& locale) const
-{
+QNdefNfcTextRecord NdefBuilder::buildTextRecord(const QString& text, const QString& locale) const {
     QNdefNfcTextRecord record;
 
     // setText / setLocale configure the payload; encoding defaults to UTF-8.
@@ -25,8 +21,7 @@ QNdefNfcTextRecord NdefBuilder::buildTextRecord(
     return record;
 }
 
-QNdefNfcUriRecord NdefBuilder::buildUriRecord(const QUrl& uri) const
-{
+QNdefNfcUriRecord NdefBuilder::buildUriRecord(const QUrl& uri) const {
     QNdefNfcUriRecord record;
 
     // QNdefNfcUriRecord internally applies the NDEF URI identifier code
@@ -36,13 +31,11 @@ QNdefNfcUriRecord NdefBuilder::buildUriRecord(const QUrl& uri) const
     return record;
 }
 
-QNdefMessage NdefBuilder::buildCompositeMessage() const
-{
+QNdefMessage NdefBuilder::buildCompositeMessage() const {
     QNdefMessage message;
 
     // Append a text record describing the tag content.
-    auto textRecord = buildTextRecord(
-        QStringLiteral("AwesomeQt NFC Demo"), QStringLiteral("en"));
+    auto textRecord = buildTextRecord(QStringLiteral("AwesomeQt NFC Demo"), QStringLiteral("en"));
 
     // Append a URI record pointing to the project site.
     auto uriRecord = buildUriRecord(QUrl(QStringLiteral("https://www.example.com")));
@@ -54,8 +47,7 @@ QNdefMessage NdefBuilder::buildCompositeMessage() const
     return message;
 }
 
-void NdefBuilder::parseMessage(const QNdefMessage& msg) const
-{
+void NdefBuilder::parseMessage(const QNdefMessage& msg) const {
     qDebug() << "=== NDEF Message (" << msg.size() << "record(s)) ===";
 
     int index = 0;
@@ -82,12 +74,10 @@ void NdefBuilder::parseMessage(const QNdefMessage& msg) const
     qDebug() << "\n=== End of message ===\n";
 }
 
-QByteArray NdefBuilder::toByteArray(const QNdefMessage& msg)
-{
+QByteArray NdefBuilder::toByteArray(const QNdefMessage& msg) {
     return msg.toByteArray();
 }
 
-QNdefMessage NdefBuilder::fromByteArray(const QByteArray& data)
-{
+QNdefMessage NdefBuilder::fromByteArray(const QByteArray& data) {
     return QNdefMessage::fromByteArray(data);
 }

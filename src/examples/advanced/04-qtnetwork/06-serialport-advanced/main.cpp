@@ -18,17 +18,14 @@
 #include <cstdio>
 
 /// @brief Print a separator line to the console for readability.
-static void printSeparator()
-{
+static void printSeparator() {
     std::printf("------------------------------------------------------------\n");
 }
 
 /// @brief Print a QByteArray as hex values for debugging.
 /// @param[in] data  The byte array to print.
-static void printHex(const QByteArray& data)
-{
-    for (int i = 0; i < data.size(); ++i)
-    {
+static void printHex(const QByteArray& data) {
+    for (int i = 0; i < data.size(); ++i) {
         std::printf("%02X ", static_cast<unsigned char>(data.at(i)));
     }
     std::printf("\n");
@@ -38,8 +35,7 @@ static void printHex(const QByteArray& data)
 ///
 /// This simulates the worst case where each byte arrives in a separate
 /// read event, which is common with slow serial baud rates.
-static void demoSingleFrameByteByByte()
-{
+static void demoSingleFrameByteByByte() {
     std::printf("\n=== Demo 1: Single frame, byte-by-byte feeding ===\n\n");
 
     ProtocolParser parser;
@@ -50,8 +46,7 @@ static void demoSingleFrameByteByByte()
     QByteArray receivedPayload;
 
     QObject::connect(&parser, &ProtocolParser::frameReady,
-                     [&](quint8 cmd, const QByteArray& payload)
-                     {
+                     [&](quint8 cmd, const QByteArray& payload) {
                          ++frameCount;
                          receivedCmd = cmd;
                          receivedPayload = payload;
@@ -66,15 +61,14 @@ static void demoSingleFrameByteByByte()
     printHex(frame);
 
     // Feed one byte at a time to stress the state machine
-    for (int i = 0; i < frame.size(); ++i)
-    {
+    for (int i = 0; i < frame.size(); ++i) {
         QByteArray oneByte;
         oneByte.append(frame.at(i));
         parser.feed(oneByte);
     }
 
-    std::printf("  Frame parsed: cmd=0x%02X, payload=\"%s\"\n",
-                receivedCmd, receivedPayload.constData());
+    std::printf("  Frame parsed: cmd=0x%02X, payload=\"%s\"\n", receivedCmd,
+                receivedPayload.constData());
     std::printf("  Frames received: %d\n", frameCount);
     printSeparator();
 }
@@ -83,25 +77,21 @@ static void demoSingleFrameByteByByte()
 ///
 /// Simulates a burst read where the OS delivers multiple frames in a
 /// single readyRead callback. The parser must correctly split them.
-static void demoMultipleFramesBurst()
-{
+static void demoMultipleFramesBurst() {
     std::printf("\n=== Demo 2: Multiple frames, burst feeding ===\n\n");
 
     ProtocolParser parser;
 
-    struct FrameInfo
-    {
+    struct FrameInfo {
         quint8 cmd;
         QByteArray payload;
     };
 
     std::vector<FrameInfo> receivedFrames;
 
-    QObject::connect(&parser, &ProtocolParser::frameReady,
-                     [&](quint8 cmd, const QByteArray& payload)
-                     {
-                         receivedFrames.push_back({cmd, payload});
-                     });
+    QObject::connect(
+        &parser, &ProtocolParser::frameReady,
+        [&](quint8 cmd, const QByteArray& payload) { receivedFrames.push_back({cmd, payload}); });
 
     // Build three different frames
     QByteArray burst;
@@ -109,8 +99,7 @@ static void demoMultipleFramesBurst()
     burst.append(ProtocolParser::buildFrame(0x02, QByteArray("Second")));
     burst.append(ProtocolParser::buildFrame(0x03, QByteArray()));
 
-    std::printf("  Concatenated %d bytes from 3 frames\n",
-                static_cast<int>(burst.size()));
+    std::printf("  Concatenated %d bytes from 3 frames\n", static_cast<int>(burst.size()));
     std::printf("  Raw burst data: ");
     printHex(burst);
 
@@ -118,10 +107,8 @@ static void demoMultipleFramesBurst()
     parser.feed(burst);
 
     std::printf("  Frames parsed: %zu\n", receivedFrames.size());
-    for (size_t i = 0; i < receivedFrames.size(); ++i)
-    {
-        std::printf("  Frame %zu: cmd=0x%02X, payload=\"%s\"\n",
-                    i, receivedFrames[i].cmd,
+    for (size_t i = 0; i < receivedFrames.size(); ++i) {
+        std::printf("  Frame %zu: cmd=0x%02X, payload=\"%s\"\n", i, receivedFrames[i].cmd,
                     receivedFrames[i].payload.constData());
     }
     printSeparator();
@@ -131,22 +118,18 @@ static void demoMultipleFramesBurst()
 ///
 /// Modifies the checksum of a valid frame to simulate transmission
 /// corruption and verifies the parser emits the correct error.
-static void demoCorruptedFrameDetection()
-{
+static void demoCorruptedFrameDetection() {
     std::printf("\n=== Demo 3: Corrupted frame detection ===\n\n");
 
     ProtocolParser parser;
 
     int errorCount = 0;
-    ProtocolParser::ErrorCode lastError =
-        ProtocolParser::ErrorCode::kChecksumMismatch;
+    ProtocolParser::ErrorCode lastError = ProtocolParser::ErrorCode::kChecksumMismatch;
 
-    QObject::connect(&parser, &ProtocolParser::error,
-                     [&](ProtocolParser::ErrorCode code)
-                     {
-                         ++errorCount;
-                         lastError = code;
-                     });
+    QObject::connect(&parser, &ProtocolParser::error, [&](ProtocolParser::ErrorCode code) {
+        ++errorCount;
+        lastError = code;
+    });
 
     // Build a valid frame then corrupt its last byte (checksum)
     QByteArray frame = ProtocolParser::buildFrame(0x20, QByteArray("Test"));
@@ -155,8 +138,7 @@ static void demoCorruptedFrameDetection()
 
     // Flip bits in the checksum byte (last byte)
     int lastIdx = frame.size() - 1;
-    frame[lastIdx] = static_cast<char>(
-        static_cast<unsigned char>(frame.at(lastIdx)) ^ 0xFF);
+    frame[lastIdx] = static_cast<char>(static_cast<unsigned char>(frame.at(lastIdx)) ^ 0xFF);
 
     std::printf("  Corrupted frame: ");
     printHex(frame);
@@ -164,42 +146,30 @@ static void demoCorruptedFrameDetection()
     parser.feed(frame);
 
     std::printf("  Errors detected: %d\n", errorCount);
-    std::printf("  Error type: %s\n",
-                lastError == ProtocolParser::ErrorCode::kChecksumMismatch
-                    ? "kChecksumMismatch"
-                    : "other");
+    std::printf("  Error type: %s\n", lastError == ProtocolParser::ErrorCode::kChecksumMismatch
+                                          ? "kChecksumMismatch"
+                                          : "other");
     printSeparator();
 }
 
 /// @brief Demo 4: List all available serial ports on this system.
-static void demoListSerialPorts()
-{
+static void demoListSerialPorts() {
     std::printf("\n=== Demo 4: Available serial ports ===\n\n");
 
     const auto ports = QSerialPortInfo::availablePorts();
 
-    if (ports.isEmpty())
-    {
+    if (ports.isEmpty()) {
         std::printf("  No serial ports found on this system.\n");
-    }
-    else
-    {
-        for (const auto& port : ports)
-        {
-            std::printf("  Port:      %s\n",
-                        port.portName().toUtf8().constData());
-            std::printf("  System:    %s\n",
-                        port.systemLocation().toUtf8().constData());
-            std::printf("  Desc:      %s\n",
-                        port.description().toUtf8().constData());
-            std::printf("  Manufacturer: %s\n",
-                        port.manufacturer().toUtf8().constData());
-            if (port.hasProductIdentifier())
-            {
+    } else {
+        for (const auto& port : ports) {
+            std::printf("  Port:      %s\n", port.portName().toUtf8().constData());
+            std::printf("  System:    %s\n", port.systemLocation().toUtf8().constData());
+            std::printf("  Desc:      %s\n", port.description().toUtf8().constData());
+            std::printf("  Manufacturer: %s\n", port.manufacturer().toUtf8().constData());
+            if (port.hasProductIdentifier()) {
                 std::printf("  PID:       0x%04X\n", port.productIdentifier());
             }
-            if (port.hasVendorIdentifier())
-            {
+            if (port.hasVendorIdentifier()) {
                 std::printf("  VID:       0x%04X\n", port.vendorIdentifier());
             }
             std::printf("\n");
@@ -210,8 +180,7 @@ static void demoListSerialPorts()
 }
 
 /// @brief Entry point: runs all demos then exits via timer.
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     std::printf("Qt6 Serial Port Advanced Demo\n");

@@ -10,8 +10,7 @@
 #include <QLocale>
 
 /// @brief 打印分隔线，让输出更清晰。
-static void printSeparator()
-{
+static void printSeparator() {
     qDebug() << "  " << QString(50, '-');
 }
 
@@ -19,8 +18,7 @@ static void printSeparator()
 ///
 /// 用户期望看到符合自己区域习惯的数字表示，
 /// 例如：1,234.56（英语）vs 1.234,56（德语）vs 1 234,56（法语）。
-static void demoNumberFormatting()
-{
+static void demoNumberFormatting() {
     qDebug() << "  [数字格式化] 展示不同区域的数字表示方式";
     printSeparator();
 
@@ -38,8 +36,7 @@ static void demoNumberFormatting()
     for (const auto& locale : locales) {
         // toString(double, char, int) 第二个参数是格式字符，第三个是精度
         // 'f' 表示定点表示法（不用科学计数法）
-        qDebug() << "  " << locale.name()
-                 << "| pi =" << locale.toString(pi, 'f', 4)
+        qDebug() << "  " << locale.name() << "| pi =" << locale.toString(pi, 'f', 4)
                  << "| large =" << locale.toString(largeNumber);
     }
 
@@ -56,17 +53,16 @@ static void demoNumberFormatting()
 
     // QLocale::measurementSystem() 返回该区域默认的度量系统
     qDebug() << "  [度量系统]";
-    qDebug() << "    en_US:" << (enUS.measurementSystem() == QLocale::MetricSystem
-                                    ? "公制" : "英制");
-    qDebug() << "    de_DE:" << (deDE.measurementSystem() == QLocale::MetricSystem
-                                    ? "公制" : "英制");
+    qDebug() << "    en_US:"
+             << (enUS.measurementSystem() == QLocale::MetricSystem ? "公制" : "英制");
+    qDebug() << "    de_DE:"
+             << (deDE.measurementSystem() == QLocale::MetricSystem ? "公制" : "英制");
 }
 
 /// @brief 展示不同区域对日期和时间的格式化方式。
 ///
 /// 日期格式差异很大，如 MM/DD/YYYY vs DD.MM.YYYY vs YYYY-MM-DD。
-static void demoDateTimeFormatting()
-{
+static void demoDateTimeFormatting() {
     qDebug() << "  [日期时间格式化] 展示不同区域的日期时间表示";
     printSeparator();
 
@@ -83,8 +79,7 @@ static void demoDateTimeFormatting()
     // QLocale::ShortFormat  - 短格式（数字缩写）
     // QLocale::NarrowFormat - 极简格式（可能不唯一）
     for (const auto& locale : locales) {
-        qDebug() << "  " << locale.name()
-                 << "| 长格式:" << locale.toString(dt, QLocale::LongFormat)
+        qDebug() << "  " << locale.name() << "| 长格式:" << locale.toString(dt, QLocale::LongFormat)
                  << "| 短格式:" << locale.toString(dt, QLocale::ShortFormat);
     }
 
@@ -104,8 +99,7 @@ static void demoDateTimeFormatting()
 /// @brief 展示不同区域的货币表示方式。
 ///
 /// 货币符号位置、小数位数、分隔符都因区域而异。
-static void demoCurrencyFormatting()
-{
+static void demoCurrencyFormatting() {
     qDebug() << "  [货币格式化] 展示不同区域的货币表示";
     printSeparator();
 
@@ -121,8 +115,7 @@ static void demoCurrencyFormatting()
 
     for (const auto& locale : locales) {
         // toCurrencyString 自动使用该区域的货币符号和格式
-        qDebug() << "  " << locale.name()
-                 << "|" << locale.toCurrencyString(amount);
+        qDebug() << "  " << locale.name() << "|" << locale.toCurrencyString(amount);
     }
 
     printSeparator();
@@ -132,20 +125,18 @@ static void demoCurrencyFormatting()
     QLocale enUS(QLocale::English, QLocale::UnitedStates);
 
     qDebug() << "  [货币符号]";
-    qDebug() << "    zh_CN:" << zhCN.currencySymbol(QLocale::CurrencySymbol)
-             << " (" << zhCN.currencySymbol(QLocale::CurrencyIsoCode) << ")";
-    qDebug() << "    en_US:" << enUS.currencySymbol(QLocale::CurrencySymbol)
-             << " (" << enUS.currencySymbol(QLocale::CurrencyIsoCode) << ")";
+    qDebug() << "    zh_CN:" << zhCN.currencySymbol(QLocale::CurrencySymbol) << " ("
+             << zhCN.currencySymbol(QLocale::CurrencyIsoCode) << ")";
+    qDebug() << "    en_US:" << enUS.currencySymbol(QLocale::CurrencySymbol) << " ("
+             << enUS.currencySymbol(QLocale::CurrencyIsoCode) << ")";
 
     // 日元通常没有小数位
     QLocale jaJP(QLocale::Japanese, QLocale::Japan);
-    qDebug() << "    ja_JP:" << jaJP.toCurrencyString(amount)
-             << "（注意：日元通常没有小数位）";
+    qDebug() << "    ja_JP:" << jaJP.toCurrencyString(amount) << "（注意：日元通常没有小数位）";
 }
 
 /// @brief 展示区域的其他有用信息（文本方向、语言/国家名称等）。
-static void demoLocaleInfo()
-{
+static void demoLocaleInfo() {
     qDebug() << "  [区域信息] 展示 QLocale 的其他实用功能";
     printSeparator();
 
@@ -158,13 +149,11 @@ static void demoLocaleInfo()
 
     for (const auto& locale : locales) {
         // textDirection() 返回该语言的文本方向
-        QString dir = (locale.textDirection() == Qt::LeftToRight)
-                          ? "从左到右 (LTR)" : "从右到左 (RTL)";
+        QString dir =
+            (locale.textDirection() == Qt::LeftToRight) ? "从左到右 (LTR)" : "从右到左 (RTL)";
 
-        qDebug() << "  " << locale.name()
-                 << "| 语言:" << locale.nativeLanguageName()
-                 << "| 国家:" << locale.nativeTerritoryName()
-                 << "| 文本方向:" << dir;
+        qDebug() << "  " << locale.name() << "| 语言:" << locale.nativeLanguageName()
+                 << "| 国家:" << locale.nativeTerritoryName() << "| 文本方向:" << dir;
     }
 
     printSeparator();
@@ -181,8 +170,7 @@ static void demoLocaleInfo()
              << "| 语言:" << fromString.nativeLanguageName();
 }
 
-void runLocaleDemo()
-{
+void runLocaleDemo() {
     qDebug() << "\n[演示 1] QLocale 数字格式化";
     qDebug() << "========================================";
     demoNumberFormatting();

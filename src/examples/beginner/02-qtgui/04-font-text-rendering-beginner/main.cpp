@@ -7,8 +7,7 @@
 #include "metricslayoutwidget.h"
 #include "richtextcardwidget.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 演示 1: QFont 属性 + drawText 各种用法

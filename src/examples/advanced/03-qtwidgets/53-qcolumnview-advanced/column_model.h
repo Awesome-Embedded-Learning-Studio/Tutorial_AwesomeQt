@@ -18,42 +18,40 @@
 ///
 /// 当用户在 QColumnView 中选中某个条目时，此面板会更新显示该条目的
 /// 名称、类型和描述信息。
-class PreviewPanel : public QWidget
-{
+class PreviewPanel : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化标签布局。
     /// @param[in] parent 父控件
     explicit PreviewPanel(QWidget* parent = nullptr);
 
-public slots:
+  public slots:
     /// @brief 当选中项变化时更新预览内容。
     /// @param[in] index 当前选中的模型索引
     void onSelectionChanged(const QModelIndex& index);
 
-private:
+  private:
     /// @brief 根据类型返回对应的描述文本。
     /// @param[in] type 分类类型字符串
     /// @return 描述文本
     QString descriptionForType(const QString& type) const;
 
-    QLabel* m_titleLabel;  ///< 标题标签
-    QLabel* m_typeLabel;   ///< 类型标签
-    QLabel* m_descLabel;   ///< 描述标签
+    QLabel* m_titleLabel; ///< 标题标签
+    QLabel* m_typeLabel;  ///< 类型标签
+    QLabel* m_descLabel;  ///< 描述标签
 };
 
 /// @brief 自定义 QColumnView，展示文件系统分类的层级结构。
-class ColumnViewWindow : public QMainWindow
-{
+class ColumnViewWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，组装模型、视图和预览面板。
     /// @param[in] parent 父控件
     explicit ColumnViewWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 构建文件系统分类的层级数据模型。
     void buildModel();
 

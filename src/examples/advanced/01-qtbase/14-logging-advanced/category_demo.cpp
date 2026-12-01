@@ -30,14 +30,13 @@ Q_DECLARE_LOGGING_CATEGORY(perfLog)
 // ========== 定义日志类别 ==========
 // 第三个参数是默认级别，不指定时为 Debug（即所有级别都启用）
 
-Q_LOGGING_CATEGORY(networkLog, "app.network")                            // 默认启用所有级别
-Q_LOGGING_CATEGORY(databaseLog, "app.database", QtWarningMsg)            // 默认只启用 Warning+
-Q_LOGGING_CATEGORY(uiLog, "app.ui")                                      // 默认启用所有级别
-Q_LOGGING_CATEGORY(perfLog, "app.performance", QtWarningMsg)             // 默认只启用 Warning+
+Q_LOGGING_CATEGORY(networkLog, "app.network")                 // 默认启用所有级别
+Q_LOGGING_CATEGORY(databaseLog, "app.database", QtWarningMsg) // 默认只启用 Warning+
+Q_LOGGING_CATEGORY(uiLog, "app.ui")                           // 默认启用所有级别
+Q_LOGGING_CATEGORY(perfLog, "app.performance", QtWarningMsg)  // 默认只启用 Warning+
 
 /// @brief 演示分类日志的基本用法（不同模块使用独立的日志类别）。
-static void demoBasicCategoryLogging()
-{
+static void demoBasicCategoryLogging() {
     qDebug() << "  [分类日志基础] 不同模块使用独立的日志类别";
     qDebug() << "  " << QString(46, '-');
 
@@ -66,8 +65,7 @@ static void demoBasicCategoryLogging()
 /// @brief 演示 setFilterRules 运行时动态控制日志输出。
 ///
 /// 规则格式：类别名.级别=true/false，支持通配符 *。
-static void demoFilterRules()
-{
+static void demoFilterRules() {
     qDebug() << "  [日志过滤规则] 运行时动态控制日志开关";
     qDebug() << "  " << QString(46, '-');
 
@@ -103,8 +101,7 @@ static void demoFilterRules()
 ///
 /// 即使日志被禁用，<< 运算符右侧的表达式仍会执行。
 /// 使用 isDebugEnabled() 进行预检查可以跳过字符串构造。
-static void demoConditionalLogging()
-{
+static void demoConditionalLogging() {
     qDebug() << "  [条件日志] 避免禁用日志时的性能损失";
     qDebug() << "  " << QString(46, '-');
 
@@ -137,8 +134,7 @@ static void demoConditionalLogging()
 }
 
 /// @brief 演示 Release 模式下的日志配置建议。
-static void demoReleaseStrategy()
-{
+static void demoReleaseStrategy() {
     qDebug() << "  [Release 模式策略] 生产环境的日志配置建议";
     qDebug() << "  " << QString(46, '-');
 
@@ -158,8 +154,7 @@ static void demoReleaseStrategy()
     qDebug() << "    5. 编译时定义 QT_MESSAGELOGCONTEXT 保留文件名和行号";
 }
 
-void runCategoryDemo()
-{
+void runCategoryDemo() {
     qDebug() << "\n[演示 2] 分类日志基本用法";
     qDebug() << "========================================";
     demoBasicCategoryLogging();

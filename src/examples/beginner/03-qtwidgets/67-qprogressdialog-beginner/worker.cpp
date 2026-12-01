@@ -4,15 +4,13 @@
 #include <QThread>
 
 // Worker::doWork
-void Worker::doWork()
-{
+void Worker::doWork() {
     QElapsedTimer timer;
     timer.start();
 
     for (int i = 0; i <= m_totalSteps; ++i) {
         if (m_cancel.load()) {
-            emit finished(false,
-                          timer.elapsed());
+            emit finished(false, timer.elapsed());
             return;
         }
 

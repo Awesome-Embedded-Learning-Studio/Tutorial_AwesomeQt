@@ -26,8 +26,7 @@ static constexpr quint16 kSenderBindPort = 45455;
 /// @brief 演示用的大数据块大小（字节）。
 static constexpr int kDemoDataSize = 3000;
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // --- 接收端 ---
@@ -38,9 +37,8 @@ int main(int argc, char* argv[])
     FragmentHandler reassembler;
 
     // 接收端收到组播数据报后，逐片送入重组器
-    QObject::connect(&receiver, &MulticastManager::messageReceived,
-                     &reassembler, [&reassembler](const QHostAddress& /*sender*/,
-                                                  const QByteArray& data) {
+    QObject::connect(&receiver, &MulticastManager::messageReceived, &reassembler,
+                     [&reassembler](const QHostAddress& /*sender*/, const QByteArray& data) {
                          reassembler.processFragment(data);
                      });
 
@@ -58,9 +56,8 @@ int main(int argc, char* argv[])
                              const char expected = pattern[i % patternLen];
                              if (completeData.at(i) != expected) {
                                  match = false;
-                                 qDebug() << "Mismatch at byte" << i
-                                          << ": expected" << QChar(expected)
-                                          << "got" << QChar(completeData.at(i));
+                                 qDebug() << "Mismatch at byte" << i << ": expected"
+                                          << QChar(expected) << "got" << QChar(completeData.at(i));
                                  break;
                              }
                          }
@@ -101,20 +98,19 @@ int main(int argc, char* argv[])
     // @note 使用QTimer逐片发送，避免瞬间发出导致本地缓冲区丢包
     int fragmentIndex = 0;
     QTimer* sendTimer = new QTimer(&app);
-    sendTimer->setInterval(50);    // 每片间隔 50ms
+    sendTimer->setInterval(50); // 每片间隔 50ms
 
-    QObject::connect(sendTimer, &QTimer::timeout, sendTimer,
-                     [&sender, &fragments, &fragmentIndex, sendTimer]() {
-                         if (fragmentIndex < fragments.size()) {
-                             qint64 written = sender.sendMessage(fragments[fragmentIndex]);
-                             qDebug() << "Sent fragment" << fragmentIndex
-                                      << "-" << written << "bytes";
-                             ++fragmentIndex;
-                         } else {
-                             sendTimer->stop();
-                             qDebug() << "All fragments sent.";
-                         }
-                     });
+    QObject::connect(
+        sendTimer, &QTimer::timeout, sendTimer, [&sender, &fragments, &fragmentIndex, sendTimer]() {
+            if (fragmentIndex < fragments.size()) {
+                qint64 written = sender.sendMessage(fragments[fragmentIndex]);
+                qDebug() << "Sent fragment" << fragmentIndex << "-" << written << "bytes";
+                ++fragmentIndex;
+            } else {
+                sendTimer->stop();
+                qDebug() << "All fragments sent.";
+            }
+        });
 
     // 延迟 500ms 启动发送，让 receiver 完成组播组加入
     QTimer::singleShot(500, sendTimer, static_cast<void (QTimer::*)()>(&QTimer::start));

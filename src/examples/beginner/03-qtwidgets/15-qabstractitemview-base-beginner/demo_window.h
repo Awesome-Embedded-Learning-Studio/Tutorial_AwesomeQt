@@ -13,14 +13,13 @@ class QListView;
 class QLabel;
 class QTextEdit;
 
-class DemoWindow : public QWidget
-{
+class DemoWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DemoWindow(QWidget *parent = nullptr);
+  public:
+    explicit DemoWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化数据模型
     void initModel();
 
@@ -30,13 +29,13 @@ private:
     /// @brief 同时设置两个视图的选择模式
     void setSelectionModeForViews(QAbstractItemView::SelectionMode mode);
 
-private:
-    QStandardItemModel *m_model = nullptr;
-    QTableView *m_tableView = nullptr;
-    QListView *m_listView = nullptr;
-    QLabel *m_currentLabel = nullptr;
-    QLabel *m_modeInfoLabel = nullptr;
-    QTextEdit *m_selectedInfo = nullptr;
+  private:
+    QStandardItemModel* m_model = nullptr;
+    QTableView* m_tableView = nullptr;
+    QListView* m_listView = nullptr;
+    QLabel* m_currentLabel = nullptr;
+    QLabel* m_modeInfoLabel = nullptr;
+    QTextEdit* m_selectedInfo = nullptr;
 };
 
 #endif // DEMO_WINDOW_H

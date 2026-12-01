@@ -33,10 +33,8 @@
 /// @param radius 球体半径
 /// @param color 漫反射颜色
 /// @return 创建的实体指针
-Qt3DCore::QEntity *createSphere(Qt3DCore::QEntity *parent,
-                                const QVector3D &position,
-                                float radius,
-                                const QColor &color);
+Qt3DCore::QEntity* createSphere(Qt3DCore::QEntity* parent, const QVector3D& position, float radius,
+                                const QColor& color);
 
 // ========================================
 // 辅助函数：创建立方体实体
@@ -48,10 +46,8 @@ Qt3DCore::QEntity *createSphere(Qt3DCore::QEntity *parent,
 /// @param size 边长
 /// @param color 漫反射颜色
 /// @return 创建的实体指针
-Qt3DCore::QEntity *createCube(Qt3DCore::QEntity *parent,
-                              const QVector3D &position,
-                              float size,
-                              const QColor &color);
+Qt3DCore::QEntity* createCube(Qt3DCore::QEntity* parent, const QVector3D& position, float size,
+                              const QColor& color);
 
 // ========================================
 // 辅助函数：创建地面平面
@@ -64,11 +60,8 @@ Qt3DCore::QEntity *createCube(Qt3DCore::QEntity *parent,
 /// @param height Z 方向尺寸
 /// @param color 漫反射颜色
 /// @return 创建的实体指针
-Qt3DCore::QEntity *createPlane(Qt3DCore::QEntity *parent,
-                               const QVector3D &position,
-                               float width,
-                               float height,
-                               const QColor &color);
+Qt3DCore::QEntity* createPlane(Qt3DCore::QEntity* parent, const QVector3D& position, float width,
+                               float height, const QColor& color);
 
 // ========================================
 // 辅助函数：创建方向光实体
@@ -80,11 +73,8 @@ Qt3DCore::QEntity *createPlane(Qt3DCore::QEntity *parent,
 /// @param color 光源颜色
 /// @param intensity 光源强度
 /// @return 创建的光源实体指针
-Qt3DCore::QEntity *createDirectionalLight(
-    Qt3DCore::QEntity *parent,
-    const QVector3D &direction,
-    const QColor &color,
-    float intensity);
+Qt3DCore::QEntity* createDirectionalLight(Qt3DCore::QEntity* parent, const QVector3D& direction,
+                                          const QColor& color, float intensity);
 
 // ========================================
 // 辅助函数：添加旋转动画
@@ -93,7 +83,7 @@ Qt3DCore::QEntity *createDirectionalLight(
 /// @brief 给实体的 Transform 组件添加 Y 轴旋转动画
 /// @param entity 目标实体（必须已挂载 QTransform）
 /// @param duration_ms 旋转一圈的毫秒数
-void addRotationAnimation(Qt3DCore::QEntity *entity, int duration_ms);
+void addRotationAnimation(Qt3DCore::QEntity* entity, int duration_ms);
 
 // ========================================
 // 场景构建：组装所有 3D 对象
@@ -101,4 +91,4 @@ void addRotationAnimation(Qt3DCore::QEntity *entity, int duration_ms);
 
 /// @brief 构建 3D 场景（相机、光源、几何体）
 /// @param view Qt3DWindow 窗口实例
-void setupScene(Qt3DExtras::Qt3DWindow *view);
+void setupScene(Qt3DExtras::Qt3DWindow* view);

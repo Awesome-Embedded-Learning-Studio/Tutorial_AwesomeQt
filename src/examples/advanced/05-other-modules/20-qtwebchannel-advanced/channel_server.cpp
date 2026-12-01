@@ -28,35 +28,27 @@
 // ---------------------------------------------------------------------------
 
 WebSocketTransport::WebSocketTransport(QWebSocket* socket)
-    : QWebChannelAbstractTransport(socket)
-    , m_socket(socket)
-{
+    : QWebChannelAbstractTransport(socket), m_socket(socket) {
     // The socket is parented to this transport so it is freed automatically.
     // Use DirectConnection to ensure messages are forwarded to QWebChannel
     // immediately in the same event loop iteration they arrive.
-    connect(m_socket, &QWebSocket::textMessageReceived,
-            this, &WebSocketTransport::onTextMessageReceived,
-            Qt::DirectConnection);
+    connect(m_socket, &QWebSocket::textMessageReceived, this,
+            &WebSocketTransport::onTextMessageReceived, Qt::DirectConnection);
 
     // When the socket drops, self-destruct so the channel removes this transport.
-    connect(m_socket, &QWebSocket::disconnected,
-            this, &WebSocketTransport::deleteLater);
+    connect(m_socket, &QWebSocket::disconnected, this, &WebSocketTransport::deleteLater);
 }
 
-WebSocketTransport::~WebSocketTransport()
-{
+WebSocketTransport::~WebSocketTransport() {
     m_socket->deleteLater();
 }
 
-void WebSocketTransport::sendMessage(const QJsonObject& message)
-{
+void WebSocketTransport::sendMessage(const QJsonObject& message) {
     QJsonDocument doc(message);
-    m_socket->sendTextMessage(
-        QString::fromUtf8(doc.toJson(QJsonDocument::Compact)));
+    m_socket->sendTextMessage(QString::fromUtf8(doc.toJson(QJsonDocument::Compact)));
 }
 
-void WebSocketTransport::onTextMessageReceived(const QString& messageData)
-{
+void WebSocketTransport::onTextMessageReceived(const QString& messageData) {
     qDebug() << "[WebSocketTransport] received:" << messageData.left(200);
 
     QJsonParseError error;
@@ -83,15 +75,10 @@ void WebSocketTransport::onTextMessageReceived(const QString& messageData)
 // ---------------------------------------------------------------------------
 
 ChannelServer::ChannelServer(QObject* parent)
-    : QObject(parent)
-    , m_server(nullptr)
-    , m_channel(nullptr)
-    , m_backend(nullptr)
-{
+    : QObject(parent), m_server(nullptr), m_channel(nullptr), m_backend(nullptr) {
     // NonSecureMode is fine for localhost demonstrations. Production code
     // should use QWebSocketServer::SecureMode with TLS certificates.
-    m_server = new QWebSocketServer(
-        "WebChannelServer", QWebSocketServer::NonSecureMode, this);
+    m_server = new QWebSocketServer("WebChannelServer", QWebSocketServer::NonSecureMode, this);
 
     m_channel = new QWebChannel(this);
 
@@ -101,46 +88,41 @@ ChannelServer::ChannelServer(QObject* parent)
     m_channel->registerObject("backend", m_backend);
 
     // Follow the official Qt standalone WebChannel example pattern.
-    connect(m_server, &QWebSocketServer::newConnection,
-            this, [this]() {
-                QWebSocket* socket = m_server->nextPendingConnection();
-                if (!socket) return;
+    connect(m_server, &QWebSocketServer::newConnection, this, [this]() {
+        QWebSocket* socket = m_server->nextPendingConnection();
+        if (!socket)
+            return;
 
-                qDebug() << "[ChannelServer] new connection from"
-                         << socket->peerAddress().toString() << ":"
-                         << socket->peerPort();
+        qDebug() << "[ChannelServer] new connection from" << socket->peerAddress().toString() << ":"
+                 << socket->peerPort();
 
-                auto* transport = new WebSocketTransport(socket);
-                m_channel->connectTo(transport);
+        auto* transport = new WebSocketTransport(socket);
+        m_channel->connectTo(transport);
 
-                connect(transport, &QObject::destroyed, this, [this]() {
-                    qDebug() << "[ChannelServer] client transport destroyed";
-                    emit clientDisconnected();
-                });
+        connect(transport, &QObject::destroyed, this, [this]() {
+            qDebug() << "[ChannelServer] client transport destroyed";
+            emit clientDisconnected();
+        });
 
-                emit clientConnected();
-            });
+        emit clientConnected();
+    });
 }
 
-bool ChannelServer::start(quint16 port)
-{
+bool ChannelServer::start(quint16 port) {
     if (!m_server->listen(QHostAddress::Any, port)) {
-        qWarning() << "[ChannelServer] failed to listen on port" << port
-                   << "-" << m_server->errorString();
+        qWarning() << "[ChannelServer] failed to listen on port" << port << "-"
+                   << m_server->errorString();
         return false;
     }
 
-    qDebug() << "[ChannelServer] listening on ws://localhost:"
-             << m_server->serverPort();
+    qDebug() << "[ChannelServer] listening on ws://localhost:" << m_server->serverPort();
     return true;
 }
 
-quint16 ChannelServer::serverPort() const
-{
+quint16 ChannelServer::serverPort() const {
     return m_server->serverPort();
 }
 
-ChatBackend* ChannelServer::backend() const
-{
+ChatBackend* ChannelServer::backend() const {
     return m_backend;
 }

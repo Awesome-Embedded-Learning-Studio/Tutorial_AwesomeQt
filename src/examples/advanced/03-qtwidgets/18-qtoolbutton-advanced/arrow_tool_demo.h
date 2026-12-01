@@ -21,16 +21,15 @@ class QToolButton;
 /// - ToolButtonPopupMode 三种弹出模式的时序差异
 /// - QToolBar 集成：addWidget vs addAction 的行为区别
 /// - DelayedPopup / InstantPopup / MenuButtonPopup 的交互对比
-class ArrowToolDemo : public QMainWindow
-{
+class ArrowToolDemo : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化工具栏、中央演示区与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit ArrowToolDemo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 创建顶部工具栏，包含 ArrowType 方向按钮和弹出模式按钮。
     void createToolBar();
 
@@ -68,26 +67,26 @@ private:
     void onToggleStyle();
 
     // --- 工具栏成员 ---
-    QToolBar* m_toolBar;                    // 顶部工具栏
-    QToolButton* m_upArrowBtn;              // 上方向箭头按钮
-    QToolButton* m_downArrowBtn;            // 下方向箭头按钮
-    QToolButton* m_leftArrowBtn;            // 左方向箭头按钮
-    QToolButton* m_rightArrowBtn;           // 右方向箭头按钮
-    QToolButton* m_historyBtn;              // 历史记录按钮（DelayedPopup）
-    QMenu* m_historyMenu;                   // 历史记录下拉菜单
-    QToolButton* m_exportBtn;               // 导出按钮（MenuButtonPopup）
-    QMenu* m_exportMenu;                    // 导出格式下拉菜单
+    QToolBar* m_toolBar;          // 顶部工具栏
+    QToolButton* m_upArrowBtn;    // 上方向箭头按钮
+    QToolButton* m_downArrowBtn;  // 下方向箭头按钮
+    QToolButton* m_leftArrowBtn;  // 左方向箭头按钮
+    QToolButton* m_rightArrowBtn; // 右方向箭头按钮
+    QToolButton* m_historyBtn;    // 历史记录按钮（DelayedPopup）
+    QMenu* m_historyMenu;         // 历史记录下拉菜单
+    QToolButton* m_exportBtn;     // 导出按钮（MenuButtonPopup）
+    QMenu* m_exportMenu;          // 导出格式下拉菜单
 
     // --- 中央区域成员 ---
-    QTextEdit* m_logEdit;                   // 操作日志显示区
+    QTextEdit* m_logEdit; // 操作日志显示区
 
     // --- 独立弹出模式演示成员 ---
-    QToolButton* m_delayedBtn;              // DelayedPopup 独立演示按钮
-    QToolButton* m_instantBtn;              // InstantPopup 独立演示按钮
-    QToolButton* m_menuBtn;                 // MenuButtonPopup 独立演示按钮
-    QLabel* m_popupInfoLabel;               // 弹出模式行为说明标签
+    QToolButton* m_delayedBtn; // DelayedPopup 独立演示按钮
+    QToolButton* m_instantBtn; // InstantPopup 独立演示按钮
+    QToolButton* m_menuBtn;    // MenuButtonPopup 独立演示按钮
+    QLabel* m_popupInfoLabel;  // 弹出模式行为说明标签
 
     // --- 状态 ---
-    int m_historyCount;                     // 历史记录条数计数
-    bool m_iconOnlyMode;                    // 当前工具栏是否为 IconOnly 模式
+    int m_historyCount;  // 历史记录条数计数
+    bool m_iconOnlyMode; // 当前工具栏是否为 IconOnly 模式
 };

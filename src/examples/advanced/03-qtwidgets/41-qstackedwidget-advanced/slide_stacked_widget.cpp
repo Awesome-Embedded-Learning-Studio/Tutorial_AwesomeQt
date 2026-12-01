@@ -11,13 +11,9 @@
 #include <QParallelAnimationGroup>
 #include <QWidget>
 
-SlideStackedWidget::SlideStackedWidget(QWidget* parent)
-    : QStackedWidget(parent)
-{
-}
+SlideStackedWidget::SlideStackedWidget(QWidget* parent) : QStackedWidget(parent) {}
 
-void SlideStackedWidget::setCurrentIndex(int index)
-{
+void SlideStackedWidget::setCurrentIndex(int index) {
     // Guard: ignore invalid index or request to stay on the same page
     if (index < 0 || index >= count() || index == currentIndex()) {
         return;
@@ -31,18 +27,15 @@ void SlideStackedWidget::setCurrentIndex(int index)
     slideToPage(currentIndex(), index);
 }
 
-void SlideStackedWidget::setAnimationDuration(int durationMs)
-{
+void SlideStackedWidget::setAnimationDuration(int durationMs) {
     m_animationDuration = durationMs;
 }
 
-int SlideStackedWidget::animationDuration() const
-{
+int SlideStackedWidget::animationDuration() const {
     return m_animationDuration;
 }
 
-void SlideStackedWidget::slideToPage(int fromIndex, int toIndex)
-{
+void SlideStackedWidget::slideToPage(int fromIndex, int toIndex) {
     QWidget* oldWidget = widget(fromIndex);
     QWidget* newWidget = widget(toIndex);
 
@@ -86,19 +79,17 @@ void SlideStackedWidget::slideToPage(int fromIndex, int toIndex)
     group->addAnimation(newAnim);
 
     // When animation finishes, update the stacked widget's logical index
-    connect(group, &QParallelAnimationGroup::finished, this,
-            [this, toIndex, group]() {
-                // QStackedWidget::setCurrentIndex (non-virtual call via scope resolution)
-                // to update internal state without re-triggering our override
-                QStackedWidget::setCurrentIndex(toIndex);
-                m_animating = false;
-                group->deleteLater();
-            });
+    connect(group, &QParallelAnimationGroup::finished, this, [this, toIndex, group]() {
+        // QStackedWidget::setCurrentIndex (non-virtual call via scope resolution)
+        // to update internal state without re-triggering our override
+        QStackedWidget::setCurrentIndex(toIndex);
+        m_animating = false;
+        group->deleteLater();
+    });
 
     group->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
-bool SlideStackedWidget::isForward(int fromIndex, int toIndex) const
-{
+bool SlideStackedWidget::isForward(int fromIndex, int toIndex) const {
     return toIndex > fromIndex;
 }

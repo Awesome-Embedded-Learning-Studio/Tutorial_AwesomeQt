@@ -12,16 +12,15 @@
 class QLabel;
 
 /// @brief 文件对话框高级用法演示控件。
-class FileDialogDemo : public QWidget
-{
+class FileDialogDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit FileDialogDemo(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 打开文件（带名称过滤器）。
     void openFile();
 
@@ -34,7 +33,7 @@ private slots:
     /// @brief 使用 Qt 内置对话框（非原生）打开文件。
     void openFileQtDialog();
 
-private:
+  private:
     /// @brief 构建界面。
     void setupUI();
 
@@ -42,5 +41,5 @@ private:
     /// @param[in] text 要显示的文件路径。
     void updateResult(const QString& text);
 
-    QLabel* m_resultLabel;          ///< 显示选择结果的标签
+    QLabel* m_resultLabel; ///< 显示选择结果的标签
 };

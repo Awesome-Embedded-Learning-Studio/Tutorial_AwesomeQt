@@ -20,8 +20,7 @@ FrameProcessor::~FrameProcessor() = default;
 // Test-pattern generator
 // ---------------------------------------------------------------------------
 
-QImage FrameProcessor::createTestPattern(int width, int height) const
-{
+QImage FrameProcessor::createTestPattern(int width, int height) const {
     // Format_RGB32 stores 0xAARRGGBB natively; pixel manipulation is fast.
     QImage image(width, height, QImage::Format_RGB32);
 
@@ -44,7 +43,7 @@ QImage FrameProcessor::createTestPattern(int width, int height) const
     static constexpr int kBarCount = sizeof(kColourBars) / sizeof(kColourBars[0]);
 
     const int halfHeight = height / 2;
-    const int barWidth   = width / kBarCount;
+    const int barWidth = width / kBarCount;
 
     for (int y = 0; y < halfHeight; ++y) {
         for (int x = 0; x < width; ++x) {
@@ -56,8 +55,8 @@ QImage FrameProcessor::createTestPattern(int width, int height) const
     // Lower half: horizontal greyscale gradient (black → white).
     for (int y = halfHeight; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
-            const int grey = static_cast<int>(
-                (static_cast<qreal>(x) / static_cast<qreal>(width - 1)) * 255.0);
+            const int grey =
+                static_cast<int>((static_cast<qreal>(x) / static_cast<qreal>(width - 1)) * 255.0);
             image.setPixel(x, y, qRgb(grey, grey, grey));
         }
     }
@@ -69,8 +68,7 @@ QImage FrameProcessor::createTestPattern(int width, int height) const
 // Pixel manipulation utilities
 // ---------------------------------------------------------------------------
 
-QImage FrameProcessor::toGrayscale(const QImage& source)
-{
+QImage FrameProcessor::toGrayscale(const QImage& source) {
     if (source.isNull()) {
         qWarning() << "toGrayscale: source image is null.";
         return QImage();
@@ -78,43 +76,44 @@ QImage FrameProcessor::toGrayscale(const QImage& source)
 
     // Ensure we work with a known pixel format; convertInPlace would fail on
     // some formats, so we create a copy in RGB32 unconditionally.
-    const QImage src =
-        (source.format() == QImage::Format_RGB32) ? source : source.convertToFormat(QImage::Format_RGB32);
+    const QImage src = (source.format() == QImage::Format_RGB32)
+                           ? source
+                           : source.convertToFormat(QImage::Format_RGB32);
 
     QImage dest(src.size(), QImage::Format_RGB32);
 
     for (int y = 0; y < src.height(); ++y) {
         const QRgb* srcLine = reinterpret_cast<const QRgb*>(src.constScanLine(y));
-        QRgb* dstLine       = reinterpret_cast<QRgb*>(dest.scanLine(y));
+        QRgb* dstLine = reinterpret_cast<QRgb*>(dest.scanLine(y));
 
         for (int x = 0; x < src.width(); ++x) {
-            const QRgb pixel  = srcLine[x];
+            const QRgb pixel = srcLine[x];
             // ITU-R BT.601 luminance — matches human brightness perception.
-            const int gray = static_cast<int>(
-                0.299 * qRed(pixel) + 0.587 * qGreen(pixel) + 0.114 * qBlue(pixel));
+            const int gray = static_cast<int>(0.299 * qRed(pixel) + 0.587 * qGreen(pixel) +
+                                              0.114 * qBlue(pixel));
             const uchar clamped = static_cast<uchar>(qBound(0, gray, 255));
-            dstLine[x]          = qRgb(clamped, clamped, clamped);
+            dstLine[x] = qRgb(clamped, clamped, clamped);
         }
     }
 
     return dest;
 }
 
-QImage FrameProcessor::adjustBrightness(const QImage& source, int factor)
-{
+QImage FrameProcessor::adjustBrightness(const QImage& source, int factor) {
     if (source.isNull()) {
         qWarning() << "adjustBrightness: source image is null.";
         return QImage();
     }
 
-    const QImage src =
-        (source.format() == QImage::Format_RGB32) ? source : source.convertToFormat(QImage::Format_RGB32);
+    const QImage src = (source.format() == QImage::Format_RGB32)
+                           ? source
+                           : source.convertToFormat(QImage::Format_RGB32);
 
     QImage dest(src.size(), QImage::Format_RGB32);
 
     for (int y = 0; y < src.height(); ++y) {
         const QRgb* srcLine = reinterpret_cast<const QRgb*>(src.constScanLine(y));
-        QRgb* dstLine       = reinterpret_cast<QRgb*>(dest.scanLine(y));
+        QRgb* dstLine = reinterpret_cast<QRgb*>(dest.scanLine(y));
 
         for (int x = 0; x < src.width(); ++x) {
             const QRgb pixel = srcLine[x];
@@ -122,7 +121,7 @@ QImage FrameProcessor::adjustBrightness(const QImage& source, int factor)
             const int r = qBound(0, qRed(pixel) + factor, 255);
             const int g = qBound(0, qGreen(pixel) + factor, 255);
             const int b = qBound(0, qBlue(pixel) + factor, 255);
-            dstLine[x]   = qRgb(r, g, b);
+            dstLine[x] = qRgb(r, g, b);
         }
     }
 
@@ -133,9 +132,8 @@ QImage FrameProcessor::adjustBrightness(const QImage& source, int factor)
 // Demo pipeline
 // ---------------------------------------------------------------------------
 
-void FrameProcessor::processAndReport() const
-{
-    static constexpr int kPatternWidth  = 320;
+void FrameProcessor::processAndReport() const {
+    static constexpr int kPatternWidth = 320;
     static constexpr int kPatternHeight = 240;
 
     qDebug() << "\n=== Frame Processing Demo (software pipeline) ===\n";
@@ -155,8 +153,7 @@ void FrameProcessor::processAndReport() const
     const QImage gray = toGrayscale(pattern);
     const QRgb grayPixel = gray.pixel(kPatternWidth / 2, kPatternHeight / 4);
     qDebug() << "  After grayscale:"
-             << "R =" << qRed(grayPixel) << "G =" << qGreen(grayPixel)
-             << "B =" << qBlue(grayPixel);
+             << "R =" << qRed(grayPixel) << "G =" << qGreen(grayPixel) << "B =" << qBlue(grayPixel);
 
     // Stage 3 — brightness adjustment (+80).
     static constexpr int kBrightnessDelta = 80;

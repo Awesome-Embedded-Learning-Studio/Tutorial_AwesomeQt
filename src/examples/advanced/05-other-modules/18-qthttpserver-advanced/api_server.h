@@ -17,11 +17,10 @@ class QHttpServer;
 /// Registers several demo routes (status, time, protected resource, echo)
 /// and applies CORS headers to every outgoing response so the API can be
 /// tested from a browser-based client without extra configuration.
-class ApiServer : public QObject
-{
+class ApiServer : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the server; does NOT start listening.
     /// @param[in] parent  Optional parent for Qt object-tree ownership.
     explicit ApiServer(QObject* parent = nullptr);
@@ -30,10 +29,10 @@ public:
     ~ApiServer() override;
 
     // Non-copyable, non-movable
-    ApiServer(const ApiServer&)            = delete;
+    ApiServer(const ApiServer&) = delete;
     ApiServer& operator=(const ApiServer&) = delete;
-    ApiServer(ApiServer&&)                 = delete;
-    ApiServer& operator=(ApiServer&&)      = delete;
+    ApiServer(ApiServer&&) = delete;
+    ApiServer& operator=(ApiServer&&) = delete;
 
     /// @brief Starts listening on the given TCP port.
     /// @param[in] port  The port number to bind (default 8080).
@@ -43,12 +42,12 @@ public:
     /// @brief Stops listening and releases the HTTP server resources.
     void stop();
 
-signals:
+  signals:
     /// @brief Emitted when the server has started listening.
     /// @param[out] port  The actual port the server is bound to.
     void serverStarted(quint16 port);
 
-private:
+  private:
     /// @brief Registers all REST API routes on the internal QHttpServer.
     /// @note Called once during start(). Separating registration from
     ///       construction keeps the ctor cheap and testable.
@@ -59,11 +58,10 @@ private:
     /// @param[in] status  The HTTP status code (default 200).
     /// @return A fully-formed QHttpServerResponse ready to be returned
     ///         from a route handler.
-    static QHttpServerResponse jsonResponse(
-        const QByteArray& body,
-        QHttpServerResponse::StatusCode status =
-            QHttpServerResponse::StatusCode::Ok);
+    static QHttpServerResponse
+    jsonResponse(const QByteArray& body,
+                 QHttpServerResponse::StatusCode status = QHttpServerResponse::StatusCode::Ok);
 
-    std::unique_ptr<QHttpServer> m_server;  ///< Owns the HTTP server instance.
-    bool m_running;                          ///< True while the server is listening.
+    std::unique_ptr<QHttpServer> m_server; ///< Owns the HTTP server instance.
+    bool m_running;                        ///< True while the server is listening.
 };

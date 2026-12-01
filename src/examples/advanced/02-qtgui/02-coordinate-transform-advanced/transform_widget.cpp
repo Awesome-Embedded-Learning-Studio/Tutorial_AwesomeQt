@@ -14,16 +14,14 @@
 #include <QPen>
 #include <QTransform>
 
-TransformWidget::TransformWidget(QWidget* parent) : QWidget(parent)
-{
+TransformWidget::TransformWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QTransform Coordinate Transform Demo");
     setMinimumSize(800, 600);
     // 背景填充不透明，避免闪烁
     setAutoFillBackground(true);
 }
 
-void TransformWidget::paintEvent(QPaintEvent* /*event*/)
-{
+void TransformWidget::paintEvent(QPaintEvent* /*event*/) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);
 
@@ -67,8 +65,7 @@ void TransformWidget::paintEvent(QPaintEvent* /*event*/)
     painter.restore();
 }
 
-void TransformWidget::drawGrid(QPainter& painter, const QRectF& area)
-{
+void TransformWidget::drawGrid(QPainter& painter, const QRectF& area) {
     QPen gridPen(QColor(220, 220, 220), 1, Qt::DotLine);
     painter.setPen(gridPen);
 
@@ -77,25 +74,21 @@ void TransformWidget::drawGrid(QPainter& painter, const QRectF& area)
     const double cy = area.center().y();
 
     // 竖线
-    for (double x = cx; x <= area.right(); x += kGridSpacing)
-    {
-        painter.drawLine(static_cast<int>(x), static_cast<int>(area.top()),
-                         static_cast<int>(x), static_cast<int>(area.bottom()));
+    for (double x = cx; x <= area.right(); x += kGridSpacing) {
+        painter.drawLine(static_cast<int>(x), static_cast<int>(area.top()), static_cast<int>(x),
+                         static_cast<int>(area.bottom()));
     }
-    for (double x = cx - kGridSpacing; x >= area.left(); x -= kGridSpacing)
-    {
-        painter.drawLine(static_cast<int>(x), static_cast<int>(area.top()),
-                         static_cast<int>(x), static_cast<int>(area.bottom()));
+    for (double x = cx - kGridSpacing; x >= area.left(); x -= kGridSpacing) {
+        painter.drawLine(static_cast<int>(x), static_cast<int>(area.top()), static_cast<int>(x),
+                         static_cast<int>(area.bottom()));
     }
 
     // 横线
-    for (double y = cy; y <= area.bottom(); y += kGridSpacing)
-    {
+    for (double y = cy; y <= area.bottom(); y += kGridSpacing) {
         painter.drawLine(static_cast<int>(area.left()), static_cast<int>(y),
                          static_cast<int>(area.right()), static_cast<int>(y));
     }
-    for (double y = cy - kGridSpacing; y >= area.top(); y -= kGridSpacing)
-    {
+    for (double y = cy - kGridSpacing; y >= area.top(); y -= kGridSpacing) {
         painter.drawLine(static_cast<int>(area.left()), static_cast<int>(y),
                          static_cast<int>(area.right()), static_cast<int>(y));
     }
@@ -103,14 +96,13 @@ void TransformWidget::drawGrid(QPainter& painter, const QRectF& area)
     // 坐标轴用稍深的颜色标出
     QPen axisPen(QColor(160, 160, 160), 1);
     painter.setPen(axisPen);
-    painter.drawLine(static_cast<int>(cx), static_cast<int>(area.top()),
-                     static_cast<int>(cx), static_cast<int>(area.bottom()));
+    painter.drawLine(static_cast<int>(cx), static_cast<int>(area.top()), static_cast<int>(cx),
+                     static_cast<int>(area.bottom()));
     painter.drawLine(static_cast<int>(area.left()), static_cast<int>(cy),
                      static_cast<int>(area.right()), static_cast<int>(cy));
 }
 
-void TransformWidget::drawShape(QPainter& painter, double size)
-{
+void TransformWidget::drawShape(QPainter& painter, double size) {
     const double half = size / 2.0;
 
     // 矩形轮廓（蓝色）
@@ -131,8 +123,7 @@ void TransformWidget::drawShape(QPainter& painter, double size)
     painter.drawEllipse(QPointF(0, 0), 4.0, 4.0);
 }
 
-QStringList TransformWidget::formatMatrix(const QTransform& transform)
-{
+QStringList TransformWidget::formatMatrix(const QTransform& transform) {
     QStringList lines;
     // QTransform 的 m11/m12/m13... 对应 3x3 仿射矩阵的各元素
     lines << QString("  [%1  %2  %3]")
@@ -150,10 +141,8 @@ QStringList TransformWidget::formatMatrix(const QTransform& transform)
     return lines;
 }
 
-void TransformWidget::drawMatrixText(QPainter& painter,
-                                     const QTransform& transform,
-                                     const QPointF& position)
-{
+void TransformWidget::drawMatrixText(QPainter& painter, const QTransform& transform,
+                                     const QPointF& position) {
     const QStringList lines = formatMatrix(transform);
 
     painter.setPen(QColor(85, 85, 85));
@@ -161,25 +150,21 @@ void TransformWidget::drawMatrixText(QPainter& painter,
     painter.setFont(monoFont);
 
     double y = position.y();
-    for (const QString& line : lines)
-    {
+    for (const QString& line : lines) {
         painter.drawText(QPointF(position.x(), y), line);
         y += 16.0;
     }
 }
 
 void TransformWidget::drawPanelHeader(QPainter& painter, const QRectF& panelRect,
-                                      const QString& title)
-{
+                                      const QString& title) {
     painter.setPen(QColor(50, 50, 50));
     QFont titleFont("Sans", 11, QFont::Bold);
     painter.setFont(titleFont);
-    painter.drawText(QPointF(panelRect.left() + 10, panelRect.top() + 22),
-                     title);
+    painter.drawText(QPointF(panelRect.left() + 10, panelRect.top() + 22), title);
 }
 
-void TransformWidget::drawOriginal(QPainter& painter, const QRectF& rect)
-{
+void TransformWidget::drawOriginal(QPainter& painter, const QRectF& rect) {
     drawPanelHeader(painter, rect, "Original (Identity)");
     drawGrid(painter, rect);
 
@@ -189,14 +174,11 @@ void TransformWidget::drawOriginal(QPainter& painter, const QRectF& rect)
 
     // 显示单位矩阵
     QTransform identity;
-    drawMatrixText(painter, identity,
-                   QPointF(rect.left() + 10, rect.bottom() - 65));
+    drawMatrixText(painter, identity, QPointF(rect.left() + 10, rect.bottom() - 65));
 }
 
-void TransformWidget::drawTranslate(QPainter& painter, const QRectF& rect)
-{
-    drawPanelHeader(painter, rect,
-                    QString("Translate(%1, %2)").arg(kTranslateX).arg(kTranslateY));
+void TransformWidget::drawTranslate(QPainter& painter, const QRectF& rect) {
+    drawPanelHeader(painter, rect, QString("Translate(%1, %2)").arg(kTranslateX).arg(kTranslateY));
     drawGrid(painter, rect);
 
     const double cx = rect.center().x();
@@ -221,14 +203,11 @@ void TransformWidget::drawTranslate(QPainter& painter, const QRectF& rect)
     painter.resetTransform();
     QTransform t;
     t.translate(kTranslateX, kTranslateY);
-    drawMatrixText(painter, t,
-                   QPointF(rect.left() + 10, rect.bottom() - 65));
+    drawMatrixText(painter, t, QPointF(rect.left() + 10, rect.bottom() - 65));
 }
 
-void TransformWidget::drawRotate(QPainter& painter, const QRectF& rect)
-{
-    drawPanelHeader(painter, rect,
-                    QString("Rotate(%1 deg)").arg(kRotationAngle));
+void TransformWidget::drawRotate(QPainter& painter, const QRectF& rect) {
+    drawPanelHeader(painter, rect, QString("Rotate(%1 deg)").arg(kRotationAngle));
     drawGrid(painter, rect);
 
     const double cx = rect.center().x();
@@ -255,15 +234,11 @@ void TransformWidget::drawRotate(QPainter& painter, const QRectF& rect)
     const double cosA = std::cos(rad);
     const double sinA = std::sin(rad);
     QTransform r(cosA, sinA, -sinA, cosA, 0, 0);
-    drawMatrixText(painter, r,
-                   QPointF(rect.left() + 10, rect.bottom() - 65));
+    drawMatrixText(painter, r, QPointF(rect.left() + 10, rect.bottom() - 65));
 }
 
-void TransformWidget::drawScale(QPainter& painter, const QRectF& rect)
-{
-    drawPanelHeader(
-        painter, rect,
-        QString("Scale(%1, %2)").arg(kScaleX).arg(kScaleY));
+void TransformWidget::drawScale(QPainter& painter, const QRectF& rect) {
+    drawPanelHeader(painter, rect, QString("Scale(%1, %2)").arg(kScaleX).arg(kScaleY));
     drawGrid(painter, rect);
 
     const double cx = rect.center().x();
@@ -287,6 +262,5 @@ void TransformWidget::drawScale(QPainter& painter, const QRectF& rect)
     // 计算纯缩放矩阵
     painter.resetTransform();
     QTransform s(kScaleX, 0, 0, kScaleY, 0, 0);
-    drawMatrixText(painter, s,
-                   QPointF(rect.left() + 10, rect.bottom() - 65));
+    drawMatrixText(painter, s, QPointF(rect.left() + 10, rect.bottom() - 65));
 }

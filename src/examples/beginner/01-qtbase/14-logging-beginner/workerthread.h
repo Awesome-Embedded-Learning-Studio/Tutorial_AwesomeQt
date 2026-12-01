@@ -15,11 +15,10 @@ Q_DECLARE_LOGGING_CATEGORY(mainLog)
 class WorkerThread : public QThread {
     Q_OBJECT
 
-public:
-    WorkerThread(const QString &name, QObject *parent = nullptr)
-        : QThread(parent), m_name(name) {}
+  public:
+    WorkerThread(const QString& name, QObject* parent = nullptr) : QThread(parent), m_name(name) {}
 
-protected:
+  protected:
     void run() override {
         qCDebug(mainLog) << "工作线程" << m_name << "启动，线程ID:"
                          << QString::number(quintptr(QThread::currentThreadId()), 16);
@@ -33,7 +32,7 @@ protected:
         qCDebug(mainLog) << "工作线程" << m_name << "完成";
     }
 
-private:
+  private:
     QString m_name;
 };
 

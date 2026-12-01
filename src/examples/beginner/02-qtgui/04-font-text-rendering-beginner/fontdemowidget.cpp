@@ -4,14 +4,12 @@
 #include <QFont>
 #include <QFontMetrics>
 
-FontDemoWidget::FontDemoWidget(QWidget *parent) : QWidget(parent)
-{
+FontDemoWidget::FontDemoWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QFont 与 drawText 演示");
     resize(650, 450);
 }
 
-void FontDemoWidget::paintEvent(QPaintEvent *)
-{
+void FontDemoWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
@@ -26,8 +24,7 @@ void FontDemoWidget::paintEvent(QPaintEvent *)
     painter.setFont(titleFont);
     painter.setPen(QColor(44, 62, 80));
     QFontMetrics titleFm(titleFont);
-    painter.drawText(15, y + titleFm.ascent(),
-                     "drawText 的各种用法演示");
+    painter.drawText(15, y + titleFm.ascent(), "drawText 的各种用法演示");
     y += titleFm.lineSpacing() + 15;
 
     // ---- 区域 2: 不同字体属性的对比 ----
@@ -44,7 +41,7 @@ void FontDemoWidget::paintEvent(QPaintEvent *)
     painter.drawText(15, y + boldFm.ascent(), "加粗文字 (Sans, 13pt, Bold)");
     y += boldFm.lineSpacing();
 
-    QFont italicFont("Sans", 13, -1, true);  // italic = true
+    QFont italicFont("Sans", 13, -1, true); // italic = true
     painter.setFont(italicFont);
     QFontMetrics italicFm(italicFont);
     painter.drawText(15, y + italicFm.ascent(), "斜体文字 (Sans, 13pt, Italic)");
@@ -60,8 +57,7 @@ void FontDemoWidget::paintEvent(QPaintEvent *)
     // ---- 区域 3: QRect 版本 drawText + 对齐方式 ----
     painter.setPen(QColor(100, 100, 100));
     painter.setFont(QFont("Sans", 9));
-    painter.drawText(15, y, 150, 20, Qt::AlignLeft | Qt::AlignVCenter,
-                     "对齐演示：");
+    painter.drawText(15, y, 150, 20, Qt::AlignLeft | Qt::AlignVCenter, "对齐演示：");
     y += 25;
 
     // 画三个矩形展示不同对齐方式
@@ -90,8 +86,7 @@ void FontDemoWidget::paintEvent(QPaintEvent *)
         painter.drawRect(bx, y, boxW, boxH);
         // 在框内画文字
         painter.setPen(QColor(44, 62, 80));
-        painter.drawText(QRect(bx, y, boxW, boxH),
-                         demos[i].align, demos[i].label);
+        painter.drawText(QRect(bx, y, boxW, boxH), demos[i].align, demos[i].label);
     }
     y += boxH + 20;
 
@@ -107,8 +102,7 @@ void FontDemoWidget::paintEvent(QPaintEvent *)
 
     // Qt::TextWordWrap 实现自动换行
     painter.setPen(QColor(50, 50, 50));
-    painter.drawText(wrapRect.adjusted(8, 8, -8, -8),
-                     Qt::TextWordWrap | Qt::AlignTop,
+    painter.drawText(wrapRect.adjusted(8, 8, -8, -8), Qt::TextWordWrap | Qt::AlignTop,
                      "这是一段比较长的文字，用来演示 drawText 的自动换行功能。"
                      "当文字超出矩形宽度时，加上 Qt::TextWordWrap 标志后，"
                      "Qt 会自动在适当的位置插入换行。"

@@ -24,8 +24,7 @@
 #include "qpointerdemo.h"
 #include "circularreferencedemo.h"
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "Qt 内存管理入门示例";

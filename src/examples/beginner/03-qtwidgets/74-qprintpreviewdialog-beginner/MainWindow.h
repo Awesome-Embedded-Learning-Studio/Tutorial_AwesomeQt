@@ -18,14 +18,13 @@ class QPainter;
 // ============================================================================
 // MainWindow: 打印预览 + 页面设置 + 打印 三合一演示
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 页面设置: QPageSetupDialog
     // ====================================================================
@@ -44,13 +43,12 @@ private:
     // ====================================================================
     // 核心绘制函数——预览和打印共用
     // ====================================================================
-    void paintDocument(QPrinter *printer);
+    void paintDocument(QPrinter* printer);
 
     // ====================================================================
     // 绘制页脚: 页码居中
     // ====================================================================
-    void drawPageFooter(QPainter *painter, int pageNum,
-                        const QRectF &pageRect);
+    void drawPageFooter(QPainter* painter, int pageNum, const QRectF& pageRect);
 
     // ====================================================================
     // 更新页面配置信息标签
@@ -63,12 +61,11 @@ private:
     void fillSampleText();
 
     // ---- 成员变量 ----
-    QTextEdit *m_textEdit = nullptr;
-    QLabel *m_infoLabel = nullptr;
+    QTextEdit* m_textEdit = nullptr;
+    QLabel* m_infoLabel = nullptr;
 
     // 页面配置（可被 QPageSetupDialog 修改）
     QPageSize::PageSizeId m_pageSize = QPageSize::A4;
-    QPageLayout::Orientation m_orientation =
-        QPageLayout::Portrait;
+    QPageLayout::Orientation m_orientation = QPageLayout::Portrait;
     QMarginsF m_margins{20, 20, 20, 20};
 };

@@ -10,35 +10,33 @@
 
 #pragma once
 
-#include <QDir>                // 目录操作
-#include <QFileInfoList>       // 文件信息列表
+#include <QDir>          // 目录操作
+#include <QFileInfoList> // 文件信息列表
 #include <QJsonArray>
-#include <QJsonObject>         // JSON 对象（读取元数据）
+#include <QJsonObject> // JSON 对象（读取元数据）
 #include <QMap>
 #include <QObject>
-#include <QPluginLoader>       // 插件加载器
+#include <QPluginLoader> // 插件加载器
 
 #include "plugin_interface.h"
 
 /// @brief 插件信息结构体，存储已加载插件的状态。
-struct PluginInfo
-{
-    QString filePath;       ///< 插件文件路径
-    QString name;           ///< 插件名称
-    int version;            ///< 插件版本
-    IPlugin* instance;      ///< 插件实例指针（通过接口访问）
-    QPluginLoader* loader;  ///< 加载器指针（用于后续卸载）
+struct PluginInfo {
+    QString filePath;      ///< 插件文件路径
+    QString name;          ///< 插件名称
+    int version;           ///< 插件版本
+    IPlugin* instance;     ///< 插件实例指针（通过接口访问）
+    QPluginLoader* loader; ///< 加载器指针（用于后续卸载）
 };
 
 /// @brief 插件管理器，提供插件发现、加载、版本检查、卸载的完整生命周期管理。
 ///
 /// @details 在实际应用中，PluginManager 通常是单例，在程序启动时扫描
 ///          插件目录并加载所有兼容插件。
-class PluginManager : public QObject
-{
+class PluginManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit PluginManager(QObject* parent = nullptr);
@@ -99,7 +97,7 @@ public:
     /// @return 插件实例指针，未找到返回 nullptr。
     IPlugin* findPlugin(const QString& name) const;
 
-private:
-    QMap<QString, PluginInfo> m_plugins;  ///< 已加载的插件映射
-    int m_requiredVersion;                ///< 要求的最低版本号
+  private:
+    QMap<QString, PluginInfo> m_plugins; ///< 已加载的插件映射
+    int m_requiredVersion;               ///< 要求的最低版本号
 };

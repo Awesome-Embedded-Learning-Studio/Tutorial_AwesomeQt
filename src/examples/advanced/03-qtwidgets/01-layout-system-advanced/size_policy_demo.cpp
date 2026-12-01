@@ -15,38 +15,33 @@ namespace {
 
 /// @brief 六种策略的显示名称，与 QComboBox 下拉项一一对应。
 const QStringList kPolicyNames = {
-    QStringLiteral("Fixed"),
-    QStringLiteral("Minimum"),
-    QStringLiteral("Maximum"),
-    QStringLiteral("Preferred"),
-    QStringLiteral("Expanding"),
-    QStringLiteral("Ignored"),
+    QStringLiteral("Fixed"),     QStringLiteral("Minimum"),   QStringLiteral("Maximum"),
+    QStringLiteral("Preferred"), QStringLiteral("Expanding"), QStringLiteral("Ignored"),
 };
 
 /// @brief 六种策略对应的枚举值。
 const QVector<QSizePolicy::Policy> kPolicyValues = {
-    QSizePolicy::Fixed,     QSizePolicy::Minimum,  QSizePolicy::Maximum,
+    QSizePolicy::Fixed,     QSizePolicy::Minimum,   QSizePolicy::Maximum,
     QSizePolicy::Preferred, QSizePolicy::Expanding, QSizePolicy::Ignored,
 };
 
 /// @brief 六种策略对应的色条颜色。
 const QStringList kPolicyColors = {
-    QStringLiteral("#E74C3C"),  // Fixed    - 红色
-    QStringLiteral("#E67E22"),  // Minimum  - 橙色
-    QStringLiteral("#F1C40F"),  // Maximum  - 黄色
-    QStringLiteral("#2ECC71"),  // Preferred- 绿色
-    QStringLiteral("#3498DB"),  // Expanding- 蓝色
-    QStringLiteral("#9B59B6"),  // Ignored  - 紫色
+    QStringLiteral("#E74C3C"), // Fixed    - 红色
+    QStringLiteral("#E67E22"), // Minimum  - 橙色
+    QStringLiteral("#F1C40F"), // Maximum  - 黄色
+    QStringLiteral("#2ECC71"), // Preferred- 绿色
+    QStringLiteral("#3498DB"), // Expanding- 蓝色
+    QStringLiteral("#9B59B6"), // Ignored  - 紫色
 };
 
-}  // namespace
+} // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-SizePolicyDemo::SizePolicyDemo(QWidget* parent) : QWidget(parent)
-{
+SizePolicyDemo::SizePolicyDemo(QWidget* parent) : QWidget(parent) {
     auto* mainLayout = new QVBoxLayout(this);
 
     // 三个演示区域依次排列
@@ -63,13 +58,12 @@ SizePolicyDemo::SizePolicyDemo(QWidget* parent) : QWidget(parent)
 // 六种策略并排对比
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* SizePolicyDemo::createPolicyComparisonSection()
-{
+QWidget* SizePolicyDemo::createPolicyComparisonSection() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
-    auto* sectionTitle = new QLabel(
-        QStringLiteral("1. 六种 QSizePolicy 策略并排对比（拖拽窗口边缘观察空间分配）"));
+    auto* sectionTitle =
+        new QLabel(QStringLiteral("1. 六种 QSizePolicy 策略并排对比（拖拽窗口边缘观察空间分配）"));
     sectionTitle->setWordWrap(true);
 
     // 色条区域：六根色条水平排列，每根的 sizePolicy 不同
@@ -104,13 +98,12 @@ QWidget* SizePolicyDemo::createPolicyComparisonSection()
 // 动态切换 sizePolicy
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* SizePolicyDemo::createDynamicSwitchSection()
-{
+QWidget* SizePolicyDemo::createDynamicSwitchSection() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
-    auto* sectionTitle = new QLabel(
-        QStringLiteral("2. 动态切换 sizePolicy（选择策略后观察色条宽度变化）"));
+    auto* sectionTitle =
+        new QLabel(QStringLiteral("2. 动态切换 sizePolicy（选择策略后观察色条宽度变化）"));
     sectionTitle->setWordWrap(true);
 
     // 控制行：下拉框选择策略
@@ -132,8 +125,7 @@ QWidget* SizePolicyDemo::createDynamicSwitchSection()
     // 左右各放一个固定色条作参照
     auto* refLeft = new QFrame;
     refLeft->setFixedHeight(40);
-    refLeft->setStyleSheet(
-        QStringLiteral("background-color: #BDC3C7; border: 1px solid #95A5A6;"));
+    refLeft->setStyleSheet(QStringLiteral("background-color: #BDC3C7; border: 1px solid #95A5A6;"));
     refLeft->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     // sizeHint 提供一个合理起始宽度
     refLeft->setMinimumWidth(60);
@@ -178,8 +170,7 @@ QWidget* SizePolicyDemo::createDynamicSwitchSection()
 // stretch 因子演示
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* SizePolicyDemo::createStretchSection()
-{
+QWidget* SizePolicyDemo::createStretchSection() {
     auto* container = new QWidget;
     auto* layout = new QVBoxLayout(container);
 
@@ -265,8 +256,7 @@ QWidget* SizePolicyDemo::createStretchSection()
 // ─────────────────────────────────────────────────────────────────────────────
 
 QFrame* SizePolicyDemo::createPolicyBar(const QString& policyName, const QString& color,
-                                        QSizePolicy::Policy policy, QWidget* parent)
-{
+                                        QSizePolicy::Policy policy, QWidget* parent) {
     auto* frame = new QFrame(parent);
     frame->setFixedHeight(50);
     frame->setStyleSheet(
@@ -294,10 +284,8 @@ QFrame* SizePolicyDemo::createPolicyBar(const QString& policyName, const QString
 // 槽函数：动态切换策略
 // ─────────────────────────────────────────────────────────────────────────────
 
-void SizePolicyDemo::updateDynamicPolicy()
-{
-    const auto policy =
-        static_cast<QSizePolicy::Policy>(m_policyCombo->currentData().toInt());
+void SizePolicyDemo::updateDynamicPolicy() {
+    const auto policy = static_cast<QSizePolicy::Policy>(m_policyCombo->currentData().toInt());
 
     // 设置水平策略，垂直保持 Fixed
     m_dynamicBar->setSizePolicy(policy, QSizePolicy::Fixed);
@@ -305,27 +293,27 @@ void SizePolicyDemo::updateDynamicPolicy()
     // 根据策略类型给出解释
     QString description;
     switch (policy) {
-        case QSizePolicy::Fixed:
-            description = QStringLiteral("Fixed: 只接受 sizeHint 大小，多余空间全给其他控件");
-            break;
-        case QSizePolicy::Minimum:
-            description = QStringLiteral("Minimum: 至少需要 sizeHint 大小，可以更大");
-            break;
-        case QSizePolicy::Maximum:
-            description = QStringLiteral("Maximum: 最多接受 sizeHint 大小，不能更大");
-            break;
-        case QSizePolicy::Preferred:
-            description = QStringLiteral("Preferred: 希望 sizeHint 大小，但可大可小（默认策略）");
-            break;
-        case QSizePolicy::Expanding:
-            description = QStringLiteral("Expanding: 希望 sizeHint 大小，且主动要求更多空间");
-            break;
-        case QSizePolicy::Ignored:
-            description = QStringLiteral("Ignored: 完全忽略 sizeHint，大小由布局决定");
-            break;
-        default:
-            description = QStringLiteral("未知策略");
-            break;
+    case QSizePolicy::Fixed:
+        description = QStringLiteral("Fixed: 只接受 sizeHint 大小，多余空间全给其他控件");
+        break;
+    case QSizePolicy::Minimum:
+        description = QStringLiteral("Minimum: 至少需要 sizeHint 大小，可以更大");
+        break;
+    case QSizePolicy::Maximum:
+        description = QStringLiteral("Maximum: 最多接受 sizeHint 大小，不能更大");
+        break;
+    case QSizePolicy::Preferred:
+        description = QStringLiteral("Preferred: 希望 sizeHint 大小，但可大可小（默认策略）");
+        break;
+    case QSizePolicy::Expanding:
+        description = QStringLiteral("Expanding: 希望 sizeHint 大小，且主动要求更多空间");
+        break;
+    case QSizePolicy::Ignored:
+        description = QStringLiteral("Ignored: 完全忽略 sizeHint，大小由布局决定");
+        break;
+    default:
+        description = QStringLiteral("未知策略");
+        break;
     }
 
     m_dynamicInfo->setText(
@@ -336,8 +324,7 @@ void SizePolicyDemo::updateDynamicPolicy()
 // 槽函数：更新 stretch 值
 // ─────────────────────────────────────────────────────────────────────────────
 
-void SizePolicyDemo::updateStretchValues()
-{
+void SizePolicyDemo::updateStretchValues() {
     const int stretchA = m_spinA->value();
     const int stretchB = m_spinB->value();
     const int stretchC = m_spinC->value();

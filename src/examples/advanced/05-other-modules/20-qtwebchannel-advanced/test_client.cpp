@@ -23,30 +23,23 @@
 #include <QWebSocket>
 
 TestClient::TestClient(const QUrl& url, QObject* parent)
-    : QObject(parent)
-    , m_socket(new QWebSocket(QString(), QWebSocketProtocol::VersionLatest, this))
-{
-    connect(m_socket, &QWebSocket::connected,
-            this, &TestClient::onConnected);
+    : QObject(parent),
+      m_socket(new QWebSocket(QString(), QWebSocketProtocol::VersionLatest, this)) {
+    connect(m_socket, &QWebSocket::connected, this, &TestClient::onConnected);
 
-    connect(m_socket, &QWebSocket::textMessageReceived,
-            this, &TestClient::onTextMessageReceived);
+    connect(m_socket, &QWebSocket::textMessageReceived, this, &TestClient::onTextMessageReceived);
 
-    connect(m_socket, &QWebSocket::disconnected,
-            this, &TestClient::onDisconnected);
+    connect(m_socket, &QWebSocket::disconnected, this, &TestClient::onDisconnected);
 
-    connect(m_socket, &QWebSocket::errorOccurred,
-            this, [this](QAbstractSocket::SocketError error) {
-                qWarning() << "[TestClient] WebSocket error:" << error
-                           << m_socket->errorString();
-            });
+    connect(m_socket, &QWebSocket::errorOccurred, this, [this](QAbstractSocket::SocketError error) {
+        qWarning() << "[TestClient] WebSocket error:" << error << m_socket->errorString();
+    });
 
     m_socket->open(url);
     qDebug() << "[TestClient] connecting to" << url.toString();
 }
 
-void TestClient::onConnected()
-{
+void TestClient::onConnected() {
     qDebug() << "[TestClient] WebSocket connected, will send init after short delay";
 
     // Delay the init handshake slightly to ensure the server-side
@@ -55,15 +48,14 @@ void TestClient::onConnected()
         // QWebChannel uses numeric type IDs, not strings:
         //   TypeInit = 3, TypeInvokeMethod = 6, TypeIdle = 4
         QJsonObject initMsg;
-        initMsg["type"] = 3;  // TypeInit
+        initMsg["type"] = 3; // TypeInit
         initMsg["id"] = QString::number(++m_msgId);
         qDebug() << "[TestClient] sending init handshake";
         sendJson(initMsg);
     });
 }
 
-void TestClient::onTextMessageReceived(const QString& message)
-{
+void TestClient::onTextMessageReceived(const QString& message) {
     QJsonParseError error;
     QJsonDocument doc = QJsonDocument::fromJson(message.toUtf8(), &error);
 
@@ -77,7 +69,7 @@ void TestClient::onTextMessageReceived(const QString& message)
     // QWebChannel uses numeric types: TypeInit=3, TypeResponse=10, etc.
     int typeNum = msg.value("type").toInt(-1);
 
-    if (typeNum == 3) {  // TypeInit response
+    if (typeNum == 3) { // TypeInit response
         // The channel sent the object map — we can now invoke methods.
         qDebug() << "[TestClient] received init response, channel ready";
         qDebug() << "  registered objects:" << msg.value("data").toObject().keys();
@@ -86,7 +78,7 @@ void TestClient::onTextMessageReceived(const QString& message)
         // event loop can process any remaining init messages first.
         QTimer::singleShot(100, this, &TestClient::sendTestMessage);
 
-    } else if (typeNum == 10) {  // TypeResponse
+    } else if (typeNum == 10) { // TypeResponse
         // Response to a method invocation.
         qDebug() << "[TestClient] response received:"
                  << QJsonDocument(msg).toJson(QJsonDocument::Compact);
@@ -101,35 +93,30 @@ void TestClient::onTextMessageReceived(const QString& message)
             QTimer::singleShot(100, this, &TestClient::quitApp);
         }
 
-    } else if (typeNum == 1) {  // TypePropertyUpdate
+    } else if (typeNum == 1) { // TypePropertyUpdate
         // Property update pushed from the channel (lastMessage, messageCount).
         qDebug() << "[TestClient] property update:"
                  << QJsonDocument(msg).toJson(QJsonDocument::Compact);
 
-    } else if (typeNum == 2) {  // TypeSignal
+    } else if (typeNum == 2) { // TypeSignal
         // Signal emission pushed from the channel (messageReceived).
-        qDebug() << "[TestClient] signal:"
-                 << QJsonDocument(msg).toJson(QJsonDocument::Compact);
+        qDebug() << "[TestClient] signal:" << QJsonDocument(msg).toJson(QJsonDocument::Compact);
 
     } else {
         qDebug() << "[TestClient] unknown message type:" << typeNum;
     }
 }
 
-void TestClient::onDisconnected()
-{
+void TestClient::onDisconnected() {
     qDebug() << "[TestClient] disconnected from server";
 }
 
-void TestClient::sendJson(const QJsonObject& obj)
-{
+void TestClient::sendJson(const QJsonObject& obj) {
     QJsonDocument doc(obj);
-    m_socket->sendTextMessage(
-        QString::fromUtf8(doc.toJson(QJsonDocument::Compact)));
+    m_socket->sendTextMessage(QString::fromUtf8(doc.toJson(QJsonDocument::Compact)));
 }
 
-void TestClient::sendTestMessage()
-{
+void TestClient::sendTestMessage() {
     qDebug() << "[TestClient] invoking backend.sendMessage("
              << "\"Hello from WebChannel!\")";
 
@@ -145,8 +132,7 @@ void TestClient::sendTestMessage()
     sendJson(msg);
 }
 
-void TestClient::requestHistory()
-{
+void TestClient::requestHistory() {
     qDebug() << "[TestClient] invoking backend.getMessageHistory()";
 
     // TypeInvokeMethod = 6
@@ -158,8 +144,7 @@ void TestClient::requestHistory()
     sendJson(msg);
 }
 
-void TestClient::quitApp()
-{
+void TestClient::quitApp() {
     qDebug() << "";
     qDebug() << "=== Demo complete ===";
     qDebug() << "The WebChannel successfully bridged C++ backend methods and"

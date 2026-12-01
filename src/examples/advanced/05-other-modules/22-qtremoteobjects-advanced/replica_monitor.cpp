@@ -12,18 +12,13 @@
 // Construction
 // ---------------------------------------------------------------------------
 
-ReplicaMonitor::ReplicaMonitor(QObject* parent)
-    : QObject(parent)
-    , m_replica(nullptr)
-{
-}
+ReplicaMonitor::ReplicaMonitor(QObject* parent) : QObject(parent), m_replica(nullptr) {}
 
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
-void ReplicaMonitor::connectToLocal()
-{
+void ReplicaMonitor::connectToLocal() {
     // "local:" scheme uses QLocalSocket under the hood — no TCP needed.
     // The registry URL must match the one used by QRemoteObjectHostNode.
     m_node.connectToNode(QUrl(QStringLiteral("local:registry")));
@@ -35,38 +30,33 @@ void ReplicaMonitor::connectToLocal()
     // Wait until the replica has received the full initial state from the
     // source before wiring up property-change listeners. Connecting earlier
     // is safe but would fire with default-constructed values.
-    QObject::connect(
-        m_replica, &SensorSourceReplica::initialized, this,
-        [this]() {
-            qDebug() << "[Replica] Initialized — monitoring sensor updates";
+    QObject::connect(m_replica, &SensorSourceReplica::initialized, this, [this]() {
+        qDebug() << "[Replica] Initialized — monitoring sensor updates";
 
-            // Wire property-change signals from the generated replica
-            connect(m_replica, &SensorSourceReplica::temperatureChanged,
-                    this, &ReplicaMonitor::onTemperatureChanged);
-            connect(m_replica, &SensorSourceReplica::humidityChanged,
-                    this, &ReplicaMonitor::onHumidityChanged);
-            connect(m_replica, &SensorSourceReplica::statusChanged,
-                    this, &ReplicaMonitor::onStatusChanged);
+        // Wire property-change signals from the generated replica
+        connect(m_replica, &SensorSourceReplica::temperatureChanged, this,
+                &ReplicaMonitor::onTemperatureChanged);
+        connect(m_replica, &SensorSourceReplica::humidityChanged, this,
+                &ReplicaMonitor::onHumidityChanged);
+        connect(m_replica, &SensorSourceReplica::statusChanged, this,
+                &ReplicaMonitor::onStatusChanged);
 
-            emit replicaInitialized();
-        });
+        emit replicaInitialized();
+    });
 }
 
 // ---------------------------------------------------------------------------
 // Private slots
 // ---------------------------------------------------------------------------
 
-void ReplicaMonitor::onTemperatureChanged(double value)
-{
+void ReplicaMonitor::onTemperatureChanged(double value) {
     qDebug() << "[Replica] Temperature:" << value << "C";
 }
 
-void ReplicaMonitor::onHumidityChanged(double value)
-{
+void ReplicaMonitor::onHumidityChanged(double value) {
     qDebug() << "[Replica] Humidity:   " << value << "%";
 }
 
-void ReplicaMonitor::onStatusChanged(const QString& value)
-{
+void ReplicaMonitor::onStatusChanged(const QString& value) {
     qDebug() << "[Replica] Status:     " << value;
 }

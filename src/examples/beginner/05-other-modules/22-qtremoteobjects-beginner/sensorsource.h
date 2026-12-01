@@ -4,12 +4,11 @@
 #include "rep_sensordata_source.h"
 
 // 自定义 Source 类，实现 reset() 纯虚槽函数
-class SensorSource : public SensorDataSimpleSource
-{
+class SensorSource : public SensorDataSimpleSource {
     Q_OBJECT
-public:
-    explicit SensorSource(QObject *parent = nullptr);
+  public:
+    explicit SensorSource(QObject* parent = nullptr);
 
-public Q_SLOTS:
+  public Q_SLOTS:
     void reset() override;
 };

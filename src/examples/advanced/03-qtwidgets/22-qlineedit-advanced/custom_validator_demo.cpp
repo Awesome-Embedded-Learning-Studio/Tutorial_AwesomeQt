@@ -192,15 +192,15 @@ void CustomValidatorDemo::updateValidatorState() {
 
     QString stateText;
     switch (state) {
-        case QValidator::Acceptable:
-            stateText = QStringLiteral("Acceptable (valid IPv4 address)");
-            break;
-        case QValidator::Intermediate:
-            stateText = QStringLiteral("Intermediate (incomplete or partial)");
-            break;
-        case QValidator::Invalid:
-            stateText = QStringLiteral("Invalid (illegal characters or out of range)");
-            break;
+    case QValidator::Acceptable:
+        stateText = QStringLiteral("Acceptable (valid IPv4 address)");
+        break;
+    case QValidator::Intermediate:
+        stateText = QStringLiteral("Intermediate (incomplete or partial)");
+        break;
+    case QValidator::Invalid:
+        stateText = QStringLiteral("Invalid (illegal characters or out of range)");
+        break;
     }
 
     m_validatorState->setText(QStringLiteral("State: %1 | Input: \"%2\"").arg(stateText, text));

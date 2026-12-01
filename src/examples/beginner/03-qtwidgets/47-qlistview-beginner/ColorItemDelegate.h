@@ -12,32 +12,25 @@
 // ============================================================================
 // ColorItemDelegate: 自定义 delegate，在条目上绘制颜色色块
 // ============================================================================
-class ColorItemDelegate : public QStyledItemDelegate
-{
+class ColorItemDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-public:
+  public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
-    void paint(QPainter *painter,
-               const QStyleOptionViewItem &option,
-               const QModelIndex &index) const override;
+    void paint(QPainter* painter, const QStyleOptionViewItem& option,
+               const QModelIndex& index) const override;
 
-    QSize sizeHint(const QStyleOptionViewItem &option,
-                   const QModelIndex &index) const override;
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
-private:
+  private:
     /// @brief 列表模式绘制：文本 + 右侧小色块
-    void paintListMode(QPainter *painter,
-                       const QStyleOptionViewItem &option,
-                       const QString &colorName,
-                       const QColor &color) const;
+    void paintListMode(QPainter* painter, const QStyleOptionViewItem& option,
+                       const QString& colorName, const QColor& color) const;
 
     /// @brief 图标模式绘制：中心大色圆 + 下方文字
-    void paintIconMode(QPainter *painter,
-                       const QStyleOptionViewItem &option,
-                       const QString &colorName,
-                       const QColor &color) const;
+    void paintIconMode(QPainter* painter, const QStyleOptionViewItem& option,
+                       const QString& colorName, const QColor& color) const;
 };
 
 #endif // COLORITEMDELEGATE_H

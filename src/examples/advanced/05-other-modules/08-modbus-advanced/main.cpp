@@ -17,8 +17,7 @@
 
 /// @brief Prints a section header to stdout for visual separation.
 /// @param[in] title  The demo section title.
-static void printHeader(const QString& title)
-{
+static void printHeader(const QString& title) {
     QTextStream out(stdout);
     out << "\n" << QString(50, '=') << "\n";
     out << "  " << title << "\n";
@@ -29,8 +28,7 @@ static void printHeader(const QString& title)
 /// @param[in] argc  Argument count (unused).
 /// @param[in] argv  Argument values (unused).
 /// @return EXIT_SUCCESS on completion.
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     QTextStream out(stdout);

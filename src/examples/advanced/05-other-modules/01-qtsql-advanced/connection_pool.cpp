@@ -14,10 +14,7 @@
 #include <cstdio>
 
 ConnectionPool::ConnectionPool(int poolSize, const QString& dbPath, QObject* parent)
-    : QObject(parent)
-    , m_poolSize(poolSize)
-    , m_dbPath(dbPath)
-{
+    : QObject(parent), m_poolSize(poolSize), m_dbPath(dbPath) {
     // 若未指定路径，使用 SQLite 内存数据库
     QString effectivePath = m_dbPath.isEmpty() ? QStringLiteral(":memory:") : m_dbPath;
 
@@ -29,8 +26,7 @@ ConnectionPool::ConnectionPool(int poolSize, const QString& dbPath, QObject* par
                  m_poolSize, effectivePath.toUtf8().constData());
 }
 
-ConnectionPool::~ConnectionPool()
-{
+ConnectionPool::~ConnectionPool() {
     // 逐个移除 QSqlDatabase 注册的连接，避免资源泄漏
     for (const QString& name : std::as_const(m_allNames)) {
         QSqlDatabase::removeDatabase(name);
@@ -38,8 +34,7 @@ ConnectionPool::~ConnectionPool()
     std::fprintf(stderr, "[ConnectionPool] All connections closed.\n");
 }
 
-QString ConnectionPool::getConnection()
-{
+QString ConnectionPool::getConnection() {
     QMutexLocker locker(&m_mutex);
 
     // 无空闲连接时阻塞等待，直到有连接被归还
@@ -54,8 +49,7 @@ QString ConnectionPool::getConnection()
     return name;
 }
 
-void ConnectionPool::releaseConnection(const QString& connectionName)
-{
+void ConnectionPool::releaseConnection(const QString& connectionName) {
     QMutexLocker locker(&m_mutex);
 
     // 归还到空闲列表尾部，实现简单的 FIFO 复用
@@ -67,13 +61,11 @@ void ConnectionPool::releaseConnection(const QString& connectionName)
     m_cond.wakeOne();
 }
 
-int ConnectionPool::poolSize() const
-{
+int ConnectionPool::poolSize() const {
     return m_poolSize;
 }
 
-void ConnectionPool::createConnection(int index, const QString& dbPath)
-{
+void ConnectionPool::createConnection(int index, const QString& dbPath) {
     // 每个连接必须拥有唯一名称，QSqlDatabase 内部以名称做注册索引
     QString connectionName = QStringLiteral("pool_conn_%1").arg(index);
 

@@ -6,8 +6,7 @@
 // 主函数
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     qDebug() << "Qt SCXML 交通灯模拟器示例";

@@ -16,11 +16,10 @@
 /// - QTextCharFormat 定制单元格外观（周末颜色、今日高亮、表头格式）
 /// - setWeekdayTextFormat / setHeaderTextFormat 定制星期和导航栏
 /// - setDateTextFormat 为标记日期设置特殊格式（橙色背景 + 粗体）
-class CustomCalendar : public QCalendarWidget
-{
+class CustomCalendar : public QCalendarWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，配置日期范围、表头格式和默认标记。
     /// @param[in] parent 父控件指针。
     explicit CustomCalendar(QWidget* parent = nullptr);
@@ -33,7 +32,7 @@ public:
     /// @brief 清除所有标记日期，恢复为默认格式。
     void clearMarkedDates();
 
-private:
+  private:
     /// @brief 配置 QTextCharFormat——周末颜色、今日高亮、表头字体。
     /// @note horizontalHeaderFormat 必须与 locale 配合，否则表头文字可能被截断。
     void setupTextFormats();
@@ -46,6 +45,6 @@ private:
     /// @note 每次添加/清除标记后调用，确保格式同步。
     void refreshMarkedFormats();
 
-private:
-    QSet<QDate> m_markedDates;  // 需要高亮标记的日期集合
+  private:
+    QSet<QDate> m_markedDates; // 需要高亮标记的日期集合
 };

@@ -8,8 +8,7 @@
 
 #include <QCoreApplication>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 创建演示对象，app 作为父对象管理其生命周期

@@ -18,18 +18,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 ModalStrategyDemo::ModalStrategyDemo(QWidget* parent)
-    : QWidget(parent)
-    , m_toolWindow(nullptr)
-    , m_statusLabel(nullptr)
-{
+    : QWidget(parent), m_toolWindow(nullptr), m_statusLabel(nullptr) {
     setWindowTitle(QStringLiteral("Modal Strategy Demo - Main Window"));
 
     auto* layout = new QVBoxLayout(this);
 
     // 标题说明
-    auto* titleLabel = new QLabel(
-        QStringLiteral("对比 WindowModal 与 ApplicationModal 的阻塞范围：\n"
-                       "旁边的\"独立工具窗口\"不受 WindowModal 影响，但会被 ApplicationModal 冻结。"));
+    auto* titleLabel = new QLabel(QStringLiteral(
+        "对比 WindowModal 与 ApplicationModal 的阻塞范围：\n"
+        "旁边的\"独立工具窗口\"不受 WindowModal 影响，但会被 ApplicationModal 冻结。"));
     titleLabel->setWordWrap(true);
     layout->addWidget(titleLabel);
 
@@ -59,10 +56,9 @@ ModalStrategyDemo::ModalStrategyDemo(QWidget* parent)
     m_toolWindow = new QWidget;
     m_toolWindow->setWindowTitle(QStringLiteral("独立工具窗口（无父子关系）"));
     auto* toolLayout = new QVBoxLayout(m_toolWindow);
-    auto* toolLabel = new QLabel(
-        QStringLiteral("我是独立工具窗口。\n"
-                       "WindowModal 不会冻结我——你可以继续点击我。\n"
-                       "ApplicationModal 会冻结我——我完全无法接收输入。"));
+    auto* toolLabel = new QLabel(QStringLiteral("我是独立工具窗口。\n"
+                                                "WindowModal 不会冻结我——你可以继续点击我。\n"
+                                                "ApplicationModal 会冻结我——我完全无法接收输入。"));
     toolLabel->setWordWrap(true);
     toolLayout->addWidget(toolLabel);
 
@@ -81,14 +77,12 @@ ModalStrategyDemo::ModalStrategyDemo(QWidget* parent)
 // 槽函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-void ModalStrategyDemo::showWindowModal()
-{
+void ModalStrategyDemo::showWindowModal() {
     // WindowModal: 只阻塞父窗口及其祖先，独立工具窗口不受影响
     auto* dialog = new ValidatedDialog(QStringLiteral("WindowModal 对话框"), this);
     dialog->setWindowModality(Qt::WindowModal);
 
-    m_statusLabel->setText(
-        QStringLiteral("已弹出 WindowModal 对话框 —— 独立工具窗口仍可操作。"));
+    m_statusLabel->setText(QStringLiteral("已弹出 WindowModal 对话框 —— 独立工具窗口仍可操作。"));
 
     if (dialog->exec() == QDialog::Accepted) {
         m_statusLabel->setText(
@@ -100,14 +94,12 @@ void ModalStrategyDemo::showWindowModal()
     // dialog 的 parent 是 this，Qt 对象树自动析构
 }
 
-void ModalStrategyDemo::showApplicationModal()
-{
+void ModalStrategyDemo::showApplicationModal() {
     // ApplicationModal: 阻塞所有窗口，包括独立工具窗口
     auto* dialog = new ValidatedDialog(QStringLiteral("ApplicationModal 对话框"), this);
     dialog->setWindowModality(Qt::ApplicationModal);
 
-    m_statusLabel->setText(
-        QStringLiteral("已弹出 ApplicationModal 对话框 —— 所有窗口均被冻结。"));
+    m_statusLabel->setText(QStringLiteral("已弹出 ApplicationModal 对话框 —— 所有窗口均被冻结。"));
 
     if (dialog->exec() == QDialog::Accepted) {
         m_statusLabel->setText(

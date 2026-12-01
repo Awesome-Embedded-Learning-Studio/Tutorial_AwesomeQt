@@ -13,19 +13,13 @@
 #include <QSslSocket>
 
 TlsConfigDemo::TlsConfigDemo(QObject* parent)
-    : QObject(parent)
-    , m_socket(new QSslSocket(this))
-    , m_pendingHost()
-{
-    connect(m_socket, &QSslSocket::encrypted,
-            this,     &TlsConfigDemo::onConfigEncrypted);
+    : QObject(parent), m_socket(new QSslSocket(this)), m_pendingHost() {
+    connect(m_socket, &QSslSocket::encrypted, this, &TlsConfigDemo::onConfigEncrypted);
 
-    connect(m_socket, &QSslSocket::sslErrors,
-            this,     &TlsConfigDemo::onConfigSslErrors);
+    connect(m_socket, &QSslSocket::sslErrors, this, &TlsConfigDemo::onConfigSslErrors);
 }
 
-void TlsConfigDemo::demonstrate()
-{
+void TlsConfigDemo::demonstrate() {
     qDebug() << "\n========================================";
     qDebug() << "  TLS Configuration Comparison Demo";
     qDebug() << "========================================\n";
@@ -48,19 +42,15 @@ void TlsConfigDemo::demonstrate()
 
     // 对比证书验证开关
     qDebug() << "--- Certificate Verification ---";
-    qDebug() << "  Default peerVerifyMode:"
-             << static_cast<int>(defaultConfig.peerVerifyMode());
-    qDebug() << "  Custom peerVerifyMode: "
-             << static_cast<int>(customConfig.peerVerifyMode());
+    qDebug() << "  Default peerVerifyMode:" << static_cast<int>(defaultConfig.peerVerifyMode());
+    qDebug() << "  Custom peerVerifyMode: " << static_cast<int>(customConfig.peerVerifyMode());
     qDebug() << "";
 }
 
-void TlsConfigDemo::connectWithConfig(const QString& host)
-{
+void TlsConfigDemo::connectWithConfig(const QString& host) {
     m_pendingHost = host;
 
-    qDebug() << "=== TlsConfigDemo: connecting to" << host
-             << "with custom TLS 1.3 config ===";
+    qDebug() << "=== TlsConfigDemo: connecting to" << host << "with custom TLS 1.3 config ===";
 
     const QSslConfiguration customConfig = buildCustomConfig();
     m_socket->setSslConfiguration(customConfig);
@@ -71,10 +61,8 @@ void TlsConfigDemo::connectWithConfig(const QString& host)
     m_socket->connectToHostEncrypted(host, 443);
 }
 
-void TlsConfigDemo::onConfigEncrypted()
-{
-    qDebug() << "\n[TLS 1.3 Config] Encrypted connection to" << m_pendingHost
-             << "established.";
+void TlsConfigDemo::onConfigEncrypted() {
+    qDebug() << "\n[TLS 1.3 Config] Encrypted connection to" << m_pendingHost << "established.";
 
     // 打印实际协商的协议和加密套件
     QSslCipher cipher = m_socket->sessionCipher();
@@ -84,15 +72,13 @@ void TlsConfigDemo::onConfigEncrypted()
 
     // 打印实际生效的 QSslConfiguration 协议
     QSslConfiguration activeConfig = m_socket->sslConfiguration();
-    qDebug() << "  Active protocol:    "
-             << static_cast<int>(activeConfig.protocol());
+    qDebug() << "  Active protocol:    " << static_cast<int>(activeConfig.protocol());
     qDebug() << "";
 
     emit done();
 }
 
-void TlsConfigDemo::onConfigSslErrors(const QList<QSslError>& errors)
-{
+void TlsConfigDemo::onConfigSslErrors(const QList<QSslError>& errors) {
     for (const QSslError& err : errors) {
         qDebug() << "  [TLS Config SSL Warning]" << err.errorString();
     }
@@ -101,8 +87,7 @@ void TlsConfigDemo::onConfigSslErrors(const QList<QSslError>& errors)
     m_socket->ignoreSslErrors();
 }
 
-QSslConfiguration TlsConfigDemo::buildCustomConfig() const
-{
+QSslConfiguration TlsConfigDemo::buildCustomConfig() const {
     QSslConfiguration config = QSslConfiguration::defaultConfiguration();
 
     // 强制使用 TLS 1.3 协议，拒绝回退到旧版本
@@ -133,8 +118,7 @@ QSslConfiguration TlsConfigDemo::buildCustomConfig() const
 }
 
 void TlsConfigDemo::printConfigSummary(const QString& label,
-                                       const QSslConfiguration& config) const
-{
+                                       const QSslConfiguration& config) const {
     qDebug() << "---" << label << "Configuration ---";
 
     // 协议版本
@@ -144,21 +128,17 @@ void TlsConfigDemo::printConfigSummary(const QString& label,
     const QList<QSslCipher> ciphers = config.ciphers();
     const auto showCount = std::min<qsizetype>(ciphers.size(), 5);
 
-    qDebug() << "  Ciphers (" << ciphers.size() << " total, showing first"
-             << showCount << "):";
+    qDebug() << "  Ciphers (" << ciphers.size() << " total, showing first" << showCount << "):";
 
     for (int i = 0; i < showCount; ++i) {
-        qDebug() << "   " << ciphers.at(i).name()
-                 << "|" << ciphers.at(i).protocolString();
+        qDebug() << "   " << ciphers.at(i).name() << "|" << ciphers.at(i).protocolString();
     }
 
     // 证书验证模式
     const QString verifyModeStr =
-        (config.peerVerifyMode() == QSslSocket::VerifyPeer)
-            ? "VerifyPeer (strict)"
-            : (config.peerVerifyMode() == QSslSocket::VerifyNone)
-                  ? "VerifyNone (no verification)"
-                  : "AutoVerifyPeer / QueryPeer";
+        (config.peerVerifyMode() == QSslSocket::VerifyPeer)   ? "VerifyPeer (strict)"
+        : (config.peerVerifyMode() == QSslSocket::VerifyNone) ? "VerifyNone (no verification)"
+                                                              : "AutoVerifyPeer / QueryPeer";
 
     qDebug() << "  Peer verify:  " << verifyModeStr;
     qDebug() << "";

@@ -8,23 +8,18 @@
 #include <QDebug>
 
 PluginManager::PluginManager(QObject* parent)
-    : QObject(parent)
-    , m_requiredVersion(1)  // 默认要求的最低版本号
-{
-}
+    : QObject(parent), m_requiredVersion(1) // 默认要求的最低版本号
+{}
 
-PluginManager::~PluginManager()
-{
+PluginManager::~PluginManager() {
     unloadAll();
 }
 
-void PluginManager::setRequiredVersion(int version)
-{
+void PluginManager::setRequiredVersion(int version) {
     m_requiredVersion = version;
 }
 
-QStringList PluginManager::discoverPlugins(const QString& dirPath)
-{
+QStringList PluginManager::discoverPlugins(const QString& dirPath) {
     QStringList discovered;
 
     QDir pluginDir(dirPath);
@@ -58,8 +53,7 @@ QStringList PluginManager::discoverPlugins(const QString& dirPath)
     return discovered;
 }
 
-QJsonObject PluginManager::readPluginMetaData(const QString& filePath)
-{
+QJsonObject PluginManager::readPluginMetaData(const QString& filePath) {
     QPluginLoader loader(filePath);
 
     QJsonObject metaData = loader.metaData();
@@ -71,8 +65,7 @@ QJsonObject PluginManager::readPluginMetaData(const QString& filePath)
     return metaData;
 }
 
-bool PluginManager::loadPlugin(const QString& filePath)
-{
+bool PluginManager::loadPlugin(const QString& filePath) {
     // 检查是否已经加载
     if (m_plugins.contains(filePath)) {
         qDebug() << "[PluginManager] 插件已加载，跳过:" << filePath;
@@ -86,8 +79,7 @@ bool PluginManager::loadPlugin(const QString& filePath)
     // 步骤 1：读取元数据
     QJsonObject metaData = loader->metaData();
     if (metaData.isEmpty()) {
-        qDebug() << "[PluginManager] 无法读取元数据:"
-                 << loader->errorString();
+        qDebug() << "[PluginManager] 无法读取元数据:" << loader->errorString();
         delete loader;
         return false;
     }
@@ -96,8 +88,7 @@ bool PluginManager::loadPlugin(const QString& filePath)
     QString iid = metaData.value("IID").toString();
     if (iid != PLUGIN_INTERFACE_IID) {
         qDebug() << "[PluginManager] IID 不匹配:"
-                 << "期望" << PLUGIN_INTERFACE_IID
-                 << "实际" << iid;
+                 << "期望" << PLUGIN_INTERFACE_IID << "实际" << iid;
         delete loader;
         return false;
     }
@@ -110,8 +101,7 @@ bool PluginManager::loadPlugin(const QString& filePath)
 
     // 步骤 2：加载共享库
     if (!loader->load()) {
-        qDebug() << "[PluginManager] 加载失败:"
-                 << loader->errorString();
+        qDebug() << "[PluginManager] 加载失败:" << loader->errorString();
         delete loader;
         return false;
     }
@@ -119,8 +109,7 @@ bool PluginManager::loadPlugin(const QString& filePath)
     // 步骤 3：获取接口指针
     QObject* pluginObj = loader->instance();
     if (!pluginObj) {
-        qDebug() << "[PluginManager] 获取实例失败:"
-                 << loader->errorString();
+        qDebug() << "[PluginManager] 获取实例失败:" << loader->errorString();
         loader->unload();
         delete loader;
         return false;
@@ -138,8 +127,7 @@ bool PluginManager::loadPlugin(const QString& filePath)
     int pluginVersion = plugin->version();
     if (pluginVersion < m_requiredVersion) {
         qDebug() << "[PluginManager] 版本不兼容:"
-                 << "插件版本" << pluginVersion
-                 << "要求 >=" << m_requiredVersion;
+                 << "插件版本" << pluginVersion << "要求 >=" << m_requiredVersion;
         loader->unload();
         delete loader;
         return false;
@@ -162,14 +150,11 @@ bool PluginManager::loadPlugin(const QString& filePath)
     info.loader = loader;
     m_plugins[filePath] = info;
 
-    qDebug() << "[PluginManager] 插件加载成功:"
-             << plugin->name()
-             << "v" << pluginVersion;
+    qDebug() << "[PluginManager] 插件加载成功:" << plugin->name() << "v" << pluginVersion;
     return true;
 }
 
-bool PluginManager::unloadPlugin(const QString& filePath)
-{
+bool PluginManager::unloadPlugin(const QString& filePath) {
     if (!m_plugins.contains(filePath)) {
         qDebug() << "[PluginManager] 插件未加载:" << filePath;
         return false;
@@ -193,8 +178,7 @@ bool PluginManager::unloadPlugin(const QString& filePath)
     return true;
 }
 
-void PluginManager::unloadAll()
-{
+void PluginManager::unloadAll() {
     QStringList paths = m_plugins.keys();
     for (const QString& path : paths) {
         unloadPlugin(path);
@@ -202,18 +186,15 @@ void PluginManager::unloadAll()
     qDebug() << "[PluginManager] 所有插件已卸载";
 }
 
-int PluginManager::pluginCount() const
-{
+int PluginManager::pluginCount() const {
     return m_plugins.size();
 }
 
-QList<PluginInfo> PluginManager::loadedPlugins() const
-{
+QList<PluginInfo> PluginManager::loadedPlugins() const {
     return m_plugins.values();
 }
 
-IPlugin* PluginManager::findPlugin(const QString& name) const
-{
+IPlugin* PluginManager::findPlugin(const QString& name) const {
     for (const PluginInfo& info : m_plugins) {
         if (info.name == name) {
             return info.instance;

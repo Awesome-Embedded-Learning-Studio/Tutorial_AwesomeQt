@@ -14,16 +14,15 @@
 /// 重写 startDrag() 以构建包含自定义 MIME 数据的 QMimeData，
 /// 编码格式为 "item_text|row_index"，MIME 类型为
 /// "application/x-custom-item"。
-class DragListWidget : public QListWidget
-{
+class DragListWidget : public QListWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，配置拖拽行为。
     /// @param[in] parent 父控件指针。
     explicit DragListWidget(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 重写拖拽发起逻辑，构建自定义 MIME 数据。
     /// @param[in] supportedActions 支持的拖放动作（Copy/Move 等）。
     void startDrag(Qt::DropActions supportedActions) override;

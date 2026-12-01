@@ -14,27 +14,20 @@
 #include <QVBoxLayout>
 
 FontDialogDemo::FontDialogDemo(QWidget* parent)
-    : QWidget(parent)
-    , m_previewEdit(nullptr)
-    , m_fontInfoLabel(nullptr)
-    , m_staticBtn(nullptr)
-    , m_objectBtn(nullptr)
-    , m_monospaceOnly(false)
-{
+    : QWidget(parent), m_previewEdit(nullptr), m_fontInfoLabel(nullptr), m_staticBtn(nullptr),
+      m_objectBtn(nullptr), m_monospaceOnly(false) {
     setupUI();
 }
 
-void FontDialogDemo::setupUI()
-{
+void FontDialogDemo::setupUI() {
     auto* mainLayout = new QVBoxLayout(this);
 
     // 预览区域
     m_previewEdit = new QPlainTextEdit(this);
-    m_previewEdit->setPlainText(
-        tr("The quick brown fox jumps over the lazy dog.\n"
-           "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
-           "abcdefghijklmnopqrstuvwxyz\n"
-           "0123456789 !@#$%^&*()"));
+    m_previewEdit->setPlainText(tr("The quick brown fox jumps over the lazy dog.\n"
+                                   "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+                                   "abcdefghijklmnopqrstuvwxyz\n"
+                                   "0123456789 !@#$%^&*()"));
     m_previewEdit->setMinimumHeight(120);
     mainLayout->addWidget(m_previewEdit);
 
@@ -45,18 +38,15 @@ void FontDialogDemo::setupUI()
 
     // 等宽字体过滤复选框
     auto* monoCheck = new QCheckBox(tr("Monospace fonts only"), this);
-    connect(monoCheck, &QCheckBox::toggled,
-            this, &FontDialogDemo::toggleMonospaceOnly);
+    connect(monoCheck, &QCheckBox::toggled, this, &FontDialogDemo::toggleMonospaceOnly);
     mainLayout->addWidget(monoCheck);
 
     // 两种选择方式的按钮
     m_staticBtn = new QPushButton(tr("Pick Font (Static Method)"), this);
     m_objectBtn = new QPushButton(tr("Pick Font (Dialog Object)"), this);
 
-    connect(m_staticBtn, &QPushButton::clicked,
-            this, &FontDialogDemo::pickFontStatic);
-    connect(m_objectBtn, &QPushButton::clicked,
-            this, &FontDialogDemo::pickFontObject);
+    connect(m_staticBtn, &QPushButton::clicked, this, &FontDialogDemo::pickFontStatic);
+    connect(m_objectBtn, &QPushButton::clicked, this, &FontDialogDemo::pickFontObject);
 
     mainLayout->addWidget(m_staticBtn);
     mainLayout->addWidget(m_objectBtn);
@@ -68,20 +58,17 @@ void FontDialogDemo::setupUI()
     resize(450, 400);
 }
 
-void FontDialogDemo::pickFontStatic()
-{
+void FontDialogDemo::pickFontStatic() {
     bool ok = false;
     // @note getFont 静态方法是最简单的用法，返回选中的字体
-    QFont selectedFont = QFontDialog::getFont(
-        &ok, m_previewEdit->font(), this, tr("Select Font"));
+    QFont selectedFont = QFontDialog::getFont(&ok, m_previewEdit->font(), this, tr("Select Font"));
 
     if (ok) {
         applyFont(selectedFont);
     }
 }
 
-void FontDialogDemo::pickFontObject()
-{
+void FontDialogDemo::pickFontObject() {
     // @note 使用 QFontDialog 对象可以访问更多选项
     QFontDialog dialog(this);
     dialog.setWindowTitle(tr("Select Font"));
@@ -99,13 +86,11 @@ void FontDialogDemo::pickFontObject()
     }
 }
 
-void FontDialogDemo::toggleMonospaceOnly(bool checked)
-{
+void FontDialogDemo::toggleMonospaceOnly(bool checked) {
     m_monospaceOnly = checked;
 }
 
-void FontDialogDemo::applyFont(const QFont& font)
-{
+void FontDialogDemo::applyFont(const QFont& font) {
     m_previewEdit->setFont(font);
 
     // @note QFontInfo 提供实际使用的字体信息（可能和请求的不完全一致）
@@ -114,15 +99,14 @@ void FontDialogDemo::applyFont(const QFont& font)
     QFontDatabase db;
     const QString styles = db.styles(info.family()).join(QStringLiteral(", "));
 
-    m_fontInfoLabel->setText(
-        tr("Family: %1\n"
-           "Style: %2\n"
-           "Size: %3 pt\n"
-           "Weight: %4\n"
-           "Available styles: %5")
-            .arg(info.family())
-            .arg(info.styleName())
-            .arg(info.pointSize())
-            .arg(info.weight())
-            .arg(styles));
+    m_fontInfoLabel->setText(tr("Family: %1\n"
+                                "Style: %2\n"
+                                "Size: %3 pt\n"
+                                "Weight: %4\n"
+                                "Available styles: %5")
+                                 .arg(info.family())
+                                 .arg(info.styleName())
+                                 .arg(info.pointSize())
+                                 .arg(info.weight())
+                                 .arg(styles));
 }

@@ -272,26 +272,26 @@ void SegmentStyleDemo::switchMode() {
     QString modeName;
 
     switch (mode) {
-        case QLCDNumber::Dec:
-            // 十进制 0-65535 最多 5 位
-            requiredDigits = 5;
-            modeName = QStringLiteral("Dec");
-            break;
-        case QLCDNumber::Hex:
-            // 十六进制 0xFFFF 最多 4 位
-            requiredDigits = 4;
-            modeName = QStringLiteral("Hex");
-            break;
-        case QLCDNumber::Oct:
-            // 八进制 0177777 最多 6 位
-            requiredDigits = 6;
-            modeName = QStringLiteral("Oct");
-            break;
-        case QLCDNumber::Bin:
-            // 二进制 0-65535 最多 16 位
-            requiredDigits = 16;
-            modeName = QStringLiteral("Bin");
-            break;
+    case QLCDNumber::Dec:
+        // 十进制 0-65535 最多 5 位
+        requiredDigits = 5;
+        modeName = QStringLiteral("Dec");
+        break;
+    case QLCDNumber::Hex:
+        // 十六进制 0xFFFF 最多 4 位
+        requiredDigits = 4;
+        modeName = QStringLiteral("Hex");
+        break;
+    case QLCDNumber::Oct:
+        // 八进制 0177777 最多 6 位
+        requiredDigits = 6;
+        modeName = QStringLiteral("Oct");
+        break;
+    case QLCDNumber::Bin:
+        // 二进制 0-65535 最多 16 位
+        requiredDigits = 16;
+        modeName = QStringLiteral("Bin");
+        break;
     }
 
     // 先设置 digitCount 确保不溢出，再切换 mode，最后 display

@@ -12,14 +12,13 @@
 #include <QVector>
 
 /// @brief Describes a single Modbus register or register group.
-struct RegisterEntry
-{
-    int startAddress;        ///< Starting register address (e.g. 40001)
-    int quantity;            ///< Number of consecutive registers occupied
-    QString name;            ///< Human-readable parameter name
-    QString dataType;        ///< Data type label: "float", "quint16", etc.
-    QString unit;            ///< Engineering unit: "C", "bar", "RPM", etc.
-    QString description;     ///< Detailed description of the register's purpose
+struct RegisterEntry {
+    int startAddress;    ///< Starting register address (e.g. 40001)
+    int quantity;        ///< Number of consecutive registers occupied
+    QString name;        ///< Human-readable parameter name
+    QString dataType;    ///< Data type label: "float", "quint16", etc.
+    QString unit;        ///< Engineering unit: "C", "bar", "RPM", etc.
+    QString description; ///< Detailed description of the register's purpose
 };
 
 /// @brief Predefined Modbus register map for a typical industrial device.
@@ -27,9 +26,8 @@ struct RegisterEntry
 /// Provides a fixed mapping table for holding registers 40001-40006,
 /// covering temperature, pressure, motor speed, and status flags.
 /// Used by ModbusManager to interpret raw register values.
-class RegisterMap
-{
-public:
+class RegisterMap {
+  public:
     /// @brief Constructs the register map with predefined entries.
     /// @note The map is populated at construction time so all lookups are O(1).
     RegisterMap();
@@ -55,7 +53,7 @@ public:
     /// @return Zero-based protocol address used by QModbusDataUnit.
     static int addressToOffset(int address);
 
-private:
-    QVector<RegisterEntry> m_entries;  ///< Ordered list of all register entries
-    QMap<int, int> m_addressIndex;     ///< startAddress -> index into m_entries for O(1) lookup
+  private:
+    QVector<RegisterEntry> m_entries; ///< Ordered list of all register entries
+    QMap<int, int> m_addressIndex;    ///< startAddress -> index into m_entries for O(1) lookup
 };

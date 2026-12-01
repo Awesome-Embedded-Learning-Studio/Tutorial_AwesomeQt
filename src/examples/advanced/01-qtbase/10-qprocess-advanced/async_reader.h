@@ -16,11 +16,10 @@
 /// 封装 QProcess 的异步信号驱动读取模式。将 readyReadStandardOutput
 /// 信号连接到槽函数，实现流式数据处理。这种模式不会阻塞事件循环，
 /// 可以同时管理多个进程。
-class AsyncProcessReader : public QObject
-{
+class AsyncProcessReader : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化信号槽连接和计数器。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     /// @note 必须在构造函数中完成信号槽连接，否则首次触发可能丢失。
@@ -39,8 +38,7 @@ public:
     /// @param[in] timeoutMs 超时毫秒数，默认 10000ms。
     /// @return true 表示进程正常退出且退出码为 0。
     /// @note 使用局部事件循环等待进程完成，同时保持信号驱动。
-    bool startAndWait(const QString& program,
-                      const QStringList& arguments = {},
+    bool startAndWait(const QString& program, const QStringList& arguments = {},
                       int timeoutMs = 10000);
 
     /// @brief 获取累计读取的行数。
@@ -51,7 +49,7 @@ public:
     /// @return 包含全部已读取文本的字符串。
     QString allOutput() const;
 
-private slots:
+  private slots:
     /// @brief stdout 数据就绪回调。
     /// @note 每次 readyReadStandardOutput 信号触发时调用。
     ///       逐行读取适合日志类输出，一次读取适合二进制数据。
@@ -69,8 +67,8 @@ private slots:
     /// @param[in] error 进程错误类型。
     void onError(QProcess::ProcessError error);
 
-private:
-    QProcess m_process;       ///< QProcess 实例
-    int m_lineCount;          ///< 累计读取行数
-    QString m_outputBuffer;   ///< 输出缓冲区
+  private:
+    QProcess m_process;     ///< QProcess 实例
+    int m_lineCount;        ///< 累计读取行数
+    QString m_outputBuffer; ///< 输出缓冲区
 };

@@ -7,8 +7,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 
-auto main(int argc, char* argv[]) -> int
-{
+auto main(int argc, char* argv[]) -> int {
     QGuiApplication app(argc, argv);
 
     QQmlApplicationEngine engine;

@@ -158,8 +158,7 @@ function appendLog(text) {
 </html>
 )html";
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     qDebug() << "QtWebChannel 交互面板示例";

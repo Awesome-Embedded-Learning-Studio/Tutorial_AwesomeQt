@@ -17,11 +17,10 @@
 ///
 /// 以固定频率生成模拟传感器数据（正弦波 + 高斯噪声），使用滚动时间窗口
 /// 展示最近 kMaxPoints 个采样点。Y 轴随数据自动缩放，X 轴显示已流逝秒数。
-class RealtimeChart : public QChartView
-{
+class RealtimeChart : public QChartView {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化图表、坐标轴和定时器。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit RealtimeChart(QWidget* parent = nullptr);
@@ -37,7 +36,7 @@ public:
     /// @return true 表示定时器正在运行。
     [[nodiscard]] bool isRunning() const;
 
-private:
+  private:
     /// @brief 定时器回调，生成一个模拟传感器采样值并追加到序列中。
     /// @note 内部完成三件事：生成数据 → 滚动窗口裁剪 → Y 轴自动缩放。
     void appendDataPoint();
@@ -51,20 +50,20 @@ private:
     /// @note 使用 std::chrono 稳定时钟驱动正弦相位，保证数据连续可重复。
     [[nodiscard]] double generateSensorValue() const;
 
-private:
+  private:
     // -- 图表组件 --
-    QLineSeries* m_series;   ///< 折线数据序列
-    QValueAxis*  m_axisX;    ///< X 轴（时间，单位：秒）
-    QValueAxis*  m_axisY;    ///< Y 轴（传感器数值）
-    QTimer*      m_timer;    ///< 数据生成定时器
+    QLineSeries* m_series; ///< 折线数据序列
+    QValueAxis* m_axisX;   ///< X 轴（时间，单位：秒）
+    QValueAxis* m_axisY;   ///< Y 轴（传感器数值）
+    QTimer* m_timer;       ///< 数据生成定时器
 
     // -- 采集状态 --
-    int  m_elapsedCount = 0;   ///< 已追加的数据点计数
-    bool m_running      = false; ///< 定时器是否正在运行
+    int m_elapsedCount = 0; ///< 已追加的数据点计数
+    bool m_running = false; ///< 定时器是否正在运行
 
     // -- 常量 --
-    static constexpr int    kMaxPoints       = 100;   ///< 滚动窗口最大数据点数
-    static constexpr int    kUpdateIntervalMs = 100;  ///< 定时器间隔（毫秒）
-    static constexpr double kNoiseAmplitude   = 0.3;  ///< 噪声幅度
-    static constexpr double kYPaddingRatio    = 0.1;  ///< Y 轴上界余量比例（10%）
+    static constexpr int kMaxPoints = 100;         ///< 滚动窗口最大数据点数
+    static constexpr int kUpdateIntervalMs = 100;  ///< 定时器间隔（毫秒）
+    static constexpr double kNoiseAmplitude = 0.3; ///< 噪声幅度
+    static constexpr double kYPaddingRatio = 0.1;  ///< Y 轴上界余量比例（10%）
 };

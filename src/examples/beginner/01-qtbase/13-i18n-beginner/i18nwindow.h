@@ -13,26 +13,27 @@
 
 // 自定义主窗口类，演示国际化用法
 class I18nWindow : public QMainWindow {
-    Q_OBJECT  // 必须有这个宏才能使用 tr() 函数
+  Q_OBJECT // 必须有这个宏才能使用 tr() 函数
 
-public:
-    // 构造函数：初始化窗口和翻译器
-    I18nWindow(QWidget *parent = nullptr) : QMainWindow(parent) {
+      public :
+      // 构造函数：初始化窗口和翻译器
+      I18nWindow(QWidget* parent = nullptr)
+      : QMainWindow(parent) {
         // 创建翻译器对象，父对象为 this，确保自动内存管理
         m_translator = new QTranslator(this);
 
         // 设置窗口属性
-        setWindowTitle(tr("Internationalization Demo"));  // 窗口标题需要翻译
+        setWindowTitle(tr("Internationalization Demo")); // 窗口标题需要翻译
         resize(400, 200);
 
         // 创建中心控件和布局
-        QWidget *centralWidget = new QWidget(this);
+        QWidget* centralWidget = new QWidget(this);
         setCentralWidget(centralWidget);
 
-        QVBoxLayout *layout = new QVBoxLayout(centralWidget);
+        QVBoxLayout* layout = new QVBoxLayout(centralWidget);
 
         // 创建标签显示需要翻译的文本
-        m_label = new QLabel(tr("Hello, World!"), this);  // tr() 标记需要翻译的字符串
+        m_label = new QLabel(tr("Hello, World!"), this); // tr() 标记需要翻译的字符串
         m_label->setAlignment(Qt::AlignCenter);
         layout->addWidget(m_label);
 
@@ -45,21 +46,21 @@ public:
         m_messageCount = 0;
 
         // 创建按钮增加消息数量（演示复数形式）
-        QPushButton *addButton = new QPushButton(tr("Add Message"), this);
+        QPushButton* addButton = new QPushButton(tr("Add Message"), this);
         connect(addButton, &QPushButton::clicked, this, &I18nWindow::addMessage);
         layout->addWidget(addButton);
 
         // 创建语言选择下拉框
         m_langCombo = new QComboBox(this);
-        m_langCombo->addItem("English", "en");         // 显示文本，数据是语言代码
-        m_langCombo->addItem("中文", "zh_CN");         // 中文选项
-        connect(m_langCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                this, &I18nWindow::onLanguageChanged);
+        m_langCombo->addItem("English", "en"); // 显示文本，数据是语言代码
+        m_langCombo->addItem("中文", "zh_CN"); // 中文选项
+        connect(m_langCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+                &I18nWindow::onLanguageChanged);
         layout->addWidget(m_langCombo);
 
         // 创建标签演示消歧义用法
-        QLabel *fileMenuLabel = new QLabel(tr("File", "Menu item"), this);  // 菜单项的 "File"
-        QLabel *fileVerbLabel = new QLabel(tr("File", "To file something"), this);  // 动词的 "File"
+        QLabel* fileMenuLabel = new QLabel(tr("File", "Menu item"), this); // 菜单项的 "File"
+        QLabel* fileVerbLabel = new QLabel(tr("File", "To file something"), this); // 动词的 "File"
         layout->addWidget(fileMenuLabel);
         layout->addWidget(fileVerbLabel);
 
@@ -110,7 +111,7 @@ public:
         m_countLabel->setText(tr("You have %n message(s)", "", m_messageCount));
     }
 
-private:
+  private:
     // 重新翻译所有用户可见的文本
     void retranslateUi() {
         // 重新设置窗口标题
@@ -126,11 +127,11 @@ private:
         // 实际项目中，这些也应该被翻译
     }
 
-    QTranslator *m_translator;    // 翻译器对象
-    QLabel *m_label;              // 显示主要文本的标签
-    QLabel *m_countLabel;         // 显示消息数量的标签（演示复数形式）
-    QComboBox *m_langCombo;       // 语言选择下拉框
-    int m_messageCount;           // 消息计数
+    QTranslator* m_translator; // 翻译器对象
+    QLabel* m_label;           // 显示主要文本的标签
+    QLabel* m_countLabel;      // 显示消息数量的标签（演示复数形式）
+    QComboBox* m_langCombo;    // 语言选择下拉框
+    int m_messageCount;        // 消息计数
 };
 
 #endif // I18NWINDOW_H

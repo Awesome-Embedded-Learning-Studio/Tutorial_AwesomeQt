@@ -4,14 +4,12 @@
 #include <QPen>
 #include <QBrush>
 
-TransformDemoWidget::TransformDemoWidget(QWidget *parent) : QWidget(parent)
-{
+TransformDemoWidget::TransformDemoWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("坐标变换演示 —— 旋转花瓣");
     resize(500, 500);
 }
 
-void TransformDemoWidget::paintEvent(QPaintEvent *)
-{
+void TransformDemoWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.fillRect(rect(), Qt::white);
@@ -23,14 +21,13 @@ void TransformDemoWidget::paintEvent(QPaintEvent *)
 
     // 画 5 个矩形，每个在前一个基础上右移 60px
     QColor colors[] = {Qt::red, Qt::darkGreen, Qt::blue, Qt::darkCyan, Qt::darkMagenta};
-    painter.translate(30, 30);  // 起始偏移
+    painter.translate(30, 30); // 起始偏移
 
     for (int i = 0; i < 5; ++i) {
         painter.setPen(QPen(colors[i], 2));
-        painter.setBrush(QBrush(QColor(colors[i].red(), colors[i].green(),
-                                       colors[i].blue(), 80)));
+        painter.setBrush(QBrush(QColor(colors[i].red(), colors[i].green(), colors[i].blue(), 80)));
         painter.drawRect(0, 0, 40, 40);
-        painter.translate(60, 0);  // 累加平移
+        painter.translate(60, 0); // 累加平移
     }
 
     painter.restore();
@@ -39,7 +36,7 @@ void TransformDemoWidget::paintEvent(QPaintEvent *)
     // 第二组：rotate 的花瓣图案（save/restore 隔离每次旋转）
     // ------------------------------------------------------------------
     painter.save();
-    painter.translate(width() / 2.0, height() / 2.0);  // 移到窗口中央
+    painter.translate(width() / 2.0, height() / 2.0); // 移到窗口中央
 
     // 画中心十字参考线
     painter.setPen(QPen(Qt::lightGray, 1, Qt::DotLine));
@@ -48,8 +45,8 @@ void TransformDemoWidget::paintEvent(QPaintEvent *)
 
     // 花瓣：12 个旋转的椭圆
     for (int i = 0; i < 12; ++i) {
-        painter.save();  // 保存当前状态（原点在中心，无旋转）
-        painter.rotate(i * 30);  // 旋转 i * 30 度
+        painter.save();         // 保存当前状态（原点在中心，无旋转）
+        painter.rotate(i * 30); // 旋转 i * 30 度
 
         // 设置花瓣颜色（色相渐变）
         QColor petalColor;
@@ -60,7 +57,7 @@ void TransformDemoWidget::paintEvent(QPaintEvent *)
         // 画一个椭圆（花瓣形状），离原点有一定距离
         painter.drawEllipse(60, -15, 80, 30);
 
-        painter.restore();  // 恢复到旋转前的状态
+        painter.restore(); // 恢复到旋转前的状态
     }
 
     // 画中心圆

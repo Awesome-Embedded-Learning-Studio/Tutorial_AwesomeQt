@@ -10,10 +10,8 @@
 #include <QEventLoop>
 #include <QTimer>
 
-TimerPrecisionResult testTimerPrecision(
-    Qt::TimerType timerType, const QString& name,
-    int intervalMs, int count)
-{
+TimerPrecisionResult testTimerPrecision(Qt::TimerType timerType, const QString& name,
+                                        int intervalMs, int count) {
     TimerPrecisionResult result;
     result.timerType = timerType;
     result.name = name;
@@ -21,7 +19,7 @@ TimerPrecisionResult testTimerPrecision(
 
     QTimer timer;
     timer.setInterval(intervalMs);
-    timer.setTimerType(timerType);  // 设置要测试的精度类型
+    timer.setTimerType(timerType); // 设置要测试的精度类型
 
     QElapsedTimer elapsed;
     elapsed.start();
@@ -43,7 +41,7 @@ TimerPrecisionResult testTimerPrecision(
         lastElapsed = currentElapsed;
         triggerCount++;
 
-        if (triggerCount >= count + 1) {  // +1 因为第一次不记录
+        if (triggerCount >= count + 1) { // +1 因为第一次不记录
             timer.stop();
             loop.quit();
         }
@@ -67,8 +65,7 @@ TimerPrecisionResult testTimerPrecision(
     return result;
 }
 
-void printPrecisionResult(const TimerPrecisionResult& result)
-{
+void printPrecisionResult(const TimerPrecisionResult& result) {
     qDebug() << "\n[精度测试]" << result.name;
     qDebug() << "  目标间隔:" << result.targetIntervalMs << "ms";
     qDebug() << "  触发次数:" << result.actualIntervals.size();
@@ -78,29 +75,28 @@ void printPrecisionResult(const TimerPrecisionResult& result)
     // 打印前 5 次的实际间隔（如果有的话）
     int printCount = qMin(5, result.actualIntervals.size());
     if (printCount > 0) {
-        qDebug() << "  前" << printCount << "次实际间隔:"
-                 << result.actualIntervals.mid(0, printCount);
+        qDebug() << "  前" << printCount
+                 << "次实际间隔:" << result.actualIntervals.mid(0, printCount);
     }
 }
 
-void demoTimerPrecisionComparison()
-{
+void demoTimerPrecisionComparison() {
     qDebug() << "\n--- QTimer 三种精度对比演示 ---";
     qDebug() << "[精度对比] 使用 50ms 间隔，每种类型测试 10 次\n";
 
     // 测试 PreciseTimer（高精度）
-    TimerPrecisionResult precise = testTimerPrecision(
-        Qt::PreciseTimer, "PreciseTimer（高精度）", 50, 10);
+    TimerPrecisionResult precise =
+        testTimerPrecision(Qt::PreciseTimer, "PreciseTimer（高精度）", 50, 10);
     printPrecisionResult(precise);
 
     // 测试 CoarseTimer（默认精度）
-    TimerPrecisionResult coarse = testTimerPrecision(
-        Qt::CoarseTimer, "CoarseTimer（默认精度）", 50, 10);
+    TimerPrecisionResult coarse =
+        testTimerPrecision(Qt::CoarseTimer, "CoarseTimer（默认精度）", 50, 10);
     printPrecisionResult(coarse);
 
     // 测试 VeryCoarseTimer（极粗精度）
-    TimerPrecisionResult veryCoarse = testTimerPrecision(
-        Qt::VeryCoarseTimer, "VeryCoarseTimer（极粗精度）", 50, 10);
+    TimerPrecisionResult veryCoarse =
+        testTimerPrecision(Qt::VeryCoarseTimer, "VeryCoarseTimer（极粗精度）", 50, 10);
     printPrecisionResult(veryCoarse);
 
     // 总结对比
@@ -114,8 +110,7 @@ void demoTimerPrecisionComparison()
     qDebug() << "  - 低频后台检查（如电池监控）-> VeryCoarseTimer";
 }
 
-void demoIntervalVsPrecision()
-{
+void demoIntervalVsPrecision() {
     qDebug() << "\n--- 不同间隔下的精度表现 ---";
 
     QList<int> intervals = {10, 50, 200, 1000};
@@ -124,9 +119,7 @@ void demoIntervalVsPrecision()
         qDebug() << "\n[间隔测试] 间隔:" << interval << "ms";
 
         TimerPrecisionResult result = testTimerPrecision(
-            Qt::CoarseTimer,
-            QString("CoarseTimer @ %1ms").arg(interval),
-            interval, 8);
+            Qt::CoarseTimer, QString("CoarseTimer @ %1ms").arg(interval), interval, 8);
 
         qDebug() << "  平均偏差:" << result.avgDeviation << "ms"
                  << "（偏差率:" << (result.avgDeviation * 100.0 / interval) << "%）";

@@ -15,11 +15,10 @@
 
 /// @brief Manages a QTextToSpeech instance, exposing engine/voice enumeration,
 ///        parameter tuning, plain-text and SSML synthesis, and state tracking.
-class SpeechManager : public QObject
-{
+class SpeechManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the manager and initialises the default TTS engine.
     /// @param[in] parent  Parent QObject for ownership via Qt object tree.
     /// @note If no TTS backend is available the object remains valid but all
@@ -88,18 +87,18 @@ public:
     /// @brief Returns the current synthesis state.
     QTextToSpeech::State state() const;
 
-signals:
+  signals:
 
     /// @brief Emitted whenever the synthesis state changes.
     /// @param[in] state  The new state.
     void stateChanged(QTextToSpeech::State state);
 
-private:
+  private:
     /// @brief Formats a QVoice into a human-readable description string.
     /// @param[in] voice  The voice to describe.
     /// @return A string like "Zira (en_US - Female)".
     static QString formatVoiceInfo(const QVoice& voice);
 
-    QTextToSpeech* m_tts;           ///< Core TTS engine, owned by this object.
-    QVector<QVoice> m_voices;       ///< Cached voice list for the current engine.
+    QTextToSpeech* m_tts;     ///< Core TTS engine, owned by this object.
+    QVector<QVoice> m_voices; ///< Cached voice list for the current engine.
 };

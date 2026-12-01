@@ -2,21 +2,20 @@
 
 #include <QWidget>
 
-class DragSourceWidget : public QWidget
-{
+class DragSourceWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DragSourceWidget(QWidget *parent = nullptr);
+  public:
+    explicit DragSourceWidget(QWidget* parent = nullptr);
 
-    void setText(const QString &text);
+    void setText(const QString& text);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
-    void mousePressEvent(QMouseEvent *event) override;
-    void mouseMoveEvent(QMouseEvent *event) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
 
-private:
+  private:
     QString m_text;
     QPoint m_dragStartPos;
 };

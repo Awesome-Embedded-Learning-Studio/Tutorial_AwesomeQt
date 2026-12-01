@@ -15,14 +15,13 @@ class QButtonGroup;
 // ============================================================================
 // DemoWindow: 主演示窗口
 // ============================================================================
-class DemoWindow : public QWidget
-{
+class DemoWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DemoWindow(QWidget *parent = nullptr);
+  public:
+    explicit DemoWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -32,14 +31,14 @@ private:
     /// @brief 更新计数器标签
     void updateCounterLabel();
 
-private:
-    QPushButton *m_boldBtn = nullptr;
-    QPushButton *m_italicBtn = nullptr;
-    QPushButton *m_underlineBtn = nullptr;
-    QLabel *m_previewLabel = nullptr;
-    QButtonGroup *m_buttonGroup = nullptr;
-    QLabel *m_counterLabel = nullptr;
-    QLabel *m_signalLog = nullptr;
+  private:
+    QPushButton* m_boldBtn = nullptr;
+    QPushButton* m_italicBtn = nullptr;
+    QPushButton* m_underlineBtn = nullptr;
+    QLabel* m_previewLabel = nullptr;
+    QButtonGroup* m_buttonGroup = nullptr;
+    QLabel* m_counterLabel = nullptr;
+    QLabel* m_signalLog = nullptr;
 
     int m_counter = 0;
     int m_currentFontSize = 16;

@@ -14,11 +14,10 @@
 
 /// @brief Concrete sensor source that periodically generates simulated
 ///        temperature and humidity data for remote object replicas.
-class SensorSource : public SensorSourceSimpleSource
-{
+class SensorSource : public SensorSourceSimpleSource {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the sensor source with a parent for ownership.
     /// @param[in] parent Parent QObject for Qt object-tree lifecycle.
     explicit SensorSource(QObject* parent = nullptr);
@@ -33,13 +32,13 @@ public:
     ///        SLOT defined in the .rep file reaches this implementation.
     void updateSensorData() override;
 
-private:
+  private:
     /// @brief Generates a random sensor reading within a realistic range.
     /// @param[in] center  The center value around which to vary.
     /// @param[in] spread  The maximum deviation from center.
     /// @return A randomized sensor value.
     double generateReading(double center, double spread);
 
-    QTimer m_updateTimer;   ///< Periodic sensor update timer.
-    int m_updateCount;      ///< Tracks how many updates have occurred.
+    QTimer m_updateTimer; ///< Periodic sensor update timer.
+    int m_updateCount;    ///< Tracks how many updates have occurred.
 };

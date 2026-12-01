@@ -21,21 +21,18 @@
 // ============================================================================
 // MainWindow: 模拟简易 IDE 布局
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 创建 Dock 面板的通用方法
     // ====================================================================
-    QDockWidget* createDock(const QString &title,
-                             QWidget *widget,
-                             Qt::DockWidgetArea area,
-                             Qt::DockWidgetAreas allowedAreas);
+    QDockWidget* createDock(const QString& title, QWidget* widget, Qt::DockWidgetArea area,
+                            Qt::DockWidgetAreas allowedAreas);
 
     // ====================================================================
     // 停靠面板布局
@@ -45,7 +42,7 @@ private:
     // ====================================================================
     // 连接 Dock 状态信号
     // ====================================================================
-    void connectDockSignals(QDockWidget *dock);
+    void connectDockSignals(QDockWidget* dock);
 
     // ====================================================================
     // 菜单栏
@@ -55,13 +52,13 @@ private:
     // ====================================================================
     // 填充模拟文件树
     // ====================================================================
-    void populateFileTree(QTreeWidget *tree);
+    void populateFileTree(QTreeWidget* tree);
 
-private:
-    QPlainTextEdit *m_editor = nullptr;
-    QDockWidget *m_fileDock = nullptr;
-    QDockWidget *m_symbolDock = nullptr;
-    QDockWidget *m_bookmarkDock = nullptr;
-    QDockWidget *m_outputDock = nullptr;
-    QDockWidget *m_problemDock = nullptr;
+  private:
+    QPlainTextEdit* m_editor = nullptr;
+    QDockWidget* m_fileDock = nullptr;
+    QDockWidget* m_symbolDock = nullptr;
+    QDockWidget* m_bookmarkDock = nullptr;
+    QDockWidget* m_outputDock = nullptr;
+    QDockWidget* m_problemDock = nullptr;
 };

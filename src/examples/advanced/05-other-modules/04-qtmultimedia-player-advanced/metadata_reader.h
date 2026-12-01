@@ -18,11 +18,10 @@ class QMediaPlayer;
 /// 内部使用 QMediaPlayer 加载媒体源并读取 QMediaMetaData。
 /// 由于实际教学环境中可能没有真实音频文件，
 /// 还提供了 generateDemoMetadata() 静态方法生成模拟数据。
-class MetadataReader : public QObject
-{
+class MetadataReader : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化 QMediaPlayer。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit MetadataReader(QObject* parent = nullptr);
@@ -42,7 +41,7 @@ public:
     /// @note 教学用：当没有实际音频文件时，用此方法展示元数据结构。
     static QMap<QString, QVariant> generateDemoMetadata(int trackIndex);
 
-signals:
+  signals:
     /// @brief 元数据提取完成时发射。
     /// @param[out] data 包含所有提取到的元数据键值对。
     void metadataReady(const QMap<QString, QVariant>& data);
@@ -51,12 +50,12 @@ signals:
     /// @param[out] msg 人类可读的错误描述。
     void error(const QString& msg);
 
-private slots:
+  private slots:
     /// @brief 媒体状态变化时检查元数据可用性。
     /// @note QMediaPlayer 加载媒体后异步准备元数据，
     ///       需要在状态变化时检查是否已就绪。
     void onMediaStatusChanged(int status);
 
-private:
-    QMediaPlayer* m_player;  ///< 内部播放器实例，用于加载和解析媒体
+  private:
+    QMediaPlayer* m_player; ///< 内部播放器实例，用于加载和解析媒体
 };

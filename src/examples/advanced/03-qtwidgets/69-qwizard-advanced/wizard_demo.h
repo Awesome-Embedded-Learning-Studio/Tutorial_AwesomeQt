@@ -20,11 +20,10 @@ class QRadioButton;
 // ============================================================================
 
 /// @brief 第 1 页：选择类型（A 或 B），决定后续分支路径。
-class ChoicePage : public QWizardPage
-{
+class ChoicePage : public QWizardPage {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针。
     explicit ChoicePage(QWidget* parent = nullptr);
@@ -36,16 +35,15 @@ public:
     /// @brief 获取用户选择的类型索引。
     int selectedChoice() const;
 
-private:
-    QComboBox* m_choiceCombo;  ///< 类型选择下拉框
+  private:
+    QComboBox* m_choiceCombo; ///< 类型选择下拉框
 };
 
 /// @brief 第 2A 页：路径 A 的配置页，仅在用户选择类型 A 时出现。
-class PathAPage : public QWizardPage
-{
+class PathAPage : public QWizardPage {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针。
     explicit PathAPage(QWidget* parent = nullptr);
@@ -55,11 +53,10 @@ public:
 };
 
 /// @brief 第 2B 页：路径 B 的配置页，仅在用户选择类型 B 时出现。
-class PathBPage : public QWizardPage
-{
+class PathBPage : public QWizardPage {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针。
     explicit PathBPage(QWidget* parent = nullptr);
@@ -69,11 +66,10 @@ public:
 };
 
 /// @brief 最终汇总页，显示用户的所有选择。
-class SummaryPage : public QWizardPage
-{
+class SummaryPage : public QWizardPage {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针。
     explicit SummaryPage(QWidget* parent = nullptr);
@@ -85,8 +81,8 @@ public:
     /// @brief 重写 nextId，返回 -1 表示这是最后一页。
     int nextId() const override;
 
-private:
-    QLabel* m_summaryLabel;  ///< 汇总信息标签
+  private:
+    QLabel* m_summaryLabel; ///< 汇总信息标签
 };
 
 // ============================================================================
@@ -94,20 +90,18 @@ private:
 // ============================================================================
 
 /// @brief 页面 ID 常量，用于 nextId() 返回和页面注册。
-enum class WizardPageId : int
-{
-    kChoicePage = 1,   ///< 类型选择页
-    kPathAPage = 2,    ///< 路径 A 配置页
-    kPathBPage = 3,    ///< 路径 B 配置页
-    kSummaryPage = 4,  ///< 汇总页
+enum class WizardPageId : int {
+    kChoicePage = 1,  ///< 类型选择页
+    kPathAPage = 2,   ///< 路径 A 配置页
+    kPathBPage = 3,   ///< 路径 B 配置页
+    kSummaryPage = 4, ///< 汇总页
 };
 
 /// @brief 主向导窗口，管理所有页面并演示非线性跳转。
-class DemoWizard : public QWizard
-{
+class DemoWizard : public QWizard {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，注册所有页面并配置按钮布局。
     /// @param[in] parent 父控件指针。
     /// @note 动态页面切换由各页面的 nextId() 驱动，

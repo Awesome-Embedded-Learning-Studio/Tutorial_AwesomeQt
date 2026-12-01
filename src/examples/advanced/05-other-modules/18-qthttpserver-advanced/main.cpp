@@ -21,16 +21,14 @@
 #include <memory>
 
 // ── Constants ────────────────────────────────────────────────────────────────
-static constexpr quint16 kServerPort    = 8080;
-static const QString kBaseUrl           = QStringLiteral("http://localhost:%1")
-                                              .arg(kServerPort);
-static const QByteArray kAuthHeader     = QByteArrayLiteral("Authorization");
-static const QByteArray kValidToken     = QByteArrayLiteral("Bearer demo-token-123");
-static const QByteArray kInvalidToken   = QByteArrayLiteral("Bearer wrong-token");
+static constexpr quint16 kServerPort = 8080;
+static const QString kBaseUrl = QStringLiteral("http://localhost:%1").arg(kServerPort);
+static const QByteArray kAuthHeader = QByteArrayLiteral("Authorization");
+static const QByteArray kValidToken = QByteArrayLiteral("Bearer demo-token-123");
+static const QByteArray kInvalidToken = QByteArrayLiteral("Bearer wrong-token");
 
 /// @brief Prints a separator line to stdout for readability.
-static void printSeparator()
-{
+static void printSeparator() {
     std::printf("\n────────────────────────────────────────"
                 "────────────────────────\n");
 }
@@ -38,8 +36,7 @@ static void printSeparator()
 /// @brief Pretty-prints a JSON byte array to stdout.
 /// @param[in] label   A descriptive label (e.g. "GET /api/status").
 /// @param[in] data    Raw JSON bytes from the response body.
-static void printJson(const char* label, const QByteArray& data)
-{
+static void printJson(const char* label, const QByteArray& data) {
     std::printf("\n[%s]\n", label);
     QJsonDocument doc = QJsonDocument::fromJson(data);
     if (doc.isNull()) {
@@ -47,13 +44,11 @@ static void printJson(const char* label, const QByteArray& data)
         std::printf("  %s\n", data.constData());
         return;
     }
-    std::printf("  %s\n",
-                doc.toJson(QJsonDocument::Indented).constData());
+    std::printf("  %s\n", doc.toJson(QJsonDocument::Indented).constData());
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("18-qthttpserver-advanced"));
 
@@ -61,22 +56,20 @@ int main(int argc, char* argv[])
     ApiServer server;
 
     // Print available endpoints as soon as the server starts
-    QObject::connect(&server, &ApiServer::serverStarted,
-                     [](quint16 port) {
+    QObject::connect(&server, &ApiServer::serverStarted, [](quint16 port) {
         std::printf("API server listening on port %u\n", port);
         printSeparator();
         std::printf("Available endpoints:\n");
-        std::printf("  GET  http://localhost:%u/api/status\n",    port);
-        std::printf("  GET  http://localhost:%u/api/time\n",      port);
+        std::printf("  GET  http://localhost:%u/api/status\n", port);
+        std::printf("  GET  http://localhost:%u/api/time\n", port);
         std::printf("  GET  http://localhost:%u/api/protected\n", port);
-        std::printf("  POST http://localhost:%u/api/data\n",      port);
-        std::printf("  GET  http://localhost:%u/\n",              port);
+        std::printf("  POST http://localhost:%u/api/data\n", port);
+        std::printf("  GET  http://localhost:%u/\n", port);
         printSeparator();
     });
 
     if (!server.start(kServerPort)) {
-        std::fprintf(stderr, "ERROR: failed to start server on port %u\n",
-                     kServerPort);
+        std::fprintf(stderr, "ERROR: failed to start server on port %u\n", kServerPort);
         return 1;
     }
 
@@ -90,29 +83,24 @@ int main(int argc, char* argv[])
 
         // ── GET /api/status ──────────────────────────────────────────────
         ++*pending;
-        QNetworkRequest statusReq(
-            QUrl(kBaseUrl + QStringLiteral("/api/status")));
+        QNetworkRequest statusReq(QUrl(kBaseUrl + QStringLiteral("/api/status")));
         QNetworkReply* statusReply = mgr->get(statusReq);
-        QObject::connect(statusReply, &QNetworkReply::finished,
-                         statusReply, [statusReply, pending]() {
-            printJson("GET /api/status  (expect 200)",
-                      statusReply->readAll());
-            statusReply->deleteLater();
-            if (--*pending == 0) {
-                QCoreApplication::quit();
-            }
-        });
+        QObject::connect(statusReply, &QNetworkReply::finished, statusReply,
+                         [statusReply, pending]() {
+                             printJson("GET /api/status  (expect 200)", statusReply->readAll());
+                             statusReply->deleteLater();
+                             if (--*pending == 0) {
+                                 QCoreApplication::quit();
+                             }
+                         });
 
         // ── GET /api/protected with valid token ─────────────────────────
         ++*pending;
-        QNetworkRequest authReq(
-            QUrl(kBaseUrl + QStringLiteral("/api/protected")));
+        QNetworkRequest authReq(QUrl(kBaseUrl + QStringLiteral("/api/protected")));
         authReq.setRawHeader(kAuthHeader, kValidToken);
         QNetworkReply* authReply = mgr->get(authReq);
-        QObject::connect(authReply, &QNetworkReply::finished,
-                         authReply, [authReply, pending]() {
-            printJson("GET /api/protected  (valid token -> 200)",
-                      authReply->readAll());
+        QObject::connect(authReply, &QNetworkReply::finished, authReply, [authReply, pending]() {
+            printJson("GET /api/protected  (valid token -> 200)", authReply->readAll());
             authReply->deleteLater();
             if (--*pending == 0) {
                 QCoreApplication::quit();
@@ -121,14 +109,11 @@ int main(int argc, char* argv[])
 
         // ── GET /api/protected with invalid token ───────────────────────
         ++*pending;
-        QNetworkRequest badReq(
-            QUrl(kBaseUrl + QStringLiteral("/api/protected")));
+        QNetworkRequest badReq(QUrl(kBaseUrl + QStringLiteral("/api/protected")));
         badReq.setRawHeader(kAuthHeader, kInvalidToken);
         QNetworkReply* badReply = mgr->get(badReq);
-        QObject::connect(badReply, &QNetworkReply::finished,
-                         badReply, [badReply, pending]() {
-            printJson("GET /api/protected  (bad token -> 401)",
-                      badReply->readAll());
+        QObject::connect(badReply, &QNetworkReply::finished, badReply, [badReply, pending]() {
+            printJson("GET /api/protected  (bad token -> 401)", badReply->readAll());
             badReply->deleteLater();
             if (--*pending == 0) {
                 QCoreApplication::quit();
@@ -138,20 +123,16 @@ int main(int argc, char* argv[])
         // ── POST /api/data ──────────────────────────────────────────────
         ++*pending;
         QJsonObject payload;
-        payload[QStringLiteral("name")]  = QStringLiteral("Qt");
+        payload[QStringLiteral("name")] = QStringLiteral("Qt");
         payload[QStringLiteral("value")] = 42;
 
-        QNetworkRequest postReq(
-            QUrl(kBaseUrl + QStringLiteral("/api/data")));
+        QNetworkRequest postReq(QUrl(kBaseUrl + QStringLiteral("/api/data")));
         postReq.setHeader(QNetworkRequest::ContentTypeHeader,
                           QByteArrayLiteral("application/json"));
-        QNetworkReply* postReply = mgr->post(
-            postReq,
-            QJsonDocument(payload).toJson(QJsonDocument::Compact));
-        QObject::connect(postReply, &QNetworkReply::finished,
-                         postReply, [postReply, pending]() {
-            printJson("POST /api/data  (echo JSON)",
-                      postReply->readAll());
+        QNetworkReply* postReply =
+            mgr->post(postReq, QJsonDocument(payload).toJson(QJsonDocument::Compact));
+        QObject::connect(postReply, &QNetworkReply::finished, postReply, [postReply, pending]() {
+            printJson("POST /api/data  (echo JSON)", postReply->readAll());
             postReply->deleteLater();
             if (--*pending == 0) {
                 QCoreApplication::quit();
@@ -160,11 +141,9 @@ int main(int argc, char* argv[])
 
         // ── GET /api/time ───────────────────────────────────────────────
         ++*pending;
-        QNetworkRequest timeReq(
-            QUrl(kBaseUrl + QStringLiteral("/api/time")));
+        QNetworkRequest timeReq(QUrl(kBaseUrl + QStringLiteral("/api/time")));
         QNetworkReply* timeReply = mgr->get(timeReq);
-        QObject::connect(timeReply, &QNetworkReply::finished,
-                         timeReply, [timeReply, pending]() {
+        QObject::connect(timeReply, &QNetworkReply::finished, timeReply, [timeReply, pending]() {
             printJson("GET /api/time", timeReply->readAll());
             timeReply->deleteLater();
             if (--*pending == 0) {

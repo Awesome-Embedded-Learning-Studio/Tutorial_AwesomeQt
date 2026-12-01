@@ -2,13 +2,12 @@
 
 #include <QWidget>
 
-class FontDemoWidget : public QWidget
-{
+class FontDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit FontDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit FontDemoWidget(QWidget* parent = nullptr);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
 };

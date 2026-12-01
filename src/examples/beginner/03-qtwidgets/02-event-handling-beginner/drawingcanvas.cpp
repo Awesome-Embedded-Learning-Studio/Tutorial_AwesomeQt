@@ -12,11 +12,10 @@
 // ============================================================================
 // 构造函数
 // ============================================================================
-DrawingCanvas::DrawingCanvas(QWidget *parent) : QWidget(parent)
-{
+DrawingCanvas::DrawingCanvas(QWidget* parent) : QWidget(parent) {
     setMinimumSize(500, 350);
-    setMouseTracking(true);  // 鼠标未按下时也追踪移动（用于坐标显示）
-    setFocusPolicy(Qt::StrongFocus);  // 允许接收键盘焦点
+    setMouseTracking(true);          // 鼠标未按下时也追踪移动（用于坐标显示）
+    setFocusPolicy(Qt::StrongFocus); // 允许接收键盘焦点
     setCursor(Qt::CrossCursor);
 
     // 默认画笔颜色
@@ -27,16 +26,14 @@ DrawingCanvas::DrawingCanvas(QWidget *parent) : QWidget(parent)
 // ============================================================================
 // 公有方法
 // ============================================================================
-void DrawingCanvas::clearCanvas()
-{
+void DrawingCanvas::clearCanvas() {
     m_lines.clear();
     m_lineColors.clear();
     update();
     qDebug() << "[Canvas] 画板已清空";
 }
 
-void DrawingCanvas::undoLastLine()
-{
+void DrawingCanvas::undoLastLine() {
     if (!m_lines.isEmpty()) {
         m_lines.removeLast();
         m_lineColors.removeLast();
@@ -45,34 +42,35 @@ void DrawingCanvas::undoLastLine()
     }
 }
 
-void DrawingCanvas::setPenColor(const QColor &color)
-{
+void DrawingCanvas::setPenColor(const QColor& color) {
     m_penColor = color;
 }
 
-QColor DrawingCanvas::penColor() const { return m_penColor; }
-int DrawingCanvas::lineCount() const { return m_lines.size(); }
+QColor DrawingCanvas::penColor() const {
+    return m_penColor;
+}
+int DrawingCanvas::lineCount() const {
+    return m_lines.size();
+}
 
 // ============================================================================
 // 事件重写
 // ============================================================================
-void DrawingCanvas::mousePressEvent(QMouseEvent *event)
-{
+void DrawingCanvas::mousePressEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         m_drawing = true;
         m_lastPoint = event->pos();
-        event->accept();  // 已处理，不传播
+        event->accept(); // 已处理，不传播
     } else if (event->button() == Qt::RightButton) {
         // 右键切换颜色，演示 accept
         cycleColor();
         event->accept();
     } else {
-        event->ignore();  // 其他按键不处理，让父控件处理
+        event->ignore(); // 其他按键不处理，让父控件处理
     }
 }
 
-void DrawingCanvas::mouseMoveEvent(QMouseEvent *event)
-{
+void DrawingCanvas::mouseMoveEvent(QMouseEvent* event) {
     // 更新鼠标位置（供状态栏显示）
     m_mousePos = event->pos();
 
@@ -88,28 +86,25 @@ void DrawingCanvas::mouseMoveEvent(QMouseEvent *event)
         // 没有在画线，只是追踪鼠标位置
         // 更新父窗口的状态栏
         emit mousePositionChanged(event->pos());
-        event->ignore();  // 让事件继续传播
+        event->ignore(); // 让事件继续传播
     }
 }
 
-void DrawingCanvas::mouseReleaseEvent(QMouseEvent *event)
-{
+void DrawingCanvas::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         m_drawing = false;
         event->accept();
     }
 }
 
-void DrawingCanvas::keyPressEvent(QKeyEvent *event)
-{
+void DrawingCanvas::keyPressEvent(QKeyEvent* event) {
     if (event->key() == Qt::Key_C) {
         clearCanvas();
         event->accept();
     } else if (event->key() == Qt::Key_R) {
         cycleColor();
         event->accept();
-    } else if (event->key() == Qt::Key_Plus
-               || event->key() == Qt::Key_Equal) {
+    } else if (event->key() == Qt::Key_Plus || event->key() == Qt::Key_Equal) {
         m_penWidth = qMin(m_penWidth + 1, 20);
         qDebug() << "[Canvas] 画笔宽度:" << m_penWidth;
         event->accept();
@@ -124,16 +119,13 @@ void DrawingCanvas::keyPressEvent(QKeyEvent *event)
     }
 }
 
-void DrawingCanvas::resizeEvent(QResizeEvent *event)
-{
-    qDebug() << "[Canvas] 尺寸变化:" << event->oldSize()
-             << "->" << event->size();
+void DrawingCanvas::resizeEvent(QResizeEvent* event) {
+    qDebug() << "[Canvas] 尺寸变化:" << event->oldSize() << "->" << event->size();
     emit canvasResized(event->size());
     QWidget::resizeEvent(event);
 }
 
-void DrawingCanvas::paintEvent(QPaintEvent *event)
-{
+void DrawingCanvas::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event)
 
     QPainter painter(this);
@@ -153,8 +145,7 @@ void DrawingCanvas::paintEvent(QPaintEvent *event)
 
     // 画所有已保存的线条
     for (int i = 0; i < m_lines.size(); ++i) {
-        painter.setPen(QPen(m_lineColors[i], m_penWidth,
-                            Qt::SolidLine, Qt::RoundCap));
+        painter.setPen(QPen(m_lineColors[i], m_penWidth, Qt::SolidLine, Qt::RoundCap));
         painter.drawLine(m_lines[i]);
     }
 
@@ -169,11 +160,9 @@ void DrawingCanvas::paintEvent(QPaintEvent *event)
 // ============================================================================
 // 私有方法
 // ============================================================================
-void DrawingCanvas::cycleColor()
-{
-    QList<QColor> colors = {Qt::black, Qt::red, Qt::blue,
-                            Qt::darkGreen, Qt::darkMagenta,
-                            QColor(255, 140, 0)};
+void DrawingCanvas::cycleColor() {
+    QList<QColor> colors = {Qt::black,     Qt::red,         Qt::blue,
+                            Qt::darkGreen, Qt::darkMagenta, QColor(255, 140, 0)};
     int idx = colors.indexOf(m_penColor);
     m_penColor = colors[(idx + 1) % colors.size()];
     qDebug() << "[Canvas] 切换颜色:" << m_penColor.name();

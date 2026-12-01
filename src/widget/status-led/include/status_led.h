@@ -85,15 +85,15 @@ class StatusLED : public QWidget {
     QColor applyDisplayTransform(const QColor& base) const;
 
     Status status_{Status::OFFLINE};
-    QColor current_color_;                  // 实际绘制色（过渡产物 + 闪烁变换前的基色）
+    QColor current_color_; // 实际绘制色（过渡产物 + 闪烁变换前的基色）
     int led_size_{20};
     BlinkMode blink_mode_{BlinkMode::None};
 
-    QPropertyAnimation* color_anim_{nullptr};     // 颜色过渡（持久，非 DeleteWhenStopped）
-    QVariantAnimation* breathing_anim_{nullptr};  // 呼吸（LoopInfinite, InOutSine）
-    QTimer* onoff_timer_{nullptr};                // OnOff 生硬明灭
+    QPropertyAnimation* color_anim_{nullptr};    // 颜色过渡（持久，非 DeleteWhenStopped）
+    QVariantAnimation* breathing_anim_{nullptr}; // 呼吸（LoopInfinite, InOutSine）
+    QTimer* onoff_timer_{nullptr};               // OnOff 生硬明灭
     bool onoff_visible_{true};
-    double breathing_factor_{0.0};                // 0..1，由 breathing_anim 回调写
+    double breathing_factor_{0.0}; // 0..1，由 breathing_anim 回调写
 };
 
 } // namespace AwesomeQt

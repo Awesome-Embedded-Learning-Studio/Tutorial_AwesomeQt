@@ -21,11 +21,10 @@
 /// Wraps the QtNfc convenience classes to show how text and URI records are
 /// created, combined into a single NDEF message, serialized, and round-tripped
 /// back from raw bytes.
-class NdefBuilder : public QObject
-{
+class NdefBuilder : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Construct the builder.
     /// @param[in] parent  Parent QObject for ownership via Qt object tree.
     explicit NdefBuilder(QObject* parent = nullptr);
@@ -36,8 +35,7 @@ public:
     /// @return A fully configured QNdefNfcTextRecord.
     /// @note QtNfc automatically sets the TNF (Type Name Format) to
     ///       QNdefRecord::NfcRtd when using the convenience subclass.
-    QNdefNfcTextRecord buildTextRecord(
-        const QString& text, const QString& locale) const;
+    QNdefNfcTextRecord buildTextRecord(const QString& text, const QString& locale) const;
 
     /// @brief Create an NDEF URI record from a QUrl.
     /// @param[in] uri  The URI to encode into the record.

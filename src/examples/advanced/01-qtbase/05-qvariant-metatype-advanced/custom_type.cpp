@@ -9,31 +9,20 @@
 // SensorData 实现
 // ---------------------------------------------------------------------------
 
-SensorData::SensorData()
-    : m_sensorId(0)
-    , m_value(0.0)
-{
-}
+SensorData::SensorData() : m_sensorId(0), m_value(0.0) {}
 
 SensorData::SensorData(int id, double val, const QDateTime& ts, const QString& u)
-    : m_sensorId(id)
-    , m_value(val)
-    , m_timestamp(ts)
-    , m_unit(u)
-{
-}
+    : m_sensorId(id), m_value(val), m_timestamp(ts), m_unit(u) {}
 
-bool SensorData::operator==(const SensorData& other) const
-{
-    return m_sensorId == other.m_sensorId && qFuzzyCompare(m_value, other.m_value)
-           && m_timestamp == other.m_timestamp && m_unit == other.m_unit;
+bool SensorData::operator==(const SensorData& other) const {
+    return m_sensorId == other.m_sensorId && qFuzzyCompare(m_value, other.m_value) &&
+           m_timestamp == other.m_timestamp && m_unit == other.m_unit;
 }
 
 // ---------------------------------------------------------------------------
 // 演示 1: 自定义类型注册
 // ---------------------------------------------------------------------------
-void demoCustomTypeRegistration()
-{
+void demoCustomTypeRegistration() {
     qDebug() << "\n=== 自定义类型注册 ===";
 
     // Q_DECLARE_METATYPE 让类型可以在编译时与 QVariant 关联
@@ -49,8 +38,7 @@ void demoCustomTypeRegistration()
 // ---------------------------------------------------------------------------
 // 演示 2: QVariant 存取自定义类型
 // ---------------------------------------------------------------------------
-void demoVariantStoreAndRetrieve()
-{
+void demoVariantStoreAndRetrieve() {
     qDebug() << "\n=== QVariant 存取自定义类型 ===";
 
     SensorData original(42, 23.5, QDateTime::currentDateTime(), QString::fromUtf8("°C"));
@@ -79,8 +67,7 @@ void demoVariantStoreAndRetrieve()
 // ---------------------------------------------------------------------------
 // 演示 3: 类型转换检查
 // ---------------------------------------------------------------------------
-void demoTypeConversion()
-{
+void demoTypeConversion() {
     qDebug() << "\n=== 类型转换检查 ===";
 
     QVariant intVar(42);

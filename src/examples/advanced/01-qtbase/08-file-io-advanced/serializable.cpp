@@ -13,8 +13,7 @@
 // operator<<
 // ---------------------------------------------------------------------------
 
-QDataStream& operator<<(QDataStream& out, const BookRecord& book)
-{
+QDataStream& operator<<(QDataStream& out, const BookRecord& book) {
     // 先写入版本号，用于读取时的兼容性检查
     out << BookRecord::CURRENT_VERSION;
     out << book.title;
@@ -29,9 +28,8 @@ QDataStream& operator<<(QDataStream& out, const BookRecord& book)
 // operator>>
 // ---------------------------------------------------------------------------
 
-QDataStream& operator>>(QDataStream& in, BookRecord& book)
-{
-    int version = 1;  // 默认版本 1（旧格式没有版本号字段）
+QDataStream& operator>>(QDataStream& in, BookRecord& book) {
+    int version = 1; // 默认版本 1（旧格式没有版本号字段）
     in >> version;
 
     in >> book.title;
@@ -55,8 +53,7 @@ QDataStream& operator>>(QDataStream& in, BookRecord& book)
 // demoDataStreamVersioning
 // ---------------------------------------------------------------------------
 
-void demoDataStreamVersioning(const QString& filePath)
-{
+void demoDataStreamVersioning(const QString& filePath) {
     qDebug() << "\n=== QDataStream 版本兼容序列化 ===";
 
     // --- 写入数据 ---

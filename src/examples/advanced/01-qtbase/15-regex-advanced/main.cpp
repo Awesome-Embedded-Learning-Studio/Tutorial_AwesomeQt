@@ -10,16 +10,15 @@
 ///
 /// 对应教程：进阶层 01-QtBase/15-正则与文本处理。
 
-#include <QDebug>                        // 调试输出
-#include <QCoreApplication>              // 核心应用类（非 GUI）
-#include <QElapsedTimer>                 // 高精度计时器
-#include <QRegularExpression>            // 正则表达式
+#include <QDebug>             // 调试输出
+#include <QCoreApplication>   // 核心应用类（非 GUI）
+#include <QElapsedTimer>      // 高精度计时器
+#include <QRegularExpression> // 正则表达式
 
-#include "named_capture.h"               // 命名捕获组演示
-#include "regex_perf.h"                  // 性能与全局匹配演示
+#include "named_capture.h" // 命名捕获组演示
+#include "regex_perf.h"    // 性能与全局匹配演示
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     QCoreApplication::setApplicationName("regex-advanced-demo");

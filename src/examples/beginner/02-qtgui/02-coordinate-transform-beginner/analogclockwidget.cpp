@@ -8,19 +8,17 @@
 #include <QPolygonF>
 #include <QPointF>
 
-AnalogClockWidget::AnalogClockWidget(QWidget *parent) : QWidget(parent)
-{
+AnalogClockWidget::AnalogClockWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("模拟时钟 —— 坐标变换实战");
     resize(400, 400);
 
     // 每秒刷新一次
-    QTimer *timer = new QTimer(this);
+    QTimer* timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, qOverload<>(&QWidget::update));
     timer->start(1000);
 }
 
-void AnalogClockWidget::paintEvent(QPaintEvent *)
-{
+void AnalogClockWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.fillRect(rect(), QColor(250, 250, 245));
@@ -56,8 +54,7 @@ void AnalogClockWidget::paintEvent(QPaintEvent *)
     painter.drawEllipse(QPointF(0, 0), 5, 5);
 }
 
-void AnalogClockWidget::drawClockFace(QPainter *painter, double radius)
-{
+void AnalogClockWidget::drawClockFace(QPainter* painter, double radius) {
     painter->save();
 
     // 外框
@@ -69,25 +66,24 @@ void AnalogClockWidget::drawClockFace(QPainter *painter, double radius)
     // 刻度标记：60 个小刻度，12 个大刻度
     for (int i = 0; i < 60; ++i) {
         painter->save();
-        painter->rotate(i * 6.0);  // 每个刻度 6 度
+        painter->rotate(i * 6.0); // 每个刻度 6 度
 
         if (i % 5 == 0) {
             // 大刻度（每 5 分钟一个）
             painter->setPen(QPen(Qt::black, 3));
-            painter->drawLine(0, static_cast<int>(-radius + 8),
-                              0, static_cast<int>(-radius + 25));
+            painter->drawLine(0, static_cast<int>(-radius + 8), 0, static_cast<int>(-radius + 25));
 
             // 数字标签
             int hour = i / 5;
-            if (hour == 0) hour = 12;
+            if (hour == 0)
+                hour = 12;
             painter->setFont(QFont("Arial", 12, QFont::Bold));
             QRectF textRect(-15, -radius + 28, 30, 20);
             painter->drawText(textRect, Qt::AlignCenter, QString::number(hour));
         } else {
             // 小刻度
             painter->setPen(QPen(Qt::gray, 1));
-            painter->drawLine(0, static_cast<int>(-radius + 8),
-                              0, static_cast<int>(-radius + 15));
+            painter->drawLine(0, static_cast<int>(-radius + 8), 0, static_cast<int>(-radius + 15));
         }
 
         painter->restore();
@@ -96,8 +92,8 @@ void AnalogClockWidget::drawClockFace(QPainter *painter, double radius)
     painter->restore();
 }
 
-void AnalogClockWidget::drawHand(QPainter *painter, double angle, double length, int width, const QColor &color)
-{
+void AnalogClockWidget::drawHand(QPainter* painter, double angle, double length, int width,
+                                 const QColor& color) {
     painter->save();
 
     // rotate 的 0 度是 3 点方向（水平右），时钟的 0 度是 12 点方向（垂直上）
@@ -106,10 +102,8 @@ void AnalogClockWidget::drawHand(QPainter *painter, double angle, double length,
 
     // 用多边形画一个尖头指针
     QPolygonF hand;
-    hand << QPointF(0, -width / 2.0)
-         << QPointF(length, 0)
-         << QPointF(0, width / 2.0)
-         << QPointF(-length * 0.15, 0);  // 尾部短一点
+    hand << QPointF(0, -width / 2.0) << QPointF(length, 0) << QPointF(0, width / 2.0)
+         << QPointF(-length * 0.15, 0); // 尾部短一点
 
     painter->setPen(Qt::NoPen);
     painter->setBrush(QBrush(color));

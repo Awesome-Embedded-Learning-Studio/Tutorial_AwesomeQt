@@ -16,9 +16,8 @@
 /// - Polygon：自定义多边形，shape() 返回多边形路径
 ///
 /// 碰撞时自动切换为红色边框，离开碰撞时恢复原始颜色。
-class CustomShapeItem : public QGraphicsItem
-{
-public:
+class CustomShapeItem : public QGraphicsItem {
+  public:
     /// 图元形状枚举
     enum class ShapeKind { kCircle, kRectangle, kPolygon };
 
@@ -26,8 +25,7 @@ public:
     /// @param[in] kind 图元形状类型。
     /// @param[in] size 图元基准尺寸。
     /// @param[in] parent 父图元指针。
-    explicit CustomShapeItem(ShapeKind kind, qreal size,
-                             QGraphicsItem* parent = nullptr);
+    explicit CustomShapeItem(ShapeKind kind, qreal size, QGraphicsItem* parent = nullptr);
 
     /// @brief 返回图元类型 ID，用于运行时类型识别。
     /// @note 在子类中定义 enum { Type = UserType + 1 }，支持 qgraphicsitem_cast。
@@ -41,8 +39,7 @@ public:
     /// @param[in] painter 已配置好坐标系的画笔。
     /// @param[in] option 风格选项（提供状态信息如选中状态）。
     /// @param[in] widget 所属视图控件（可选）。
-    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
-               QWidget* widget) override;
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 
     /// @brief 返回精确轮廓路径，用于碰撞检测和鼠标命中判断。
     /// @note 默认实现返回 boundingRect 的矩形路径，重写后支持非矩形精确碰撞。
@@ -52,12 +49,12 @@ public:
     /// @param[in] colliding 是否处于碰撞中。
     void setColliding(bool colliding);
 
-private:
+  private:
     /// @brief 根据形状类型构建对应的 QPainterPath。
     /// @return 精确轮廓路径。
     QPainterPath buildShapePath() const;
 
-    ShapeKind m_kind;             // 图元形状类型
-    qreal m_size;                 // 基准尺寸（半径或边长）
-    bool m_colliding;             // 当前是否处于碰撞状态
+    ShapeKind m_kind; // 图元形状类型
+    qreal m_size;     // 基准尺寸（半径或边长）
+    bool m_colliding; // 当前是否处于碰撞状态
 };

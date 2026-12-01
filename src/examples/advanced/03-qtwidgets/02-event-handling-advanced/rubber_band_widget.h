@@ -17,16 +17,15 @@ class QLabel;
 /// 演示 grabMouse() 强制捕获鼠标事件的核心机制——即使鼠标移出控件边界，
 /// mouseMoveEvent 仍能正常触发，保证拖拽操作的连续性。
 /// 松开鼠标后调用 releaseMouse() 释放捕获。
-class RubberBandWidget : public QWidget
-{
+class RubberBandWidget : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化控件状态。
     /// @param[in] parent 父控件指针。
     explicit RubberBandWidget(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 鼠标按下——记录起点并 grabMouse。
     /// @param[in] event 鼠标事件。
     void mousePressEvent(QMouseEvent* event) override;
@@ -43,13 +42,13 @@ protected:
     /// @param[in] event 绘制事件。
     void paintEvent(QPaintEvent* event) override;
 
-private:
+  private:
     /// @brief 根据起点和当前位置归一化选区矩形（处理反向拖拽）。
     /// @return 归一化后的 QRect。
     QRect normalizedSelection() const;
 
-    QPoint m_origin;       // 鼠标按下时的起始坐标
-    QPoint m_current;      // 当前鼠标位置（拖拽过程中持续更新）
-    bool m_isDragging;     // 是否正在拖拽选区
-    QLabel* m_infoLabel;   // 底部信息提示标签
+    QPoint m_origin;     // 鼠标按下时的起始坐标
+    QPoint m_current;    // 当前鼠标位置（拖拽过程中持续更新）
+    bool m_isDragging;   // 是否正在拖拽选区
+    QLabel* m_infoLabel; // 底部信息提示标签
 };

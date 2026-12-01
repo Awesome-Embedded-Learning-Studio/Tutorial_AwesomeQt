@@ -20,19 +20,17 @@ class QVBoxLayout;
 // PDF 查看器主窗口
 // ========================================
 
-class PdfViewer : public QWidget
-{
+class PdfViewer : public QWidget {
     Q_OBJECT
 
-public:
-    explicit PdfViewer(QWidget *parent = nullptr);
+  public:
+    explicit PdfViewer(QWidget* parent = nullptr);
 
-private:
+  private:
+    void setupToolbar(QVBoxLayout* mainLayout);
+    void setupPdfView(QVBoxLayout* mainLayout);
 
-    void setupToolbar(QVBoxLayout *mainLayout);
-    void setupPdfView(QVBoxLayout *mainLayout);
-
-private slots:
+  private slots:
 
     void openFile();
     void prevPage();
@@ -40,15 +38,14 @@ private slots:
     void zoomIn();
     void zoomOut();
 
-private:
-
+  private:
     void updatePageLabel();
     void updateZoomLabel();
 
-    QPdfView *m_pdfView = nullptr;
-    QPdfDocument *m_pdfDoc = nullptr;
-    QLabel *m_pageLabel = nullptr;
-    QLabel *m_zoomLabel = nullptr;
+    QPdfView* m_pdfView = nullptr;
+    QPdfDocument* m_pdfDoc = nullptr;
+    QLabel* m_pageLabel = nullptr;
+    QLabel* m_zoomLabel = nullptr;
     int m_currentPage = 0;
     double m_zoomFactor = 1.0;
 };

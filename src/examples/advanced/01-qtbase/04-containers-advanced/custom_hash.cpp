@@ -8,21 +8,16 @@
 #include <QDebug>
 
 /// @brief 演示自定义 key 类型在 QHash 中的插入、查找、遍历与删除。
-void demoCustomHashKey()
-{
+void demoCustomHashKey() {
     qDebug() << "=== 自定义 QHash Key 类型 ===";
 
     QHash<PersonKey, QString> phoneBook;
 
     // 插入条目——PersonKey 作为 key
-    phoneBook[{QStringLiteral("张"), QStringLiteral("三")}] =
-        QStringLiteral("138-0000-0001");
-    phoneBook[{QStringLiteral("李"), QStringLiteral("四")}] =
-        QStringLiteral("139-0000-0002");
-    phoneBook[{QStringLiteral("王"), QStringLiteral("五")}] =
-        QStringLiteral("137-0000-0003");
-    phoneBook[{QStringLiteral("张"), QStringLiteral("三丰")}] =
-        QStringLiteral("136-0000-0004");
+    phoneBook[{QStringLiteral("张"), QStringLiteral("三")}] = QStringLiteral("138-0000-0001");
+    phoneBook[{QStringLiteral("李"), QStringLiteral("四")}] = QStringLiteral("139-0000-0002");
+    phoneBook[{QStringLiteral("王"), QStringLiteral("五")}] = QStringLiteral("137-0000-0003");
+    phoneBook[{QStringLiteral("张"), QStringLiteral("三丰")}] = QStringLiteral("136-0000-0004");
 
     qDebug() << "电话簿条目数:" << phoneBook.size();
 
@@ -35,8 +30,7 @@ void demoCustomHashKey()
     // 遍历所有条目
     qDebug() << "所有条目:";
     for (auto it = phoneBook.cbegin(); it != phoneBook.cend(); ++it) {
-        qDebug() << "  " << it.key().firstName << it.key().lastName
-                 << "->" << it.value();
+        qDebug() << "  " << it.key().firstName << it.key().lastName << "->" << it.value();
     }
 
     // 哈希碰撞测试：相同的 key 应该找到同一个条目

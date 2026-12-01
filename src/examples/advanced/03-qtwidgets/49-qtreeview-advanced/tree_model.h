@@ -20,9 +20,8 @@
 ///
 /// 每个节点保存名称、值、子节点列表和父节点指针，
 /// 用于构建任意深度的树形结构。
-class TreeNode
-{
-public:
+class TreeNode {
+  public:
     /// @brief 构造树节点。
     /// @param[in] name   节点名称（显示在第一列）。
     /// @param[in] value  节点值（显示在第二列）。
@@ -67,22 +66,21 @@ public:
     /// @return 固定返回 2（名称列 + 值列）。
     int columnCount() const;
 
-private:
-    QString m_name;                             ///< 节点名称（第一列）
-    QString m_value;                            ///< 节点值（第二列）
-    TreeNode* m_parent;                         ///< 父节点指针（非拥有）
-    std::vector<std::unique_ptr<TreeNode>> m_children;  ///< 子节点列表（拥有）
+  private:
+    QString m_name;                                    ///< 节点名称（第一列）
+    QString m_value;                                   ///< 节点值（第二列）
+    TreeNode* m_parent;                                ///< 父节点指针（非拥有）
+    std::vector<std::unique_ptr<TreeNode>> m_children; ///< 子节点列表（拥有）
 };
 
 /// @brief 自定义树形模型，封装 TreeNode 为 QAbstractItemModel 接口。
 ///
 /// 为 QTreeView 提供两列（名称、值）的层级数据，
 /// 配合自定义 delegate 展示自定义展开图标和整行选中效果。
-class TreeModel : public QAbstractItemModel
-{
+class TreeModel : public QAbstractItemModel {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建并初始化示例数据。
     /// @param[in] parent 父对象指针。
     /// @note 在构造时即构建完整示例树，本示例不涉及动态增删。
@@ -105,8 +103,7 @@ public:
     /// @brief 返回指定索引的数据。
     /// @param[in] index 数据索引。
     /// @param[in] role  数据角色。
-    QVariant data(const QModelIndex& index,
-                  int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     /// @brief 返回表头数据。
     /// @param[in] section  列号。
@@ -126,7 +123,7 @@ public:
     /// @param[in] child 子节点索引。
     QModelIndex parent(const QModelIndex& child) const override;
 
-private:
+  private:
     /// @brief 从 TreeNode 指针获取 QModelIndex。
     /// @param[in] node 树节点指针。
     /// @return 对应的模型索引。
@@ -137,5 +134,5 @@ private:
     /// @note 创建 3 层深度的示例目录结构。
     void setupSampleData();
 
-    std::unique_ptr<TreeNode> m_rootNode;  ///< 根节点（不可见）
+    std::unique_ptr<TreeNode> m_rootNode; ///< 根节点（不可见）
 };

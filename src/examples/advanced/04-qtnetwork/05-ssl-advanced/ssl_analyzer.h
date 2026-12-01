@@ -15,11 +15,10 @@
 /// 使用 QSslSocket 建立加密连接后，提取对端证书链并逐张打印
 /// 主题、颁发者、有效期和序列号，最后调用 QSslCertificate::verify()
 /// 进行证书链合法性校验。
-class SslAnalyzer : public QObject
-{
+class SslAnalyzer : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit SslAnalyzer(QObject* parent = nullptr);
@@ -30,12 +29,12 @@ public:
     /// @note 内部会忽略 SSL 错误以保证即使证书无效也能提取信息进行分析。
     void analyzeHost(const QString& hostName, quint16 port = 443);
 
-signals:
+  signals:
     /// @brief 证书链分析完成后发射。
     /// @note 无论验证通过与否，只要提取完成就会发射。
     void analysisComplete();
 
-private slots:
+  private slots:
     /// @brief 加密连接建立后的回调，提取并分析证书链。
     void onEncrypted();
 
@@ -43,7 +42,7 @@ private slots:
     /// @param[in] errors SSL 握手过程中遇到的错误列表。
     void onSslErrors(const QList<QSslError>& errors);
 
-private:
+  private:
     /// @brief 打印单张证书的详细信息。
     /// @param[in] cert    待打印的证书。
     /// @param[in] index   证书在链中的序号（从 0 开始）。
@@ -54,6 +53,6 @@ private:
     /// @param[in] chain 证书链，从终端实体到根 CA。
     void verifyCertificateChain(const QList<QSslCertificate>& chain);
 
-    QSslSocket* m_socket;   ///< 用于建立 SSL 连接的套接字
-    QString     m_hostName; ///< 当前正在分析的主机名
+    QSslSocket* m_socket; ///< 用于建立 SSL 连接的套接字
+    QString m_hostName;   ///< 当前正在分析的主机名
 };

@@ -12,10 +12,7 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-TriStateTreeWidget::TriStateTreeWidget(QWidget* parent)
-    : QTreeWidget(parent)
-    , m_updating(false)
-{
+TriStateTreeWidget::TriStateTreeWidget(QWidget* parent) : QTreeWidget(parent), m_updating(false) {
     setHeaderLabel(QStringLiteral("Permission Tree - Tri-state Check"));
     header()->setStretchLastSection(true);
 
@@ -33,11 +30,9 @@ TriStateTreeWidget::TriStateTreeWidget(QWidget* parent)
 // 构建权限树
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TriStateTreeWidget::buildPermissionTree()
-{
+void TriStateTreeWidget::buildPermissionTree() {
     // 三个角色节点（顶层）
-    const struct
-    {
+    const struct {
         QString name;
         QStringList modules;
     } kRoles[] = {
@@ -53,8 +48,8 @@ void TriStateTreeWidget::buildPermissionTree()
     };
 
     // 每个模块下的权限项
-    const QStringList kPermissions = {
-        QStringLiteral("View"), QStringLiteral("Edit"), QStringLiteral("Delete")};
+    const QStringList kPermissions = {QStringLiteral("View"), QStringLiteral("Edit"),
+                                      QStringLiteral("Delete")};
 
     for (const auto& role : kRoles) {
         auto* roleItem = new QTreeWidgetItem(this, QStringList{role.name});
@@ -82,8 +77,7 @@ void TriStateTreeWidget::buildPermissionTree()
 // itemChanged 槽——三态联动入口
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TriStateTreeWidget::onItemChanged(QTreeWidgetItem* item, int column)
-{
+void TriStateTreeWidget::onItemChanged(QTreeWidgetItem* item, int column) {
     Q_UNUSED(column)
 
     // 防递归：传播过程中触发的 itemChanged 不再进入
@@ -105,8 +99,7 @@ void TriStateTreeWidget::onItemChanged(QTreeWidgetItem* item, int column)
 // 向下传播：parent → children
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TriStateTreeWidget::propagateToChildren(QTreeWidgetItem* parent, Qt::CheckState state)
-{
+void TriStateTreeWidget::propagateToChildren(QTreeWidgetItem* parent, Qt::CheckState state) {
     if (!parent) {
         return;
     }
@@ -128,8 +121,7 @@ void TriStateTreeWidget::propagateToChildren(QTreeWidgetItem* parent, Qt::CheckS
 // 向上冒泡：children → parent
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TriStateTreeWidget::bubbleToParents(QTreeWidgetItem* item)
-{
+void TriStateTreeWidget::bubbleToParents(QTreeWidgetItem* item) {
     QTreeWidgetItem* parentItem = item->parent();
     if (!parentItem) {
         return;
@@ -151,8 +143,7 @@ void TriStateTreeWidget::bubbleToParents(QTreeWidgetItem* item)
 // 计算父节点状态
 // ─────────────────────────────────────────────────────────────────────────────
 
-Qt::CheckState TriStateTreeWidget::computeParentState(QTreeWidgetItem* parent) const
-{
+Qt::CheckState TriStateTreeWidget::computeParentState(QTreeWidgetItem* parent) const {
     if (!parent || parent->childCount() == 0) {
         return parent ? parent->checkState(0) : Qt::Unchecked;
     }

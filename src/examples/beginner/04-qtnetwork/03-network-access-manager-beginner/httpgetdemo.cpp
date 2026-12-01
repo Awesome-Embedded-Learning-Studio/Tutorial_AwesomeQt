@@ -6,8 +6,7 @@
 #include <QJsonObject>
 #include <QDebug>
 
-void demoGetRequest(QNetworkAccessManager *manager)
-{
+void demoGetRequest(QNetworkAccessManager* manager) {
     qDebug() << "\n=== Demo 1: HTTP GET Request ===";
 
     // httpbin.org 是一个免费的 HTTP 测试服务
@@ -15,21 +14,17 @@ void demoGetRequest(QNetworkAccessManager *manager)
 
     // 设置自定义请求头
     request.setRawHeader("X-Custom-Header", "Qt-Network-Tutorial");
-    request.setHeader(QNetworkRequest::UserAgentHeader,
-                      "QtNetworkTutorial/1.0");
+    request.setHeader(QNetworkRequest::UserAgentHeader, "QtNetworkTutorial/1.0");
 
-    QNetworkReply *reply = manager->get(request);
+    QNetworkReply* reply = manager->get(request);
 
     // 追踪下载进度
-    QObject::connect(reply, &QNetworkReply::downloadProgress,
-            [](qint64 received, qint64 total) {
+    QObject::connect(reply, &QNetworkReply::downloadProgress, [](qint64 received, qint64 total) {
         if (total > 0) {
             double percent = static_cast<double>(received) / total * 100.0;
-            qDebug() << "  [GET] Progress:"
-                     << QString("%1% (%2/%3 bytes)")
-                            .arg(percent, 0, 'f', 0)
-                            .arg(received)
-                            .arg(total);
+            qDebug()
+                << "  [GET] Progress:"
+                << QString("%1% (%2/%3 bytes)").arg(percent, 0, 'f', 0).arg(received).arg(total);
         } else {
             qDebug() << "  [GET] Downloaded" << received << "bytes";
         }
@@ -44,8 +39,7 @@ void demoGetRequest(QNetworkAccessManager *manager)
         }
 
         // 检查 HTTP 状态码
-        int statusCode = reply->attribute(
-            QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         qDebug() << "  [GET] HTTP Status:" << statusCode;
 
         // 读取响应体
@@ -60,8 +54,7 @@ void demoGetRequest(QNetworkAccessManager *manager)
             QJsonObject obj = doc.object();
             if (obj.contains("headers")) {
                 QJsonObject headers = obj["headers"].toObject();
-                qDebug() << "  [GET] Server echoed User-Agent:"
-                         << headers["User-Agent"].toString();
+                qDebug() << "  [GET] Server echoed User-Agent:" << headers["User-Agent"].toString();
                 qDebug() << "  [GET] Server echoed X-Custom-Header:"
                          << headers["X-Custom-Header"].toString();
             }

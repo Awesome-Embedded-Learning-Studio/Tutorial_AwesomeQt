@@ -16,28 +16,22 @@
 #include <QMouseEvent>
 
 StatusBarDemo::StatusBarDemo(QWidget* parent)
-    : QMainWindow(parent)
-    , m_posLabel(nullptr)
-    , m_progressBar(nullptr)
-    , m_modeLabel(nullptr)
-    , m_editModeCheck(nullptr)
-    , m_taskProgress(0)
-{
+    : QMainWindow(parent), m_posLabel(nullptr), m_progressBar(nullptr), m_modeLabel(nullptr),
+      m_editModeCheck(nullptr), m_taskProgress(0) {
     setupUI();
 
     setWindowTitle(tr("QStatusBar Advanced Demo"));
     resize(600, 400);
 }
 
-void StatusBarDemo::setupUI()
-{
+void StatusBarDemo::setupUI() {
     // 中央控件——需要启用鼠标追踪才能实时获取 mouseMoveEvent
     auto* central = new QWidget(this);
     auto* layout = new QVBoxLayout(central);
 
-    auto* infoLabel = new QLabel(
-        tr("Move the mouse here to see coordinates in the status bar.\n"
-           "Click 'Start Task' to see a timed progress bar."), this);
+    auto* infoLabel = new QLabel(tr("Move the mouse here to see coordinates in the status bar.\n"
+                                    "Click 'Start Task' to see a timed progress bar."),
+                                 this);
     infoLabel->setAlignment(Qt::AlignCenter);
     layout->addWidget(infoLabel);
 
@@ -83,21 +77,19 @@ void StatusBarDemo::setupUI()
     statusBar()->showMessage(tr("Ready — move mouse or start a task"), 3000);
 }
 
-void StatusBarDemo::mouseMoveEvent(QMouseEvent* event)
-{
+void StatusBarDemo::mouseMoveEvent(QMouseEvent* event) {
     const QPoint pos = event->position().toPoint();
     m_posLabel->setText(tr("Pos: (%1, %2)").arg(pos.x()).arg(pos.y()));
 }
 
-void StatusBarDemo::startSimulatedTask()
-{
+void StatusBarDemo::startSimulatedTask() {
     m_taskProgress = 0;
     m_progressBar->setValue(0);
     m_progressBar->show();
 
     // @note 使用 QTimer 模拟异步任务的进度更新
     auto* timer = new QTimer(this);
-    timer->setInterval(30);    // ~33 次/秒
+    timer->setInterval(30); // ~33 次/秒
 
     connect(timer, &QTimer::timeout, this, [this, timer]() {
         m_taskProgress += 1;

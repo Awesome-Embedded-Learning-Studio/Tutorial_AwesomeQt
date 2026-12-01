@@ -15,14 +15,13 @@ class QLabel;
 // ============================================================================
 // SettingsWidget: QRadioButton 综合演示 — 应用设置窗口
 // ============================================================================
-class SettingsWidget : public QWidget
-{
+class SettingsWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit SettingsWidget(QWidget *parent = nullptr);
+  public:
+    explicit SettingsWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -30,13 +29,13 @@ private:
     void updateStatus();
 
     /// @brief 追加 toggled 信号日志
-    void appendToggleLog(const QString &message);
+    void appendToggleLog(const QString& message);
 
-private:
-    QButtonGroup *m_themeGroup = nullptr;
-    QButtonGroup *m_langGroup = nullptr;
-    QButtonGroup *m_fontGroup = nullptr;
-    QLabel *m_statusLabel = nullptr;
-    QLabel *m_toggleLabel = nullptr;
+  private:
+    QButtonGroup* m_themeGroup = nullptr;
+    QButtonGroup* m_langGroup = nullptr;
+    QButtonGroup* m_fontGroup = nullptr;
+    QLabel* m_statusLabel = nullptr;
+    QLabel* m_toggleLabel = nullptr;
     QStringList m_toggleLog;
 };

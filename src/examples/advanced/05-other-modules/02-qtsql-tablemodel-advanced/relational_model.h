@@ -21,11 +21,10 @@ class QSqlRelationalTableModel;
 ///
 /// 其中 dept_id 通过 setRelation() 映射到 departments.name，
 /// 演示 Qt SQL 模块对外键关系的原生支持。
-class RelationalModelSetup : public QObject
-{
+class RelationalModelSetup : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，准备数据库环境。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit RelationalModelSetup(QObject* parent = nullptr);
@@ -57,7 +56,7 @@ public:
     /// @return 模型指针，若尚未配置则返回 nullptr。
     QSqlRelationalTableModel* model() const;
 
-private:
+  private:
     /// @brief 创建 departments、employees、titles 三张表。
     /// @param[in] db 已打开的数据库连接。
     /// @return true 表示建表全部成功。
@@ -70,7 +69,7 @@ private:
     /// @note 3 个部门 + 6 名员工 + 4 个职级，覆盖足够的外键映射场景。
     bool insertSampleData(QSqlDatabase& db);
 
-private:
-    struct Private;              // Pimpl 惯用法，隐藏 QSqlDatabase 等实现细节
-    Private* m_d;                ///< 私有实现指针
+  private:
+    struct Private; // Pimpl 惯用法，隐藏 QSqlDatabase 等实现细节
+    Private* m_d;   ///< 私有实现指针
 };

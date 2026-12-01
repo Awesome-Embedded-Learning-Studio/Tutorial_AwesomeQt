@@ -11,36 +11,33 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QToolBar {"
-        "  spacing: 6px;"
-        "  padding: 4px;"
-        "  border-bottom: 1px solid #DDD;"
-        "}"
-        "QToolBar QToolButton {"
-        "  padding: 5px 12px;"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 4px;"
-        "  background-color: #FAFAFA;"
-        "}"
-        "QToolBar QToolButton:hover {"
-        "  background-color: #E8E8E8;"
-        "}"
-        "QToolBar QToolButton:pressed {"
-        "  background-color: #DDD;"
-        "}"
-        "QStatusBar {"
-        "  border-top: 1px solid #DDD;"
-        "}"
-        "QGraphicsView {"
-        "  border: none;"
-        "  background-color: #FAFAFA;"
-        "}"
-    );
+    app.setStyleSheet("QToolBar {"
+                      "  spacing: 6px;"
+                      "  padding: 4px;"
+                      "  border-bottom: 1px solid #DDD;"
+                      "}"
+                      "QToolBar QToolButton {"
+                      "  padding: 5px 12px;"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 4px;"
+                      "  background-color: #FAFAFA;"
+                      "}"
+                      "QToolBar QToolButton:hover {"
+                      "  background-color: #E8E8E8;"
+                      "}"
+                      "QToolBar QToolButton:pressed {"
+                      "  background-color: #DDD;"
+                      "}"
+                      "QStatusBar {"
+                      "  border-top: 1px solid #DDD;"
+                      "}"
+                      "QGraphicsView {"
+                      "  border: none;"
+                      "  background-color: #FAFAFA;"
+                      "}");
 
     MainWindow window;
     window.show();

@@ -24,9 +24,7 @@
 /// @return Pointer to the tall content widget.
 /// @note Each section has a distinct background color and a section label
 ///       to make the scrolling effect clearly visible.
-static QWidget* createTallContent(int sectionCount, int sectionHeight,
-                                  QWidget* parent = nullptr)
-{
+static QWidget* createTallContent(int sectionCount, int sectionHeight, QWidget* parent = nullptr) {
     auto* content = new QWidget(parent);
     auto* layout = new QVBoxLayout(content);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -47,15 +45,13 @@ static QWidget* createTallContent(int sectionCount, int sectionHeight,
         section->setPalette(pal);
 
         auto* sectionLayout = new QVBoxLayout(section);
-        auto* label = new QLabel(
-            QString("Section %1 of %2").arg(i + 1).arg(sectionCount), section);
+        auto* label = new QLabel(QString("Section %1 of %2").arg(i + 1).arg(sectionCount), section);
         label->setAlignment(Qt::AlignCenter);
         label->setStyleSheet("font-size: 16px; font-weight: bold; color: white;");
         sectionLayout->addWidget(label);
 
         // Show the Y position for reference when testing scroll-to-position
-        auto* posLabel = new QLabel(
-            QString("Y position: %1 px").arg(i * sectionHeight), section);
+        auto* posLabel = new QLabel(QString("Y position: %1 px").arg(i * sectionHeight), section);
         posLabel->setAlignment(Qt::AlignCenter);
         posLabel->setStyleSheet("font-size: 11px; color: rgba(255,255,255,180);");
         sectionLayout->addWidget(posLabel);
@@ -66,8 +62,7 @@ static QWidget* createTallContent(int sectionCount, int sectionHeight,
     return content;
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -100,16 +95,14 @@ int main(int argc, char* argv[])
     mainLayout->addLayout(btnLayout);
 
     // Connect buttons to smooth scroll actions
-    QObject::connect(topBtn, &QPushButton::clicked, scrollArea,
-                     &SmoothScrollArea::scrollToTop);
+    QObject::connect(topBtn, &QPushButton::clicked, scrollArea, &SmoothScrollArea::scrollToTop);
 
-    QObject::connect(midBtn, &QPushButton::clicked, scrollArea,
-                     [scrollArea, sectionCount, sectionHeight]() {
-                         // Scroll to the approximate vertical center
-                         int midY = (sectionCount * sectionHeight) / 2
-                                    - scrollArea->viewport()->height() / 2;
-                         scrollArea->smoothScrollTo(std::max(0, midY));
-                     });
+    QObject::connect(
+        midBtn, &QPushButton::clicked, scrollArea, [scrollArea, sectionCount, sectionHeight]() {
+            // Scroll to the approximate vertical center
+            int midY = (sectionCount * sectionHeight) / 2 - scrollArea->viewport()->height() / 2;
+            scrollArea->smoothScrollTo(std::max(0, midY));
+        });
 
     QObject::connect(bottomBtn, &QPushButton::clicked, scrollArea,
                      &SmoothScrollArea::scrollToBottom);

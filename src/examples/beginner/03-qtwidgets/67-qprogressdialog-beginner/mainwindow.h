@@ -12,24 +12,23 @@
 // ============================================================================
 // MainWindow: 启动后台任务并显示进度对话框
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-protected:
-    void closeEvent(QCloseEvent *event) override;
+  protected:
+    void closeEvent(QCloseEvent* event) override;
 
-private:
+  private:
     void onStartTask();
 
-    QPushButton *m_startButton = nullptr;
-    QLabel *m_statusLabel = nullptr;
-    QThread *m_thread = nullptr;
-    Worker *m_worker = nullptr;
+    QPushButton* m_startButton = nullptr;
+    QLabel* m_statusLabel = nullptr;
+    QThread* m_thread = nullptr;
+    Worker* m_worker = nullptr;
 };
 
 #endif // MAINWINDOW_H

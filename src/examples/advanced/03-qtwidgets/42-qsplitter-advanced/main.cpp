@@ -21,10 +21,8 @@
 /// @param[in] minHeight Minimum height constraint for the panel.
 /// @param[in] parent    Parent widget for Qt ownership.
 /// @return Pointer to the created panel widget.
-static QWidget* createPanel(const QColor& color, const QString& title,
-                            int minWidth, int minHeight,
-                            QWidget* parent = nullptr)
-{
+static QWidget* createPanel(const QColor& color, const QString& title, int minWidth, int minHeight,
+                            QWidget* parent = nullptr) {
     auto* panel = new QWidget(parent);
     panel->setAutoFillBackground(true);
     panel->setMinimumWidth(minWidth);
@@ -42,8 +40,7 @@ static QWidget* createPanel(const QColor& color, const QString& title,
     layout->addWidget(label);
 
     // Show the minimum width as info text
-    auto* infoLabel = new QLabel(
-        QString("Min width: %1px").arg(minWidth), panel);
+    auto* infoLabel = new QLabel(QString("Min width: %1px").arg(minWidth), panel);
     infoLabel->setAlignment(Qt::AlignCenter);
     infoLabel->setStyleSheet("font-size: 12px; color: rgba(255,255,255,180);");
     layout->addWidget(infoLabel);
@@ -51,8 +48,7 @@ static QWidget* createPanel(const QColor& color, const QString& title,
     return panel;
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -62,9 +58,10 @@ int main(int argc, char* argv[])
     auto* mainLayout = new QVBoxLayout(window);
 
     // Info label at the top
-    auto* infoLabel = new QLabel(
-        "Drag the splitter handles. Each panel has a different minimum width "
-        "that constrains the drag range.", window);
+    auto* infoLabel =
+        new QLabel("Drag the splitter handles. Each panel has a different minimum width "
+                   "that constrains the drag range.",
+                   window);
     infoLabel->setWordWrap(true);
     infoLabel->setStyleSheet("padding: 8px; color: #555;");
     mainLayout->addWidget(infoLabel);

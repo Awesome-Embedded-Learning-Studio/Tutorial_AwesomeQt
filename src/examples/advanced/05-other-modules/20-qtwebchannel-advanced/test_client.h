@@ -18,17 +18,16 @@ class QWebSocket;
 /// Connects to the WebSocket server, sends the "init" handshake expected
 /// by QWebChannel, then invokes sendMessage and getMessageHistory on the
 /// published "backend" object. All communication is raw JSON over WebSocket.
-class TestClient : public QObject
-{
+class TestClient : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the client and immediately opens a WebSocket connection.
     /// @param[in] url  The WebSocket URL to connect to (e.g. ws://localhost:12345).
     /// @param[in] parent  Parent QObject for lifecycle management.
     explicit TestClient(const QUrl& url, QObject* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief Sends the WebChannel init handshake upon WebSocket connection.
     void onConnected();
 
@@ -39,7 +38,7 @@ private slots:
     /// @brief Logs the disconnection event.
     void onDisconnected();
 
-private:
+  private:
     /// @brief Serializes and sends a JSON object over the WebSocket.
     /// @param[in] obj  The JSON object to send.
     void sendJson(const QJsonObject& obj);
@@ -53,7 +52,7 @@ private:
     /// @brief Prints a summary and quits the application.
     void quitApp();
 
-    QWebSocket* m_socket;  ///< WebSocket connection to the channel server.
-    int m_msgId = 0;       ///< Monotonic ID for request/response correlation.
-    int m_step = 0;        ///< Tracks which demo phase is active (0, 1, 2).
+    QWebSocket* m_socket; ///< WebSocket connection to the channel server.
+    int m_msgId = 0;      ///< Monotonic ID for request/response correlation.
+    int m_step = 0;       ///< Tracks which demo phase is active (0, 1, 2).
 };

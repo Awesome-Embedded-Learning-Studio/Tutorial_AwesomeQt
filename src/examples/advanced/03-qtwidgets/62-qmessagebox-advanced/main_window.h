@@ -18,16 +18,15 @@ class QTextEdit;
 /// - setDetailedText() 创建可展开的详情区域
 /// - addButton() 添加自定义按钮
 /// - 不同严重级别的消息框（Information/Warning/Critical/Question）
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 显示带有自定义图标的信息消息框。
     /// @note 使用程序化绘制的 QPixmap 作为图标，
     ///       避免依赖外部资源文件。

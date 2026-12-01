@@ -11,9 +11,7 @@
 // ============================================================================
 // MainWindow: 演示状态栏的完整配置
 // ============================================================================
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QStatusBar 状态栏演示");
     resize(800, 560);
 
@@ -29,10 +27,9 @@ MainWindow::MainWindow(QWidget *parent)
     setupStatusBar();
 
     // ---- 信号连接 ----
-    connect(m_editor, &QPlainTextEdit::cursorPositionChanged,
-            this, &MainWindow::updateCursorPosition);
-    connect(m_editor, &QPlainTextEdit::textChanged,
-            this, &MainWindow::updateCharCount);
+    connect(m_editor, &QPlainTextEdit::cursorPositionChanged, this,
+            &MainWindow::updateCursorPosition);
+    connect(m_editor, &QPlainTextEdit::textChanged, this, &MainWindow::updateCharCount);
 
     // 初始状态
     updateCursorPosition();
@@ -45,13 +42,12 @@ MainWindow::MainWindow(QWidget *parent)
 // ====================================================================
 // 工具栏
 // ====================================================================
-void MainWindow::setupToolBar()
-{
-    auto *toolBar = addToolBar("操作");
+void MainWindow::setupToolBar() {
+    auto* toolBar = addToolBar("操作");
     toolBar->setIconSize(QSize(20, 20));
 
     // 新建
-    auto *newAction = new QAction("新建", this);
+    auto* newAction = new QAction("新建", this);
     newAction->setIcon(style()->standardIcon(QStyle::SP_FileIcon));
     connect(newAction, &QAction::triggered, this, [this]() {
         m_editor->clear();
@@ -61,30 +57,25 @@ void MainWindow::setupToolBar()
     toolBar->addAction(newAction);
 
     // 保存
-    auto *saveAction = new QAction("保存", this);
-    saveAction->setIcon(
-        style()->standardIcon(QStyle::SP_DialogSaveButton));
-    connect(saveAction, &QAction::triggered, this, [this]() {
-        statusBar()->showMessage("文件已保存", 3000);
-    });
+    auto* saveAction = new QAction("保存", this);
+    saveAction->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
+    connect(saveAction, &QAction::triggered, this,
+            [this]() { statusBar()->showMessage("文件已保存", 3000); });
     toolBar->addAction(saveAction);
 
     toolBar->addSeparator();
 
     // 模拟加载
-    auto *loadAction = new QAction("模拟加载", this);
-    loadAction->setIcon(
-        style()->standardIcon(QStyle::SP_BrowserReload));
-    connect(loadAction, &QAction::triggered,
-            this, &MainWindow::startSimulatedLoad);
+    auto* loadAction = new QAction("模拟加载", this);
+    loadAction->setIcon(style()->standardIcon(QStyle::SP_BrowserReload));
+    connect(loadAction, &QAction::triggered, this, &MainWindow::startSimulatedLoad);
     toolBar->addAction(loadAction);
 }
 
 // ====================================================================
 // 状态栏
 // ====================================================================
-void MainWindow::setupStatusBar()
-{
+void MainWindow::setupStatusBar() {
     // 左侧：光标位置（addWidget，会被临时消息隐藏）
     m_positionLabel = new QLabel("行 1, 列 1");
     m_positionLabel->setMinimumWidth(120);
@@ -107,7 +98,7 @@ void MainWindow::setupStatusBar()
     statusBar()->addPermanentWidget(m_charCountLabel);
 
     // 右侧：编码信息（addPermanentWidget，始终可见）
-    auto *encodingLabel = new QLabel("UTF-8");
+    auto* encodingLabel = new QLabel("UTF-8");
     encodingLabel->setMinimumWidth(50);
     statusBar()->addPermanentWidget(encodingLabel);
 }
@@ -115,17 +106,15 @@ void MainWindow::setupStatusBar()
 // ====================================================================
 // 模拟加载：演示进度条嵌入状态栏
 // ====================================================================
-void MainWindow::startSimulatedLoad()
-{
+void MainWindow::startSimulatedLoad() {
     m_progressBar->setValue(0);
     m_progressBar->show();
     statusBar()->showMessage("正在加载...", 0);
 
-    auto *timer = new QTimer(this);
+    auto* timer = new QTimer(this);
     int progress = 0;
 
-    connect(timer, &QTimer::timeout, this, [this, timer, progress]()
-            mutable {
+    connect(timer, &QTimer::timeout, this, [this, timer, progress]() mutable {
         progress += 2;
         m_progressBar->setValue(progress);
 
@@ -143,17 +132,14 @@ void MainWindow::startSimulatedLoad()
 // ====================================================================
 // 状态更新
 // ====================================================================
-void MainWindow::updateCursorPosition()
-{
+void MainWindow::updateCursorPosition() {
     auto cursor = m_editor->textCursor();
     int line = cursor.blockNumber() + 1;
     int col = cursor.positionInBlock() + 1;
-    m_positionLabel->setText(
-        QString("行 %1, 列 %2").arg(line).arg(col));
+    m_positionLabel->setText(QString("行 %1, 列 %2").arg(line).arg(col));
 }
 
-void MainWindow::updateCharCount()
-{
+void MainWindow::updateCharCount() {
     int count = m_editor->toPlainText().length();
     m_charCountLabel->setText("字符数: " + QString::number(count));
 }

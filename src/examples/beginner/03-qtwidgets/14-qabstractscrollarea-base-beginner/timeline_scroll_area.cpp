@@ -13,9 +13,7 @@
 // ============================================================================
 // TimelineScrollArea: 继承 QAbstractScrollArea 的时间轴控件
 // ============================================================================
-TimelineScrollArea::TimelineScrollArea(QWidget *parent)
-    : QAbstractScrollArea(parent)
-{
+TimelineScrollArea::TimelineScrollArea(QWidget* parent) : QAbstractScrollArea(parent) {
     // 每个时间单位占 20 像素，总共 100 个时间单位
     kPixelsPerUnit = 20;
     kTotalUnits = 100;
@@ -30,22 +28,19 @@ TimelineScrollArea::TimelineScrollArea(QWidget *parent)
 }
 
 /// @brief 获取当前滚动位置对应的时间单位
-double TimelineScrollArea::currentTimeUnit() const
-{
+double TimelineScrollArea::currentTimeUnit() const {
     int value = verticalScrollBar()->value();
     return static_cast<double>(value) / kPixelsPerUnit;
 }
 
 /// @brief 视口大小变化时更新滚动条参数
-void TimelineScrollArea::resizeEvent(QResizeEvent *event)
-{
+void TimelineScrollArea::resizeEvent(QResizeEvent* event) {
     QAbstractScrollArea::resizeEvent(event);
     updateScrollBarRange();
 }
 
 /// @brief 内容滚动时的回调
-void TimelineScrollArea::scrollContentsBy(int dx, int dy)
-{
+void TimelineScrollArea::scrollContentsBy(int dx, int dy) {
     // 调用基类实现：利用位块传输优化滚动
     QAbstractScrollArea::scrollContentsBy(dx, dy);
     // 刷新视口以绘制新暴露的区域
@@ -53,8 +48,7 @@ void TimelineScrollArea::scrollContentsBy(int dx, int dy)
 }
 
 /// @brief 在视口上绘制时间轴内容
-void TimelineScrollArea::paintEvent(QPaintEvent *event)
-{
+void TimelineScrollArea::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
 
     QPainter painter(viewport());
@@ -90,7 +84,7 @@ void TimelineScrollArea::paintEvent(QPaintEvent *event)
             painter.setFont(QFont("Arial", 9, QFont::Bold));
             QRect labelRect(4, y - 12, kLabelWidth - 8, 24);
             painter.drawText(labelRect, Qt::AlignRight | Qt::AlignVCenter,
-                QString("T=%1").arg(unit));
+                             QString("T=%1").arg(unit));
         } else if (isMinor) {
             // 次刻度线
             painter.setPen(QPen(QColor("#B0BEC5"), 1, Qt::DashLine));
@@ -100,8 +94,7 @@ void TimelineScrollArea::paintEvent(QPaintEvent *event)
             painter.setPen(QColor("#78909C"));
             painter.setFont(QFont("Arial", 8));
             QRect labelRect(16, y - 10, kLabelWidth - 24, 20);
-            painter.drawText(labelRect, Qt::AlignRight | Qt::AlignVCenter,
-                QString::number(unit));
+            painter.drawText(labelRect, Qt::AlignRight | Qt::AlignVCenter, QString::number(unit));
         }
     }
 
@@ -112,18 +105,14 @@ void TimelineScrollArea::paintEvent(QPaintEvent *event)
         QColor color;
     };
     Event events[] = {
-        {5,  "初始化",     QColor("#4CAF50")},
-        {15, "加载数据",   QColor("#2196F3")},
-        {25, "处理中",     QColor("#FF9800")},
-        {40, "渲染完成",   QColor("#9C27B0")},
-        {55, "用户输入",   QColor("#F44336")},
-        {70, "网络请求",   QColor("#00BCD4")},
-        {85, "保存结果",   QColor("#795548")},
-        {95, "清理资源",   QColor("#607D8B")},
+        {5, "初始化", QColor("#4CAF50")},    {15, "加载数据", QColor("#2196F3")},
+        {25, "处理中", QColor("#FF9800")},   {40, "渲染完成", QColor("#9C27B0")},
+        {55, "用户输入", QColor("#F44336")}, {70, "网络请求", QColor("#00BCD4")},
+        {85, "保存结果", QColor("#795548")}, {95, "清理资源", QColor("#607D8B")},
     };
 
     painter.setFont(QFont("Arial", 10));
-    for (const auto &evt : events) {
+    for (const auto& evt : events) {
         int y = evt.time * kPixelsPerUnit;
 
         // 事件标记圆点
@@ -163,8 +152,7 @@ void TimelineScrollArea::paintEvent(QPaintEvent *event)
 }
 
 /// @brief 更新垂直滚动条的范围和 pageStep
-void TimelineScrollArea::updateScrollBarRange()
-{
+void TimelineScrollArea::updateScrollBarRange() {
     int visibleHeight = viewport()->height();
     int maxScroll = qMax(0, m_contentHeight - visibleHeight);
     verticalScrollBar()->setRange(0, maxScroll);

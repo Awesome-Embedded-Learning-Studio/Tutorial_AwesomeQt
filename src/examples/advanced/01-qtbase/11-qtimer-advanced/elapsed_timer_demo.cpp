@@ -12,8 +12,7 @@
 #include <QThread>
 #include <QTimerEvent>
 
-void demoElapsedTimer()
-{
+void demoElapsedTimer() {
     qDebug() << "\n--- QElapsedTimer 纳秒级性能计时演示 ---";
 
     QElapsedTimer timer;
@@ -42,8 +41,8 @@ void demoElapsedTimer()
     qDebug() << "[ElapsedTimer] restart 后 50ms sleep:" << elapsed2 << "ms";
 
     // hasExpired(): 检查是否超过指定时间
-    qDebug() << "[ElapsedTimer] 是否超过 40ms:" << timer.hasExpired(40);    // true
-    qDebug() << "[ElapsedTimer] 是否超过 200ms:" << timer.hasExpired(200);  // false
+    qDebug() << "[ElapsedTimer] 是否超过 40ms:" << timer.hasExpired(40);   // true
+    qDebug() << "[ElapsedTimer] 是否超过 200ms:" << timer.hasExpired(200); // false
 
     // 性能测量示例：测量循环执行时间
     qDebug() << "\n[ElapsedTimer] 性能测量示例";
@@ -56,14 +55,12 @@ void demoElapsedTimer()
     }
 
     qint64 loopNsecs = timer.nsecsElapsed();
-    qDebug() << "[ElapsedTimer] 100 万次累加:"
-             << loopNsecs << "ns"
+    qDebug() << "[ElapsedTimer] 100 万次累加:" << loopNsecs << "ns"
              << "（约" << (loopNsecs / 1000.0) << "us）"
              << "结果:" << sum;
 }
 
-void demoDeadlineTimer()
-{
+void demoDeadlineTimer() {
     qDebug() << "\n--- QDeadlineTimer 截止时间计时器演示 ---";
 
     // 创建 500ms 的截止时间（从当前时间起）
@@ -82,8 +79,8 @@ void demoDeadlineTimer()
         qint64 remaining = deadline.remainingTime();
 
         if (remaining > 0) {
-            qDebug() << "[DeadlineTimer] 完成任务" << taskCount
-                     << "，剩余时间:" << remaining << "ms";
+            qDebug() << "[DeadlineTimer] 完成任务" << taskCount << "，剩余时间:" << remaining
+                     << "ms";
         } else {
             qDebug() << "[DeadlineTimer] 截止时间已到，停止处理";
             break;
@@ -94,27 +91,21 @@ void demoDeadlineTimer()
 
     // 使用 Forever 常量创建永不超时的 deadline
     QDeadlineTimer foreverDeadline(QDeadlineTimer::Forever);
-    qDebug() << "\n[DeadlineTimer] Forever 模式剩余时间:"
-             << foreverDeadline.remainingTime() << "ms（-1 表示永不超时）";
+    qDebug() << "\n[DeadlineTimer] Forever 模式剩余时间:" << foreverDeadline.remainingTime()
+             << "ms（-1 表示永不超时）";
 
     // 使用绝对截止时间（设置 200ms 后的截止线）
     QDeadlineTimer absoluteDeadline;
-    absoluteDeadline.setRemainingTime(200);  // 200ms 后到期
-    qDebug() << "[DeadlineTimer] 绝对截止时间 200ms，是否过期:"
-             << absoluteDeadline.hasExpired();
+    absoluteDeadline.setRemainingTime(200); // 200ms 后到期
+    qDebug() << "[DeadlineTimer] 绝对截止时间 200ms，是否过期:" << absoluteDeadline.hasExpired();
 
     QThread::msleep(250);
     qDebug() << "[DeadlineTimer] 250ms 后是否过期:" << absoluteDeadline.hasExpired();
 }
 
-BasicTimerObject::BasicTimerObject(QObject* parent)
-    : QObject(parent)
-    , m_counter(0)
-{
-}
+BasicTimerObject::BasicTimerObject(QObject* parent) : QObject(parent), m_counter(0) {}
 
-void BasicTimerObject::startTimers()
-{
+void BasicTimerObject::startTimers() {
     qDebug() << "[BasicTimer] 启动两个定时器";
 
     // 定时器 1：200ms 间隔
@@ -124,20 +115,17 @@ void BasicTimerObject::startTimers()
     m_timer2.start(500, Qt::PreciseTimer, this);
 }
 
-void BasicTimerObject::stopTimers()
-{
+void BasicTimerObject::stopTimers() {
     m_timer1.stop();
     m_timer2.stop();
     qDebug() << "[BasicTimer] 所有定时器已停止";
 }
 
-bool BasicTimerObject::isTimer1Active() const
-{
+bool BasicTimerObject::isTimer1Active() const {
     return m_timer1.isActive();
 }
 
-void BasicTimerObject::timerEvent(QTimerEvent* event)
-{
+void BasicTimerObject::timerEvent(QTimerEvent* event) {
     // 通过 timerId 判断是哪个定时器触发的
     if (event->timerId() == m_timer1.timerId()) {
         qDebug() << "[BasicTimer] 定时器 1 触发（200ms）"
@@ -154,8 +142,7 @@ void BasicTimerObject::timerEvent(QTimerEvent* event)
     }
 }
 
-void demoBasicTimer()
-{
+void demoBasicTimer() {
     qDebug() << "\n--- QBasicTimer 轻量级定时器演示 ---";
 
     QEventLoop loop;

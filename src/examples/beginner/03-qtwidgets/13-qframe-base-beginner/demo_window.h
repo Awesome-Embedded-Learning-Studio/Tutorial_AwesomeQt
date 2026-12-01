@@ -14,22 +14,21 @@ class QSpinBox;
 // ============================================================================
 // DemoWindow: QFrame 边框效果展示窗口
 // ============================================================================
-class DemoWindow : public QWidget
-{
+class DemoWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DemoWindow(QWidget *parent = nullptr);
+  public:
+    explicit DemoWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 更新所有演示 QFrame 的边框宽度
     void updateFrameWidths();
 
-private:
-    QList<QFrame *> m_demoFrames;
-    QSpinBox *m_lineWidthSpin = nullptr;
-    QSpinBox *m_midLineWidthSpin = nullptr;
+  private:
+    QList<QFrame*> m_demoFrames;
+    QSpinBox* m_lineWidthSpin = nullptr;
+    QSpinBox* m_midLineWidthSpin = nullptr;
 };

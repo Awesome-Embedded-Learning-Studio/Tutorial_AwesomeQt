@@ -15,8 +15,7 @@
 /// @param[in] argc Argument count.
 /// @param[in] argv Argument values.
 /// @return Exit code from QCoreApplication.
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     std::fprintf(stderr, "=== Traffic Controller State Machine Demo ===\n\n");

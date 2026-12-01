@@ -13,8 +13,7 @@
 /// @param[in] argc 命令行参数个数。
 /// @param[in] argv 命令行参数数组。
 /// @return 应用程序退出码。
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
 
     // QML 引擎负责加载和执行 QML 文档
@@ -27,8 +26,7 @@ int main(int argc, char* argv[])
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreated, &app,
         [url](QObject* obj, const QUrl& objUrl) {
-            if (!obj && url == objUrl)
-            {
+            if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);
             }
         },

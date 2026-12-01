@@ -17,10 +17,7 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-SyncScrollWidget::SyncScrollWidget(QWidget* parent)
-    : QWidget(parent)
-    , m_syncing(false)
-{
+SyncScrollWidget::SyncScrollWidget(QWidget* parent) : QWidget(parent), m_syncing(false) {
     auto* mainLayout = new QVBoxLayout(this);
 
     // ── 两个并排的滚动区域 ──
@@ -68,22 +65,18 @@ SyncScrollWidget::SyncScrollWidget(QWidget* parent)
     // ── 信号槽连接 ──
 
     // 双向同步：各自滚动时通知对方
-    connect(m_leftArea, &SyncTextArea::scrollChanged,
-            this, &SyncScrollWidget::onLeftScrolled);
-    connect(m_rightArea, &SyncTextArea::scrollChanged,
-            this, &SyncScrollWidget::onRightScrolled);
+    connect(m_leftArea, &SyncTextArea::scrollChanged, this, &SyncScrollWidget::onLeftScrolled);
+    connect(m_rightArea, &SyncTextArea::scrollChanged, this, &SyncScrollWidget::onRightScrolled);
 
     // 控制栏
-    connect(m_syncCheckBox, &QCheckBox::toggled,
-            this, &SyncScrollWidget::toggleSyncMode);
-    connect(m_resetButton, &QPushButton::clicked,
-            this, &SyncScrollWidget::resetScroll);
+    connect(m_syncCheckBox, &QCheckBox::toggled, this, &SyncScrollWidget::toggleSyncMode);
+    connect(m_resetButton, &QPushButton::clicked, this, &SyncScrollWidget::resetScroll);
 
     // 滚动条值变化时更新位置百分比显示
-    connect(m_leftArea->verticalScrollBar(), &QScrollBar::valueChanged,
-            this, &SyncScrollWidget::updatePositionLabel);
-    connect(m_rightArea->verticalScrollBar(), &QScrollBar::valueChanged,
-            this, &SyncScrollWidget::updatePositionLabel);
+    connect(m_leftArea->verticalScrollBar(), &QScrollBar::valueChanged, this,
+            &SyncScrollWidget::updatePositionLabel);
+    connect(m_rightArea->verticalScrollBar(), &QScrollBar::valueChanged, this,
+            &SyncScrollWidget::updatePositionLabel);
 
     setWindowTitle(QStringLiteral("Synchronized Scrolling Demo"));
     resize(800, 500);
@@ -93,8 +86,7 @@ SyncScrollWidget::SyncScrollWidget(QWidget* parent)
 // 槽函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-void SyncScrollWidget::onLeftScrolled(int value)
-{
+void SyncScrollWidget::onLeftScrolled(int value) {
     if (!m_syncCheckBox->isChecked() || m_syncing) {
         return;
     }
@@ -107,8 +99,7 @@ void SyncScrollWidget::onLeftScrolled(int value)
     updatePositionLabel();
 }
 
-void SyncScrollWidget::onRightScrolled(int value)
-{
+void SyncScrollWidget::onRightScrolled(int value) {
     if (!m_syncCheckBox->isChecked() || m_syncing) {
         return;
     }
@@ -120,8 +111,7 @@ void SyncScrollWidget::onRightScrolled(int value)
     updatePositionLabel();
 }
 
-void SyncScrollWidget::toggleSyncMode(bool checked)
-{
+void SyncScrollWidget::toggleSyncMode(bool checked) {
     if (checked) {
         // 切回同步模式时，将右侧面板跳到左侧面板的位置
         m_rightArea->setScrollValueSilently(m_leftArea->scrollValue());
@@ -129,8 +119,7 @@ void SyncScrollWidget::toggleSyncMode(bool checked)
     updatePositionLabel();
 }
 
-void SyncScrollWidget::resetScroll()
-{
+void SyncScrollWidget::resetScroll() {
     m_syncing = true;
     m_leftArea->setScrollValueSilently(0);
     m_rightArea->setScrollValueSilently(0);
@@ -142,8 +131,7 @@ void SyncScrollWidget::resetScroll()
 // 私有方法
 // ─────────────────────────────────────────────────────────────────────────────
 
-void SyncScrollWidget::updatePositionLabel()
-{
+void SyncScrollWidget::updatePositionLabel() {
     auto calcPercent = [](QScrollBar* bar) -> int {
         const int maxVal = bar->maximum();
         if (maxVal <= 0) {

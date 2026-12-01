@@ -15,12 +15,10 @@
 
 /// @brief Demo 1 — Build a single text NDEF record and print its contents.
 /// @param[in] builder  The NdefBuilder instance to use.
-static void demoTextRecord(const NdefBuilder& builder)
-{
+static void demoTextRecord(const NdefBuilder& builder) {
     qDebug() << "==== Demo 1: Text Record ====";
 
-    auto record = builder.buildTextRecord(
-        QStringLiteral("Hello NFC World!"), QStringLiteral("en"));
+    auto record = builder.buildTextRecord(QStringLiteral("Hello NFC World!"), QStringLiteral("en"));
 
     qDebug() << "Text   :" << record.text();
     qDebug() << "Locale :" << record.locale();
@@ -31,12 +29,10 @@ static void demoTextRecord(const NdefBuilder& builder)
 
 /// @brief Demo 2 — Build a single URI NDEF record and print its contents.
 /// @param[in] builder  The NdefBuilder instance to use.
-static void demoUriRecord(const NdefBuilder& builder)
-{
+static void demoUriRecord(const NdefBuilder& builder) {
     qDebug() << "==== Demo 2: URI Record ====";
 
-    auto record = builder.buildUriRecord(
-        QUrl(QStringLiteral("https://www.qt.io")));
+    auto record = builder.buildUriRecord(QUrl(QStringLiteral("https://www.qt.io")));
 
     qDebug() << "URI    :" << record.uri().toString();
     qDebug() << "TNF    :" << record.typeNameFormat();
@@ -46,8 +42,7 @@ static void demoUriRecord(const NdefBuilder& builder)
 
 /// @brief Demo 3 — Build a composite message containing text + URI records.
 /// @param[in] builder  The NdefBuilder instance to use.
-static void demoCompositeMessage(const NdefBuilder& builder)
-{
+static void demoCompositeMessage(const NdefBuilder& builder) {
     qDebug() << "==== Demo 3: Composite Message ====";
 
     auto message = builder.buildCompositeMessage();
@@ -57,8 +52,7 @@ static void demoCompositeMessage(const NdefBuilder& builder)
 /// @brief Demo 4 — Serialize a message to bytes and parse it back.
 /// @param[in] builder  The NdefBuilder instance to use.
 /// @note This is the key round-trip path that proves serialization fidelity.
-static void demoSerializeRoundTrip(const NdefBuilder& builder)
-{
+static void demoSerializeRoundTrip(const NdefBuilder& builder) {
     qDebug() << "==== Demo 4: Serialize & Round-Trip ====";
 
     auto original = builder.buildCompositeMessage();
@@ -86,8 +80,7 @@ static void demoSerializeRoundTrip(const NdefBuilder& builder)
 /// @brief Demo 5 — Enumerate NDEF TNF values and show record type matching.
 /// @note TNF (Type Name Format) is the first byte of every NDEF record
 ///       header; it tells the parser how to interpret the type field.
-static void demoNdefRecordTypes()
-{
+static void demoNdefRecordTypes() {
     qDebug() << "==== Demo 5: NDEF Record Types & TNF ====";
 
     // Show all TNF enum values defined by QtNfc.
@@ -107,15 +100,12 @@ static void demoNdefRecordTypes()
 
     // Copy the base record to test type detection.
     QNdefRecord base = textRec;
-    qDebug() << "isRecordType<QNdefNfcTextRecord>:"
-             << base.isRecordType<QNdefNfcTextRecord>();
-    qDebug() << "isRecordType<QNdefNfcUriRecord> :"
-             << base.isRecordType<QNdefNfcUriRecord>();
+    qDebug() << "isRecordType<QNdefNfcTextRecord>:" << base.isRecordType<QNdefNfcTextRecord>();
+    qDebug() << "isRecordType<QNdefNfcUriRecord> :" << base.isRecordType<QNdefNfcUriRecord>();
     qDebug() << "";
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     NdefBuilder builder;

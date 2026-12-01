@@ -13,12 +13,11 @@
 #include <QVariant>
 
 /// 自定义传感器数据结构体，用于演示 QVariant 包装自定义类型。
-struct SensorData
-{
-    int m_sensorId;          ///< 传感器编号
-    double m_value;          ///< 传感器读数
-    QDateTime m_timestamp;   ///< 采样时间
-    QString m_unit;          ///< 单位（如 "°C"、"m"）
+struct SensorData {
+    int m_sensorId;        ///< 传感器编号
+    double m_value;        ///< 传感器读数
+    QDateTime m_timestamp; ///< 采样时间
+    QString m_unit;        ///< 单位（如 "°C"、"m"）
 
     /// @brief 默认构造函数（QMetaType 要求类型可默认构造）。
     SensorData();

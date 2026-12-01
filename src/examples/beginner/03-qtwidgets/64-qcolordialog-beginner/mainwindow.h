@@ -16,14 +16,13 @@
 // ============================================================================
 // MainWindow: 演示 QColorDialog 的三种用法
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 模态选择颜色（无 Alpha）
     // ====================================================================
@@ -39,16 +38,16 @@ private:
     // ====================================================================
     void onLivePreview();
 
-    void onLiveColorChanged(const QColor &color);
+    void onLiveColorChanged(const QColor& color);
 
     // ====================================================================
     // 应用颜色到预览区域并更新信息标签
     // ====================================================================
-    void applyColor(const QColor &color);
+    void applyColor(const QColor& color);
 
-    ColorPreviewWidget *m_preview = nullptr;
-    QLabel *m_infoLabel = nullptr;
-    QColorDialog *m_liveDialog = nullptr;
+    ColorPreviewWidget* m_preview = nullptr;
+    QLabel* m_infoLabel = nullptr;
+    QColorDialog* m_liveDialog = nullptr;
 };
 
 #endif // MAINWINDOW_H

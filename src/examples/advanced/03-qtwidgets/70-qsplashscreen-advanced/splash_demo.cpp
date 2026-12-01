@@ -19,18 +19,15 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-SplashDemo::SplashDemo(QWidget* parent)
-    : QWidget(parent)
-    , m_infoLabel(nullptr)
-{
+SplashDemo::SplashDemo(QWidget* parent) : QWidget(parent), m_infoLabel(nullptr) {
     setupUI();
 }
 
-void SplashDemo::setupUI()
-{
+void SplashDemo::setupUI() {
     auto* layout = new QVBoxLayout(this);
 
-    m_infoLabel = new QLabel(tr("Application loaded. Click the button to replay splash screen."), this);
+    m_infoLabel =
+        new QLabel(tr("Application loaded. Click the button to replay splash screen."), this);
     m_infoLabel->setWordWrap(true);
 
     auto* restartBtn = new QPushButton(tr("Replay Splash Screen"), this);
@@ -39,12 +36,10 @@ void SplashDemo::setupUI()
     layout->addWidget(restartBtn);
     layout->addStretch();
 
-    connect(restartBtn, &QPushButton::clicked,
-            this, &SplashDemo::restartSplash);
+    connect(restartBtn, &QPushButton::clicked, this, &SplashDemo::restartSplash);
 }
 
-void SplashDemo::restartSplash()
-{
+void SplashDemo::restartSplash() {
     QPixmap pixmap = generateSplashPixmap(500, 300);
 
     // @note QSplashScreen 的父对象设为 nullptr，因为我们会在动画完成后手动删除。
@@ -57,8 +52,7 @@ void SplashDemo::restartSplash()
     runSplashSequence(splash);
 }
 
-void SplashDemo::runSplashSequence(QSplashScreen* splash)
-{
+void SplashDemo::runSplashSequence(QSplashScreen* splash) {
     // @note QElapsedTimer 用于追踪从启动画面显示到加载完成的总耗时，
     //       确保启动画面至少展示 kMinimumSplashMs 毫秒。
     QElapsedTimer elapsed;
@@ -76,11 +70,12 @@ void SplashDemo::runSplashSequence(QSplashScreen* splash)
     // 这里不用 QPointer 因为 splash 是 new 创建的裸指针，我们手动管理。
     // 通过 QTimer::singleShot 链式调度每一步加载。
     for (int i = 0; i < loadingSteps.size(); ++i) {
-        QTimer::singleShot(kSplashStepIntervalMs * (i + 1), splash, [splash, text = loadingSteps[i]]() {
-            if (splash) {
-                splash->showMessage(text, Qt::AlignBottom | Qt::AlignHCenter, Qt::white);
-            }
-        });
+        QTimer::singleShot(
+            kSplashStepIntervalMs * (i + 1), splash, [splash, text = loadingSteps[i]]() {
+                if (splash) {
+                    splash->showMessage(text, Qt::AlignBottom | Qt::AlignHCenter, Qt::white);
+                }
+            });
     }
 
     // 加载步骤完成后的总耗时（所有步骤的累计时间）
@@ -100,7 +95,7 @@ void SplashDemo::runSplashSequence(QSplashScreen* splash)
         // @note QPropertyAnimation 对 windowOpacity 做从 1.0 到 0.0 的渐变，
         //       产生平滑的淡出效果。
         auto* fadeAnim = new QPropertyAnimation(splash, "windowOpacity");
-        fadeAnim->setDuration(800);  // 淡出持续 800ms
+        fadeAnim->setDuration(800); // 淡出持续 800ms
         fadeAnim->setStartValue(1.0);
         fadeAnim->setEndValue(0.0);
 
@@ -116,8 +111,7 @@ void SplashDemo::runSplashSequence(QSplashScreen* splash)
     });
 }
 
-QPixmap SplashDemo::generateSplashPixmap(int width, int height)
-{
+QPixmap SplashDemo::generateSplashPixmap(int width, int height) {
     QPixmap pixmap(width, height);
 
     // @note 使用 QPainter 在 QPixmap 上绘制，无需外部图片文件。
@@ -133,15 +127,14 @@ QPixmap SplashDemo::generateSplashPixmap(int width, int height)
     QFont titleFont("Sans Serif", 28, QFont::Bold);
     painter.setFont(titleFont);
     painter.setPen(Qt::white);
-    painter.drawText(QRect(0, 0, width, height / 2),
-                     Qt::AlignCenter, tr("AwesomeQt App"));
+    painter.drawText(QRect(0, 0, width, height / 2), Qt::AlignCenter, tr("AwesomeQt App"));
 
     // 绘制副标题
     QFont subFont("Sans Serif", 12);
     painter.setFont(subFont);
     painter.setPen(QColor(180, 200, 230));
-    painter.drawText(QRect(0, height / 2, width, height / 3),
-                     Qt::AlignCenter, tr("QSplashScreen Advanced Demo"));
+    painter.drawText(QRect(0, height / 2, width, height / 3), Qt::AlignCenter,
+                     tr("QSplashScreen Advanced Demo"));
 
     painter.end();
     return pixmap;

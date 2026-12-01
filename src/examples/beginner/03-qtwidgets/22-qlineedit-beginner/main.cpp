@@ -11,32 +11,30 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QGroupBox {"
-        "  font-weight: bold;"
-        "  border: 1px solid #DDD;"
-        "  border-radius: 4px;"
-        "  margin-top: 8px;"
-        "  padding-top: 16px;"
-        "}"
-        "QGroupBox::title {"
-        "  subcontrol-origin: margin;"
-        "  left: 12px;"
-        "  padding: 0 4px;"
-        "}"
-        "QLineEdit {"
-        "  padding: 6px 10px;"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 4px;"
-        "  font-size: 13px;"
-        "}"
-        "QLineEdit:focus {"
-        "  border-color: #1976D2;"
-        "}");
+    app.setStyleSheet("QGroupBox {"
+                      "  font-weight: bold;"
+                      "  border: 1px solid #DDD;"
+                      "  border-radius: 4px;"
+                      "  margin-top: 8px;"
+                      "  padding-top: 16px;"
+                      "}"
+                      "QGroupBox::title {"
+                      "  subcontrol-origin: margin;"
+                      "  left: 12px;"
+                      "  padding: 0 4px;"
+                      "}"
+                      "QLineEdit {"
+                      "  padding: 6px 10px;"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 4px;"
+                      "  font-size: 13px;"
+                      "}"
+                      "QLineEdit:focus {"
+                      "  border-color: #1976D2;"
+                      "}");
 
     RegisterForm form;
     form.show();

@@ -8,14 +8,9 @@
 #include <QRandomGenerator>
 
 PlaylistManager::PlaylistManager(QObject* parent)
-    : QObject(parent)
-    , m_currentIndex(-1)
-    , m_playMode(PlayMode::kSequential)
-{
-}
+    : QObject(parent), m_currentIndex(-1), m_playMode(PlayMode::kSequential) {}
 
-int PlaylistManager::addTrack(const QUrl& url)
-{
+int PlaylistManager::addTrack(const QUrl& url) {
     m_tracks.append(url);
     // 新添加的曲目索引
     int newIndex = m_tracks.size() - 1;
@@ -29,8 +24,7 @@ int PlaylistManager::addTrack(const QUrl& url)
     return newIndex;
 }
 
-void PlaylistManager::next()
-{
+void PlaylistManager::next() {
     if (m_tracks.isEmpty()) {
         return;
     }
@@ -38,30 +32,27 @@ void PlaylistManager::next()
     int nextIdx = -1;
 
     switch (m_playMode) {
-        case PlayMode::kSequential:
-            // 顺序模式：递增索引，到末尾时停在最后一首
-            nextIdx = (m_currentIndex < m_tracks.size() - 1)
-                          ? m_currentIndex + 1
-                          : m_currentIndex;
-            break;
+    case PlayMode::kSequential:
+        // 顺序模式：递增索引，到末尾时停在最后一首
+        nextIdx = (m_currentIndex < m_tracks.size() - 1) ? m_currentIndex + 1 : m_currentIndex;
+        break;
 
-        case PlayMode::kLoop:
-            // 循环模式：到末尾后回到第一首
-            nextIdx = (m_currentIndex + 1) % m_tracks.size();
-            break;
+    case PlayMode::kLoop:
+        // 循环模式：到末尾后回到第一首
+        nextIdx = (m_currentIndex + 1) % m_tracks.size();
+        break;
 
-        case PlayMode::kShuffle:
-            // 随机模式：随机选取一首（避免连续相同）
-            nextIdx = pickShuffleIndex();
-            break;
+    case PlayMode::kShuffle:
+        // 随机模式：随机选取一首（避免连续相同）
+        nextIdx = pickShuffleIndex();
+        break;
     }
 
     m_currentIndex = nextIdx;
     emit currentTrackChanged(m_currentIndex, m_tracks.at(m_currentIndex));
 }
 
-void PlaylistManager::previous()
-{
+void PlaylistManager::previous() {
     if (m_tracks.isEmpty()) {
         return;
     }
@@ -69,30 +60,27 @@ void PlaylistManager::previous()
     int prevIdx = -1;
 
     switch (m_playMode) {
-        case PlayMode::kSequential:
-            // 顺序模式：递减索引，已在第一首时不变
-            prevIdx = (m_currentIndex > 0) ? m_currentIndex - 1 : 0;
-            break;
+    case PlayMode::kSequential:
+        // 顺序模式：递减索引，已在第一首时不变
+        prevIdx = (m_currentIndex > 0) ? m_currentIndex - 1 : 0;
+        break;
 
-        case PlayMode::kLoop:
-            // 循环模式：在第一首时回到最后一首
-            prevIdx = (m_currentIndex > 0)
-                          ? m_currentIndex - 1
-                          : m_tracks.size() - 1;
-            break;
+    case PlayMode::kLoop:
+        // 循环模式：在第一首时回到最后一首
+        prevIdx = (m_currentIndex > 0) ? m_currentIndex - 1 : m_tracks.size() - 1;
+        break;
 
-        case PlayMode::kShuffle:
-            // 随机模式：上一曲同样随机选取
-            prevIdx = pickShuffleIndex();
-            break;
+    case PlayMode::kShuffle:
+        // 随机模式：上一曲同样随机选取
+        prevIdx = pickShuffleIndex();
+        break;
     }
 
     m_currentIndex = prevIdx;
     emit currentTrackChanged(m_currentIndex, m_tracks.at(m_currentIndex));
 }
 
-void PlaylistManager::setCurrentIndex(int index)
-{
+void PlaylistManager::setCurrentIndex(int index) {
     if (index < 0 || index >= m_tracks.size()) {
         return;
     }
@@ -101,36 +89,30 @@ void PlaylistManager::setCurrentIndex(int index)
     emit currentTrackChanged(m_currentIndex, m_tracks.at(m_currentIndex));
 }
 
-void PlaylistManager::setPlayMode(PlayMode mode)
-{
+void PlaylistManager::setPlayMode(PlayMode mode) {
     m_playMode = mode;
 }
 
-int PlaylistManager::currentIndex() const
-{
+int PlaylistManager::currentIndex() const {
     return m_currentIndex;
 }
 
-QUrl PlaylistManager::currentUrl() const
-{
+QUrl PlaylistManager::currentUrl() const {
     if (m_currentIndex >= 0 && m_currentIndex < m_tracks.size()) {
         return m_tracks.at(m_currentIndex);
     }
     return {};
 }
 
-int PlaylistManager::trackCount() const
-{
+int PlaylistManager::trackCount() const {
     return m_tracks.size();
 }
 
-PlayMode PlaylistManager::playMode() const
-{
+PlayMode PlaylistManager::playMode() const {
     return m_playMode;
 }
 
-int PlaylistManager::pickShuffleIndex() const
-{
+int PlaylistManager::pickShuffleIndex() const {
     // 只有一首或没有曲目时无法随机选取不同的索引
     if (m_tracks.size() <= 1) {
         return 0;

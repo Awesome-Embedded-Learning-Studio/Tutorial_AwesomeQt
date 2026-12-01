@@ -16,14 +16,13 @@
 // ============================================================================
 // CheckBoxDemo: QCheckBox 综合演示
 // ============================================================================
-class CheckBoxDemo : public QWidget
-{
+class CheckBoxDemo : public QWidget {
     Q_OBJECT
 
-public:
-    explicit CheckBoxDemo(QWidget *parent = nullptr);
+  public:
+    explicit CheckBoxDemo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -34,18 +33,18 @@ private:
     void updateSelectAllState();
 
     /// @brief 向下传播: 递归设置 item 及其子孙节点的 checkState
-    void updateTreeChildren(QTreeWidgetItem *item, Qt::CheckState state);
+    void updateTreeChildren(QTreeWidgetItem* item, Qt::CheckState state);
 
     /// @brief 向上冒泡: 根据 children 的选中情况更新 parent 状态
-    void updateTreeParent(QTreeWidgetItem *parent);
+    void updateTreeParent(QTreeWidgetItem* parent);
 
     /// @brief 统计选中数量并更新状态标签
     void updateStatus();
 
-private:
-    QCheckBox *m_selectAllCheck = nullptr;
-    std::vector<QCheckBox *> m_childChecks;
-    QTreeWidget *m_treeWidget = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QCheckBox* m_selectAllCheck = nullptr;
+    std::vector<QCheckBox*> m_childChecks;
+    QTreeWidget* m_treeWidget = nullptr;
+    QLabel* m_statusLabel = nullptr;
     bool m_updating = false;
 };

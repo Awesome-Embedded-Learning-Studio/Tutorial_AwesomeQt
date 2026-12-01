@@ -18,15 +18,13 @@
 /// @brief 构建 Model 并填充城市数据（名称 / 编码 / 地区三列）。
 /// @param[in] parent 父对象。
 /// @return 填充好的 QStandardItemModel 指针。
-static QStandardItemModel* createCityModel(QObject* parent)
-{
+static QStandardItemModel* createCityModel(QObject* parent) {
     auto* model = new QStandardItemModel(parent);
-    model->setHorizontalHeaderLabels({QStringLiteral("城市"), QStringLiteral("编码"),
-                                      QStringLiteral("地区")});
+    model->setHorizontalHeaderLabels(
+        {QStringLiteral("城市"), QStringLiteral("编码"), QStringLiteral("地区")});
 
     // 城市数据：{名称, 编码, 地区}
-    struct CityEntry
-    {
+    struct CityEntry {
         const char* name;
         const char* code;
         const char* region;
@@ -68,8 +66,7 @@ static QStandardItemModel* createCityModel(QObject* parent)
 // main
 // ─────────────────────────────────────────────────────────────────────────────
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -84,7 +81,7 @@ int main(int argc, char* argv[])
     auto* combo = new CustomComboPopup;
     auto* model = createCityModel(combo);
     combo->setModel(model);
-    combo->setModelColumn(0);  // 显示列设为第 0 列（城市名称）
+    combo->setModelColumn(0); // 显示列设为第 0 列（城市名称）
 
     // 安装自定义 delegate——弹窗中绘制名称/编码/地区三列
     combo->setItemDelegate(new ComboItemDelegate(combo));
@@ -102,19 +99,19 @@ int main(int argc, char* argv[])
 
     // 选中项变化时，通过 model()->index() 显式获取各列数据
     // 而不是依赖 currentData 的隐含 modelColumn 语义
-    QObject::connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                     [combo, infoText, model](int row) {
-                         if (row < 0) {
-                             infoText->setText(QStringLiteral("（无选择）"));
-                             return;
-                         }
-                         QString name = model->index(row, 0).data().toString();
-                         QString code = model->index(row, 1).data().toString();
-                         QString region = model->index(row, 2).data().toString();
-                         infoText->setText(
-                             QStringLiteral("城市: %1 | 编码: %2 | 地区: %3")
-                                 .arg(name, code, region));
-                     });
+    QObject::connect(
+        combo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        [combo, infoText, model](int row) {
+            if (row < 0) {
+                infoText->setText(QStringLiteral("（无选择）"));
+                return;
+            }
+            QString name = model->index(row, 0).data().toString();
+            QString code = model->index(row, 1).data().toString();
+            QString region = model->index(row, 2).data().toString();
+            infoText->setText(
+                QStringLiteral("城市: %1 | 编码: %2 | 地区: %3").arg(name, code, region));
+        });
 
     window->setWindowTitle(QStringLiteral("QComboBox Advanced Demo"));
     window->resize(500, 200);

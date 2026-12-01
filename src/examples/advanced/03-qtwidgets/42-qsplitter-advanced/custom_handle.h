@@ -17,11 +17,10 @@
 ///
 /// The handle draws a subtle background and a column/row of evenly
 /// spaced circular grip dots in a configurable color.
-class CustomHandle : public QSplitterHandle
-{
+class CustomHandle : public QSplitterHandle {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs a custom splitter handle.
     /// @param[in] orientation Horizontal or vertical splitter orientation.
     /// @param[in] parent      The parent QSplitter that owns this handle.
@@ -35,13 +34,13 @@ public:
     /// @return The dot color.
     QColor dotColor() const;
 
-protected:
+  protected:
     /// @brief Paints the custom handle with grip dots.
     /// @param[in] event The paint event (unused beyond triggering repaint).
     /// @note The handle background is drawn slightly different from the default
     ///       to give visual feedback that this is a draggable area.
     void paintEvent(QPaintEvent* event) override;
 
-private:
-    QColor m_dotColor{QColor("#607D8B")};  ///< Color of the grip dots
+  private:
+    QColor m_dotColor{QColor("#607D8B")}; ///< Color of the grip dots
 };

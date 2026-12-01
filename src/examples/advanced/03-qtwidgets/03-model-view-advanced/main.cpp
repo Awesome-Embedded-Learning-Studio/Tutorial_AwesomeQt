@@ -21,19 +21,17 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
     auto* mainLayout = new QVBoxLayout(window);
 
     // 标题说明
-    auto* title = new QLabel(QStringLiteral(
-        "Model/View 进阶演示\n"
-        "1. 双击任务名称列可编辑\n"
-        "2. 进度列使用自定义 Delegate 渲染进度条\n"
-        "3. 在搜索框输入关键字可过滤任务"));
+    auto* title = new QLabel(QStringLiteral("Model/View 进阶演示\n"
+                                            "1. 双击任务名称列可编辑\n"
+                                            "2. 进度列使用自定义 Delegate 渲染进度条\n"
+                                            "3. 在搜索框输入关键字可过滤任务"));
     title->setWordWrap(true);
     mainLayout->addWidget(title);
 
@@ -82,8 +80,7 @@ int main(int argc, char* argv[])
     mainLayout->addLayout(buttonRow);
 
     // 状态标签
-    auto* statusLabel =
-        new QLabel(QStringLiteral("任务总数：%1").arg(model->rowCount()));
+    auto* statusLabel = new QLabel(QStringLiteral("任务总数：%1").arg(model->rowCount()));
     mainLayout->addWidget(statusLabel);
 
     // ── 信号槽连接 ──
@@ -99,34 +96,35 @@ int main(int argc, char* argv[])
         const int count = model->rowCount();
         Task newTask{
             QStringLiteral("新任务 %1").arg(count + 1),
-            5,  // 默认中等优先级
-            0   // 默认进度 0
+            5, // 默认中等优先级
+            0  // 默认进度 0
         };
         model->addTask(newTask);
         statusLabel->setText(QStringLiteral("任务总数：%1").arg(model->rowCount()));
     });
 
     // 删除选中行
-    QObject::connect(removeBtn, &QPushButton::clicked, [tableView, model, proxyModel, statusLabel]() {
-        const QModelIndexList selected = tableView->selectionModel()->selectedRows();
-        if (selected.isEmpty()) {
-            return;
-        }
+    QObject::connect(
+        removeBtn, &QPushButton::clicked, [tableView, model, proxyModel, statusLabel]() {
+            const QModelIndexList selected = tableView->selectionModel()->selectedRows();
+            if (selected.isEmpty()) {
+                return;
+            }
 
-        // 收集源模型行号并按降序排列，避免删除时索引偏移
-        QVector<int> rows;
-        rows.reserve(selected.size());
-        for (const auto& idx : selected) {
-            rows.append(proxyModel->mapToSource(idx).row());
-        }
-        std::sort(rows.begin(), rows.end(), std::greater<int>());
+            // 收集源模型行号并按降序排列，避免删除时索引偏移
+            QVector<int> rows;
+            rows.reserve(selected.size());
+            for (const auto& idx : selected) {
+                rows.append(proxyModel->mapToSource(idx).row());
+            }
+            std::sort(rows.begin(), rows.end(), std::greater<int>());
 
-        for (int row : rows) {
-            model->removeTask(row);
-        }
+            for (int row : rows) {
+                model->removeTask(row);
+            }
 
-        statusLabel->setText(QStringLiteral("任务总数：%1").arg(model->rowCount()));
-    });
+            statusLabel->setText(QStringLiteral("任务总数：%1").arg(model->rowCount()));
+        });
 
     // Model 数据变更时更新状态
     QObject::connect(model, &QAbstractItemModel::rowsInserted, [model, statusLabel]() {

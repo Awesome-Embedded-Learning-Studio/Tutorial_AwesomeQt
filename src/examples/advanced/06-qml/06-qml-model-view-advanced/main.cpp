@@ -11,8 +11,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
 
     // Register types for QML instantiation (QML_ELEMENT handles this
@@ -28,11 +27,9 @@ int main(int argc, char* argv[])
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreated, &app,
-        [url](QObject* obj, const QUrl& objUrl)
-        {
+        [url](QObject* obj, const QUrl& objUrl) {
             // Exit with error if the QML file failed to load
-            if (!obj && url == objUrl)
-            {
+            if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);
             }
         },

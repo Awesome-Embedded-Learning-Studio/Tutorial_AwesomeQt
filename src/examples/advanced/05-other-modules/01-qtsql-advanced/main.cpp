@@ -16,8 +16,7 @@
 /// @param[in] pool 已初始化的连接池指针。
 /// @note 连接池使用 :memory: 数据库时，所有连接共享同一个内存数据库实例，
 ///       这简化了演示——事务回滚后的状态对所有连接立即可见。
-static void demoConnectionPool(ConnectionPool* pool)
-{
+static void demoConnectionPool(ConnectionPool* pool) {
     std::fprintf(stderr, "\n========================================\n");
     std::fprintf(stderr, "=== Demo 1: Connection Pool          ===\n");
     std::fprintf(stderr, "========================================\n");
@@ -26,10 +25,9 @@ static void demoConnectionPool(ConnectionPool* pool)
     QString conn1 = pool->getConnection();
     QString conn2 = pool->getConnection();
 
-    std::fprintf(stderr, "  Acquired: %s and %s\n",
-                 conn1.toUtf8().constData(), conn2.toUtf8().constData());
-    std::fprintf(stderr, "  Free connections remaining: %d\n",
-                 pool->poolSize() - 2);
+    std::fprintf(stderr, "  Acquired: %s and %s\n", conn1.toUtf8().constData(),
+                 conn2.toUtf8().constData());
+    std::fprintf(stderr, "  Free connections remaining: %d\n", pool->poolSize() - 2);
 
     // 归还连接，让其他线程可以复用
     pool->releaseConnection(conn1);
@@ -40,8 +38,7 @@ static void demoConnectionPool(ConnectionPool* pool)
 
 /// @brief 演示事务提交：插入 5 条记录后 commit。
 /// @param[in] db 已打开的数据库连接。
-static void demoTransactionCommit(const QSqlDatabase& db)
-{
+static void demoTransactionCommit(const QSqlDatabase& db) {
     std::fprintf(stderr, "\n========================================\n");
     std::fprintf(stderr, "=== Demo 2: Transaction COMMIT       ===\n");
     std::fprintf(stderr, "========================================\n");
@@ -54,8 +51,7 @@ static void demoTransactionCommit(const QSqlDatabase& db)
 
 /// @brief 演示事务回滚：插入 3 条记录后模拟错误并 rollback。
 /// @param[in] db 已打开的数据库连接。
-static void demoTransactionRollback(const QSqlDatabase& db)
-{
+static void demoTransactionRollback(const QSqlDatabase& db) {
     std::fprintf(stderr, "\n========================================\n");
     std::fprintf(stderr, "=== Demo 3: Transaction ROLLBACK     ===\n");
     std::fprintf(stderr, "========================================\n");
@@ -68,8 +64,7 @@ static void demoTransactionRollback(const QSqlDatabase& db)
                          " only the 5 records from Demo 2.\n");
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 连接池使用 SQLite 内存数据库——所有连接共享同一实例

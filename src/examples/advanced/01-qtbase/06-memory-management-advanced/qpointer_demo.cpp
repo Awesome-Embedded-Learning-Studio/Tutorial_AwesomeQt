@@ -9,19 +9,15 @@
 // WatchedObject 实现
 // ============================================================================
 
-WatchedObject::WatchedObject(const QString& name, QObject* parent)
-    : QObject(parent), m_name(name)
-{
+WatchedObject::WatchedObject(const QString& name, QObject* parent) : QObject(parent), m_name(name) {
     qDebug() << "  [构造] WatchedObject:" << m_name;
 }
 
-WatchedObject::~WatchedObject()
-{
+WatchedObject::~WatchedObject() {
     qDebug() << "  [析构] WatchedObject:" << m_name;
 }
 
-QString WatchedObject::name() const
-{
+QString WatchedObject::name() const {
     return m_name;
 }
 
@@ -29,8 +25,7 @@ QString WatchedObject::name() const
 // demoQPointerAutoNull
 // ============================================================================
 
-void demoQPointerAutoNull()
-{
+void demoQPointerAutoNull() {
     qDebug() << "\n=== QPointer 自动置空演示 ===";
 
     // QPointer 只能用于 QObject 子类
@@ -39,13 +34,13 @@ void demoQPointerAutoNull()
 
     {
         WatchedObject* obj = new WatchedObject("被监视对象");
-        watcher = obj;  // QPointer 开始监视
+        watcher = obj; // QPointer 开始监视
 
         qDebug() << "设置 QPointer 后是否为空:" << watcher.isNull();
         qDebug() << "通过 QPointer 访问名称:" << watcher->name();
 
         qDebug() << "\n--- 删除被监视的对象 ---";
-        delete obj;  // 对象被删除
+        delete obj; // 对象被删除
     }
 
     // 关键特性: QPointer 自动置为 nullptr
@@ -74,8 +69,7 @@ void demoQPointerAutoNull()
 // demoMemoryManagementGuide
 // ============================================================================
 
-void demoMemoryManagementGuide()
-{
+void demoMemoryManagementGuide() {
     qDebug() << "\n=== 内存管理策略选择指南 ===";
 
     // 方式 1: QObject 对象树（推荐用于有明确父子关系的 QObject）

@@ -20,16 +20,15 @@ class SyncTextArea;
 /// 两个 SyncTextArea 并排显示，默认同步滚动。
 /// 提供控制面板切换同步/独立模式、重置滚动位置、
 /// 实时显示视口位置百分比。
-class SyncScrollWidget : public QWidget
-{
+class SyncScrollWidget : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面布局与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit SyncScrollWidget(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 当左侧面板滚动时同步右侧面板。
     /// @param[in] value 左侧面板的滚动条值。
     void onLeftScrolled(int value);
@@ -45,14 +44,14 @@ private slots:
     /// @brief 重置两个面板的滚动位置到顶部。
     void resetScroll();
 
-private:
+  private:
     /// @brief 更新底部位置百分比标签。
     void updatePositionLabel();
 
-    SyncTextArea* m_leftArea;       // 左侧文本滚动区域
-    SyncTextArea* m_rightArea;      // 右侧文本滚动区域
-    QCheckBox* m_syncCheckBox;      // 同步模式复选框
-    QPushButton* m_resetButton;     // 重置按钮
-    QLabel* m_positionLabel;        // 位置百分比标签
-    bool m_syncing;                 // 是否正在同步中（防止嵌套）
+    SyncTextArea* m_leftArea;   // 左侧文本滚动区域
+    SyncTextArea* m_rightArea;  // 右侧文本滚动区域
+    QCheckBox* m_syncCheckBox;  // 同步模式复选框
+    QPushButton* m_resetButton; // 重置按钮
+    QLabel* m_positionLabel;    // 位置百分比标签
+    bool m_syncing;             // 是否正在同步中（防止嵌套）
 };

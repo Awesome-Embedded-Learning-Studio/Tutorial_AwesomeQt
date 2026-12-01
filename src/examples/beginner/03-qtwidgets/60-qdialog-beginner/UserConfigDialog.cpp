@@ -3,13 +3,11 @@
 // ============================================================================
 // UserConfigDialog: 模态对话框 — 采集用户配置信息
 // ============================================================================
-UserConfigDialog::UserConfigDialog(QWidget *parent)
-    : QDialog(parent)
-{
+UserConfigDialog::UserConfigDialog(QWidget* parent) : QDialog(parent) {
     setWindowTitle("新建用户");
     setMinimumWidth(320);
 
-    auto *form = new QFormLayout;
+    auto* form = new QFormLayout;
 
     m_nameEdit = new QLineEdit;
     m_nameEdit->setPlaceholderText("请输入用户名");
@@ -25,21 +23,17 @@ UserConfigDialog::UserConfigDialog(QWidget *parent)
     form->addRow("角色:", m_roleCombo);
 
     // 标准按钮盒
-    m_buttonBox = new QDialogButtonBox(
-        QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    connect(m_buttonBox, &QDialogButtonBox::accepted,
-            this, &UserConfigDialog::tryAccept);
-    connect(m_buttonBox, &QDialogButtonBox::rejected,
-            this, &QDialog::reject);
+    m_buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(m_buttonBox, &QDialogButtonBox::accepted, this, &UserConfigDialog::tryAccept);
+    connect(m_buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
-    auto *mainLayout = new QVBoxLayout(this);
+    auto* mainLayout = new QVBoxLayout(this);
     mainLayout->addLayout(form);
     mainLayout->addWidget(m_buttonBox);
 }
 
 /// @brief 带校验的 accept — 校验失败则不关闭
-void UserConfigDialog::tryAccept()
-{
+void UserConfigDialog::tryAccept() {
     if (m_nameEdit->text().isEmpty()) {
         m_nameEdit->setFocus();
         return;

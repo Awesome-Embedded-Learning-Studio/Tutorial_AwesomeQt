@@ -12,19 +12,14 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-PersistentEditorDelegate::PersistentEditorDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
-{
-}
+PersistentEditorDelegate::PersistentEditorDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // createEditor：创建进度条作为持久编辑器
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* PersistentEditorDelegate::createEditor(QWidget* parent,
-                                                const QStyleOptionViewItem& option,
-                                                const QModelIndex& index) const
-{
+QWidget* PersistentEditorDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option,
+                                                const QModelIndex& index) const {
     Q_UNUSED(option)
     Q_UNUSED(index)
 
@@ -41,9 +36,7 @@ QWidget* PersistentEditorDelegate::createEditor(QWidget* parent,
 // setEditorData：模型 → 编辑器
 // ─────────────────────────────────────────────────────────────────────────────
 
-void PersistentEditorDelegate::setEditorData(QWidget* editor,
-                                             const QModelIndex& index) const
-{
+void PersistentEditorDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const {
     auto* bar = qobject_cast<QProgressBar*>(editor);
     if (!bar) {
         return;
@@ -61,10 +54,8 @@ void PersistentEditorDelegate::setEditorData(QWidget* editor,
 // setModelData：编辑器 → 模型
 // ─────────────────────────────────────────────────────────────────────────────
 
-void PersistentEditorDelegate::setModelData(QWidget* editor,
-                                            QAbstractItemModel* model,
-                                            const QModelIndex& index) const
-{
+void PersistentEditorDelegate::setModelData(QWidget* editor, QAbstractItemModel* model,
+                                            const QModelIndex& index) const {
     auto* bar = qobject_cast<QProgressBar*>(editor);
     if (!bar) {
         return;
@@ -79,9 +70,8 @@ void PersistentEditorDelegate::setModelData(QWidget* editor,
 // ─────────────────────────────────────────────────────────────────────────────
 
 void PersistentEditorDelegate::updateEditorGeometry(QWidget* editor,
-                                                     const QStyleOptionViewItem& option,
-                                                     const QModelIndex& index) const
-{
+                                                    const QStyleOptionViewItem& option,
+                                                    const QModelIndex& index) const {
     Q_UNUSED(index)
 
     // 使用 option.rect 让进度条精确覆盖单元格区域

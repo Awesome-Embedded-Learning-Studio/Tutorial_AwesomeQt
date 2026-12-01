@@ -23,11 +23,10 @@
 /// 本类不连接真实设备，而是通过 printGattWorkflow() 展示
 /// QLowEnergyController 的标准使用流程。同时提供
 /// printCharacteristicOps() 展示特征值读写和通知订阅的 API 用法。
-class GattClient : public QObject
-{
+class GattClient : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit GattClient(QObject* parent = nullptr);

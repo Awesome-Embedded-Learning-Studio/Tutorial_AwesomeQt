@@ -7,21 +7,17 @@
 
 #include <QWebEngineProfile>
 
-namespace
-{
-    /// User-agent string that identifies this demo application.
-    const QString kUserAgent = QStringLiteral(
-        "QtWebEngineDemo/1.0 (Advanced Tutorial; Custom Scheme Example)");
+namespace {
+/// User-agent string that identifies this demo application.
+const QString kUserAgent =
+    QStringLiteral("QtWebEngineDemo/1.0 (Advanced Tutorial; Custom Scheme Example)");
 } // namespace
 
 WebProfileManager::WebProfileManager(QObject* parent)
-    : QObject(parent)
-    , m_schemeHandler(new CustomSchemeHandler(this))  // Owned by this via Qt tree
-{
-}
+    : QObject(parent), m_schemeHandler(new CustomSchemeHandler(this)) // Owned by this via Qt tree
+{}
 
-void WebProfileManager::setupProfile(QWebEngineProfile* profile)
-{
+void WebProfileManager::setupProfile(QWebEngineProfile* profile) {
     if (!profile) {
         return;
     }
@@ -41,7 +37,6 @@ void WebProfileManager::setupProfile(QWebEngineProfile* profile)
     profile->installUrlSchemeHandler("demo", m_schemeHandler);
 }
 
-CustomSchemeHandler* WebProfileManager::schemeHandler() const
-{
+CustomSchemeHandler* WebProfileManager::schemeHandler() const {
     return m_schemeHandler;
 }

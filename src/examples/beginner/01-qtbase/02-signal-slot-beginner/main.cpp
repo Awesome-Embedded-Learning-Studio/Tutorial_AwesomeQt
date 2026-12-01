@@ -9,19 +9,19 @@
  * 5. 连接的管理与断开
  */
 
-#include <QCoreApplication>      // 应用程序核心类
-#include <QTimer>                // 定时器类
-#include <QDebug>                // 调试输出
-#include <QThread>               // 线程类
-#include <QMetaObject>           // 元对象类
+#include <QCoreApplication> // 应用程序核心类
+#include <QTimer>           // 定时器类
+#include <QDebug>           // 调试输出
+#include <QThread>          // 线程类
+#include <QMetaObject>      // 元对象类
 
 #include "counter.h"
 #include "slotreceiver.h"
 #include "worker.h"
 #include "lambdademo.h"
 
-int main(int argc, char *argv[]) {
-    QCoreApplication app(argc, argv);  // 核心应用对象（非GUI）
+int main(int argc, char* argv[]) {
+    QCoreApplication app(argc, argv); // 核心应用对象（非GUI）
 
     qDebug() << "========== Qt 信号槽基础示例 ==========";
     qDebug() << "Qt 版本:" << QT_VERSION_STR;
@@ -36,13 +36,12 @@ int main(int argc, char *argv[]) {
 
     // 新式 connect 语法：使用函数指针
     // 连接 counter 的 valueChanged 信号到 receiver 的槽
-    QObject::connect(&counter, &Counter::valueChanged,
-                     &receiver, &SlotReceiver::onValueChanged);
+    QObject::connect(&counter, &Counter::valueChanged, &receiver, &SlotReceiver::onValueChanged);
 
     // 触发信号
-    counter.increment();  // 输出: 值改变为: 1
-    counter.increment();  // 输出: 值改变为: 2
-    counter.reset();      // 输出: 值改变为: 0
+    counter.increment(); // 输出: 值改变为: 1
+    counter.increment(); // 输出: 值改变为: 2
+    counter.reset();     // 输出: 值改变为: 0
 
     qDebug() << "";
 
@@ -50,13 +49,13 @@ int main(int argc, char *argv[]) {
     qDebug() << "--- 示例 2: Lambda 表达式作为槽 ---";
 
     Counter counter2;
-    int lambdaCallCount = 0;  // Lambda 可以捕获局部变量
+    int lambdaCallCount = 0; // Lambda 可以捕获局部变量
 
     // Lambda 直接捕获变量引用
     QObject::connect(&counter2, &Counter::valueChanged, [&](int newValue) {
         lambdaCallCount++;
-        qDebug() << "[Lambda] 捕获到值变化:" << newValue
-                 << "  (Lambda 调用次数:" << lambdaCallCount << ")";
+        qDebug() << "[Lambda] 捕获到值变化:" << newValue << "  (Lambda 调用次数:" << lambdaCallCount
+                 << ")";
     });
 
     counter2.increment();
@@ -73,9 +72,8 @@ int main(int argc, char *argv[]) {
     // 同一个信号连接到两个不同的槽
     QObject::connect(&counter3, &Counter::valueChanged, &receiver1, &SlotReceiver::onValueChanged);
     QObject::connect(&counter3, &Counter::valueChanged, &receiver2, &SlotReceiver::onValueChanged);
-    QObject::connect(&counter3, &Counter::valueChanged, [](int value) {
-        qDebug() << "[额外 Lambda] 也收到通知:" << value;
-    });
+    QObject::connect(&counter3, &Counter::valueChanged,
+                     [](int value) { qDebug() << "[额外 Lambda] 也收到通知:" << value; });
 
     qDebug() << "触发一次信号，三个槽都会被调用:";
     counter3.increment();
@@ -89,17 +87,15 @@ int main(int argc, char *argv[]) {
     SlotReceiver receiver4;
 
     // 保存连接对象以便后续断开
-    QMetaObject::Connection conn = QObject::connect(
-        &counter4, &Counter::valueChanged,
-        &receiver4, &SlotReceiver::onValueChanged
-    );
+    QMetaObject::Connection conn = QObject::connect(&counter4, &Counter::valueChanged, &receiver4,
+                                                    &SlotReceiver::onValueChanged);
 
-    counter4.increment();  // 会触发槽
+    counter4.increment(); // 会触发槽
     qDebug() << "断开连接后再触发信号:";
 
     // 断开连接
     QObject::disconnect(conn);
-    counter4.increment();  // 不会触发槽（已断开）
+    counter4.increment(); // 不会触发槽（已断开）
 
     qDebug() << "";
 
@@ -107,7 +103,7 @@ int main(int argc, char *argv[]) {
     qDebug() << "--- 示例 5: QTimer 定时器信号槽 ---";
 
     QTimer timer;
-    timer.setInterval(500);  // 500毫秒
+    timer.setInterval(500); // 500毫秒
 
     int tickCount = 0;
     bool timerDone = false;
@@ -131,19 +127,16 @@ int main(int argc, char *argv[]) {
     qDebug() << "--- 示例 6: 跨线程信号槽 ---";
 
     QThread workerThread;
-    Worker *worker = new Worker;
+    Worker* worker = new Worker;
 
     // 将 worker 对象移动到新线程
     worker->moveToThread(&workerThread);
 
     // 连接跨线程信号槽：会自动使用 QueuedConnection
-    QObject::connect(&workerThread, &QThread::started,
-                     worker, &Worker::doWork);
-    QObject::connect(worker, &Worker::workFinished, [](const QString &result) {
-        qDebug() << "[主线程] 收到工作结果:" << result;
-    });
+    QObject::connect(&workerThread, &QThread::started, worker, &Worker::doWork);
     QObject::connect(worker, &Worker::workFinished,
-                     &workerThread, &QThread::quit);
+                     [](const QString& result) { qDebug() << "[主线程] 收到工作结果:" << result; });
+    QObject::connect(worker, &Worker::workFinished, &workerThread, &QThread::quit);
 
     workerThread.start();
     workerThread.wait();
@@ -160,14 +153,12 @@ int main(int argc, char *argv[]) {
     demo.setupConnections(&timer2);
 
     // 使用 singleShot 来演示
-    QTimer::singleShot(300, [&]() {
-        qDebug() << "[Lambda] 定时器触发完成";
-    });
+    QTimer::singleShot(300, [&]() { qDebug() << "[Lambda] 定时器触发完成"; });
 
     QCoreApplication::processEvents();
 
     qDebug() << "";
     qDebug() << "========== 所有示例执行完毕 ==========";
 
-    return 0;  // QCoreApplication 不需要事件循环持续运行
+    return 0; // QCoreApplication 不需要事件循环持续运行
 }

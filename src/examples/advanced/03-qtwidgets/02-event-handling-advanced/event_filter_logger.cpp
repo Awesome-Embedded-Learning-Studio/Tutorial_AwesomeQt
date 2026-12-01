@@ -14,18 +14,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 EventFilterLogger::EventFilterLogger(QPlainTextEdit* logOutput, QObject* parent)
-    : QObject(parent)
-    , m_logOutput(logOutput)
-    , m_target(nullptr)
-{
-}
+    : QObject(parent), m_logOutput(logOutput), m_target(nullptr) {}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 安装过滤器
 // ─────────────────────────────────────────────────────────────────────────────
 
-void EventFilterLogger::installOn(QWidget* target)
-{
+void EventFilterLogger::installOn(QWidget* target) {
     m_target = target;
     target->installEventFilter(this);
 
@@ -37,8 +32,7 @@ void EventFilterLogger::installOn(QWidget* target)
 // 事件过滤器实现
 // ─────────────────────────────────────────────────────────────────────────────
 
-bool EventFilterLogger::eventFilter(QObject* watched, QEvent* event)
-{
+bool EventFilterLogger::eventFilter(QObject* watched, QEvent* event) {
     // 只关注鼠标和键盘相关事件，避免日志量过大
     switch (event->type()) {
     case QEvent::MouseButtonPress:
@@ -80,8 +74,7 @@ bool EventFilterLogger::eventFilter(QObject* watched, QEvent* event)
 // 日志输出
 // ─────────────────────────────────────────────────────────────────────────────
 
-void EventFilterLogger::appendLog(const QString& message)
-{
+void EventFilterLogger::appendLog(const QString& message) {
     if (m_logOutput) {
         m_logOutput->appendPlainText(message);
     }

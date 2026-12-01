@@ -10,17 +10,16 @@
 // ============================================================================
 // LabelDemoWidget: QLabel 综合演示窗口
 // ============================================================================
-class LabelDemoWidget : public QWidget
-{
+class LabelDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit LabelDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit LabelDemoWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
-private:
-    QLabel *m_infoLabel = nullptr;
+  private:
+    QLabel* m_infoLabel = nullptr;
 };

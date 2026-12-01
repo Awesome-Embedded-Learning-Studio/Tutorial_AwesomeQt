@@ -15,11 +15,10 @@
 /// 逐段验证 IP 地址（四个 0-255 的十进制数，以点号分隔）。
 /// 空字符串或部分输入返回 Intermediate，完整合法输入返回 Acceptable，
 /// 非法字符或超范围值返回 Invalid。
-class IpAddressValidator : public QValidator
-{
+class IpAddressValidator : public QValidator {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit IpAddressValidator(QObject* parent = nullptr);

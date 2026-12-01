@@ -12,22 +12,21 @@
 /// 默认 QComboBox::showPopup 只做垂直方向的简单边界检测，
 /// 水平方向的处理非常有限。本类在父类实现之后手动检查弹窗
 /// geometry 是否超出屏幕可用区域，超出则调整位置。
-class CustomComboPopup : public QComboBox
-{
+class CustomComboPopup : public QComboBox {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，设置 SizeAdjustPolicy 为 AdjustToContents。
     /// @param[in] parent 父控件指针。
     explicit CustomComboPopup(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 覆写 showPopup，在父类弹出后修正弹窗位置防止截断。
     /// @note 先调用 QComboBox::showPopup 让默认实现创建弹窗，
     ///       再通过 findChild 找到弹窗 QFrame 并调整 geometry。
     void showPopup() override;
 
-private:
+  private:
     /// @brief 将弹窗约束在当前屏幕可用区域内。
     /// @param[in,out] popup 弹窗容器的原始 geometry，会被修正。
     void clampToScreen(QRect& popup) const;

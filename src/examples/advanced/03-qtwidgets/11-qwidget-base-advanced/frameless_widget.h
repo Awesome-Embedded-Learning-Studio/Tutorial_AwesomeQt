@@ -14,16 +14,15 @@
 /// - Qt::FramelessWindowHint 去掉系统边框和标题栏
 /// - mousePressEvent + mouseMoveEvent 手动实现窗口拖动
 /// - paintEvent 自定义绘制圆角半透明背景
-class FramelessWidget : public QWidget
-{
+class FramelessWidget : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，配置无边框窗口属性与界面布局。
     /// @param[in] parent 父控件指针。
     explicit FramelessWidget(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 重写绘制——用 QPainter 绘制圆角半透明背景。
     /// @param[in] event 绘制事件。
     void paintEvent(QPaintEvent* event) override;
@@ -36,6 +35,6 @@ protected:
     /// @param[in] event 鼠标事件。
     void mouseMoveEvent(QMouseEvent* event) override;
 
-private:
-    QPoint m_dragPosition;  // 拖动偏移量：鼠标全局坐标 - 窗口左上角坐标
+  private:
+    QPoint m_dragPosition; // 拖动偏移量：鼠标全局坐标 - 窗口左上角坐标
 };

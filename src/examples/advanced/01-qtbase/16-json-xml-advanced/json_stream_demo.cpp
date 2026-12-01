@@ -5,8 +5,7 @@
 
 #include "json_stream_demo.h"
 
-QJsonDocument JsonStreamDemo::buildComplexJson()
-{
+QJsonDocument JsonStreamDemo::buildComplexJson() {
     qDebug() << "  [QJsonDocument] 构建复杂嵌套 JSON 文档";
     qDebug() << "  " << QString(46, '-');
 
@@ -66,8 +65,7 @@ QJsonDocument JsonStreamDemo::buildComplexJson()
     return QJsonDocument(user);
 }
 
-void JsonStreamDemo::demoJsonMemoryAnalysis(const QJsonDocument& doc)
-{
+void JsonStreamDemo::demoJsonMemoryAnalysis(const QJsonDocument& doc) {
     qDebug() << "";
     qDebug() << "  " << QString::fromUtf8("[内存分析] JSON 格式对比");
     qDebug() << "  " << QString(46, '-');
@@ -83,10 +81,8 @@ void JsonStreamDemo::demoJsonMemoryAnalysis(const QJsonDocument& doc)
     qDebug() << "    Compact" << QString::fromUtf8("格式大小: ") << compact.size()
              << QString::fromUtf8("字节");
     double savedPercent = 100.0 * (indented.size() - compact.size()) / indented.size();
-    qDebug() << QString::fromUtf8("    节省空间:")
-             << (indented.size() - compact.size())
-             << QString::fromUtf8("字节 (")
-             << QString::number(savedPercent, 'f', 1) << "%)";
+    qDebug() << QString::fromUtf8("    节省空间:") << (indented.size() - compact.size())
+             << QString::fromUtf8("字节 (") << QString::number(savedPercent, 'f', 1) << "%)";
 
     // 输出 Compact 格式预览
     qDebug() << "";
@@ -103,8 +99,7 @@ void JsonStreamDemo::demoJsonMemoryAnalysis(const QJsonDocument& doc)
     }
 }
 
-void JsonStreamDemo::demoJsonParsing()
-{
+void JsonStreamDemo::demoJsonParsing() {
     qDebug() << "";
     qDebug() << "  [JSON" << QString::fromUtf8("解析] 解析 JSON 字符串与错误处理");
     qDebug() << "  " << QString(46, '-');
@@ -137,8 +132,7 @@ void JsonStreamDemo::demoJsonParsing()
 
         // 遍历数组
         QJsonArray modules = root["modules"].toArray();
-        qDebug() << "    modules:" << modules.size()
-                 << QString::fromUtf8("个");
+        qDebug() << "    modules:" << modules.size() << QString::fromUtf8("个");
         for (const auto& mod : modules) {
             qDebug() << "      -" << mod.toString();
         }
@@ -147,8 +141,7 @@ void JsonStreamDemo::demoJsonParsing()
         QJsonObject config = root["config"].toObject();
         qDebug() << "    config:";
         for (auto it = config.begin(); it != config.end(); ++it) {
-            qDebug() << "      " << it.key() << "="
-                     << it.value().toVariant().toString();
+            qDebug() << "      " << it.key() << "=" << it.value().toVariant().toString();
         }
     }
 
@@ -178,8 +171,7 @@ void JsonStreamDemo::demoJsonParsing()
              << QString::fromUtf8("(偏移:") << err3.offset << ")";
 }
 
-void JsonStreamDemo::demoCborBinaryJson(const QJsonDocument& jsonDoc)
-{
+void JsonStreamDemo::demoCborBinaryJson(const QJsonDocument& jsonDoc) {
     qDebug() << "";
     qDebug() << "  [CBOR]" << QString::fromUtf8("二进制 JSON 写入与读取");
     qDebug() << "  " << QString(46, '-');
@@ -196,9 +188,8 @@ void JsonStreamDemo::demoCborBinaryJson(const QJsonDocument& jsonDoc)
 
     int saved = qMax(0, jsonCompact.size() - cborData.size());
     double savedPercent = 100.0 * saved / jsonCompact.size();
-    qDebug() << "    CBOR" << QString::fromUtf8("比 JSON 节省:")
-             << saved << QString::fromUtf8("字节 (")
-             << QString::number(savedPercent, 'f', 1) << "%)";
+    qDebug() << "    CBOR" << QString::fromUtf8("比 JSON 节省:") << saved
+             << QString::fromUtf8("字节 (") << QString::number(savedPercent, 'f', 1) << "%)";
 
     // 从 CBOR 二进制数据读回
     QCborParserError cborError;
@@ -235,15 +226,13 @@ void JsonStreamDemo::demoCborBinaryJson(const QJsonDocument& jsonDoc)
     jsonObj["size"] = 1024;
     jsonObj["data"] = QString(QByteArray(100, '\x42').toBase64());
     QByteArray jsonBinaryData = QJsonDocument(jsonObj).toJson(QJsonDocument::Compact);
-    qDebug() << QString::fromUtf8("      JSON + Base64 编码大小:")
-             << jsonBinaryData.size() << QString::fromUtf8("字节");
-    qDebug() << "      CBOR" << QString::fromUtf8("节省:")
-             << (jsonBinaryData.size() - binaryCborData.size())
+    qDebug() << QString::fromUtf8("      JSON + Base64 编码大小:") << jsonBinaryData.size()
              << QString::fromUtf8("字节");
+    qDebug() << "      CBOR" << QString::fromUtf8("节省:")
+             << (jsonBinaryData.size() - binaryCborData.size()) << QString::fromUtf8("字节");
 }
 
-void JsonStreamDemo::runAll()
-{
+void JsonStreamDemo::runAll() {
     QJsonDocument doc = buildComplexJson();
     demoJsonMemoryAnalysis(doc);
     demoJsonParsing();

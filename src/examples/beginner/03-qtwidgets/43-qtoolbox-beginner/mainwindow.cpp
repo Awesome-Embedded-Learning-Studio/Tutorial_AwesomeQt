@@ -18,24 +18,23 @@
 // ============================================================================
 // MainWindow: QToolBox 综合演示主窗口
 // ============================================================================
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QToolBox 综合演示 — 系统控制面板");
     resize(800, 520);
     initUi();
     restoreToolBoxState();
 }
 
-MainWindow::~MainWindow() { saveToolBoxState(); }
+MainWindow::~MainWindow() {
+    saveToolBoxState();
+}
 
 /// @brief 初始化界面
-void MainWindow::initUi()
-{
+void MainWindow::initUi() {
     // ================================================================
     // 主布局：水平 QSplitter（左侧 QToolBox | 右侧日志区）
     // ================================================================
-    auto *splitter = new QSplitter(Qt::Horizontal);
+    auto* splitter = new QSplitter(Qt::Horizontal);
 
     // ---- 左侧：QToolBox 折叠面板 ----
     m_toolbox = new QToolBox;
@@ -50,8 +49,7 @@ void MainWindow::initUi()
     m_toolbox->setItemEnabled(3, false);
 
     // 连接 currentChanged 信号
-    connect(m_toolbox, &QToolBox::currentChanged,
-            this, &MainWindow::onToolBoxCurrentChanged);
+    connect(m_toolbox, &QToolBox::currentChanged, this, &MainWindow::onToolBoxCurrentChanged);
 
     // ---- 右侧：日志区域 ----
     m_logArea = new QTextEdit;
@@ -69,9 +67,8 @@ void MainWindow::initUi()
     // ================================================================
     // 底部：启用高级选项的复选框
     // ================================================================
-    auto *advancedCheck = new QCheckBox("启用高级选项");
-    connect(advancedCheck, &QCheckBox::toggled, this,
-            &MainWindow::onAdvancedCheckToggled);
+    auto* advancedCheck = new QCheckBox("启用高级选项");
+    connect(advancedCheck, &QCheckBox::toggled, this, &MainWindow::onAdvancedCheckToggled);
     statusBar()->addWidget(advancedCheck);
 
     log("QToolBox 综合演示已启动");
@@ -80,17 +77,16 @@ void MainWindow::initUi()
 }
 
 /// @brief 创建"显示设置"面板
-QWidget *MainWindow::createDisplayPage()
-{
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
+QWidget* MainWindow::createDisplayPage() {
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
 
-    auto *resLabel = new QLabel("分辨率:");
-    auto *resCombo = new QComboBox;
+    auto* resLabel = new QLabel("分辨率:");
+    auto* resCombo = new QComboBox;
     resCombo->addItems({"1920x1080", "2560x1440", "3840x2160"});
 
-    auto *rateLabel = new QLabel("刷新率 (Hz):");
-    auto *rateSpin = new QSpinBox;
+    auto* rateLabel = new QLabel("刷新率 (Hz):");
+    auto* rateSpin = new QSpinBox;
     rateSpin->setRange(30, 240);
     rateSpin->setValue(60);
 
@@ -104,18 +100,17 @@ QWidget *MainWindow::createDisplayPage()
 }
 
 /// @brief 创建"网络配置"面板
-QWidget *MainWindow::createNetworkPage()
-{
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
+QWidget* MainWindow::createNetworkPage() {
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
 
-    auto *ipLabel = new QLabel("IP 地址:");
-    auto *ipEdit = new QLineEdit;
+    auto* ipLabel = new QLabel("IP 地址:");
+    auto* ipEdit = new QLineEdit;
     ipEdit->setPlaceholderText("192.168.1.100");
     ipEdit->setText("192.168.1.100");
 
-    auto *maskLabel = new QLabel("子网掩码:");
-    auto *maskEdit = new QLineEdit;
+    auto* maskLabel = new QLabel("子网掩码:");
+    auto* maskEdit = new QLineEdit;
     maskEdit->setPlaceholderText("255.255.255.0");
     maskEdit->setText("255.255.255.0");
 
@@ -129,17 +124,16 @@ QWidget *MainWindow::createNetworkPage()
 }
 
 /// @brief 创建"声音设置"面板
-QWidget *MainWindow::createSoundPage()
-{
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
+QWidget* MainWindow::createSoundPage() {
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
 
-    auto *volLabel = new QLabel("音量:");
-    auto *volSlider = new QSlider(Qt::Horizontal);
+    auto* volLabel = new QLabel("音量:");
+    auto* volSlider = new QSlider(Qt::Horizontal);
     volSlider->setRange(0, 100);
     volSlider->setValue(75);
 
-    auto *muteCheck = new QCheckBox("静音");
+    auto* muteCheck = new QCheckBox("静音");
 
     layout->addWidget(volLabel);
     layout->addWidget(volSlider);
@@ -150,19 +144,17 @@ QWidget *MainWindow::createSoundPage()
 }
 
 /// @brief 创建"高级选项"面板
-QWidget *MainWindow::createAdvancedPage()
-{
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
+QWidget* MainWindow::createAdvancedPage() {
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
 
-    auto *infoLabel = new QLabel(
-        "高级选项面板\n\n"
-        "此面板需要勾选底部\"启用高级选项\"复选框\n"
-        "才能展开访问。");
+    auto* infoLabel = new QLabel("高级选项面板\n\n"
+                                 "此面板需要勾选底部\"启用高级选项\"复选框\n"
+                                 "才能展开访问。");
     infoLabel->setWordWrap(true);
 
-    auto *debugCheck = new QCheckBox("启用调试模式");
-    auto *logCheck = new QCheckBox("记录详细日志");
+    auto* debugCheck = new QCheckBox("启用调试模式");
+    auto* logCheck = new QCheckBox("记录详细日志");
 
     layout->addWidget(infoLabel);
     layout->addWidget(debugCheck);
@@ -173,8 +165,7 @@ QWidget *MainWindow::createAdvancedPage()
 }
 
 /// @brief 响应 QToolBox 面板切换
-void MainWindow::onToolBoxCurrentChanged(int index)
-{
+void MainWindow::onToolBoxCurrentChanged(int index) {
     if (index < 0) {
         return;
     }
@@ -183,8 +174,7 @@ void MainWindow::onToolBoxCurrentChanged(int index)
 }
 
 /// @brief 响应"启用高级选项"复选框
-void MainWindow::onAdvancedCheckToggled(bool checked)
-{
+void MainWindow::onAdvancedCheckToggled(bool checked) {
     m_toolbox->setItemEnabled(3, checked);
     if (checked) {
         m_toolbox->setItemText(3, "高级选项");
@@ -196,15 +186,13 @@ void MainWindow::onAdvancedCheckToggled(bool checked)
 }
 
 /// @brief 保存 QToolBox 当前展开的面板索引
-void MainWindow::saveToolBoxState()
-{
+void MainWindow::saveToolBoxState() {
     QSettings settings("AwesomeQt", "QToolBoxDemo");
     settings.setValue("currentIndex", m_toolbox->currentIndex());
 }
 
 /// @brief 从 QSettings 恢复面板索引
-void MainWindow::restoreToolBoxState()
-{
+void MainWindow::restoreToolBoxState() {
     QSettings settings("AwesomeQt", "QToolBoxDemo");
     int savedIndex = settings.value("currentIndex", 0).toInt();
     if (savedIndex >= 0 && savedIndex < m_toolbox->count()) {
@@ -213,7 +201,6 @@ void MainWindow::restoreToolBoxState()
 }
 
 /// @brief 在日志区域追加一行
-void MainWindow::log(const QString &message)
-{
+void MainWindow::log(const QString& message) {
     m_logArea->append(message);
 }

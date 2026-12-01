@@ -14,11 +14,11 @@
 
 /// @brief 表示一本书的记录，支持通过 QDataStream 进行版本兼容的序列化。
 struct BookRecord {
-    QString title;         ///< 书名
-    QString author;        ///< 作者
-    int year;              ///< 出版年份
-    double rating;         ///< 评分（版本 2 新增）
-    QDate publishDate;     ///< 出版日期（版本 2 新增）
+    QString title;     ///< 书名
+    QString author;    ///< 作者
+    int year;          ///< 出版年份
+    double rating;     ///< 评分（版本 2 新增）
+    QDate publishDate; ///< 出版日期（版本 2 新增）
 
     /// @brief 当前序列化格式版本号，用于读取时的向前兼容检查。
     static constexpr int CURRENT_VERSION = 2;

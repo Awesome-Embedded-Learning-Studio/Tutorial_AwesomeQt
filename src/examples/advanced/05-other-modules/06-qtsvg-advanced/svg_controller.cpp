@@ -16,10 +16,7 @@
 
 /// @brief Constructs the controller with an empty SVG DOM document.
 /// @param[in] parent  Parent QObject for ownership via Qt object tree.
-SvgController::SvgController(QObject* parent)
-    : QObject(parent)
-{
-}
+SvgController::SvgController(QObject* parent) : QObject(parent) {}
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -32,8 +29,7 @@ SvgController::SvgController(QObject* parent)
 ///   - "demo-circle" : blue circle at (60, 60) with radius 40
 ///   - "demo-rect"   : green rectangle at (120, 30) with size 60x80
 ///   - "demo-text"   : dark gray text "Hello SVG" at (30, 130)
-void SvgController::createSampleSvg()
-{
+void SvgController::createSampleSvg() {
     m_doc = QDomDocument();
 
     // SVG processing instruction for well-formed XML output
@@ -42,8 +38,8 @@ void SvgController::createSampleSvg()
     m_doc.appendChild(pi);
 
     // <svg> root element with namespace and viewport
-    auto svg = m_doc.createElementNS(QStringLiteral("http://www.w3.org/2000/svg"),
-                                     QStringLiteral("svg"));
+    auto svg =
+        m_doc.createElementNS(QStringLiteral("http://www.w3.org/2000/svg"), QStringLiteral("svg"));
     svg.setAttribute(QStringLiteral("xmlns"), QStringLiteral("http://www.w3.org/2000/svg"));
     svg.setAttribute(QStringLiteral("width"), QStringLiteral("200"));
     svg.setAttribute(QStringLiteral("height"), QStringLiteral("150"));
@@ -85,8 +81,7 @@ void SvgController::createSampleSvg()
 /// @param[in] elementId  The id attribute of the target element.
 /// @param[in] color      New fill color (CSS color value).
 /// @return true if the element was found and its fill attribute was set.
-bool SvgController::setElementColor(const QString& elementId, const QString& color)
-{
+bool SvgController::setElementColor(const QString& elementId, const QString& color) {
     auto elem = findElementById(elementId);
     if (elem.isNull()) {
         return false;
@@ -103,8 +98,7 @@ bool SvgController::setElementColor(const QString& elementId, const QString& col
 ///        When hiding, style="display:none" is applied. When showing,
 ///        the display property is stripped so the element returns to its
 ///        default rendering.
-bool SvgController::setElementVisibility(const QString& elementId, bool visible)
-{
+bool SvgController::setElementVisibility(const QString& elementId, bool visible) {
     auto elem = findElementById(elementId);
     if (elem.isNull()) {
         return false;
@@ -148,8 +142,7 @@ bool SvgController::setElementVisibility(const QString& elementId, bool visible)
 /// @param[in] text       New text content.
 /// @return true if the element was found and its first text node was updated.
 /// @note  If the element has no existing text child, a new one is appended.
-bool SvgController::setElementText(const QString& elementId, const QString& text)
-{
+bool SvgController::setElementText(const QString& elementId, const QString& text) {
     auto elem = findElementById(elementId);
     if (elem.isNull()) {
         return false;
@@ -176,9 +169,8 @@ bool SvgController::setElementText(const QString& elementId, const QString& text
 /// @param[in] attr       Attribute name (e.g. "r", "width", "transform").
 /// @param[in] value      Attribute value as a string.
 /// @return true if the element was found and the attribute was set.
-bool SvgController::setElementAttribute(const QString& elementId,
-                                        const QString& attr, const QString& value)
-{
+bool SvgController::setElementAttribute(const QString& elementId, const QString& attr,
+                                        const QString& value) {
     auto elem = findElementById(elementId);
     if (elem.isNull()) {
         return false;
@@ -189,16 +181,14 @@ bool SvgController::setElementAttribute(const QString& elementId,
 
 /// @brief Serializes the entire SVG DOM to a UTF-8 byte array.
 /// @return QByteArray containing the complete SVG XML document.
-[[nodiscard]] QByteArray SvgController::toByteArray() const
-{
-    return m_doc.toByteArray(2);  // 2-space indent for readability
+[[nodiscard]] QByteArray SvgController::toByteArray() const {
+    return m_doc.toByteArray(2); // 2-space indent for readability
 }
 
 /// @brief Writes the SVG document to a file on disk.
 /// @param[in] path  File system path for the output file.
 /// @return true if the file was opened and written successfully.
-bool SvgController::saveToFile(const QString& path) const
-{
+bool SvgController::saveToFile(const QString& path) const {
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         return false;
@@ -215,9 +205,7 @@ bool SvgController::saveToFile(const QString& path) const
 /// @brief Finds an element by id attribute, starting from the document root.
 /// @param[in] elementId  The id value to search for.
 /// @return The matching QDomElement, or a null element.
-[[nodiscard]] QDomElement SvgController::findElementById(
-    const QString& elementId) const
-{
+[[nodiscard]] QDomElement SvgController::findElementById(const QString& elementId) const {
     auto root = m_doc.documentElement();
     if (root.isNull()) {
         return {};
@@ -233,9 +221,8 @@ bool SvgController::saveToFile(const QString& path) const
 /// @param[in] parent     The parent element whose children are searched.
 /// @param[in] elementId  The id value to look for.
 /// @return The matching QDomElement, or a null element if not found.
-[[nodiscard]] QDomElement SvgController::findElementByIdRecursive(
-    const QDomElement& parent, const QString& elementId) const
-{
+[[nodiscard]] QDomElement SvgController::findElementByIdRecursive(const QDomElement& parent,
+                                                                  const QString& elementId) const {
     auto child = parent.firstChildElement();
     while (!child.isNull()) {
         if (child.attribute(QStringLiteral("id")) == elementId) {

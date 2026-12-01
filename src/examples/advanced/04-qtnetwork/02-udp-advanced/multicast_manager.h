@@ -15,11 +15,10 @@
 ///
 /// 使用 QUdpSocket 绑定本地端口后加入组播地址，通过 readyRead 信号驱动
 /// 异步接收，收到完整数据报后转发给上层。
-class MulticastManager : public QObject
-{
+class MulticastManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建 socket 并绑定到指定端口。
     /// @param[in] bindPort       本地绑定端口。
     /// @param[in] multicastPort  组播发送目标端口（接收方应绑定此端口）。
@@ -27,8 +26,7 @@ public:
     /// @note  bindPort 与 multicastPort 可以不同：发送方绑定任意可用端口，
     ///        但发送到接收方正在监听的 multicastPort。ShareAddress 模式允许多个
     ///        socket 绑定同一端口，因此同一主机可同时运行收发端。
-    explicit MulticastManager(quint16 bindPort, quint16 multicastPort,
-                              QObject* parent = nullptr);
+    explicit MulticastManager(quint16 bindPort, quint16 multicastPort, QObject* parent = nullptr);
 
     /// @brief 析构函数，自动离开组播组并关闭 socket。
     ~MulticastManager() override;
@@ -53,20 +51,20 @@ public:
     /// @return 端口号，未绑定时返回 0。
     quint16 boundPort() const;
 
-signals:
+  signals:
     /// @brief 收到组播数据报时发射。
     /// @param sender  发送方的 IP 地址。
     /// @param data    完整的数据报负载（不含 UDP 头）。
     void messageReceived(const QHostAddress& sender, const QByteArray& data);
 
-private slots:
+  private slots:
     /// @brief readyRead 信号的槽函数，读取到达的数据报。
     void onReadyRead();
 
-private:
-    QUdpSocket* m_socket;          ///< UDP socket，由本对象持有
-    QHostAddress m_groupAddress;   ///< 当前加入的组播组地址
-    quint16 m_bindPort;            ///< 本地绑定端口
-    quint16 m_multicastPort;       ///< 组播发送目标端口
-    bool m_joined;                 ///< 是否已成功加入组播组
+  private:
+    QUdpSocket* m_socket;        ///< UDP socket，由本对象持有
+    QHostAddress m_groupAddress; ///< 当前加入的组播组地址
+    quint16 m_bindPort;          ///< 本地绑定端口
+    quint16 m_multicastPort;     ///< 组播发送目标端口
+    bool m_joined;               ///< 是否已成功加入组播组
 };

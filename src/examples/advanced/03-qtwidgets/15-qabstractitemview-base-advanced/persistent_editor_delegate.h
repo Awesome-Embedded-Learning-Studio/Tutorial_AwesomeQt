@@ -18,11 +18,10 @@
 ///
 /// 配合视图的 openPersistentEditor 使用，进度条将始终显示在对应行上，
 /// 不会在编辑完成后被销毁。
-class PersistentEditorDelegate : public QStyledItemDelegate
-{
+class PersistentEditorDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit PersistentEditorDelegate(QObject* parent = nullptr);

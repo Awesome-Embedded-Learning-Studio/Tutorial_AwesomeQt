@@ -21,29 +21,22 @@
 #include <QVBoxLayout>
 
 SettingsDialog::SettingsDialog(QWidget* parent)
-    : QDialog(parent)
-    , m_buttonBox(nullptr)
-    , m_usernameEdit(nullptr)
-    , m_portSpinBox(nullptr)
-    , m_statusLabel(nullptr)
-{
+    : QDialog(parent), m_buttonBox(nullptr), m_usernameEdit(nullptr), m_portSpinBox(nullptr),
+      m_statusLabel(nullptr) {
     setWindowTitle(tr("Settings (ButtonBox Demo)"));
     setMinimumWidth(400);
     setupUi();
 }
 
-QString SettingsDialog::username() const
-{
+QString SettingsDialog::username() const {
     return m_usernameEdit->text().trimmed();
 }
 
-int SettingsDialog::port() const
-{
+int SettingsDialog::port() const {
     return m_portSpinBox->value();
 }
 
-void SettingsDialog::setupUi()
-{
+void SettingsDialog::setupUi() {
     auto* mainLayout = new QVBoxLayout(this);
 
     // --- 表单区域 ---
@@ -70,24 +63,19 @@ void SettingsDialog::setupUi()
     // --- 按钮盒 ---
     // @note 使用 Qt::StandardButton 枚举一次性创建多个标准按钮，
     //       每个标准按钮自动获得平台原生的文字和图标。
-    m_buttonBox = new QDialogButtonBox(
-        QDialogButtonBox::Ok | QDialogButtonBox::Cancel,
-        this);
+    m_buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
 
     // 添加一个自定义的帮助按钮，使用 HelpRole
     // @note HelpRole 确保帮助按钮出现在按钮盒的左侧（与 Ok/Cancel 分离），
     //       符合各平台对话框按钮的布局惯例。
-    auto* helpButton = m_buttonBox->addButton(
-        tr("&Help"), QDialogButtonBox::HelpRole);
+    auto* helpButton = m_buttonBox->addButton(tr("&Help"), QDialogButtonBox::HelpRole);
 
     // 添加一个自定义的"应用"按钮，使用 ApplyRole
-    auto* applyButton = m_buttonBox->addButton(
-        tr("&Apply"), QDialogButtonBox::ApplyRole);
+    auto* applyButton = m_buttonBox->addButton(tr("&Apply"), QDialogButtonBox::ApplyRole);
 
     // 为每个按钮设置工具提示
     // @note 标准按钮也可以通过 button() 获取后设置工具提示
-    m_buttonBox->button(QDialogButtonBox::Ok)
-        ->setToolTip(tr("Save changes and close the dialog"));
+    m_buttonBox->button(QDialogButtonBox::Ok)->setToolTip(tr("Save changes and close the dialog"));
     m_buttonBox->button(QDialogButtonBox::Cancel)
         ->setToolTip(tr("Discard changes and close the dialog"));
     helpButton->setToolTip(tr("Open the help documentation"));
@@ -97,25 +85,20 @@ void SettingsDialog::setupUi()
 
     // --- 连接信号 ---
     // clicked 信号携带被点击的按钮指针，可在槽中通过 buttonRole 判断
-    connect(m_buttonBox, &QDialogButtonBox::clicked,
-            this, &SettingsDialog::handleButtonClicked);
+    connect(m_buttonBox, &QDialogButtonBox::clicked, this, &SettingsDialog::handleButtonClicked);
 }
 
-void SettingsDialog::handleButtonClicked(QAbstractButton* button)
-{
+void SettingsDialog::handleButtonClicked(QAbstractButton* button) {
     // @note buttonRole() 返回按钮在按钮盒中的角色，
     //       这比直接比较按钮指针更灵活，因为同一角色可能有多个按钮。
     QDialogButtonBox::ButtonRole role = m_buttonBox->buttonRole(button);
     QString buttonText = button->text();
 
-    switch (role)
-    {
+    switch (role) {
     case QDialogButtonBox::AcceptRole:
         // Ok 按钮属于 AcceptRole
         m_statusLabel->setText(
-            tr("Accepted with Username=%1, Port=%2")
-                .arg(username())
-                .arg(port()));
+            tr("Accepted with Username=%1, Port=%2").arg(username()).arg(port()));
         m_statusLabel->setStyleSheet("color: green;");
         accept();
         break;
@@ -129,28 +112,24 @@ void SettingsDialog::handleButtonClicked(QAbstractButton* button)
 
     case QDialogButtonBox::HelpRole:
         // Help 按钮不会关闭对话框
-        QMessageBox::information(
-            this, tr("Help"),
-            tr("This dialog demonstrates QDialogButtonBox features:\n\n"
-               "- Standard Ok/Cancel buttons\n"
-               "- Custom Help button with HelpRole\n"
-               "- Custom Apply button with ApplyRole\n"
-               "- Tooltips on each button\n"
-               "- buttonRole() to identify clicked button"));
+        QMessageBox::information(this, tr("Help"),
+                                 tr("This dialog demonstrates QDialogButtonBox features:\n\n"
+                                    "- Standard Ok/Cancel buttons\n"
+                                    "- Custom Help button with HelpRole\n"
+                                    "- Custom Apply button with ApplyRole\n"
+                                    "- Tooltips on each button\n"
+                                    "- buttonRole() to identify clicked button"));
         break;
 
     case QDialogButtonBox::ApplyRole:
         // Apply 按钮不关闭对话框，只应用更改
         m_statusLabel->setText(
-            tr("Applied: Username=%1, Port=%2 (dialog stays open)")
-                .arg(username())
-                .arg(port()));
+            tr("Applied: Username=%1, Port=%2 (dialog stays open)").arg(username()).arg(port()));
         m_statusLabel->setStyleSheet("color: blue;");
         break;
 
     default:
-        m_statusLabel->setText(
-            tr("Unknown button role for: %1").arg(buttonText));
+        m_statusLabel->setText(tr("Unknown button role for: %1").arg(buttonText));
         break;
     }
 }

@@ -6,25 +6,18 @@
 #include "config_object.h"
 
 ConfigObject::ConfigObject(QObject* parent)
-    : QObject(parent)
-    , m_appVersion(QStringLiteral("1.0.0"))
-    , m_debugMode(false)
-    , m_logLevel(kInfo)
-{
-}
+    : QObject(parent), m_appVersion(QStringLiteral("1.0.0")), m_debugMode(false),
+      m_logLevel(kInfo) {}
 
-QString ConfigObject::appVersion() const
-{
+QString ConfigObject::appVersion() const {
     return m_appVersion;
 }
 
-bool ConfigObject::debugMode() const
-{
+bool ConfigObject::debugMode() const {
     return m_debugMode;
 }
 
-void ConfigObject::setDebugMode(bool mode)
-{
+void ConfigObject::setDebugMode(bool mode) {
     // 变更守卫：值没变就不赋值不发射信号
     // 这是 Q_PROPERTY 的黄金法则——防止无意义的信号发射
     if (m_debugMode == mode) {
@@ -34,18 +27,15 @@ void ConfigObject::setDebugMode(bool mode)
     emit debugModeChanged();
 }
 
-void ConfigObject::resetDebugMode()
-{
+void ConfigObject::resetDebugMode() {
     setDebugMode(false);
 }
 
-int ConfigObject::logLevel() const
-{
+int ConfigObject::logLevel() const {
     return m_logLevel;
 }
 
-void ConfigObject::setLogLevel(int level)
-{
+void ConfigObject::setLogLevel(int level) {
     // 范围检查 + 变更守卫
     if (level < kTrace) {
         level = kTrace;

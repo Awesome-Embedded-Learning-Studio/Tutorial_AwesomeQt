@@ -14,8 +14,7 @@
 ///
 /// QML 端通过 AppController.formatTime() 等方式直接调用，
 /// 无需在 QML 中手动实例化。
-class AppController : public QObject
-{
+class AppController : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
@@ -23,7 +22,7 @@ class AppController : public QObject
     /// 当前模型中的总任务数量，QML 可绑定该属性实现自动刷新。
     Q_PROPERTY(int totalTasks READ totalTasks NOTIFY totalTasksChanged)
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit AppController(QObject* parent = nullptr);
@@ -46,10 +45,10 @@ public:
     /// @return 个性化问候字符串。
     Q_INVOKABLE QString greeting(const QString& name) const;
 
-signals:
+  signals:
     /// totalTasks 属性变化时发射，QML 绑定自动刷新。
     void totalTasksChanged();
 
-private:
-    int m_totalTasks = 0;  ///< 缓存的任务总数
+  private:
+    int m_totalTasks = 0; ///< 缓存的任务总数
 };

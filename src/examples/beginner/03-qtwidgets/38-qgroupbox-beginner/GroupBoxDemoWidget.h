@@ -15,36 +15,35 @@
 // ============================================================================
 // GroupBoxDemoWidget: QGroupBox 综合演示窗口
 // ============================================================================
-class GroupBoxDemoWidget : public QWidget
-{
+class GroupBoxDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit GroupBoxDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit GroupBoxDemoWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
-private:
+  private:
     // 基本设置
-    QLineEdit *m_usernameEdit = nullptr;
-    QComboBox *m_langCombo = nullptr;
-    QCheckBox *m_autoStartCheck = nullptr;
+    QLineEdit* m_usernameEdit = nullptr;
+    QComboBox* m_langCombo = nullptr;
+    QCheckBox* m_autoStartCheck = nullptr;
 
     // 网络配置（可勾选分组框）
-    QGroupBox *m_networkGroup = nullptr;
-    QLineEdit *m_proxyEdit = nullptr;
-    QSpinBox *m_portSpin = nullptr;
+    QGroupBox* m_networkGroup = nullptr;
+    QLineEdit* m_proxyEdit = nullptr;
+    QSpinBox* m_portSpin = nullptr;
 
     // 界面偏好 - 主题
-    QCheckBox *m_darkModeCheck = nullptr;
-    QCheckBox *m_systemThemeCheck = nullptr;
+    QCheckBox* m_darkModeCheck = nullptr;
+    QCheckBox* m_systemThemeCheck = nullptr;
 
     // 界面偏好 - 字体
-    QSpinBox *m_fontSizeSpin = nullptr;
-    QComboBox *m_fontCombo = nullptr;
+    QSpinBox* m_fontSizeSpin = nullptr;
+    QComboBox* m_fontCombo = nullptr;
 
     // 状态
-    QLabel *m_statusLabel = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

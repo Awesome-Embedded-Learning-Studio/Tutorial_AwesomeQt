@@ -12,14 +12,13 @@
 // ============================================================================
 // MainWindow: 演示状态栏的完整配置
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 工具栏
     // ====================================================================
@@ -42,9 +41,9 @@ private:
 
     void updateCharCount();
 
-private:
-    QPlainTextEdit *m_editor = nullptr;
-    QLabel *m_positionLabel = nullptr;
-    QProgressBar *m_progressBar = nullptr;
-    QLabel *m_charCountLabel = nullptr;
+  private:
+    QPlainTextEdit* m_editor = nullptr;
+    QLabel* m_positionLabel = nullptr;
+    QProgressBar* m_progressBar = nullptr;
+    QLabel* m_charCountLabel = nullptr;
 };

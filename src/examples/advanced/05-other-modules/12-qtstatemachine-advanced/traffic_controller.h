@@ -19,17 +19,16 @@
 /// Qt6's QStateMachine::postEvent() delivers events to the active state's
 /// transitions. This class overrides eventTest() to accept only the event
 /// type specified at construction time.
-class EventTypeTransition : public QAbstractTransition
-{
+class EventTypeTransition : public QAbstractTransition {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs a transition triggered by the given event type.
     /// @param[in] type    The QEvent::Type that triggers this transition.
     /// @param[in] source  Parent QState that owns this transition.
     explicit EventTypeTransition(QEvent::Type type, QState* source = nullptr);
 
-protected:
+  protected:
     /// @brief Returns true only when the incoming event matches m_eventType.
     /// @param[in] event The event dispatched by the state machine.
     bool eventTest(QEvent* event) override;
@@ -38,8 +37,8 @@ protected:
     /// @param[in] event The event that triggered this transition.
     void onTransition(QEvent* event) override;
 
-private:
-    QEvent::Type m_eventType;  ///< The event type this transition listens for.
+  private:
+    QEvent::Type m_eventType; ///< The event type this transition listens for.
 };
 
 /// @brief Traffic light controller driven by a hierarchical Qt state machine.
@@ -49,11 +48,10 @@ private:
 /// Yellow, and Red that cycle sequentially. A QHistoryState inside
 /// Operating remembers which child was active before an emergency
 /// interrupt, allowing seamless resume.
-class TrafficController : public QObject
-{
+class TrafficController : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the state machine and wires all transitions.
     /// @param[in] parent Parent QObject for ownership.
     explicit TrafficController(QObject* parent = nullptr);
@@ -70,7 +68,7 @@ public:
     /// @brief Posts a shutdown event to transition to the final state.
     void shutdown();
 
-private:
+  private:
     /// @brief Builds the entire state hierarchy and connects transitions.
     void buildStateMachine();
 
@@ -83,15 +81,15 @@ private:
     void scheduleEvent(int ms, int eventType);
 
     // State machine and top-level states
-    QStateMachine* m_machine;       ///< Owns all states; parent = this
-    QState*        m_stateOperating;  ///< Normal cycle container
-    QState*        m_stateEmergency;  ///< Flashing-red override
-    QFinalState*   m_stateShutdown;   ///< Terminal state
+    QStateMachine* m_machine;     ///< Owns all states; parent = this
+    QState* m_stateOperating;     ///< Normal cycle container
+    QState* m_stateEmergency;     ///< Flashing-red override
+    QFinalState* m_stateShutdown; ///< Terminal state
 
     // Child states inside Operating
-    QState* m_stateGreen;   ///< Green light phase
-    QState* m_stateYellow;  ///< Yellow light phase
-    QState* m_stateRed;     ///< Red light phase
+    QState* m_stateGreen;  ///< Green light phase
+    QState* m_stateYellow; ///< Yellow light phase
+    QState* m_stateRed;    ///< Red light phase
 
     // History state to remember last active child in Operating
     QHistoryState* m_historyOperating;

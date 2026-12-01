@@ -198,79 +198,78 @@ void NetworkToolWindow::onStartStopToggled() {
 
     const int proto = protocol_combo_->currentIndex();
     switch (proto) {
-        case kProtoTcpServer: {
-            bool ok = false;
-            const quint16 port = local_port_edit_->text().trimmed().toUShort(&ok);
-            // 端口 0 = 系统分配（合法），非 0 范围外的算非法
-            if (local_port_edit_->text().trimmed().isEmpty() ||
-                (!ok && !local_port_edit_->text().trimmed().isEmpty())) {
-                QMessageBox::warning(this, "Start",
-                                     "Invalid local port. Enter 0..65535 (0 = system-assigned).");
-                return;
-            }
-            tcp_server_ = new QTcpServer(this);
-            connect(tcp_server_, &QTcpServer::newConnection, this,
-                    &NetworkToolWindow::onTcpNewConnection);
-            connect(tcp_server_, &QTcpServer::acceptError, this,
-                    &NetworkToolWindow::onServerAcceptError);
-            // 端口 0 让系统分配，serverPort() 取实际端口——绝不假设用户填的就是 listen 成功的
-            if (!tcp_server_->listen(QHostAddress::Any, port)) {
-                QMessageBox::warning(this, "Start",
-                                     "Failed to listen:\n" +
-                                         tcp_server_->errorString()); // 端口占用/权限不够在此暴露
-                delete tcp_server_;
-                tcp_server_ = nullptr;
-                return;
-            }
-            appendLog("i", QString("TCP Server listening on port %1 (0 → %2 assigned)")
-                               .arg(port)
-                               .arg(tcp_server_->serverPort()));
-            break;
+    case kProtoTcpServer: {
+        bool ok = false;
+        const quint16 port = local_port_edit_->text().trimmed().toUShort(&ok);
+        // 端口 0 = 系统分配（合法），非 0 范围外的算非法
+        if (local_port_edit_->text().trimmed().isEmpty() ||
+            (!ok && !local_port_edit_->text().trimmed().isEmpty())) {
+            QMessageBox::warning(this, "Start",
+                                 "Invalid local port. Enter 0..65535 (0 = system-assigned).");
+            return;
         }
-        case kProtoTcpClient: {
-            const QString ip = target_ip_edit_->text().trimmed();
-            bool ok = false;
-            const quint16 port = target_port_edit_->text().trimmed().toUShort(&ok);
-            if (ip.isEmpty() || !ok) {
-                QMessageBox::warning(this, "Start", "Enter a valid target IP and port.");
-                return;
-            }
-            tcp_client_ = new QTcpSocket(this);
-            connect(tcp_client_, &QTcpSocket::connected, this, &NetworkToolWindow::onTcpConnected);
-            connect(tcp_client_, &QTcpSocket::disconnected, this,
-                    [this]() { onTcpDisconnected(nullptr); }); // 自身断开：socket=nullptr 表示自身
-            connect(tcp_client_, &QTcpSocket::readyRead, this, &NetworkToolWindow::onTcpReadyRead);
-            connect(tcp_client_, &QTcpSocket::errorOccurred, this,
-                    &NetworkToolWindow::onSocketErrorOccurred);
-            appendLog("i", QString("TCP Client connecting to %1:%2…").arg(ip).arg(port));
-            tcp_client_->connectToHost(ip, port); // 异步：connected/disconnected 信号驱动后续态
-            break;
+        tcp_server_ = new QTcpServer(this);
+        connect(tcp_server_, &QTcpServer::newConnection, this,
+                &NetworkToolWindow::onTcpNewConnection);
+        connect(tcp_server_, &QTcpServer::acceptError, this,
+                &NetworkToolWindow::onServerAcceptError);
+        // 端口 0 让系统分配，serverPort() 取实际端口——绝不假设用户填的就是 listen 成功的
+        if (!tcp_server_->listen(QHostAddress::Any, port)) {
+            QMessageBox::warning(this, "Start",
+                                 "Failed to listen:\n" +
+                                     tcp_server_->errorString()); // 端口占用/权限不够在此暴露
+            delete tcp_server_;
+            tcp_server_ = nullptr;
+            return;
         }
-        case kProtoUdp: {
-            bool ok = false;
-            const quint16 port = local_port_edit_->text().trimmed().toUShort(&ok);
-            if (local_port_edit_->text().trimmed().isEmpty() ||
-                (!ok && !local_port_edit_->text().trimmed().isEmpty())) {
-                QMessageBox::warning(this, "Start",
-                                     "Invalid local port. Enter 0..65535 (0 = system-assigned).");
-                return;
-            }
-            udp_socket_ = new QUdpSocket(this);
-            connect(udp_socket_, &QUdpSocket::readyRead, this, &NetworkToolWindow::onUdpReadyRead);
-            connect(udp_socket_, &QUdpSocket::errorOccurred, this,
-                    &NetworkToolWindow::onSocketErrorOccurred);
-            if (!udp_socket_->bind(QHostAddress::Any, port)) {
-                QMessageBox::warning(this, "Start",
-                                     "Failed to bind:\n" + udp_socket_->errorString());
-                delete udp_socket_;
-                udp_socket_ = nullptr;
-                return;
-            }
-            appendLog("i", QString("UDP bound on port %1").arg(udp_socket_->localPort()));
-            break;
+        appendLog("i", QString("TCP Server listening on port %1 (0 → %2 assigned)")
+                           .arg(port)
+                           .arg(tcp_server_->serverPort()));
+        break;
+    }
+    case kProtoTcpClient: {
+        const QString ip = target_ip_edit_->text().trimmed();
+        bool ok = false;
+        const quint16 port = target_port_edit_->text().trimmed().toUShort(&ok);
+        if (ip.isEmpty() || !ok) {
+            QMessageBox::warning(this, "Start", "Enter a valid target IP and port.");
+            return;
         }
-        default:
-            break;
+        tcp_client_ = new QTcpSocket(this);
+        connect(tcp_client_, &QTcpSocket::connected, this, &NetworkToolWindow::onTcpConnected);
+        connect(tcp_client_, &QTcpSocket::disconnected, this,
+                [this]() { onTcpDisconnected(nullptr); }); // 自身断开：socket=nullptr 表示自身
+        connect(tcp_client_, &QTcpSocket::readyRead, this, &NetworkToolWindow::onTcpReadyRead);
+        connect(tcp_client_, &QTcpSocket::errorOccurred, this,
+                &NetworkToolWindow::onSocketErrorOccurred);
+        appendLog("i", QString("TCP Client connecting to %1:%2…").arg(ip).arg(port));
+        tcp_client_->connectToHost(ip, port); // 异步：connected/disconnected 信号驱动后续态
+        break;
+    }
+    case kProtoUdp: {
+        bool ok = false;
+        const quint16 port = local_port_edit_->text().trimmed().toUShort(&ok);
+        if (local_port_edit_->text().trimmed().isEmpty() ||
+            (!ok && !local_port_edit_->text().trimmed().isEmpty())) {
+            QMessageBox::warning(this, "Start",
+                                 "Invalid local port. Enter 0..65535 (0 = system-assigned).");
+            return;
+        }
+        udp_socket_ = new QUdpSocket(this);
+        connect(udp_socket_, &QUdpSocket::readyRead, this, &NetworkToolWindow::onUdpReadyRead);
+        connect(udp_socket_, &QUdpSocket::errorOccurred, this,
+                &NetworkToolWindow::onSocketErrorOccurred);
+        if (!udp_socket_->bind(QHostAddress::Any, port)) {
+            QMessageBox::warning(this, "Start", "Failed to bind:\n" + udp_socket_->errorString());
+            delete udp_socket_;
+            udp_socket_ = nullptr;
+            return;
+        }
+        appendLog("i", QString("UDP bound on port %1").arg(udp_socket_->localPort()));
+        break;
+    }
+    default:
+        break;
     }
 
     refreshRunningControls(true);
@@ -403,67 +402,67 @@ void NetworkToolWindow::onSend() {
 
     const int proto = protocol_combo_->currentIndex();
     switch (proto) {
-        case kProtoTcpServer: {
-            // Server 模式：广播到所有已连接客户端（调试助手典型用法）
-            if (tcp_clients_.isEmpty()) {
-                appendLog("!", "No connected client to send to.");
-                return;
-            }
-            // 累加每个客户端实发字节（非只计一份 payload）；个别失败不抹掉已成功的
-            written = 0;
-            bool any_failed = false;
-            for (auto* client : tcp_clients_) {
-                const qint64 n = client->write(payload);
-                if (n < 0) {
-                    any_failed = true; // 错误由 errorOccurred 上报
-                } else {
-                    written += n;
-                }
-            }
-            if (any_failed) {
-                if (written == 0) {
-                    written = -1; // 全部失败
-                } else {
-                    appendLog("!", "Partial send: some clients failed (see socket error).");
-                }
-            }
-            break;
+    case kProtoTcpServer: {
+        // Server 模式：广播到所有已连接客户端（调试助手典型用法）
+        if (tcp_clients_.isEmpty()) {
+            appendLog("!", "No connected client to send to.");
+            return;
         }
-        case kProtoTcpClient: {
-            if (tcp_client_ == nullptr || tcp_client_->state() != QAbstractSocket::ConnectedState) {
-                // connected 信号态为准——断开后 write 会被 Qt 丢弃/报错，这里前置拒绝
-                appendLog("!", "Not connected. Wait for the connected state before sending.");
-                return;
-            }
-            written = tcp_client_->write(payload);
-            break;
-        }
-        case kProtoUdp: {
-            if (udp_socket_ == nullptr) {
-                appendLog("!", "UDP not bound.");
-                return;
-            }
-            // UDP 发：要明确目标（UDP 无连接）。从配置区取 target；若留空则按「发给自己
-            // 已 bind 端口」的 loopback 调试用法（localPort 即目标）
-            const QString ip = target_ip_edit_->text().trimmed();
-            bool ok = false;
-            quint16 port = target_port_edit_->text().trimmed().toUShort(&ok);
-            QHostAddress target;
-            if (!ip.isEmpty() && ok) {
-                target.setAddress(ip);
-            } else if (ok == false && ip.isEmpty()) {
-                // 目标留空：默认 loopback 回环（自己 bind 的端口），便于自测
-                target = QHostAddress(QHostAddress::LocalHost);
-                port = udp_socket_->localPort();
+        // 累加每个客户端实发字节（非只计一份 payload）；个别失败不抹掉已成功的
+        written = 0;
+        bool any_failed = false;
+        for (auto* client : tcp_clients_) {
+            const qint64 n = client->write(payload);
+            if (n < 0) {
+                any_failed = true; // 错误由 errorOccurred 上报
             } else {
-                appendLog("!", "Enter a valid target IP and port for UDP send.");
-                return;
+                written += n;
             }
-            written = udp_socket_->writeDatagram(payload, target, port);
-            break;
         }
-        default:
-            break;
+        if (any_failed) {
+            if (written == 0) {
+                written = -1; // 全部失败
+            } else {
+                appendLog("!", "Partial send: some clients failed (see socket error).");
+            }
+        }
+        break;
+    }
+    case kProtoTcpClient: {
+        if (tcp_client_ == nullptr || tcp_client_->state() != QAbstractSocket::ConnectedState) {
+            // connected 信号态为准——断开后 write 会被 Qt 丢弃/报错，这里前置拒绝
+            appendLog("!", "Not connected. Wait for the connected state before sending.");
+            return;
+        }
+        written = tcp_client_->write(payload);
+        break;
+    }
+    case kProtoUdp: {
+        if (udp_socket_ == nullptr) {
+            appendLog("!", "UDP not bound.");
+            return;
+        }
+        // UDP 发：要明确目标（UDP 无连接）。从配置区取 target；若留空则按「发给自己
+        // 已 bind 端口」的 loopback 调试用法（localPort 即目标）
+        const QString ip = target_ip_edit_->text().trimmed();
+        bool ok = false;
+        quint16 port = target_port_edit_->text().trimmed().toUShort(&ok);
+        QHostAddress target;
+        if (!ip.isEmpty() && ok) {
+            target.setAddress(ip);
+        } else if (ok == false && ip.isEmpty()) {
+            // 目标留空：默认 loopback 回环（自己 bind 的端口），便于自测
+            target = QHostAddress(QHostAddress::LocalHost);
+            port = udp_socket_->localPort();
+        } else {
+            appendLog("!", "Enter a valid target IP and port for UDP send.");
+            return;
+        }
+        written = udp_socket_->writeDatagram(payload, target, port);
+        break;
+    }
+    default:
+        break;
     }
 
     if (written < 0) {
@@ -513,38 +512,38 @@ void NetworkToolWindow::updateStatus() {
 
     const int proto = protocol_combo_->currentIndex();
     switch (proto) {
-        case kProtoTcpServer:
-            if (tcp_server_ != nullptr) {
-                state = "Listening";
-                detail = QString("port %1 · %2 client(s)")
-                             .arg(tcp_server_->serverPort())
-                             .arg(tcp_clients_.size());
-            } else {
-                state = "Stopped";
-            }
-            break;
-        case kProtoTcpClient:
-            if (tcp_client_ != nullptr) {
-                const auto s = tcp_client_->state();
-                state = (s == QAbstractSocket::ConnectedState) ? "Connected" : "Connecting";
-                detail = QString("%1:%2")
-                             .arg(tcp_client_->peerAddress().toString())
-                             .arg(tcp_client_->peerPort());
-            } else {
-                state = "Stopped";
-            }
-            break;
-        case kProtoUdp:
-            if (udp_socket_ != nullptr) {
-                state = "Bound";
-                detail = QString("port %1").arg(udp_socket_->localPort());
-            } else {
-                state = "Stopped";
-            }
-            break;
-        default:
+    case kProtoTcpServer:
+        if (tcp_server_ != nullptr) {
+            state = "Listening";
+            detail = QString("port %1 · %2 client(s)")
+                         .arg(tcp_server_->serverPort())
+                         .arg(tcp_clients_.size());
+        } else {
             state = "Stopped";
-            break;
+        }
+        break;
+    case kProtoTcpClient:
+        if (tcp_client_ != nullptr) {
+            const auto s = tcp_client_->state();
+            state = (s == QAbstractSocket::ConnectedState) ? "Connected" : "Connecting";
+            detail = QString("%1:%2")
+                         .arg(tcp_client_->peerAddress().toString())
+                         .arg(tcp_client_->peerPort());
+        } else {
+            state = "Stopped";
+        }
+        break;
+    case kProtoUdp:
+        if (udp_socket_ != nullptr) {
+            state = "Bound";
+            detail = QString("port %1").arg(udp_socket_->localPort());
+        } else {
+            state = "Stopped";
+        }
+        break;
+    default:
+        state = "Stopped";
+        break;
     }
 
     status_label_->setText(QString("%1  ·  %2  ·  %3  ·  RX %4 bytes  ·  TX %5 bytes")

@@ -44,14 +44,12 @@ QWidget* ToggleSwitchWindow::setup_interactive_layout() {
     auto* sw = new AwesomeQt::ToggleSwitch(group);
     auto* state_label = new QLabel("当前：关", group);
     // toggled 信号驱动状态标签——证明信号链可用
-    QObject::connect(sw, &AwesomeQt::ToggleSwitch::toggled, group,
-                     [state_label](bool checked) {
-                         state_label->setText(checked ? "当前：开" : "当前：关");
-                     });
+    QObject::connect(sw, &AwesomeQt::ToggleSwitch::toggled, group, [state_label](bool checked) {
+        state_label->setText(checked ? "当前：开" : "当前：关");
+    });
 
     auto* program_btn = new QPushButton("程序化 setChecked(true)", group);
-    QObject::connect(program_btn, &QPushButton::clicked, group,
-                     [sw]() { sw->setChecked(true); });
+    QObject::connect(program_btn, &QPushButton::clicked, group, [sw]() { sw->setChecked(true); });
 
     layout->addWidget(sw);
     layout->addWidget(state_label);

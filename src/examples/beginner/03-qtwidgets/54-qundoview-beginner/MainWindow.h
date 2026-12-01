@@ -9,14 +9,13 @@ class QUndoView;
 // ============================================================================
 // MainWindow: 文档编辑器（带撤销历史面板）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面布局
     void initUi();
 
@@ -50,9 +49,9 @@ private:
     /// @brief clean 状态变化时更新标题和状态标签
     void onCleanChanged(bool clean);
 
-private:
-    QUndoStack *m_undoStack = new QUndoStack(this);
-    QPlainTextEdit *m_editor = nullptr;
-    QUndoView *m_undoView = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QUndoStack* m_undoStack = new QUndoStack(this);
+    QPlainTextEdit* m_editor = nullptr;
+    QUndoView* m_undoView = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

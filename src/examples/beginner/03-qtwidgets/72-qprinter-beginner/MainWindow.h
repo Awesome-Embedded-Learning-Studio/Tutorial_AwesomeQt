@@ -14,18 +14,17 @@ class QPrinter;
 // ============================================================================
 // MainWindow: 模拟简单文档编辑器 + 打印/导出功能
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 配置 QPrinter 公共参数
     // ====================================================================
-    void configurePrinter(QPrinter *printer);
+    void configurePrinter(QPrinter* printer);
 
     // ====================================================================
     // 打印预览
@@ -40,17 +39,16 @@ private:
     // ====================================================================
     // 核心绘制函数——打印和导出 PDF 共用
     // ====================================================================
-    void paintDocument(QPrinter *printer);
+    void paintDocument(QPrinter* printer);
 
     // ====================================================================
     // 绘制页码（页脚居中）
     // ====================================================================
-    void drawPageNumber(QPainter *painter, QPrinter *printer,
-                        int pageNum);
+    void drawPageNumber(QPainter* painter, QPrinter* printer, int pageNum);
 
     // ---- 成员变量 ----
-    QComboBox *m_pageSizeCombo = nullptr;
-    QComboBox *m_orientationCombo = nullptr;
-    QTextEdit *m_textEdit = nullptr;
-    QLabel *m_statusLabel = nullptr;
+    QComboBox* m_pageSizeCombo = nullptr;
+    QComboBox* m_orientationCombo = nullptr;
+    QTextEdit* m_textEdit = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

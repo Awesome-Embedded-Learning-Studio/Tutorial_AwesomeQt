@@ -17,20 +17,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 ValidatedDialog::ValidatedDialog(const QString& title, QWidget* parent)
-    : QDialog(parent)
-    , m_portEdit(nullptr)
-    , m_validationHint(nullptr)
-    , m_okButton(nullptr)
-    , m_portValue(-1)
-{
+    : QDialog(parent), m_portEdit(nullptr), m_validationHint(nullptr), m_okButton(nullptr),
+      m_portValue(-1) {
     setWindowTitle(title);
 
     auto* layout = new QVBoxLayout(this);
 
     // 标题说明
-    auto* headerLabel = new QLabel(
-        QStringLiteral("请输入端口号（1-65535）：\n"
-                       "验证逻辑在 accept() 中执行，非法输入不会关闭对话框。"));
+    auto* headerLabel =
+        new QLabel(QStringLiteral("请输入端口号（1-65535）：\n"
+                                  "验证逻辑在 accept() 中执行，非法输入不会关闭对话框。"));
     headerLabel->setWordWrap(true);
     layout->addWidget(headerLabel);
 
@@ -74,8 +70,7 @@ ValidatedDialog::ValidatedDialog(const QString& title, QWidget* parent)
 // 公有方法
 // ─────────────────────────────────────────────────────────────────────────────
 
-int ValidatedDialog::portValue() const
-{
+int ValidatedDialog::portValue() const {
     return m_portValue;
 }
 
@@ -83,8 +78,7 @@ int ValidatedDialog::portValue() const
 // 重写 accept——验证通过才真正关闭
 // ─────────────────────────────────────────────────────────────────────────────
 
-void ValidatedDialog::accept()
-{
+void ValidatedDialog::accept() {
     bool ok = false;
     const int port = m_portEdit->text().toInt(&ok);
 
@@ -96,15 +90,14 @@ void ValidatedDialog::accept()
     }
 
     m_portValue = port;
-    QDialog::accept();  // 验证通过，真正关闭
+    QDialog::accept(); // 验证通过，真正关闭
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 实时验证
 // ─────────────────────────────────────────────────────────────────────────────
 
-void ValidatedDialog::validateInput()
-{
+void ValidatedDialog::validateInput() {
     const QString text = m_portEdit->text().trimmed();
 
     if (text.isEmpty()) {

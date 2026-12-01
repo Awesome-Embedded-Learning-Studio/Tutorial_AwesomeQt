@@ -6,9 +6,8 @@
 
 #pragma once
 
-class StringPerf
-{
-public:
+class StringPerf {
+  public:
     /// @brief 运行全部字符串性能演示。
     static void runAll();
 

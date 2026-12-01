@@ -12,38 +12,35 @@
 SharedDataSet::SharedDataSet() : m_value(0) {}
 
 /// @brief 读取数据（读者操作），使用 lockForRead()，允许多个读者同时持有。
-int SharedDataSet::readValue(const QString& readerName)
-{
-    m_lock.lockForRead();  // 获取读锁（允许多个读者同时持有）
+int SharedDataSet::readValue(const QString& readerName) {
+    m_lock.lockForRead(); // 获取读锁（允许多个读者同时持有）
 
     // 读取数据（此期间其他读者可以进入，但写者必须等待）
     int value = m_value;
-    QThread::msleep(10);  // 模拟读取处理时间
+    QThread::msleep(10); // 模拟读取处理时间
     qDebug() << "[读者" << readerName << "] 读取到值:" << value
              << "（线程:" << QThread::currentThreadId() << "）";
 
-    m_lock.unlock();  // 释放读锁
+    m_lock.unlock(); // 释放读锁
     return value;
 }
 
 /// @brief 写入数据（写者操作），使用 lockForWrite()，写者独占访问。
-void SharedDataSet::writeValue(const QString& writerName, int newValue)
-{
-    m_lock.lockForWrite();  // 获取写锁（独占，阻塞所有读写）
+void SharedDataSet::writeValue(const QString& writerName, int newValue) {
+    m_lock.lockForWrite(); // 获取写锁（独占，阻塞所有读写）
 
     // 写入数据（此期间没有任何其他线程可以读写）
     m_value = newValue;
-    QThread::msleep(30);  // 模拟写入处理时间
+    QThread::msleep(30); // 模拟写入处理时间
     qDebug() << "[写者" << writerName << "] 写入值:" << newValue
              << "（线程:" << QThread::currentThreadId() << "）";
 
-    m_lock.unlock();  // 释放写锁
+    m_lock.unlock(); // 释放写锁
 }
 
 /// @brief 尝试非阻塞读取，如果锁不可用则立即返回 false。
-bool SharedDataSet::tryReadValue(const QString& readerName, int& outValue)
-{
-    if (m_lock.tryLockForRead(50)) {  // 最多等待 50ms
+bool SharedDataSet::tryReadValue(const QString& readerName, int& outValue) {
+    if (m_lock.tryLockForRead(50)) { // 最多等待 50ms
         outValue = m_value;
         qDebug() << "[读者" << readerName << "] tryLock 读取:" << outValue;
         m_lock.unlock();
@@ -58,13 +55,11 @@ bool SharedDataSet::tryReadValue(const QString& readerName, int& outValue)
 // ============================================================================
 
 ReaderTask::ReaderTask(SharedDataSet& dataSet, const QString& name)
-    : m_dataSet(dataSet), m_name(name)
-{
+    : m_dataSet(dataSet), m_name(name) {
     setAutoDelete(true);
 }
 
-void ReaderTask::run()
-{
+void ReaderTask::run() {
     // 每个读者执行 2 次读取
     for (int i = 0; i < 2; ++i) {
         m_dataSet.readValue(m_name);
@@ -77,13 +72,11 @@ void ReaderTask::run()
 // ============================================================================
 
 WriterTask::WriterTask(SharedDataSet& dataSet, const QString& name, int value)
-    : m_dataSet(dataSet), m_name(name), m_value(value)
-{
+    : m_dataSet(dataSet), m_name(name), m_value(value) {
     setAutoDelete(true);
 }
 
-void WriterTask::run()
-{
+void WriterTask::run() {
     m_dataSet.writeValue(m_name, m_value);
 }
 
@@ -92,13 +85,12 @@ void WriterTask::run()
 // ============================================================================
 
 /// @brief 演示 QReadWriteLock 多读者并发 vs 写者互斥。
-void demoReadWriteLock()
-{
+void demoReadWriteLock() {
     qDebug() << "\n--- QReadWriteLock 读写锁演示 ---";
 
     SharedDataSet dataSet;
     QThreadPool pool;
-    pool.setMaxThreadCount(8);  // 足够多的线程支持并发
+    pool.setMaxThreadCount(8); // 足够多的线程支持并发
 
     QElapsedTimer timer;
 

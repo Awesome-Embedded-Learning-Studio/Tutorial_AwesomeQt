@@ -15,22 +15,21 @@ class QPushButton;
 class QSplashScreen;
 
 /// @brief 主窗口，配合 QSplashScreen 演示启动画面与渐变消隐。
-class SplashDemo : public QWidget
-{
+class SplashDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit SplashDemo(QWidget* parent = nullptr);
 
-public slots:
+  public slots:
     /// @brief 重新展示启动画面，模拟完整加载流程。
     /// @note 此槽函数用于演示目的，允许用户反复查看启动画面效果。
     ///       同时被 main.cpp 中的 QTimer::singleShot 调用以在启动时展示。
     void restartSplash();
 
-private:
+  private:
     /// @brief 初始化界面布局。
     void setupUI();
 
@@ -48,7 +47,7 @@ private:
     ///       对窗口 opacity 做渐变消隐，并保证总时长不少于 kMinimumMs。
     void runSplashSequence(QSplashScreen* splash);
 
-    QLabel* m_infoLabel;  ///< 信息展示标签
+    QLabel* m_infoLabel; ///< 信息展示标签
 };
 
 /// @brief 启动画面最小展示时长（毫秒）。

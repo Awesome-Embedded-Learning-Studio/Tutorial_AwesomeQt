@@ -7,8 +7,7 @@
 
 #include <QStringList>
 
-QByteArray XmlStreamDemo::demoXmlWriting()
-{
+QByteArray XmlStreamDemo::demoXmlWriting() {
     qDebug() << "  [QXmlStreamWriter]" << QString::fromUtf8("生成格式化的 XML 文档");
     qDebug() << "  " << QString(46, '-');
 
@@ -67,9 +66,8 @@ QByteArray XmlStreamDemo::demoXmlWriting()
 
     writer.writeTextElement("title", QString::fromUtf8("嵌入式 Linux 系统编程"));
     writer.writeTextElement("author", QString::fromUtf8("李四"));
-    writer.writeTextElement(
-        "description",
-        QString::fromUtf8("深入理解嵌入式 Linux 系统的 \"底层\" 开发"));
+    writer.writeTextElement("description",
+                            QString::fromUtf8("深入理解嵌入式 Linux 系统的 \"底层\" 开发"));
     writer.writeTextElement("price", "79.50");
 
     writer.writeEndElement(); // </book>
@@ -91,8 +89,7 @@ QByteArray XmlStreamDemo::demoXmlWriting()
     return outputBuffer;
 }
 
-void XmlStreamDemo::demoXmlParsing(const QByteArray& xmlData)
-{
+void XmlStreamDemo::demoXmlParsing(const QByteArray& xmlData) {
     qDebug() << "";
     qDebug() << "  [QXmlStreamReader]" << QString::fromUtf8("状态机方式解析 XML");
     qDebug() << "  " << QString(46, '-');
@@ -109,8 +106,8 @@ void XmlStreamDemo::demoXmlParsing(const QByteArray& xmlData)
         switch (reader.tokenType()) {
         case QXmlStreamReader::StartDocument:
             qDebug() << "    [StartDocument]" << QString::fromUtf8("版本:")
-                     << reader.documentVersion()
-                     << QString::fromUtf8("编码:") << reader.documentEncoding();
+                     << reader.documentVersion() << QString::fromUtf8("编码:")
+                     << reader.documentEncoding();
             break;
 
         case QXmlStreamReader::Comment:
@@ -129,8 +126,8 @@ void XmlStreamDemo::demoXmlParsing(const QByteArray& xmlData)
             if (!attrs.isEmpty()) {
                 QStringList attrList;
                 for (const auto& attr : attrs) {
-                    attrList << QString("%1=\"%2\"").arg(
-                        attr.name().toString(), attr.value().toString());
+                    attrList << QString("%1=\"%2\"")
+                                    .arg(attr.name().toString(), attr.value().toString());
                 }
                 elemInfo += " " + attrList.join(" ");
             }
@@ -151,8 +148,8 @@ void XmlStreamDemo::demoXmlParsing(const QByteArray& xmlData)
             // 只显示非空白的文本内容
             if (!reader.isWhitespace()) {
                 QString indentStr(indent * 2, ' ');
-                qDebug() << "    " << indentStr
-                         << QString::fromUtf8("  文本:") << reader.text().toString();
+                qDebug() << "    " << indentStr << QString::fromUtf8("  文本:")
+                         << reader.text().toString();
             }
             break;
 
@@ -163,19 +160,16 @@ void XmlStreamDemo::demoXmlParsing(const QByteArray& xmlData)
 
     // 解析完成后检查是否有错误
     if (reader.hasError()) {
-        qDebug() << "    " << QString::fromUtf8("[错误] XML 解析失败:")
-                 << reader.errorString();
+        qDebug() << "    " << QString::fromUtf8("[错误] XML 解析失败:") << reader.errorString();
         qDebug() << "    " << QString::fromUtf8("[错误] 行号:") << reader.lineNumber()
                  << QString::fromUtf8("列号:") << reader.columnNumber();
     } else {
         qDebug() << "";
-        qDebug() << QString::fromUtf8("    解析完成: 共") << bookCount
-                 << QString::fromUtf8("本书");
+        qDebug() << QString::fromUtf8("    解析完成: 共") << bookCount << QString::fromUtf8("本书");
     }
 }
 
-void XmlStreamDemo::demoXmlErrorHandling()
-{
+void XmlStreamDemo::demoXmlErrorHandling() {
     qDebug() << "";
     qDebug() << "  [XML" << QString::fromUtf8("错误处理] 检测格式错误的 XML");
     qDebug() << "  " << QString(46, '-');
@@ -215,8 +209,7 @@ void XmlStreamDemo::demoXmlErrorHandling()
     }
 }
 
-void XmlStreamDemo::runAll()
-{
+void XmlStreamDemo::runAll() {
     QByteArray xmlData = demoXmlWriting();
     demoXmlParsing(xmlData);
     demoXmlErrorHandling();

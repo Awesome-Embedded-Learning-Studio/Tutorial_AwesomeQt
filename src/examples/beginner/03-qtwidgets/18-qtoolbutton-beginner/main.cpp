@@ -11,37 +11,34 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QToolBar {"
-        "  spacing: 6px;"
-        "  padding: 4px;"
-        "  background-color: #F5F5F5;"
-        "  border-bottom: 1px solid #DDD;"
-        "}"
-        "QToolButton {"
-        "  padding: 4px 8px;"
-        "  border: 1px solid transparent;"
-        "  border-radius: 4px;"
-        "}"
-        "QToolButton:hover {"
-        "  background-color: #E0E0E0;"
-        "  border: 1px solid #CCC;"
-        "}"
-        "QToolButton:pressed {"
-        "  background-color: #D0D0D0;"
-        "}"
-        "QToolButton::menu-button {"
-        "  width: 16px;"
-        "  border-left: 1px solid #CCC;"
-        "}"
-        "QToolButton::menu-button:hover {"
-        "  background-color: #D0D0D0;"
-        "}"
-    );
+    app.setStyleSheet("QToolBar {"
+                      "  spacing: 6px;"
+                      "  padding: 4px;"
+                      "  background-color: #F5F5F5;"
+                      "  border-bottom: 1px solid #DDD;"
+                      "}"
+                      "QToolButton {"
+                      "  padding: 4px 8px;"
+                      "  border: 1px solid transparent;"
+                      "  border-radius: 4px;"
+                      "}"
+                      "QToolButton:hover {"
+                      "  background-color: #E0E0E0;"
+                      "  border: 1px solid #CCC;"
+                      "}"
+                      "QToolButton:pressed {"
+                      "  background-color: #D0D0D0;"
+                      "}"
+                      "QToolButton::menu-button {"
+                      "  width: 16px;"
+                      "  border-left: 1px solid #CCC;"
+                      "}"
+                      "QToolButton::menu-button:hover {"
+                      "  background-color: #D0D0D0;"
+                      "}");
 
     MainWindow window;
     window.show();

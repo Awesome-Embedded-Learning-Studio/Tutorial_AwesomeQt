@@ -19,12 +19,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 MdiManager::MdiManager(QWidget* parent)
-    : QMainWindow(parent)
-    , m_mdiArea(nullptr)
-    , m_windowMenu(nullptr)
-    , m_statusLabel(nullptr)
-    , m_childCounter(0)
-{
+    : QMainWindow(parent), m_mdiArea(nullptr), m_windowMenu(nullptr), m_statusLabel(nullptr),
+      m_childCounter(0) {
     // 创建 MDI 区域作为中央控件
     m_mdiArea = new QMdiArea;
     setCentralWidget(m_mdiArea);
@@ -67,8 +63,7 @@ MdiManager::MdiManager(QWidget* parent)
 // 子窗口操作
 // ─────────────────────────────────────────────────────────────────────────────
 
-void MdiManager::createChild()
-{
+void MdiManager::createChild() {
     ++m_childCounter;
 
     auto* child = new MdiChild;
@@ -76,17 +71,15 @@ void MdiManager::createChild()
 
     // 将 MdiChild 包装为 MDI 子窗口添加到 MDI 区域
     auto* subWin = m_mdiArea->addSubWindow(child);
-    subWin->setAttribute(Qt::WA_DeleteOnClose);  // 关闭时自动销毁子窗口
+    subWin->setAttribute(Qt::WA_DeleteOnClose); // 关闭时自动销毁子窗口
     subWin->show();
 }
 
-void MdiManager::cascadeSubWindows()
-{
+void MdiManager::cascadeSubWindows() {
     m_mdiArea->cascadeSubWindows();
 }
 
-void MdiManager::tileSubWindows()
-{
+void MdiManager::tileSubWindows() {
     m_mdiArea->tileSubWindows();
 }
 
@@ -94,8 +87,7 @@ void MdiManager::tileSubWindows()
 // 子窗口激活处理
 // ─────────────────────────────────────────────────────────────────────────────
 
-void MdiManager::onSubWindowActivated(QMdiSubWindow* subWin)
-{
+void MdiManager::onSubWindowActivated(QMdiSubWindow* subWin) {
     // 子窗口全部关闭后 subWin 为 nullptr
     if (!subWin) {
         m_statusLabel->setText(QStringLiteral("无打开文档"));
@@ -106,13 +98,11 @@ void MdiManager::onSubWindowActivated(QMdiSubWindow* subWin)
     // 获取子窗口内的 MdiChild 控件
     auto* child = qobject_cast<MdiChild*>(subWin->widget());
     if (child) {
-        const QString title = subWin->windowTitle().isEmpty()
-                                  ? QStringLiteral("无标题")
-                                  : subWin->windowTitle();
-        m_statusLabel->setText(
-            QStringLiteral("活动文档: %1 | 打开文档数: %2")
-                .arg(title)
-                .arg(m_mdiArea->subWindowList().size()));
+        const QString title =
+            subWin->windowTitle().isEmpty() ? QStringLiteral("无标题") : subWin->windowTitle();
+        m_statusLabel->setText(QStringLiteral("活动文档: %1 | 打开文档数: %2")
+                                   .arg(title)
+                                   .arg(m_mdiArea->subWindowList().size()));
     }
 
     rebuildWindowMenu();
@@ -122,8 +112,7 @@ void MdiManager::onSubWindowActivated(QMdiSubWindow* subWin)
 // 窗口菜单重建
 // ─────────────────────────────────────────────────────────────────────────────
 
-void MdiManager::rebuildWindowMenu()
-{
+void MdiManager::rebuildWindowMenu() {
     // 移除分隔符之后的所有动态菜单项
     const QList<QAction*> actions = m_windowMenu->actions();
     // 前三项是固定的：级联、平铺、分隔符，后面的都是动态窗口列表
@@ -142,17 +131,15 @@ void MdiManager::rebuildWindowMenu()
     const QList<QMdiSubWindow*> subWindows = m_mdiArea->subWindowList();
 
     for (auto* subWin : subWindows) {
-        const QString title = subWin->windowTitle().isEmpty()
-                                  ? QStringLiteral("无标题")
-                                  : subWin->windowTitle();
+        const QString title =
+            subWin->windowTitle().isEmpty() ? QStringLiteral("无标题") : subWin->windowTitle();
 
         auto* action = m_windowMenu->addAction(title);
         action->setCheckable(true);
         action->setChecked(subWin == activeWin);
 
         // 点击菜单项切换到对应子窗口
-        connect(action, &QAction::triggered, this, [this, subWin]() {
-            m_mdiArea->setActiveSubWindow(subWin);
-        });
+        connect(action, &QAction::triggered, this,
+                [this, subWin]() { m_mdiArea->setActiveSubWindow(subWin); });
     }
 }

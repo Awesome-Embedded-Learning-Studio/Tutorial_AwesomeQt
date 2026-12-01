@@ -10,8 +10,7 @@
 #include <QColor>
 #include <QtQmlIntegration/qqmlintegration.h>
 
-class SceneConfig : public QObject
-{
+class SceneConfig : public QObject {
     Q_OBJECT
     QML_ELEMENT
 
@@ -19,7 +18,7 @@ class SceneConfig : public QObject
     Q_PROPERTY(qreal roughness READ roughness WRITE setRoughness NOTIFY roughnessChanged)
     Q_PROPERTY(QColor baseColor READ baseColor WRITE setBaseColor NOTIFY baseColorChanged)
 
-public:
+  public:
     /// @brief Constructs a SceneConfig with default PBR values.
     /// @param[in] parent Parent QObject for ownership via Qt object tree.
     /// @note Default values approximate a polished steel look:
@@ -35,7 +34,7 @@ public:
     /// @brief Returns the current base color for the PBR material.
     QColor baseColor() const;
 
-public slots:
+  public slots:
     /// @brief Sets the metalness factor.
     /// @param[in] value New metalness in [0.0, 1.0].
     void setMetalness(qreal value);
@@ -48,7 +47,7 @@ public slots:
     /// @param[in] color New base color.
     void setBaseColor(const QColor& color);
 
-signals:
+  signals:
     /// @brief Emitted when metalness changes.
     void metalnessChanged();
 
@@ -58,8 +57,8 @@ signals:
     /// @brief Emitted when baseColor changes.
     void baseColorChanged();
 
-private:
-    qreal m_metalness;   ///< PBR metalness factor
-    qreal m_roughness;   ///< PBR roughness factor
-    QColor m_baseColor;  ///< PBR base albedo color
+  private:
+    qreal m_metalness;  ///< PBR metalness factor
+    qreal m_roughness;  ///< PBR roughness factor
+    QColor m_baseColor; ///< PBR base albedo color
 };

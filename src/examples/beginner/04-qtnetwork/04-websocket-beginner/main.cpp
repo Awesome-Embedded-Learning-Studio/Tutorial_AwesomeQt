@@ -29,8 +29,7 @@
 // 主函数：演示服务端 + 多客户端通信
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "=== Qt WebSocket Basic Example ===\n";
@@ -43,20 +42,16 @@ int main(int argc, char *argv[])
     client1.connectToServer(QUrl("ws://localhost:12345"));
 
     // 延迟 500ms 后创建第二个客户端
-    ChatClient *client2 = new ChatClient(&app);
-    QTimer::singleShot(500, [&client2]() {
-        client2->connectToServer(QUrl("ws://localhost:12345"));
-    });
+    ChatClient* client2 = new ChatClient(&app);
+    QTimer::singleShot(500,
+                       [&client2]() { client2->connectToServer(QUrl("ws://localhost:12345")); });
 
     // 延迟 1000ms 后 client1 发送文本消息
-    QTimer::singleShot(1000, [&client1]() {
-        client1.sendTextMessage("Hello from Client 1!");
-    });
+    QTimer::singleShot(1000, [&client1]() { client1.sendTextMessage("Hello from Client 1!"); });
 
     // 延迟 1500ms 后 client2 发送文本消息
-    QTimer::singleShot(1500, [&client2]() {
-        client2->sendTextMessage("Hi there, this is Client 2!");
-    });
+    QTimer::singleShot(1500,
+                       [&client2]() { client2->sendTextMessage("Hi there, this is Client 2!"); });
 
     // 延迟 2000ms 后 client1 发送二进制消息
     QTimer::singleShot(2000, [&client1]() {
@@ -74,8 +69,7 @@ int main(int argc, char *argv[])
         json["from"] = "Client 2";
         json["content"] = "JSON message works!";
         json["timestamp"] = QDateTime::currentDateTime().toMSecsSinceEpoch();
-        QByteArray jsonData =
-            QJsonDocument(json).toJson(QJsonDocument::Compact);
+        QByteArray jsonData = QJsonDocument(json).toJson(QJsonDocument::Compact);
         client2->sendTextMessage(QString::fromUtf8(jsonData));
     });
 
@@ -93,12 +87,9 @@ int main(int argc, char *argv[])
     // 延迟 5000ms 后打印总结并退出
     QTimer::singleShot(5000, [&app, &server, &client1, &client2]() {
         qDebug() << "\n=== Summary ===";
-        qDebug() << "Server remaining connections:"
-                 << server.clientCount();
-        qDebug() << "Client1 received messages:"
-                 << client1.messageCount();
-        qDebug() << "Client2 received messages:"
-                 << client2->messageCount();
+        qDebug() << "Server remaining connections:" << server.clientCount();
+        qDebug() << "Client1 received messages:" << client1.messageCount();
+        qDebug() << "Client2 received messages:" << client2->messageCount();
         qDebug() << "Demo finished.";
         client2->deleteLater();
         QCoreApplication::quit();

@@ -12,23 +12,20 @@
 // 常量
 // ─────────────────────────────────────────────────────────────────────────────
 
-namespace
-{
-    const QColor kWeekendTextColor = QColor(0xCC, 0x33, 0x33);    // 周末文字颜色（暗红）
-    const QColor kWeekendBgColor = QColor(0xFD, 0xF0, 0xF0);     // 周末背景色（浅粉）
-    const QColor kTodayBgColor = QColor(0xE3, 0xF2, 0xFD);       // 今日高亮背景色（浅蓝）
-    const QColor kHeaderTextColor = QColor("#2E75B6");            // 表头文字颜色
-    const QColor kMarkBgColor = QColor(0xFF, 0xF3, 0xE0);        // 标记日期背景色（浅橙）
-    const QColor kMarkTextColor = QColor(0xE6, 0x5C, 0x00);      // 标记日期文字颜色（橙色）
-}
+namespace {
+const QColor kWeekendTextColor = QColor(0xCC, 0x33, 0x33); // 周末文字颜色（暗红）
+const QColor kWeekendBgColor = QColor(0xFD, 0xF0, 0xF0);   // 周末背景色（浅粉）
+const QColor kTodayBgColor = QColor(0xE3, 0xF2, 0xFD);     // 今日高亮背景色（浅蓝）
+const QColor kHeaderTextColor = QColor("#2E75B6");         // 表头文字颜色
+const QColor kMarkBgColor = QColor(0xFF, 0xF3, 0xE0);      // 标记日期背景色（浅橙）
+const QColor kMarkTextColor = QColor(0xE6, 0x5C, 0x00);    // 标记日期文字颜色（橙色）
+} // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-CustomCalendar::CustomCalendar(QWidget* parent)
-    : QCalendarWidget(parent)
-{
+CustomCalendar::CustomCalendar(QWidget* parent) : QCalendarWidget(parent) {
     // 显示网格线，为自定义格式提供清晰的日期边界感
     setGridVisible(true);
 
@@ -54,8 +51,7 @@ CustomCalendar::CustomCalendar(QWidget* parent)
 // 公有接口
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CustomCalendar::addMarkedDate(const QDate& date)
-{
+void CustomCalendar::addMarkedDate(const QDate& date) {
     if (date.isValid()) {
         m_markedDates.insert(date);
 
@@ -67,12 +63,11 @@ void CustomCalendar::addMarkedDate(const QDate& date)
         markFormat.setToolTip(QStringLiteral("已标记日期"));
         setDateTextFormat(date, markFormat);
 
-        update();  // 触发重绘
+        update(); // 触发重绘
     }
 }
 
-void CustomCalendar::clearMarkedDates()
-{
+void CustomCalendar::clearMarkedDates() {
     // 清除格式前先备份，再逐个恢复默认
     for (const auto& date : m_markedDates) {
         // 传入空的 QTextCharFormat 恢复为默认格式
@@ -87,8 +82,7 @@ void CustomCalendar::clearMarkedDates()
 // 私有方法
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CustomCalendar::setupTextFormats()
-{
+void CustomCalendar::setupTextFormats() {
     // 周末单元格样式——暗红文字 + 浅粉背景
     QTextCharFormat weekendFormat;
     weekendFormat.setForeground(kWeekendTextColor);
@@ -109,16 +103,14 @@ void CustomCalendar::setupTextFormats()
     setHeaderTextFormat(headerFormat);
 }
 
-void CustomCalendar::setupDateRange()
-{
+void CustomCalendar::setupDateRange() {
     // 限制可选日期范围为当前年份
     const QDate today = QDate::currentDate();
     setMinimumDate(QDate(today.year(), 1, 1));
     setMaximumDate(QDate(today.year(), 12, 31));
 }
 
-void CustomCalendar::refreshMarkedFormats()
-{
+void CustomCalendar::refreshMarkedFormats() {
     for (const auto& date : m_markedDates) {
         QTextCharFormat markFormat;
         markFormat.setBackground(kMarkBgColor);

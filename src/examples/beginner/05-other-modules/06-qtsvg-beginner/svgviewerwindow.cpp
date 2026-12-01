@@ -31,8 +31,7 @@
 #include "svgviewerwindow.h"
 
 /// 将 SVG 渲染到指定尺寸的 QPixmap
-static QPixmap renderSvgToPixmap(QSvgRenderer &renderer, int size)
-{
+static QPixmap renderSvgToPixmap(QSvgRenderer& renderer, int size) {
     QPixmap pixmap(size, size);
     pixmap.fill(Qt::transparent);
     QPainter painter(&pixmap);
@@ -42,8 +41,7 @@ static QPixmap renderSvgToPixmap(QSvgRenderer &renderer, int size)
 }
 
 /// 替换 SVG 内容中所有 fill="..." 为指定颜色
-static QByteArray recolorSvg(const QByteArray &svgData, const QColor &color)
-{
+static QByteArray recolorSvg(const QByteArray& svgData, const QColor& color) {
     QString content = QString::fromUtf8(svgData);
     QRegularExpression regex(R"(fill="[^"]*")");
     QString replacement = QString("fill=\"%1\"").arg(color.name());
@@ -52,8 +50,7 @@ static QByteArray recolorSvg(const QByteArray &svgData, const QColor &color)
 }
 
 /// 从 SVG 数据中提取所有带 id 属性的元素名称
-static QStringList extractElementIds(const QByteArray &svgData)
-{
+static QStringList extractElementIds(const QByteArray& svgData) {
     QStringList ids;
     QXmlStreamReader xml(svgData);
     while (!xml.atEnd()) {
@@ -72,8 +69,7 @@ static QStringList extractElementIds(const QByteArray &svgData)
 // 生成一个用于演示的内联 SVG（spritsheet 风格）
 // 包含多个带 id 的分组元素
 // ============================================================================
-static QByteArray createDemoSvg()
-{
+static QByteArray createDemoSvg() {
     return R"(<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <g id="icon-circle">
@@ -96,9 +92,7 @@ static QByteArray createDemoSvg()
 // SvgViewerWindow 实现
 // ============================================================================
 
-SvgViewerWindow::SvgViewerWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+SvgViewerWindow::SvgViewerWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QtSvg 矢量图形基础示例");
     resize(900, 600);
 
@@ -106,44 +100,44 @@ SvgViewerWindow::SvgViewerWindow(QWidget *parent)
     svg_widget_ = new QSvgWidget(this);
     svg_widget_->setMinimumSize(300, 300);
 
-    auto *scroll_area = new QScrollArea(this);
+    auto* scroll_area = new QScrollArea(this);
     scroll_area->setWidget(svg_widget_);
     scroll_area->setWidgetResizable(false);
 
     // ---- 右侧控制面板 ----
-    auto *panel = new QWidget(this);
-    auto *panel_layout = new QVBoxLayout(panel);
+    auto* panel = new QWidget(this);
+    auto* panel_layout = new QVBoxLayout(panel);
 
     // 打开文件按钮
-    auto *open_button = new QPushButton("打开 SVG 文件", this);
+    auto* open_button = new QPushButton("打开 SVG 文件", this);
     panel_layout->addWidget(open_button);
 
     // 加载演示 SVG
-    auto *demo_button = new QPushButton("加载演示 SVG", this);
+    auto* demo_button = new QPushButton("加载演示 SVG", this);
     panel_layout->addWidget(demo_button);
 
     // 缩放控制
-    auto *zoom_label = new QLabel("缩放:", this);
+    auto* zoom_label = new QLabel("缩放:", this);
     zoom_slider_ = new QSlider(Qt::Horizontal, this);
     zoom_slider_->setRange(10, 500);
     zoom_slider_->setValue(100);
     zoom_value_label_ = new QLabel("100%", this);
-    auto *zoom_layout = new QHBoxLayout();
+    auto* zoom_layout = new QHBoxLayout();
     zoom_layout->addWidget(zoom_label);
     zoom_layout->addWidget(zoom_slider_, 1);
     zoom_layout->addWidget(zoom_value_label_);
     panel_layout->addLayout(zoom_layout);
 
     // 着色控制
-    auto *color_label = new QLabel("SVG 着色:", this);
+    auto* color_label = new QLabel("SVG 着色:", this);
     color_preview_ = new QLabel(this);
     color_preview_->setFixedSize(32, 32);
     color_preview_->setFrameShape(QFrame::Box);
     updateColorPreview(QColor("#3498DB"));
 
-    auto *color_button = new QPushButton("选择颜色", this);
-    auto *apply_color_button = new QPushButton("应用着色", this);
-    auto *color_layout = new QHBoxLayout();
+    auto* color_button = new QPushButton("选择颜色", this);
+    auto* apply_color_button = new QPushButton("应用着色", this);
+    auto* color_layout = new QHBoxLayout();
     color_layout->addWidget(color_label);
     color_layout->addWidget(color_preview_);
     color_layout->addWidget(color_button);
@@ -151,7 +145,7 @@ SvgViewerWindow::SvgViewerWindow(QWidget *parent)
     panel_layout->addLayout(color_layout);
 
     // 元素列表
-    auto *elem_label = new QLabel("SVG 元素 (id):", this);
+    auto* elem_label = new QLabel("SVG 元素 (id):", this);
     element_list_ = new QLabel("(加载 SVG 后显示)", this);
     element_list_->setWordWrap(true);
     element_list_->setFrameShape(QFrame::StyledPanel);
@@ -159,7 +153,7 @@ SvgViewerWindow::SvgViewerWindow(QWidget *parent)
     panel_layout->addWidget(element_list_);
 
     // 元素提取：渲染单个元素到图标
-    auto *extract_button = new QPushButton("提取选中元素为图标", this);
+    auto* extract_button = new QPushButton("提取选中元素为图标", this);
     extracted_icon_label_ = new QLabel("(提取后显示)", this);
     extracted_icon_label_->setAlignment(Qt::AlignCenter);
     extracted_icon_label_->setFrameShape(QFrame::StyledPanel);
@@ -174,8 +168,8 @@ SvgViewerWindow::SvgViewerWindow(QWidget *parent)
     panel_layout->addStretch();
 
     // ---- 主布局 ----
-    auto *central = new QWidget(this);
-    auto *main_layout = new QHBoxLayout(central);
+    auto* central = new QWidget(this);
+    auto* main_layout = new QHBoxLayout(central);
     main_layout->addWidget(scroll_area, 1);
     main_layout->addWidget(panel, 0);
     setCentralWidget(central);
@@ -187,24 +181,21 @@ SvgViewerWindow::SvgViewerWindow(QWidget *parent)
 
     // 打开文件
     connect(open_button, &QPushButton::clicked, this, [this]() {
-        QString file = QFileDialog::getOpenFileName(
-            this, "选择 SVG 文件", {},
-            "SVG Files (*.svg);;All Files (*)");
+        QString file = QFileDialog::getOpenFileName(this, "选择 SVG 文件", {},
+                                                    "SVG Files (*.svg);;All Files (*)");
         if (!file.isEmpty()) {
             loadSvgFromFile(file);
         }
     });
 
     // 加载演示
-    connect(demo_button, &QPushButton::clicked, this,
-            &SvgViewerWindow::loadDemoSvg);
+    connect(demo_button, &QPushButton::clicked, this, &SvgViewerWindow::loadDemoSvg);
 
     // 缩放
-    connect(zoom_slider_, &QSlider::valueChanged, this,
-            [this](int value) {
-                zoom_value_label_->setText(QString("%1%").arg(value));
-                applyZoom(value);
-            });
+    connect(zoom_slider_, &QSlider::valueChanged, this, [this](int value) {
+        zoom_value_label_->setText(QString("%1%").arg(value));
+        applyZoom(value);
+    });
 
     // 选择颜色
     connect(color_button, &QPushButton::clicked, this, [this]() {
@@ -246,8 +237,7 @@ SvgViewerWindow::SvgViewerWindow(QWidget *parent)
     });
 }
 
-void SvgViewerWindow::loadSvgFromFile(const QString &path)
-{
+void SvgViewerWindow::loadSvgFromFile(const QString& path) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         status_label_->setText("无法打开文件: " + path);
@@ -261,8 +251,7 @@ void SvgViewerWindow::loadSvgFromFile(const QString &path)
     status_label_->setText("已加载: " + QFileInfo(path).fileName());
 }
 
-void SvgViewerWindow::loadDemoSvg()
-{
+void SvgViewerWindow::loadDemoSvg() {
     current_svg_data_ = createDemoSvg();
     svg_widget_->load(current_svg_data_);
     base_size_ = svg_widget_->sizeHint();
@@ -271,8 +260,7 @@ void SvgViewerWindow::loadDemoSvg()
     status_label_->setText("已加载演示 SVG");
 }
 
-void SvgViewerWindow::updateElementList()
-{
+void SvgViewerWindow::updateElementList() {
     current_element_ids_ = extractElementIds(current_svg_data_);
     if (current_element_ids_.isEmpty()) {
         element_list_->setText("(无带 id 的元素)");
@@ -281,18 +269,16 @@ void SvgViewerWindow::updateElementList()
     }
 }
 
-void SvgViewerWindow::applyZoom(int percent)
-{
-    if (base_size_.isEmpty()) return;
+void SvgViewerWindow::applyZoom(int percent) {
+    if (base_size_.isEmpty())
+        return;
     double scale = percent / 100.0;
     int w = static_cast<int>(base_size_.width() * scale);
     int h = static_cast<int>(base_size_.height() * scale);
-    svg_widget_->setFixedSize(
-        std::max(w, 50), std::max(h, 50));
+    svg_widget_->setFixedSize(std::max(w, 50), std::max(h, 50));
 }
 
-void SvgViewerWindow::updateColorPreview(const QColor &color)
-{
+void SvgViewerWindow::updateColorPreview(const QColor& color) {
     QPixmap px(32, 32);
     px.fill(color);
     color_preview_->setPixmap(px);

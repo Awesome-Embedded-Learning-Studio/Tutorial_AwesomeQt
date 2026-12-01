@@ -12,14 +12,13 @@ class QLabel;
 // ============================================================================
 // MainWindow: QTableWidget 综合演示（学生信息管理表）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -41,9 +40,9 @@ private:
     /// @brief 删除选中学生
     void onDeleteStudent();
 
-private:
-    QTableWidget *m_tableWidget = nullptr;
-    QLabel *m_detailLabel = nullptr;
-    QLabel *m_statsLabel = nullptr;
-    QLabel *m_editHintLabel = nullptr;
+  private:
+    QTableWidget* m_tableWidget = nullptr;
+    QLabel* m_detailLabel = nullptr;
+    QLabel* m_statsLabel = nullptr;
+    QLabel* m_editHintLabel = nullptr;
 };

@@ -11,8 +11,7 @@
 #include <QCoreApplication>
 #include <QTimer>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 设置应用程序元信息，供 QSslSocket 等模块读取
@@ -27,15 +26,13 @@ int main(int argc, char* argv[])
     TlsConfigDemo* configDemo = new TlsConfigDemo(&app);
 
     // 证书分析完成后，启动 TLS 配置演示
-    QObject::connect(analyzer, &SslAnalyzer::analysisComplete,
-                     configDemo, [configDemo]() {
-                         configDemo->demonstrate();
-                         configDemo->connectWithConfig("www.qt.io");
-                     });
+    QObject::connect(analyzer, &SslAnalyzer::analysisComplete, configDemo, [configDemo]() {
+        configDemo->demonstrate();
+        configDemo->connectWithConfig("www.qt.io");
+    });
 
     // TLS 配置演示完成后退出应用
-    QObject::connect(configDemo, &TlsConfigDemo::done,
-                     &app, &QCoreApplication::quit);
+    QObject::connect(configDemo, &TlsConfigDemo::done, &app, &QCoreApplication::quit);
 
     // 安全网：如果网络不通或信号未触发，15 秒后自动退出
     // @note 教学示例中必须设置超时兜底，避免事件循环永久挂起

@@ -19,9 +19,8 @@
 ///
 /// 读操作使用 lockForRead()，允许多线程并发读取；
 /// 写操作使用 lockForWrite()，确保写入时没有其他读写。
-class SharedDataSet
-{
-public:
+class SharedDataSet {
+  public:
     SharedDataSet();
 
     /// @brief 读取数据（读者操作），多个读者可同时持有读锁。
@@ -40,15 +39,14 @@ public:
     /// @return true 表示成功获取读锁并读取，false 表示超时。
     bool tryReadValue(const QString& readerName, int& outValue);
 
-private:
-    QReadWriteLock m_lock;  ///< 读写锁保护下面的共享数据
-    int m_value;            ///< 被保护的共享数据
+  private:
+    QReadWriteLock m_lock; ///< 读写锁保护下面的共享数据
+    int m_value;           ///< 被保护的共享数据
 };
 
 /// @brief 读者任务，QRunnable 封装读操作。
-class ReaderTask : public QRunnable
-{
-public:
+class ReaderTask : public QRunnable {
+  public:
     /// @brief 构造读者任务。
     /// @param[in] dataSet 共享数据集引用。
     /// @param[in] name    读者名称。
@@ -56,15 +54,14 @@ public:
 
     void run() override;
 
-private:
-    SharedDataSet& m_dataSet;  ///< 共享数据集引用
-    QString m_name;            ///< 读者名称
+  private:
+    SharedDataSet& m_dataSet; ///< 共享数据集引用
+    QString m_name;           ///< 读者名称
 };
 
 /// @brief 写者任务，QRunnable 封装写操作。
-class WriterTask : public QRunnable
-{
-public:
+class WriterTask : public QRunnable {
+  public:
     /// @brief 构造写者任务。
     /// @param[in] dataSet 共享数据集引用。
     /// @param[in] name    写者名称。
@@ -73,10 +70,10 @@ public:
 
     void run() override;
 
-private:
-    SharedDataSet& m_dataSet;  ///< 共享数据集引用
-    QString m_name;            ///< 写者名称
-    int m_value;               ///< 要写入的值
+  private:
+    SharedDataSet& m_dataSet; ///< 共享数据集引用
+    QString m_name;           ///< 写者名称
+    int m_value;              ///< 要写入的值
 };
 
 /// @brief 演示 QReadWriteLock 多读者并发 vs 写者互斥。

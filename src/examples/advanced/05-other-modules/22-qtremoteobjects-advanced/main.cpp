@@ -15,8 +15,7 @@
 
 #include <QDebug>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // -- 1. Create the source node with a local registry ----------------------

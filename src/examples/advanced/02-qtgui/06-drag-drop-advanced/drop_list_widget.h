@@ -13,21 +13,20 @@
 /// 重写 dragEnterEvent / dragMoveEvent / dropEvent 三大事件处理器，
 /// 仅接受 "application/x-custom-item" MIME 类型的数据。
 /// dropEvent 中通过 QDataStream 反序列化原始字段。
-class DropListWidget : public QListWidget
-{
+class DropListWidget : public QListWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，配置放下行为。
     /// @param[in] parent 父控件指针。
     explicit DropListWidget(QWidget* parent = nullptr);
 
-signals:
+  signals:
     /// @brief 当新项被放下时发射，携带解码后的文本。
     /// @param text 被放下项的文本内容。
     void itemDropped(const QString& text);
 
-protected:
+  protected:
     /// @brief 拖拽进入控件时触发，判断是否接受该拖拽。
     /// @param[in] event 拖拽进入事件。
     void dragEnterEvent(QDragEnterEvent* event) override;

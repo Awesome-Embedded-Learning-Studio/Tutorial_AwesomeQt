@@ -13,10 +13,7 @@
 #include <QDateTime>
 
 MenuBarDemo::MenuBarDemo(QWidget* parent)
-    : QMainWindow(parent)
-    , m_statusLabel(nullptr)
-    , m_recentMenu(nullptr)
-{
+    : QMainWindow(parent), m_statusLabel(nullptr), m_recentMenu(nullptr) {
     auto* central = new QTextEdit(this);
     central->setPlaceholderText(tr("Main content area..."));
     setCentralWidget(central);
@@ -30,8 +27,7 @@ MenuBarDemo::MenuBarDemo(QWidget* parent)
     resize(600, 400);
 }
 
-void MenuBarDemo::setupMenus()
-{
+void MenuBarDemo::setupMenus() {
     // --- File 菜单 ---
     auto* fileMenu = menuBar()->addMenu(tr("&File"));
 
@@ -42,8 +38,7 @@ void MenuBarDemo::setupMenus()
 
     // @note "最近文件"菜单在 aboutToShow 时重建，保证列表最新
     m_recentMenu = fileMenu->addMenu(tr("Recent Files"));
-    connect(m_recentMenu, &QMenu::aboutToShow,
-            this, &MenuBarDemo::rebuildRecentFilesMenu);
+    connect(m_recentMenu, &QMenu::aboutToShow, this, &MenuBarDemo::rebuildRecentFilesMenu);
 
     fileMenu->addSeparator();
 
@@ -62,11 +57,9 @@ void MenuBarDemo::setupMenus()
     connect(addAction, &QAction::triggered, this, [this, editMenu]() {
         // @note 运行时动态向菜单添加新项
         const int count = editMenu->actions().size();
-        auto* newAction = editMenu->addAction(
-            tr("Dynamic Item %1").arg(count));
-        connect(newAction, &QAction::triggered, this, [this, newAction]() {
-            updateStatus(tr("Triggered: %1").arg(newAction->text()));
-        });
+        auto* newAction = editMenu->addAction(tr("Dynamic Item %1").arg(count));
+        connect(newAction, &QAction::triggered, this,
+                [this, newAction]() { updateStatus(tr("Triggered: %1").arg(newAction->text())); });
         updateStatus(tr("Added: %1").arg(newAction->text()));
     });
 
@@ -78,11 +71,9 @@ void MenuBarDemo::setupMenus()
     });
 }
 
-void MenuBarDemo::openFile()
-{
+void MenuBarDemo::openFile() {
     // @note 模拟打开文件：生成带时间戳的文件名
-    const QString timestamp =
-        QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"));
+    const QString timestamp = QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"));
     const QString fileName = tr("document_%1.txt").arg(timestamp);
 
     // 加入最近文件列表（去重，移到最前面）
@@ -97,14 +88,12 @@ void MenuBarDemo::openFile()
     updateStatus(tr("Opened: %1").arg(fileName));
 }
 
-void MenuBarDemo::clearRecentFiles()
-{
+void MenuBarDemo::clearRecentFiles() {
     m_recentFiles.clear();
     updateStatus(tr("Recent files cleared"));
 }
 
-void MenuBarDemo::openRecentFile()
-{
+void MenuBarDemo::openRecentFile() {
     auto* action = qobject_cast<QAction*>(sender());
     if (!action) {
         return;
@@ -114,8 +103,7 @@ void MenuBarDemo::openRecentFile()
     updateStatus(tr("Opened recent: %1").arg(fileName));
 }
 
-void MenuBarDemo::rebuildRecentFilesMenu()
-{
+void MenuBarDemo::rebuildRecentFilesMenu() {
     m_recentMenu->clear();
 
     if (m_recentFiles.isEmpty()) {
@@ -127,15 +115,12 @@ void MenuBarDemo::rebuildRecentFilesMenu()
 
     for (int i = 0; i < m_recentFiles.size(); ++i) {
         // @note 编号前缀 1-5 是常见惯例，方便用户识别
-        auto* action = m_recentMenu->addAction(
-            tr("&%1 %2").arg(i + 1).arg(m_recentFiles.at(i)));
+        auto* action = m_recentMenu->addAction(tr("&%1 %2").arg(i + 1).arg(m_recentFiles.at(i)));
         action->setData(m_recentFiles.at(i));
-        connect(action, &QAction::triggered,
-                this, &MenuBarDemo::openRecentFile);
+        connect(action, &QAction::triggered, this, &MenuBarDemo::openRecentFile);
     }
 }
 
-void MenuBarDemo::updateStatus(const QString& message)
-{
+void MenuBarDemo::updateStatus(const QString& message) {
     m_statusLabel->setText(message);
 }

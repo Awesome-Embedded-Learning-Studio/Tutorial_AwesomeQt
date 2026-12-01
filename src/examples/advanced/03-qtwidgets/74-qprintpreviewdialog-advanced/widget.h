@@ -13,16 +13,15 @@ class QTextEdit;
 class QPrinter;
 
 /// @brief 主窗口，提供文本编辑区和打印预览功能。
-class PreviewMainWindow : public QMainWindow
-{
+class PreviewMainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit PreviewMainWindow(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 打开 QPrintPreviewDialog 并添加自定义工具栏操作。
     /// @note 每次打开预览时都重新配置对话框，确保水印状态正确。
     void openPrintPreview();
@@ -32,7 +31,7 @@ private slots:
     /// @note 根据 m_watermarkEnabled 决定是否在每页绘制对角线水印。
     void renderPages(QPrinter* printer);
 
-private:
+  private:
     /// @brief 初始化 UI：文本编辑器和打印预览按钮。
     void setupUI();
 
@@ -46,6 +45,6 @@ private:
     ///       位于页面正中央，不影响正文可读性。
     void drawWatermark(QPainter& painter, const QRectF& pageRect);
 
-    QTextEdit* m_textEdit;          ///< 文本编辑器，含多页示例内容
-    bool m_watermarkEnabled;        ///< 水印开关状态
+    QTextEdit* m_textEdit;   ///< 文本编辑器，含多页示例内容
+    bool m_watermarkEnabled; ///< 水印开关状态
 };

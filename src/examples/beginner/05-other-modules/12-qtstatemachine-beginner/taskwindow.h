@@ -26,15 +26,14 @@ class QTimer;
 // 状态机驱动的任务管理器窗口
 // ========================================
 
-class TaskWindow : public QWidget
-{
+class TaskWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit TaskWindow(QWidget *parent = nullptr);
+  public:
+    explicit TaskWindow(QWidget* parent = nullptr);
     ~TaskWindow() override = default;
 
-signals:
+  signals:
 
     /// 初始化完成信号（从初始化子状态转到处理子状态）
     void initFinished();
@@ -45,8 +44,7 @@ signals:
     /// 任务停止信号（从任意运行子状态转到空闲）
     void taskStopped();
 
-private:
-
+  private:
     /// 构建状态机
     void setupStateMachine();
 
@@ -56,14 +54,14 @@ private:
     /// 模拟处理阶段（更新进度条）
     void simulateProcessing();
 
-private:
-    QLabel *status_label_;
-    QProgressBar *progress_bar_;
-    QPushButton *start_btn_;
-    QPushButton *pause_btn_;
-    QPushButton *resume_btn_;
-    QPushButton *stop_btn_;
+  private:
+    QLabel* status_label_;
+    QProgressBar* progress_bar_;
+    QPushButton* start_btn_;
+    QPushButton* pause_btn_;
+    QPushButton* resume_btn_;
+    QPushButton* stop_btn_;
 
-    QStateMachine *machine_ = nullptr;
-    QTimer *progress_timer_ = nullptr;
+    QStateMachine* machine_ = nullptr;
+    QTimer* progress_timer_ = nullptr;
 };

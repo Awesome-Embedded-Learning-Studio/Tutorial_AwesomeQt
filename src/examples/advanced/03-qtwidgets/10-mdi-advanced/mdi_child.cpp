@@ -15,11 +15,7 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-MdiChild::MdiChild(QWidget* parent)
-    : QWidget(parent)
-    , m_editor(nullptr)
-    , m_modLabel(nullptr)
-{
+MdiChild::MdiChild(QWidget* parent) : QWidget(parent), m_editor(nullptr), m_modLabel(nullptr) {
     auto* layout = new QVBoxLayout(this);
 
     // 文本编辑器
@@ -40,18 +36,15 @@ MdiChild::MdiChild(QWidget* parent)
 // 公有方法
 // ─────────────────────────────────────────────────────────────────────────────
 
-void MdiChild::setDocumentTitle(const QString& title)
-{
+void MdiChild::setDocumentTitle(const QString& title) {
     setWindowTitle(title);
 }
 
-QString MdiChild::textContent() const
-{
+QString MdiChild::textContent() const {
     return m_editor->toPlainText();
 }
 
-bool MdiChild::isModified() const
-{
+bool MdiChild::isModified() const {
     return m_editor->document()->isModified();
 }
 
@@ -59,15 +52,12 @@ bool MdiChild::isModified() const
 // 关闭事件拦截——保存确认
 // ─────────────────────────────────────────────────────────────────────────────
 
-void MdiChild::closeEvent(QCloseEvent* event)
-{
+void MdiChild::closeEvent(QCloseEvent* event) {
     if (isModified()) {
         const auto result = QMessageBox::warning(
-            this,
-            QStringLiteral("确认关闭"),
+            this, QStringLiteral("确认关闭"),
             QStringLiteral("文档 \"%1\" 有未保存的修改，是否关闭？").arg(windowTitle()),
-            QMessageBox::Discard | QMessageBox::Cancel,
-            QMessageBox::Cancel);
+            QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel);
 
         if (result == QMessageBox::Discard) {
             // 用户选择放弃修改，允许关闭

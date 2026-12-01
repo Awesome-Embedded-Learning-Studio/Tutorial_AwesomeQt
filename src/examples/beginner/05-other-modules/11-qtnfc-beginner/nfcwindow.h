@@ -37,16 +37,14 @@ class QNdefMessage;
 // NFC 标签读写演示窗口
 // ========================================
 
-class NfcWindow : public QMainWindow
-{
+class NfcWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit NfcWindow(QWidget *parent = nullptr);
+  public:
+    explicit NfcWindow(QWidget* parent = nullptr);
     ~NfcWindow() override = default;
 
-private:
-
+  private:
     /// 检查设备 NFC 是否可用
     void checkNfcAvailability();
 
@@ -54,32 +52,31 @@ private:
     void startDetection();
 
     /// 检测到 NFC 标签
-    void onTargetDetected(QNearFieldTarget *target);
+    void onTargetDetected(QNearFieldTarget* target);
 
     /// 标签移开
-    void onTargetLost(QNearFieldTarget *target);
+    void onTargetLost(QNearFieldTarget* target);
 
     /// NDEF 消息读取完成
-    void onNdefRead(const QNdefMessage &message);
+    void onNdefRead(const QNdefMessage& message);
 
     /// 写入 NDEF 消息到当前标签
     void writeToTarget();
 
     /// NFC 操作错误
-    void onTargetError(QNearFieldTarget::Error error,
-                       const QNearFieldTarget::RequestId &id);
+    void onTargetError(QNearFieldTarget::Error error, const QNearFieldTarget::RequestId& id);
 
     /// 追加日志
-    void appendLog(const QString &text);
+    void appendLog(const QString& text);
 
-private:
-    QLabel *status_label_;
-    QPushButton *start_button_;
-    QPushButton *write_button_;
-    QLineEdit *uri_layout_;
-    QLineEdit *text_layout_;
-    QTextEdit *log_text_;
+  private:
+    QLabel* status_label_;
+    QPushButton* start_button_;
+    QPushButton* write_button_;
+    QLineEdit* uri_layout_;
+    QLineEdit* text_layout_;
+    QTextEdit* log_text_;
 
-    QNearFieldManager *nfc_manager_ = nullptr;
-    QNearFieldTarget *current_target_ = nullptr;
+    QNearFieldManager* nfc_manager_ = nullptr;
+    QNearFieldTarget* current_target_ = nullptr;
 };

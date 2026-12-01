@@ -6,13 +6,9 @@
 #include <QBuffer>
 #include <QUrl>
 
-CustomSchemeHandler::CustomSchemeHandler(QObject* parent)
-    : QWebEngineUrlSchemeHandler(parent)
-{
-}
+CustomSchemeHandler::CustomSchemeHandler(QObject* parent) : QWebEngineUrlSchemeHandler(parent) {}
 
-void CustomSchemeHandler::requestStarted(QWebEngineUrlRequestJob* request)
-{
+void CustomSchemeHandler::requestStarted(QWebEngineUrlRequestJob* request) {
     if (!request) {
         return;
     }
@@ -40,8 +36,7 @@ void CustomSchemeHandler::requestStarted(QWebEngineUrlRequestJob* request)
     request->reply("text/html;charset=UTF-8", buffer);
 }
 
-QByteArray CustomSchemeHandler::helloPageHtml()
-{
+QByteArray CustomSchemeHandler::helloPageHtml() {
     const QByteArray html = R"(<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><title>Demo - Hello</title></head>
@@ -57,53 +52,51 @@ QByteArray CustomSchemeHandler::helloPageHtml()
     return html;
 }
 
-QByteArray CustomSchemeHandler::infoPageHtml(const QUrl& url)
-{
+QByteArray CustomSchemeHandler::infoPageHtml(const QUrl& url) {
     // Build a page that reflects the request URL back to the user
     const QString urlStr = url.toString();
     const QString html =
         QStringLiteral("<!DOCTYPE html>"
-            "<html>"
-            "<head><meta charset=\"UTF-8\"><title>Demo - Info</title></head>"
-            "<body style=\"font-family:sans-serif; padding:2em;\">"
-            "<h1>Page Info</h1>"
-            "<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">"
-            "<tr><td><strong>Scheme</strong></td><td>")
-        + url.scheme()
-        + QStringLiteral("</td></tr>"
-            "<tr><td><strong>Host</strong></td><td>")
-        + url.host()
-        + QStringLiteral("</td></tr>"
-            "<tr><td><strong>Path</strong></td><td>")
-        + url.path()
-        + QStringLiteral("</td></tr>"
-            "<tr><td><strong>Full URL</strong></td><td>")
-        + urlStr
-        + QStringLiteral("</td></tr>"
-            "</table>"
-            "<hr>"
-            "<p><a href=\"demo://hello\">Back to Hello page</a></p>"
-            "</body></html>");
+                       "<html>"
+                       "<head><meta charset=\"UTF-8\"><title>Demo - Info</title></head>"
+                       "<body style=\"font-family:sans-serif; padding:2em;\">"
+                       "<h1>Page Info</h1>"
+                       "<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">"
+                       "<tr><td><strong>Scheme</strong></td><td>") +
+        url.scheme() +
+        QStringLiteral("</td></tr>"
+                       "<tr><td><strong>Host</strong></td><td>") +
+        url.host() +
+        QStringLiteral("</td></tr>"
+                       "<tr><td><strong>Path</strong></td><td>") +
+        url.path() +
+        QStringLiteral("</td></tr>"
+                       "<tr><td><strong>Full URL</strong></td><td>") +
+        urlStr +
+        QStringLiteral("</td></tr>"
+                       "</table>"
+                       "<hr>"
+                       "<p><a href=\"demo://hello\">Back to Hello page</a></p>"
+                       "</body></html>");
     return html.toUtf8();
 }
 
-QByteArray CustomSchemeHandler::notFoundPageHtml(const QUrl& url)
-{
+QByteArray CustomSchemeHandler::notFoundPageHtml(const QUrl& url) {
     const QString urlStr = url.toString();
     const QString html =
         QStringLiteral("<!DOCTYPE html>"
-            "<html>"
-            "<head><meta charset=\"UTF-8\"><title>Demo - Not Found</title></head>"
-            "<body style=\"font-family:sans-serif; padding:2em;\">"
-            "<h1>Page Not Found</h1>"
-            "<p>No handler for URL: <code>")
-        + urlStr
-        + QStringLiteral("</code></p>"
-            "<p>Try one of these:</p>"
-            "<ul>"
-            "<li><a href=\"demo://hello\">demo://hello</a></li>"
-            "<li><a href=\"demo://info\">demo://info</a></li>"
-            "</ul>"
-            "</body></html>");
+                       "<html>"
+                       "<head><meta charset=\"UTF-8\"><title>Demo - Not Found</title></head>"
+                       "<body style=\"font-family:sans-serif; padding:2em;\">"
+                       "<h1>Page Not Found</h1>"
+                       "<p>No handler for URL: <code>") +
+        urlStr +
+        QStringLiteral("</code></p>"
+                       "<p>Try one of these:</p>"
+                       "<ul>"
+                       "<li><a href=\"demo://hello\">demo://hello</a></li>"
+                       "<li><a href=\"demo://info\">demo://info</a></li>"
+                       "</ul>"
+                       "</body></html>");
     return html.toUtf8();
 }

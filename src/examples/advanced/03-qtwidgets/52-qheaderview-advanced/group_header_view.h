@@ -12,22 +12,20 @@
 #include <QStandardItemModel>
 
 /// @brief 分组表头结构体，描述一个跨列的组标题。
-struct HeaderGroup
-{
-    QString title;    ///< 分组标题文本
-    int startColumn;  ///< 起始列索引
-    int span;         ///< 跨越的列数
+struct HeaderGroup {
+    QString title;   ///< 分组标题文本
+    int startColumn; ///< 起始列索引
+    int span;        ///< 跨越的列数
 };
 
 /// @brief 自定义 QHeaderView，在标准列头之上绘制分组表头。
 ///
 /// 重写 paintEvent 在第一行画出分组标题（跨列居中），
 /// 第二行是正常的列标题。通过 sectionResized 信号同步分组宽度。
-class GroupHeaderView : public QHeaderView
-{
+class GroupHeaderView : public QHeaderView {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] orientation 表头方向（仅支持 Qt::Horizontal）
     /// @param[in] parent      父控件
@@ -42,12 +40,12 @@ public:
     /// @note 需要重写 sizeHint 让 QTableView 为分组表头预留空间。
     QSize sizeHint() const override;
 
-protected:
+  protected:
     /// @brief 绘制分组表头 + 标准列标题。
     /// @param[in] event 绘制事件
     void paintEvent(QPaintEvent* event) override;
 
-private:
+  private:
     /// @brief 当用户拖拽列宽时，更新视口以重绘分组。
     /// @param[in] logicalIndex 拖拽的列索引
     /// @note 分组表头宽度取决于底层列宽之和，列宽变化必须触发重绘。
@@ -59,16 +57,15 @@ private:
 };
 
 /// @brief 主窗口，组装 QTableView + GroupHeaderView + 示例模型。
-class GroupHeaderWindow : public QMainWindow
-{
+class GroupHeaderWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建并组装所有组件。
     /// @param[in] parent 父控件
     explicit GroupHeaderWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 填充示例数据到模型中。
     void populateModel();
 

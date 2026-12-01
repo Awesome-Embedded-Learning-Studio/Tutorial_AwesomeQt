@@ -9,15 +9,14 @@
 ///
 /// 对应教程：进阶层 01-QtBase/14-日志。
 
-#include <QDebug>                // 调试输出
-#include <QCoreApplication>      // 核心应用类（非 GUI）
-#include <QLoggingCategory>      // 日志类别
+#include <QDebug>           // 调试输出
+#include <QCoreApplication> // 核心应用类（非 GUI）
+#include <QLoggingCategory> // 日志类别
 
-#include "category_demo.h"       // 分类日志演示
-#include "custom_handler.h"      // 自定义消息处理器
+#include "category_demo.h"  // 分类日志演示
+#include "custom_handler.h" // 自定义消息处理器
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     QCoreApplication::setApplicationName("logging-advanced-demo");

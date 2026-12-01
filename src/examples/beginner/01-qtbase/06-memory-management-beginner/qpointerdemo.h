@@ -7,19 +7,15 @@
 #include "task.h"
 
 // 演示 QPointer 用于 QObject 的类
-class QPointerDemo : public QObject
-{
+class QPointerDemo : public QObject {
     Q_OBJECT
 
-public:
-    explicit QPointerDemo(QObject* parent = nullptr)
-        : QObject(parent)
-    {
+  public:
+    explicit QPointerDemo(QObject* parent = nullptr) : QObject(parent) {
         qDebug() << "\n=== 演示 4：QPointer QObject 弱引用 ===";
     }
 
-    void demonstrate()
-    {
+    void demonstrate() {
         // 创建一个 Task 对象（手动管理，为了演示 QPointer）
         Task* rawTask = new Task("QPointer 演示任务");
 

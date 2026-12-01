@@ -2,18 +2,16 @@
 
 #include <QDebug>
 
-void demoFrameParsing()
-{
+void demoFrameParsing() {
     qDebug() << "\n=== Demo 3: Frame Parsing Simulation ===";
     qDebug() << "  Frame format: AA 55 [len] [data...] [xor_checksum]\n";
 
     // 构造测试帧
-    auto buildFrame = [](const QByteArray &payload) -> QByteArray {
+    auto buildFrame = [](const QByteArray& payload) -> QByteArray {
         QByteArray frame;
-        frame.append(static_cast<char>(0xAA));  // 帧头 1
-        frame.append(static_cast<char>(0x55));  // 帧头 2
-        frame.append(
-            static_cast<char>(payload.size()));  // 数据长度
+        frame.append(static_cast<char>(0xAA));           // 帧头 1
+        frame.append(static_cast<char>(0x55));           // 帧头 2
+        frame.append(static_cast<char>(payload.size())); // 数据长度
 
         // 数据区
         for (char byte : payload) {
@@ -52,8 +50,7 @@ void demoFrameParsing()
     int frameCount = 0;
 
     while (rxBuffer.size() >= 4) {
-        if (static_cast<quint8>(rxBuffer[0]) != 0xAA
-            || static_cast<quint8>(rxBuffer[1]) != 0x55) {
+        if (static_cast<quint8>(rxBuffer[0]) != 0xAA || static_cast<quint8>(rxBuffer[1]) != 0x55) {
             rxBuffer.remove(0, 1);
             continue;
         }
@@ -74,19 +71,17 @@ void demoFrameParsing()
         for (int i = 3; i < frameLen - 1; ++i) {
             checksum ^= static_cast<quint8>(frame[i]);
         }
-        quint8 receivedChecksum =
-            static_cast<quint8>(frame[frameLen - 1]);
+        quint8 receivedChecksum = static_cast<quint8>(frame[frameLen - 1]);
 
         if (checksum == receivedChecksum) {
             QByteArray payload = frame.mid(3, dataLen);
-            qDebug() << "  [Frame" << frameCount << "] Valid - Payload:"
-                     << payload.toHex(' ')
+            qDebug() << "  [Frame" << frameCount << "] Valid - Payload:" << payload.toHex(' ')
                      << "ASCII:" << payload;
         } else {
             qDebug() << "  [Frame" << frameCount << "] CHECKSUM ERROR";
         }
     }
 
-    qDebug() << "\n  Parsed" << frameCount << "frame(s),"
-             << rxBuffer.size() << "bytes remaining in buffer.";
+    qDebug() << "\n  Parsed" << frameCount << "frame(s)," << rxBuffer.size()
+             << "bytes remaining in buffer.";
 }

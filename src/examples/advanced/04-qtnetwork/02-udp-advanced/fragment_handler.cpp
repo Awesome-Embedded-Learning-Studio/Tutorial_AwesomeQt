@@ -8,14 +8,9 @@
 
 #include <QDebug>
 
-FragmentHandler::FragmentHandler(QObject* parent)
-    : QObject(parent)
-    , m_nextMessageId(0)
-{
-}
+FragmentHandler::FragmentHandler(QObject* parent) : QObject(parent), m_nextMessageId(0) {}
 
-QVector<QByteArray> FragmentHandler::fragment(const QByteArray& data, int maxPayloadSize)
-{
+QVector<QByteArray> FragmentHandler::fragment(const QByteArray& data, int maxPayloadSize) {
     QVector<QByteArray> result;
 
     if (data.isEmpty()) {
@@ -28,24 +23,21 @@ QVector<QByteArray> FragmentHandler::fragment(const QByteArray& data, int maxPay
     // 协议头部只有 1 字节表示总片数，上限 255
     if (totalFragments > 255) {
         qWarning() << "FragmentHandler: data too large, would need" << totalFragments
-                    << "fragments (max 255)";
+                   << "fragments (max 255)";
         return result;
     }
 
     const quint8 msgId = m_nextMessageId;
-    ++m_nextMessageId;    // 自动回绕：quint8 溢出后归零
+    ++m_nextMessageId; // 自动回绕：quint8 溢出后归零
 
     for (int i = 0; i < totalFragments; ++i) {
         const int offset = i * maxPayloadSize;
         const auto length = std::min<qsizetype>(maxPayloadSize, data.size() - offset);
 
         QByteArray header(kHeaderSize, Qt::Initialization::Uninitialized);
-        header[static_cast<int>(kOffsetTotalFragments)] =
-            static_cast<char>(totalFragments);
-        header[static_cast<int>(kOffsetFragmentIndex)] =
-            static_cast<char>(i);
-        header[static_cast<int>(kOffsetMessageId)] =
-            static_cast<char>(msgId);
+        header[static_cast<int>(kOffsetTotalFragments)] = static_cast<char>(totalFragments);
+        header[static_cast<int>(kOffsetFragmentIndex)] = static_cast<char>(i);
+        header[static_cast<int>(kOffsetMessageId)] = static_cast<char>(msgId);
 
         QByteArray fragment;
         // 预分配减少重复扩容
@@ -63,26 +55,23 @@ QVector<QByteArray> FragmentHandler::fragment(const QByteArray& data, int maxPay
     return result;
 }
 
-void FragmentHandler::processFragment(const QByteArray& frag)
-{
+void FragmentHandler::processFragment(const QByteArray& frag) {
     // 分片必须至少包含 3 字节头部
     if (frag.size() < kHeaderSize) {
-        qWarning() << "FragmentHandler: fragment too short (" << frag.size()
-                    << "bytes), minimum is" << kHeaderSize;
+        qWarning() << "FragmentHandler: fragment too short (" << frag.size() << "bytes), minimum is"
+                   << kHeaderSize;
         return;
     }
 
-    const quint8 totalFragments = static_cast<quint8>(
-        frag[static_cast<int>(kOffsetTotalFragments)]);
-    const quint8 fragmentIndex  = static_cast<quint8>(
-        frag[static_cast<int>(kOffsetFragmentIndex)]);
-    const quint8 messageId      = static_cast<quint8>(
-        frag[static_cast<int>(kOffsetMessageId)]);
+    const quint8 totalFragments =
+        static_cast<quint8>(frag[static_cast<int>(kOffsetTotalFragments)]);
+    const quint8 fragmentIndex = static_cast<quint8>(frag[static_cast<int>(kOffsetFragmentIndex)]);
+    const quint8 messageId = static_cast<quint8>(frag[static_cast<int>(kOffsetMessageId)]);
 
     // 防御性检查：序号不能超过总片数
     if (fragmentIndex >= totalFragments) {
         qWarning() << "FragmentHandler: invalid fragment index" << fragmentIndex
-                    << ">=" << totalFragments;
+                   << ">=" << totalFragments;
         return;
     }
 
@@ -91,8 +80,8 @@ void FragmentHandler::processFragment(const QByteArray& frag)
 
     // 片可能重复到达（UDP 不保证去重），仅接受首次
     if (state.fragments.contains(fragmentIndex)) {
-        qDebug() << "FragmentHandler: duplicate fragment" << fragmentIndex
-                 << "for message" << static_cast<int>(messageId) << ", ignoring";
+        qDebug() << "FragmentHandler: duplicate fragment" << fragmentIndex << "for message"
+                 << static_cast<int>(messageId) << ", ignoring";
         return;
     }
 
@@ -110,9 +99,8 @@ void FragmentHandler::processFragment(const QByteArray& frag)
             complete.append(state.fragments.value(i));
         }
 
-        qDebug() << "FragmentHandler: reassembled message"
-                 << static_cast<int>(messageId)
-                 << "total" << complete.size() << "bytes";
+        qDebug() << "FragmentHandler: reassembled message" << static_cast<int>(messageId) << "total"
+                 << complete.size() << "bytes";
 
         emit messageAssembled(complete);
 
@@ -121,7 +109,6 @@ void FragmentHandler::processFragment(const QByteArray& frag)
     }
 }
 
-int FragmentHandler::pendingMessageCount() const
-{
+int FragmentHandler::pendingMessageCount() const {
     return m_reassembly.size();
 }

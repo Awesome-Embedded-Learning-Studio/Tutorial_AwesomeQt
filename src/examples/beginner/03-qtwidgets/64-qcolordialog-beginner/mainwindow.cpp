@@ -13,16 +13,14 @@
 // ============================================================================
 // MainWindow: 演示 QColorDialog 的三种用法
 // ============================================================================
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QColorDialog 颜色选择对话框演示");
     resize(600, 500);
 
-    auto *central = new QWidget;
+    auto* central = new QWidget;
     setCentralWidget(central);
 
-    auto *mainLayout = new QVBoxLayout(central);
+    auto* mainLayout = new QVBoxLayout(central);
 
     // ---- 颜色信息标签 ----
     m_infoLabel = new QLabel("当前颜色: #FFFFFF (255, 255, 255) "
@@ -35,13 +33,13 @@ MainWindow::MainWindow(QWidget *parent)
     mainLayout->addWidget(m_preview, 1);
 
     // ---- 按钮区域 ----
-    auto *btnLayout = new QHBoxLayout;
+    auto* btnLayout = new QHBoxLayout;
 
-    auto *pickBtn = new QPushButton("选择颜色");
-    auto *alphaBtn = new QPushButton("选择透明色");
-    auto *liveBtn = new QPushButton("实时预览");
+    auto* pickBtn = new QPushButton("选择颜色");
+    auto* alphaBtn = new QPushButton("选择透明色");
+    auto* liveBtn = new QPushButton("实时预览");
 
-    for (auto *btn : {pickBtn, alphaBtn, liveBtn}) {
+    for (auto* btn : {pickBtn, alphaBtn, liveBtn}) {
         btn->setMinimumHeight(36);
     }
 
@@ -51,23 +49,16 @@ MainWindow::MainWindow(QWidget *parent)
     mainLayout->addLayout(btnLayout);
 
     // ---- 信号连接 ----
-    connect(pickBtn, &QPushButton::clicked,
-            this, &MainWindow::onPickColor);
-    connect(alphaBtn, &QPushButton::clicked,
-            this, &MainWindow::onPickAlphaColor);
-    connect(liveBtn, &QPushButton::clicked,
-            this, &MainWindow::onLivePreview);
+    connect(pickBtn, &QPushButton::clicked, this, &MainWindow::onPickColor);
+    connect(alphaBtn, &QPushButton::clicked, this, &MainWindow::onPickAlphaColor);
+    connect(liveBtn, &QPushButton::clicked, this, &MainWindow::onLivePreview);
 }
 
 // ====================================================================
 // 模态选择颜色（无 Alpha）
 // ====================================================================
-void MainWindow::onPickColor()
-{
-    QColor color = QColorDialog::getColor(
-        m_preview->color(),
-        this,
-        "选择颜色");
+void MainWindow::onPickColor() {
+    QColor color = QColorDialog::getColor(m_preview->color(), this, "选择颜色");
 
     if (color.isValid()) {
         applyColor(color);
@@ -77,14 +68,10 @@ void MainWindow::onPickColor()
 // ====================================================================
 // 模态选择颜色（带 Alpha 通道）
 // ====================================================================
-void MainWindow::onPickAlphaColor()
-{
-    QColor initial(255, 0, 0, 128);  // 半透明红
-    QColor color = QColorDialog::getColor(
-        initial,
-        this,
-        "选择透明颜色",
-        QColorDialog::ShowAlphaChannel);
+void MainWindow::onPickAlphaColor() {
+    QColor initial(255, 0, 0, 128); // 半透明红
+    QColor color =
+        QColorDialog::getColor(initial, this, "选择透明颜色", QColorDialog::ShowAlphaChannel);
 
     if (color.isValid()) {
         applyColor(color);
@@ -94,24 +81,19 @@ void MainWindow::onPickAlphaColor()
 // ====================================================================
 // 非模态实时预览
 // ====================================================================
-void MainWindow::onLivePreview()
-{
+void MainWindow::onLivePreview() {
     if (!m_liveDialog) {
         m_liveDialog = new QColorDialog(this);
         m_liveDialog->setOption(QColorDialog::NoButtons);
         m_liveDialog->setWindowTitle("实时预览 - 选择颜色");
-        m_liveDialog->setOption(
-            QColorDialog::ShowAlphaChannel);
+        m_liveDialog->setOption(QColorDialog::ShowAlphaChannel);
 
-        connect(m_liveDialog,
-                &QColorDialog::currentColorChanged,
-                this, &MainWindow::onLiveColorChanged);
+        connect(m_liveDialog, &QColorDialog::currentColorChanged, this,
+                &MainWindow::onLiveColorChanged);
 
-        connect(m_liveDialog,
-                &QColorDialog::finished,
-                this, [this]() {
-                    // 对话框关闭后清理指针标记
-                });
+        connect(m_liveDialog, &QColorDialog::finished, this, [this]() {
+            // 对话框关闭后清理指针标记
+        });
     }
 
     m_liveDialog->setCurrentColor(m_preview->color());
@@ -120,22 +102,19 @@ void MainWindow::onLivePreview()
     m_liveDialog->activateWindow();
 }
 
-void MainWindow::onLiveColorChanged(const QColor &color)
-{
+void MainWindow::onLiveColorChanged(const QColor& color) {
     applyColor(color);
 }
 
 // ====================================================================
 // 应用颜色到预览区域并更新信息标签
 // ====================================================================
-void MainWindow::applyColor(const QColor &color)
-{
+void MainWindow::applyColor(const QColor& color) {
     m_preview->setColor(color);
-    m_infoLabel->setText(
-        QString("当前颜色: %1 (%2, %3, %4) Alpha: %5")
-            .arg(color.name(QColor::HexArgb))
-            .arg(color.red())
-            .arg(color.green())
-            .arg(color.blue())
-            .arg(color.alpha()));
+    m_infoLabel->setText(QString("当前颜色: %1 (%2, %3, %4) Alpha: %5")
+                             .arg(color.name(QColor::HexArgb))
+                             .arg(color.red())
+                             .arg(color.green())
+                             .arg(color.blue())
+                             .arg(color.alpha()));
 }

@@ -14,8 +14,7 @@
 // 项目内头文件
 #include "scene_builder.h"
 
-auto main(int argc, char* argv[]) -> int
-{
+auto main(int argc, char* argv[]) -> int {
     QGuiApplication app(argc, argv);
 
     // Qt3DWindow 是 Qt3D 的专用窗口，内含 FrameGraph 和渲染循环

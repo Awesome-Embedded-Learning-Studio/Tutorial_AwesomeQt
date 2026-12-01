@@ -18,11 +18,10 @@ class QLabel;
 /// 1. 阻塞模式（exec）：对话框关闭后才返回结果。
 /// 2. 非阻塞模式（show）：对话框打开后主窗口仍可操作，
 ///    通过 accepted() 信号异步获取结果。
-class UserInputDialog : public QDialog
-{
+class UserInputDialog : public QDialog {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建输入控件和按钮。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit UserInputDialog(QWidget* parent = nullptr);
@@ -35,7 +34,7 @@ public:
     /// @return 邮箱字符串，若对话框被取消则返回空串。
     QString email() const;
 
-private:
+  private:
     /// @brief 初始化界面布局与信号槽连接。
     void setupUi();
 

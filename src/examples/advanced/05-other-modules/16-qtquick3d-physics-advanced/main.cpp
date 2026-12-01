@@ -11,8 +11,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     // High-DPI scaling must be set before QGuiApplication is constructed
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
         Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
@@ -29,8 +28,8 @@ int main(int argc, char* argv[])
     const QUrl url(QStringLiteral("qrc:/qt/qml/Quick3DPhysicsAdvanced/Main.qml"));
 
     QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreated,
-        &app, [url](QObject* obj, const QUrl& objUrl) {
+        &engine, &QQmlApplicationEngine::objectCreated, &app,
+        [url](QObject* obj, const QUrl& objUrl) {
             // Exit with error if the root QML object failed to load
             if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);

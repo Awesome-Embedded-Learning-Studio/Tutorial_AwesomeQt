@@ -11,8 +11,7 @@
 #include <QProcess>
 #include <QTimer>
 
-void demoProcessPipe()
-{
+void demoProcessPipe() {
     qDebug() << "\n--- 进程管道演示（类似 ls | grep） ---";
 
     QProcess grepProcess;
@@ -44,8 +43,7 @@ void demoProcessPipe()
     qDebug() << "[管道] grep 退出码:" << grepProcess.exitCode();
 }
 
-void demoCrashDetection()
-{
+void demoCrashDetection() {
     qDebug() << "\n--- 进程崩溃检测演示 ---";
 
     // 测试 1：正常运行并退出的进程
@@ -56,8 +54,7 @@ void demoCrashDetection()
 
         qDebug() << "[崩溃检测] echo 进程:"
                  << "退出码:" << process.exitCode()
-                 << "状态:"
-                 << (process.exitStatus() == QProcess::NormalExit ? "正常" : "崩溃");
+                 << "状态:" << (process.exitStatus() == QProcess::NormalExit ? "正常" : "崩溃");
     }
 
     // 测试 2：用错误参数导致进程失败
@@ -69,11 +66,9 @@ void demoCrashDetection()
 
         qDebug() << "[崩溃检测] ls 不存在路径:"
                  << "退出码:" << process.exitCode()
-                 << "状态:"
-                 << (process.exitStatus() == QProcess::NormalExit ? "正常退出" : "崩溃");
+                 << "状态:" << (process.exitStatus() == QProcess::NormalExit ? "正常退出" : "崩溃");
         // 注意：非零退出码不等于崩溃，进程是正常退出的
-        QString stderrOutput =
-            QString::fromUtf8(process.readAllStandardError()).trimmed();
+        QString stderrOutput = QString::fromUtf8(process.readAllStandardError()).trimmed();
         if (!stderrOutput.isEmpty()) {
             qDebug() << "[崩溃检测] stderr:" << stderrOutput;
         }
@@ -84,21 +79,20 @@ void demoCrashDetection()
         QProcess process;
 
         // 使用信号捕获错误
-        QObject::connect(&process, &QProcess::errorOccurred,
-            [](QProcess::ProcessError error) {
-                qDebug() << "[崩溃检测] errorOccurred 信号，错误码:" << error;
-                switch (error) {
-                case QProcess::FailedToStart:
-                    qDebug() << "[崩溃检测] -> 进程启动失败（程序不存在或无权限）";
-                    break;
-                case QProcess::Crashed:
-                    qDebug() << "[崩溃检测] -> 进程崩溃";
-                    break;
-                default:
-                    qDebug() << "[崩溃检测] -> 其他错误";
-                    break;
-                }
-            });
+        QObject::connect(&process, &QProcess::errorOccurred, [](QProcess::ProcessError error) {
+            qDebug() << "[崩溃检测] errorOccurred 信号，错误码:" << error;
+            switch (error) {
+            case QProcess::FailedToStart:
+                qDebug() << "[崩溃检测] -> 进程启动失败（程序不存在或无权限）";
+                break;
+            case QProcess::Crashed:
+                qDebug() << "[崩溃检测] -> 进程崩溃";
+                break;
+            default:
+                qDebug() << "[崩溃检测] -> 其他错误";
+                break;
+            }
+        });
 
         // 尝试启动一个不存在的程序
         process.start("nonexistent_program_xyz", QStringList());
@@ -114,25 +108,20 @@ void demoCrashDetection()
         process.start("sleep", QStringList() << "60");
 
         if (process.waitForStarted()) {
-            qDebug() << "[崩溃检测] sleep 进程已启动 (PID:"
-                     << process.processId() << ")";
+            qDebug() << "[崩溃检测] sleep 进程已启动 (PID:" << process.processId() << ")";
 
             // 立即终止它
             process.kill();
             process.waitForFinished();
 
             qDebug() << "[崩溃检测] 被 kill 的 sleep:"
-                     << "退出码:" << process.exitCode()
-                     << "状态:"
-                     << (process.exitStatus() == QProcess::NormalExit
-                             ? "正常"
-                             : "被信号终止");
+                     << "退出码:" << process.exitCode() << "状态:"
+                     << (process.exitStatus() == QProcess::NormalExit ? "正常" : "被信号终止");
         }
     }
 }
 
-void demoTimeoutManagement()
-{
+void demoTimeoutManagement() {
     qDebug() << "\n--- 进程超时管理演示 ---";
 
     // 测试 1：正常进程，在超时前完成
@@ -146,10 +135,8 @@ void demoTimeoutManagement()
         process.waitForFinished();
 
         qint64 elapsed = timer.elapsed();
-        qDebug() << "[超时] 进程在" << elapsed
-                 << "ms 内完成（无需超时干预）";
-        qDebug() << "[超时] 输出:"
-                 << QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+        qDebug() << "[超时] 进程在" << elapsed << "ms 内完成（无需超时干预）";
+        qDebug() << "[超时] 输出:" << QString::fromUtf8(process.readAllStandardOutput()).trimmed();
     }
 
     // 测试 2：长时间进程 + 超时终止
@@ -179,18 +166,14 @@ void demoTimeoutManagement()
             });
 
             QEventLoop loop;
-            QObject::connect(
-                &process,
-                QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-                &loop,
-                &QEventLoop::quit);
+            QObject::connect(&process,
+                             QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), &loop,
+                             &QEventLoop::quit);
             loop.exec();
 
-            qDebug() << "[超时] 进程已终止，总耗时:" << timer.elapsed()
-                     << "ms"
+            qDebug() << "[超时] 进程已终止，总耗时:" << timer.elapsed() << "ms"
                      << "状态:"
-                     << (process.exitStatus() == QProcess::NormalExit ? "正常"
-                                                                     : "被信号终止");
+                     << (process.exitStatus() == QProcess::NormalExit ? "正常" : "被信号终止");
         } else {
             qDebug() << "[超时] 进程启动失败:" << process.errorString();
         }
@@ -207,8 +190,7 @@ void demoTimeoutManagement()
         if (finished) {
             qDebug() << "[超时] 进程在超时前完成";
             qDebug() << "[超时] 输出:"
-                     << QString::fromUtf8(process.readAllStandardOutput())
-                            .trimmed();
+                     << QString::fromUtf8(process.readAllStandardOutput()).trimmed();
         } else {
             qDebug() << "[超时] 进程超时，执行两阶段终止";
             process.terminate();

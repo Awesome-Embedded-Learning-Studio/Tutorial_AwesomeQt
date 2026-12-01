@@ -11,18 +11,18 @@
 仓库正在整体重构，起因和进度见 [issue #35](https://github.com/Awesome-Embedded-Learning-Studio/Tutorial_AwesomeQt/issues/35)。
 
 - 新结构三条线：`tutorial/beginner/`（入门，旧入门和旧进阶同一主题合成一页，上半部分是用法，末尾「进阶」段是内部机制）、`tutorial/expert/`（Qt 源码分析，旧专家原样搬）、journey（规划中，按做项目、做控件组织，分 UI 和嵌入式两个方向）。
-- `tutorial/beginner/` 和 `tutorial/expert/` 的文章由 `scripts/merge_legacy.py` 从 `tutorial/legacy/` 生成，不要直接改这两个目录里的文章。要改内容先改脚本或者改 legacy 源文再重跑；`tutorial/beginner/index.md` 是手写的入口页，脚本重跑会保留。
+- `tutorial/beginner/` 和 `tutorial/expert/` 是重构后的**正本，直接改这两个目录**。合并用的 `scripts/merge_legacy.py` 是一次性工具（2026-11），已完成使命，不要再跑、不要按它的产物回推 legacy；后续的内容打磨发生在产物层。
 - 旧教程整套归档在 `tutorial/legacy/`，停止维护，只作为素材。不要往 `tutorial/legacy/` 里写新文章，也不要修改里面的旧文。
 - 下文「金科玉律」里的文章结构要求和「你来做什么」里的贡献流程，是给旧教程定的。新教程的规范定下来之前，它们不套用到新内容上，本文件会随之更新。
 
 ## 目录结构
 
 ```
-tutorial/beginner/{00-environment-setup,01-qtbase,...}/  入门（脚本生成，勿直接改）
-tutorial/expert/                                        Qt 源码分析（脚本生成，勿直接改）
+tutorial/beginner/{00-environment-setup,01-qtbase,...}/  入门（正本，直接改）
+tutorial/expert/                                        Qt 源码分析（正本，直接改）
 tutorial/legacy/{beginner,advanced,expert,engineering}/ 旧版教程归档（已停止维护，只作素材）
 tutorial/index.md                                      站点首页
-scripts/merge_legacy.py                                从 legacy 生成 beginner/expert，带断链校验
+scripts/merge_legacy.py                                一次性合并工具（已退役，勿再跑）
 src/examples/{beginner,advanced,expert,experiment}/ 教程配套示例（每目录独立 CMake，约 275 个）
 src/{widget,app,model,industrial}/                 实例库代码根（AwesomeQt:: 命名空间）
 site/.vitepress/config/shared.ts                   站点配置单一真相源（改 markdown 插件/head 只改这里）

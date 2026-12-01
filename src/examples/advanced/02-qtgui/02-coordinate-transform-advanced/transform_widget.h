@@ -17,21 +17,20 @@
 ///
 /// 左侧绘制原始坐标系网格，右侧三个面板分别演示平移、旋转、缩放。
 /// 底部显示当前变换的 3x3 矩阵数值，帮助理解变换的数学表示。
-class TransformWidget : public QWidget
-{
+class TransformWidget : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit TransformWidget(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 重写绘制事件，完成所有自定义绘制。
     /// @param[in] event 绘制事件指针，由 Qt 事件循环分发。
     void paintEvent(QPaintEvent* event) override;
 
-private:
+  private:
     /// @brief 绘制坐标网格背景。
     /// @param[in] painter 已配置好的画笔对象。
     /// @param[in] rect    网格绘制区域。
@@ -54,8 +53,7 @@ private:
     /// @param[in] painter   已配置好的画笔对象。
     /// @param[in] transform 要显示的变换矩阵。
     /// @param[in] position  文本绘制位置（左上角）。
-    void drawMatrixText(QPainter& painter, const QTransform& transform,
-                        const QPointF& position);
+    void drawMatrixText(QPainter& painter, const QTransform& transform, const QPointF& position);
 
     /// @brief 绘制原始参考图形（无变换），作为对比基准。
     /// @param[in] painter 已配置好的画笔对象。
@@ -84,14 +82,13 @@ private:
     /// @param[in] painter 已配置好的画笔对象。
     /// @param[in] rect    面板区域。
     /// @param[in] title   标题文本。
-    void drawPanelHeader(QPainter& painter, const QRectF& rect,
-                         const QString& title);
+    void drawPanelHeader(QPainter& painter, const QRectF& rect, const QString& title);
 
     static constexpr double kShapeSize = 40.0;   ///< 示例图形的基础尺寸
-    static constexpr double kGridSpacing = 20.0;  ///< 网格线间距
-    static constexpr int kRotationAngle = 30;      ///< 旋转演示的角度（度）
-    static constexpr double kScaleX = 1.5;         ///< 缩放演示的 X 比例
-    static constexpr double kScaleY = 0.7;         ///< 缩放演示的 Y 比例
-    static constexpr int kTranslateX = 50;         ///< 平移的 X 偏移量
-    static constexpr int kTranslateY = 30;         ///< 平移的 Y 偏移量
+    static constexpr double kGridSpacing = 20.0; ///< 网格线间距
+    static constexpr int kRotationAngle = 30;    ///< 旋转演示的角度（度）
+    static constexpr double kScaleX = 1.5;       ///< 缩放演示的 X 比例
+    static constexpr double kScaleY = 0.7;       ///< 缩放演示的 Y 比例
+    static constexpr int kTranslateX = 50;       ///< 平移的 X 偏移量
+    static constexpr int kTranslateY = 30;       ///< 平移的 Y 偏移量
 };

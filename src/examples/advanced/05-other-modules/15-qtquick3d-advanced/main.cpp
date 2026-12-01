@@ -14,8 +14,7 @@
 
 using namespace Qt::StringLiterals;
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     // High-DPI scaling must be set before QGuiApplication is constructed
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
         Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
@@ -32,8 +31,8 @@ int main(int argc, char* argv[])
     const QUrl url(u"qrc:/qt/qml/Quick3DAdvanced/Main.qml"_s);
 
     QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreated,
-        &app, [url](QObject* obj, const QUrl& objUrl) {
+        &engine, &QQmlApplicationEngine::objectCreated, &app,
+        [url](QObject* obj, const QUrl& objUrl) {
             // Exit with error if the root QML object failed to load
             if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);

@@ -13,9 +13,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 TriStateButton::TriStateButton(const QString& text, QWidget* parent)
-    : QAbstractButton(parent)
-    , m_checkState(Qt::Unchecked)
-{
+    : QAbstractButton(parent), m_checkState(Qt::Unchecked) {
     setText(text);
     setCheckable(true);
     // 正方形按钮，确保圆形绘制不被裁剪
@@ -26,13 +24,11 @@ TriStateButton::TriStateButton(const QString& text, QWidget* parent)
 // 状态访问
 // ─────────────────────────────────────────────────────────────────────────────
 
-Qt::CheckState TriStateButton::checkState() const
-{
+Qt::CheckState TriStateButton::checkState() const {
     return m_checkState;
 }
 
-void TriStateButton::setCheckState(Qt::CheckState state)
-{
+void TriStateButton::setCheckState(Qt::CheckState state) {
     if (m_checkState == state) {
         return;
     }
@@ -47,8 +43,7 @@ void TriStateButton::setCheckState(Qt::CheckState state)
 // paintEvent——手动绘制三态圆形按钮
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TriStateButton::paintEvent(QPaintEvent* /*event*/)
-{
+void TriStateButton::paintEvent(QPaintEvent* /*event*/) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
@@ -57,15 +52,15 @@ void TriStateButton::paintEvent(QPaintEvent* /*event*/)
     QString stateText;
     switch (m_checkState) {
     case Qt::Unchecked:
-        bgColor = QColor(0xBD, 0xBD, 0xBD);  // 浅灰
+        bgColor = QColor(0xBD, 0xBD, 0xBD); // 浅灰
         stateText = QStringLiteral("Off");
         break;
     case Qt::PartiallyChecked:
-        bgColor = QColor(0xFF, 0xA7, 0x26);  // 橙色
+        bgColor = QColor(0xFF, 0xA7, 0x26); // 橙色
         stateText = QStringLiteral("Half");
         break;
     case Qt::Checked:
-        bgColor = QColor(0x66, 0xBB, 0x6A);  // 绿色
+        bgColor = QColor(0x66, 0xBB, 0x6A); // 绿色
         stateText = QStringLiteral("On");
         break;
     }
@@ -92,8 +87,7 @@ void TriStateButton::paintEvent(QPaintEvent* /*event*/)
 // nextCheckState——三态循环
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TriStateButton::nextCheckState()
-{
+void TriStateButton::nextCheckState() {
     // Unchecked -> PartiallyChecked -> Checked -> Unchecked 循环
     switch (m_checkState) {
     case Qt::Unchecked:
@@ -112,8 +106,7 @@ void TriStateButton::nextCheckState()
 // hitButton——圆形点击区域
 // ─────────────────────────────────────────────────────────────────────────────
 
-bool TriStateButton::hitButton(const QPoint& pos) const
-{
+bool TriStateButton::hitButton(const QPoint& pos) const {
     // 只响应圆形区域内的点击，角落区域忽略
     const int radius = width() / 2 - 4;
     const QPointF center(width() / 2.0, height() / 2.0);

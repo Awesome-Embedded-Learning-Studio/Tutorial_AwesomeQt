@@ -30,9 +30,7 @@
 // ============================================================================
 // 主窗口：摄像头预览与截图工具
 // ============================================================================
-CameraWindow::CameraWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+CameraWindow::CameraWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QtMultimedia 摄像头采集示例");
     resize(800, 600);
 
@@ -57,24 +55,24 @@ CameraWindow::CameraWindow(QWidget *parent)
     initCamera(0);
 
     // ---- 控制面板 ----
-    auto *camera_label = new QLabel("摄像头:", this);
+    auto* camera_label = new QLabel("摄像头:", this);
     camera_combo_ = new QComboBox(this);
-    for (const auto &dev : devices_) {
+    for (const auto& dev : devices_) {
         camera_combo_->addItem(dev.description());
     }
 
-    auto *capture_button = new QPushButton("截图", this);
+    auto* capture_button = new QPushButton("截图", this);
     status_label_ = new QLabel("就绪", this);
 
     // ---- 布局 ----
-    auto *central = new QWidget(this);
-    auto *main_layout = new QVBoxLayout(central);
+    auto* central = new QWidget(this);
+    auto* main_layout = new QVBoxLayout(central);
 
     // 视频预览区域
     main_layout->addWidget(video_widget_, 1);
 
     // 控制行
-    auto *control_layout = new QHBoxLayout();
+    auto* control_layout = new QHBoxLayout();
     control_layout->addWidget(camera_label);
     control_layout->addWidget(camera_combo_, 1);
     control_layout->addWidget(capture_button);
@@ -99,59 +97,54 @@ CameraWindow::CameraWindow(QWidget *parent)
     });
 
     // 截图完成
-    connect(capture_, &QImageCapture::imageCaptured, this,
-            [this](int id, const QImage &image) {
-                QString filename = QString("capture_%1.png").arg(id);
-                if (image.save(filename)) {
-                    status_label_->setText("已保存: " + filename);
-                } else {
-                    status_label_->setText("保存失败: " + filename);
-                }
-            });
+    connect(capture_, &QImageCapture::imageCaptured, this, [this](int id, const QImage& image) {
+        QString filename = QString("capture_%1.png").arg(id);
+        if (image.save(filename)) {
+            status_label_->setText("已保存: " + filename);
+        } else {
+            status_label_->setText("保存失败: " + filename);
+        }
+    });
 
     // 截图错误
     connect(capture_, &QImageCapture::errorOccurred, this,
-            [this](int id, QImageCapture::Error error,
-                   const QString &error_string) {
+            [this](int id, QImageCapture::Error error, const QString& error_string) {
                 Q_UNUSED(id)
                 Q_UNUSED(error)
                 status_label_->setText("截图出错: " + error_string);
             });
 
     // 摄像头切换
-    connect(camera_combo_, &QComboBox::currentIndexChanged, this,
-            [this](int index) {
-                if (index >= 0) {
-                    initCamera(index);
-                }
-            });
+    connect(camera_combo_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (index >= 0) {
+            initCamera(index);
+        }
+    });
 
     // 设备热插拔监听
-    QMediaDevices *mediaDevices = new QMediaDevices(this);
-    connect(mediaDevices, &QMediaDevices::videoInputsChanged,
-            this, [this]() {
-                devices_ = QMediaDevices::videoInputs();
-                camera_combo_->blockSignals(true);
-                camera_combo_->clear();
-                for (const auto &dev : devices_) {
-                    camera_combo_->addItem(dev.description());
-                }
-                camera_combo_->blockSignals(false);
+    QMediaDevices* mediaDevices = new QMediaDevices(this);
+    connect(mediaDevices, &QMediaDevices::videoInputsChanged, this, [this]() {
+        devices_ = QMediaDevices::videoInputs();
+        camera_combo_->blockSignals(true);
+        camera_combo_->clear();
+        for (const auto& dev : devices_) {
+            camera_combo_->addItem(dev.description());
+        }
+        camera_combo_->blockSignals(false);
 
-                if (!devices_.isEmpty()) {
-                    initCamera(0);
-                } else {
-                    status_label_->setText("没有可用的摄像头设备");
-                    if (camera_) {
-                        camera_->stop();
-                    }
-                }
-            });
+        if (!devices_.isEmpty()) {
+            initCamera(0);
+        } else {
+            status_label_->setText("没有可用的摄像头设备");
+            if (camera_) {
+                camera_->stop();
+            }
+        }
+    });
 }
 
 /// 切换到指定索引的摄像头设备
-void CameraWindow::initCamera(int index)
-{
+void CameraWindow::initCamera(int index) {
     if (index < 0 || index >= devices_.size()) {
         return;
     }
@@ -169,12 +162,11 @@ void CameraWindow::initCamera(int index)
 
     // 监听摄像头错误
     connect(camera_, &QCamera::errorOccurred, this,
-            [this](QCamera::Error, const QString &error_string) {
+            [this](QCamera::Error, const QString& error_string) {
                 status_label_->setText("摄像头错误: " + error_string);
             });
 
     // 启动
     camera_->start();
-    status_label_->setText(
-        "摄像头已启动: " + devices_[index].description());
+    status_label_->setText("摄像头已启动: " + devices_[index].description());
 }

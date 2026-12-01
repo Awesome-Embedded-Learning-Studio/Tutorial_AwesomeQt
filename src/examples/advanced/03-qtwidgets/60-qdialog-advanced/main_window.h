@@ -17,16 +17,15 @@ class QTextEdit;
 /// - "Open Blocking"：调用 exec()，对话框关闭后才继续。
 /// - "Open Non-Blocking"：调用 show()，主窗口保持可操作，
 ///   通过连接 accepted() 信号异步获取对话框结果。
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 以阻塞模式（exec）打开用户输入对话框。
     /// @note exec() 会阻塞主窗口的事件循环直到对话框关闭，
     ///       适合需要用户立即响应的场景。

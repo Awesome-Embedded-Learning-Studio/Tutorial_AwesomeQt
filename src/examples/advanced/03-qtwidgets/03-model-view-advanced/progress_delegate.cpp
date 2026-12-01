@@ -16,28 +16,23 @@
 // 常量
 // ─────────────────────────────────────────────────────────────────────────────
 
-namespace
-{
-    constexpr int kProgressColumn = 2;       // 进度列索引（第 3 列）
-    constexpr int kBarPadding = 4;           // 进度条与单元格边界的内边距
-}
+namespace {
+constexpr int kProgressColumn = 2; // 进度列索引（第 3 列）
+constexpr int kBarPadding = 4;     // 进度条与单元格边界的内边距
+} // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-ProgressDelegate::ProgressDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
-{
-}
+ProgressDelegate::ProgressDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // paint 重写——在进度列中绘制进度条
 // ─────────────────────────────────────────────────────────────────────────────
 
 void ProgressDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option,
-                             const QModelIndex& index) const
-{
+                             const QModelIndex& index) const {
     // 非进度列回退到默认绘制
     if (index.column() != kProgressColumn) {
         QStyledItemDelegate::paint(painter, option, index);

@@ -12,11 +12,10 @@
 #include <QPointer>
 
 /// 被 QPointer 监视的 QObject 子类，用于演示自动置空行为。
-class WatchedObject : public QObject
-{
+class WatchedObject : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造一个带名称的被监视对象。
     /// @param[in] name 用于日志输出的对象名称。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
@@ -29,8 +28,8 @@ public:
     /// @return 对象名称。
     QString name() const;
 
-private:
-    QString m_name;  // 对象名称，仅用于日志输出
+  private:
+    QString m_name; // 对象名称，仅用于日志输出
 };
 
 // ---------------------------------------------------------------------------

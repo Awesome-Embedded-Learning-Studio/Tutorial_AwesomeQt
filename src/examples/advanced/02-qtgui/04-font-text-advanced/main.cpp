@@ -7,8 +7,7 @@
 
 #include <QApplication>
 
-auto main(int argc, char* argv[]) -> int
-{
+auto main(int argc, char* argv[]) -> int {
     QApplication app(argc, argv);
 
     RichTextWidget widget;

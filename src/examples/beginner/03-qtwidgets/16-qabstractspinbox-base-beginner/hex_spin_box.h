@@ -7,22 +7,21 @@
 #include <QSpinBox>
 #include <QValidator>
 
-class HexSpinBox : public QSpinBox
-{
+class HexSpinBox : public QSpinBox {
     Q_OBJECT
 
-public:
-    explicit HexSpinBox(QWidget *parent = nullptr);
+  public:
+    explicit HexSpinBox(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 验证输入是否为合法的 16 进制字符串
-    QValidator::State validate(QString &text, int &pos) const override;
+    QValidator::State validate(QString& text, int& pos) const override;
 
     /// @brief 把模型数值转换为显示文本
     QString textFromValue(int val) const override;
 
     /// @brief 把显示文本转换为模型数值
-    int valueFromText(const QString &text) const override;
+    int valueFromText(const QString& text) const override;
 };
 
 #endif // HEX_SPIN_BOX_H

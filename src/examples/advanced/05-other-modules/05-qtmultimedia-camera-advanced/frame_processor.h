@@ -18,11 +18,10 @@
 /// objects that can be converted to QImage for analysis. This class replaces
 /// that camera source with a programmatically generated test pattern so the
 /// processing logic can be demonstrated and tested without hardware.
-class FrameProcessor : public QObject
-{
+class FrameProcessor : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the processor.
     /// @param[in] parent  Parent QObject for ownership management.
     explicit FrameProcessor(QObject* parent = nullptr);

@@ -16,22 +16,15 @@
 // 三角形顶点数据：x, y, z, r, g, b（位置 + 颜色交织存储）
 static constexpr float kTriangleVertices[] = {
     // position (x, y, z)    // color (r, g, b)
-     0.0f,  0.5f,  0.0f,     1.0f, 0.0f, 0.0f,  // 顶部 — 红色
-    -0.5f, -0.5f,  0.0f,     0.0f, 1.0f, 0.0f,  // 左下 — 绿色
-     0.5f, -0.5f,  0.0f,     0.0f, 0.0f, 1.0f,  // 右下 — 蓝色
+    0.0f,  0.5f,  0.0f, 1.0f, 0.0f, 0.0f, // 顶部 — 红色
+    -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, // 左下 — 绿色
+    0.5f,  -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, // 右下 — 蓝色
 };
 
 GlWidget::GlWidget(QWidget* parent)
-    : QOpenGLWidget(parent)
-    , m_program(nullptr)
-    , m_vao(0)
-    , m_vbo(0)
-    , m_initialized(false)
-{
-}
+    : QOpenGLWidget(parent), m_program(nullptr), m_vao(0), m_vbo(0), m_initialized(false) {}
 
-GlWidget::~GlWidget()
-{
+GlWidget::~GlWidget() {
     // @note OpenGL 资源必须在拥有正确 GL 上下文的线程中释放。
     // makeCurrent() 确保析构时上下文绑定到当前线程。
     makeCurrent();
@@ -49,8 +42,7 @@ GlWidget::~GlWidget()
     doneCurrent();
 }
 
-void GlWidget::initializeGL()
-{
+void GlWidget::initializeGL() {
     auto* gl = QOpenGLContext::currentContext()->extraFunctions();
 
     // 设置清除颜色为深灰色背景
@@ -67,8 +59,7 @@ void GlWidget::initializeGL()
     m_initialized = true;
 }
 
-void GlWidget::paintGL()
-{
+void GlWidget::paintGL() {
     if (!m_initialized) {
         return; // 着色器或缓冲区初始化失败，不绘制
     }
@@ -89,16 +80,14 @@ void GlWidget::paintGL()
     m_program->release();
 }
 
-void GlWidget::resizeGL(int w, int h)
-{
+void GlWidget::resizeGL(int w, int h) {
     auto* gl = QOpenGLContext::currentContext()->extraFunctions();
 
     // 视口设置为整个控件区域；宽高比变化时此处可加入投影矩阵更新
     gl->glViewport(0, 0, w, h);
 }
 
-auto GlWidget::setupShaders() -> bool
-{
+auto GlWidget::setupShaders() -> bool {
     m_program = new QOpenGLShaderProgram(this);
 
     // 顶点着色器：将位置传递到 gl_Position，颜色直接传递到片段着色器
@@ -136,8 +125,7 @@ auto GlWidget::setupShaders() -> bool
     return true;
 }
 
-void GlWidget::setupVertexData()
-{
+void GlWidget::setupVertexData() {
     auto* gl = QOpenGLContext::currentContext()->extraFunctions();
 
     // 创建 VAO 并绑定 — 后续的 VBO 和属性配置会被记录在此 VAO 中
@@ -147,17 +135,14 @@ void GlWidget::setupVertexData()
     // 创建 VBO 并上传顶点数据
     gl->glGenBuffers(1, reinterpret_cast<GLuint*>(&m_vbo));
     gl->glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(m_vbo));
-    gl->glBufferData(GL_ARRAY_BUFFER, sizeof(kTriangleVertices),
-                     kTriangleVertices, GL_STATIC_DRAW);
+    gl->glBufferData(GL_ARRAY_BUFFER, sizeof(kTriangleVertices), kTriangleVertices, GL_STATIC_DRAW);
 
     // 位置属性：location=0，3 个 float，stride=6 个 float，偏移=0
-    gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE,
-                              6 * sizeof(float), nullptr);
+    gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
     gl->glEnableVertexAttribArray(0);
 
     // 颜色属性：location=1，3 个 float，stride=6 个 float，偏移=3 个 float
-    gl->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE,
-                              6 * sizeof(float),
+    gl->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
                               reinterpret_cast<void*>(3 * sizeof(float)));
     gl->glEnableVertexAttribArray(1);
 

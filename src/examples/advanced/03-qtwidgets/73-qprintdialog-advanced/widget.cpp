@@ -18,10 +18,7 @@
 #include <QWidget>
 
 PrintDialogMainWindow::PrintDialogMainWindow(QWidget* parent)
-    : QMainWindow(parent)
-    , m_textEdit(nullptr)
-    , m_printer(new QPrinter(QPrinter::HighResolution))
-{
+    : QMainWindow(parent), m_textEdit(nullptr), m_printer(new QPrinter(QPrinter::HighResolution)) {
     setupUI();
     populateSampleText();
 
@@ -29,13 +26,11 @@ PrintDialogMainWindow::PrintDialogMainWindow(QWidget* parent)
     resize(700, 500);
 }
 
-PrintDialogMainWindow::~PrintDialogMainWindow()
-{
+PrintDialogMainWindow::~PrintDialogMainWindow() {
     delete m_printer;
 }
 
-void PrintDialogMainWindow::setupUI()
-{
+void PrintDialogMainWindow::setupUI() {
     auto* centralWidget = new QWidget(this);
     auto* layout = new QVBoxLayout(centralWidget);
 
@@ -44,15 +39,13 @@ void PrintDialogMainWindow::setupUI()
     layout->addWidget(m_textEdit);
 
     auto* printButton = new QPushButton(tr("Print..."));
-    connect(printButton, &QPushButton::clicked,
-            this, &PrintDialogMainWindow::openPrintDialog);
+    connect(printButton, &QPushButton::clicked, this, &PrintDialogMainWindow::openPrintDialog);
     layout->addWidget(printButton);
 
     setCentralWidget(centralWidget);
 }
 
-void PrintDialogMainWindow::populateSampleText()
-{
+void PrintDialogMainWindow::populateSampleText() {
     // @note 生成约 120 行文本，在 A4 纸上约 3-4 页，方便演示打印范围
     QString sample;
     for (int page = 1; page <= 4; ++page) {
@@ -60,7 +53,9 @@ void PrintDialogMainWindow::populateSampleText()
         for (int line = 1; line <= 25; ++line) {
             sample += tr("This is line %1 of page %2. "
                          "Print range selection allows printing "
-                         "only the pages you need.").arg(line).arg(page);
+                         "only the pages you need.")
+                          .arg(line)
+                          .arg(page);
             sample += "\n";
         }
         sample += "\n";
@@ -68,8 +63,7 @@ void PrintDialogMainWindow::populateSampleText()
     m_textEdit->setPlainText(sample);
 }
 
-void PrintDialogMainWindow::openPrintDialog()
-{
+void PrintDialogMainWindow::openPrintDialog() {
     // @note 设置 PrintRange 选项使对话框启用页码范围选择控件
     m_printer->setPrintRange(QPrinter::AllPages);
     m_printer->setFromTo(1, 9999);
@@ -87,8 +81,7 @@ void PrintDialogMainWindow::openPrintDialog()
     }
 }
 
-void PrintDialogMainWindow::performPrint(QPrinter* printer)
-{
+void PrintDialogMainWindow::performPrint(QPrinter* printer) {
     QPainter painter;
     if (!painter.begin(printer)) {
         return;
@@ -156,11 +149,8 @@ void PrintDialogMainWindow::performPrint(QPrinter* printer)
             painter.setFont(bodyFont);
             qreal y = bodyTop;
             for (int i = pageStartLine; i < pageEndLine; ++i) {
-                painter.drawText(
-                    QRectF(pageRect.left() + kMarginLeft, y,
-                           bodyWidth, lineSpacing),
-                    Qt::AlignLeft | Qt::TextSingleLine,
-                    allLines.at(i));
+                painter.drawText(QRectF(pageRect.left() + kMarginLeft, y, bodyWidth, lineSpacing),
+                                 Qt::AlignLeft | Qt::TextSingleLine, allLines.at(i));
                 y += lineSpacing;
             }
 
@@ -168,10 +158,8 @@ void PrintDialogMainWindow::performPrint(QPrinter* printer)
             QFont footerFont("Sans Serif", 8);
             painter.setFont(footerFont);
             const QString pageStr = tr("Page %1 / %2").arg(page).arg(totalPages);
-            painter.drawText(
-                QRectF(pageRect.left(), bodyBottom + 5.0,
-                       pageRect.width(), 20.0),
-                Qt::AlignCenter, pageStr);
+            painter.drawText(QRectF(pageRect.left(), bodyBottom + 5.0, pageRect.width(), 20.0),
+                             Qt::AlignCenter, pageStr);
         }
 
         currentLine = pageEndLine;

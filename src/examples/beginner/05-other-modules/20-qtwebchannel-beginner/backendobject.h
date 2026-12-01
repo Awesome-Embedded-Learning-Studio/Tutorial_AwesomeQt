@@ -19,16 +19,15 @@
 
 /// @brief 暴露给 JavaScript 的后端交互对象
 /// 演示 Q_PROPERTY 属性暴露、Q_INVOKABLE 方法调用、信号推送
-class BackendObject : public QObject
-{
+class BackendObject : public QObject {
     Q_OBJECT
 
     // Q_PROPERTY: JS 可以读取属性，监听 NOTIFY 信号
     Q_PROPERTY(QString platformInfo READ platformInfo CONSTANT)
     Q_PROPERTY(int callCount READ callCount NOTIFY callCountChanged)
 
-public:
-    explicit BackendObject(QObject *parent = nullptr);
+  public:
+    explicit BackendObject(QObject* parent = nullptr);
 
     QString platformInfo() const;
     int callCount() const;
@@ -43,15 +42,15 @@ public:
     Q_INVOKABLE QString getSystemInfo();
 
     /// @brief 从 C++ 侧推送通知到 JS（演示信号回调）
-    Q_INVOKABLE void sendNotification(const QString &text);
+    Q_INVOKABLE void sendNotification(const QString& text);
 
-signals:
+  signals:
     // 属性变化信号——QWebChannel 自动推送给 JS
     void callCountChanged(int count);
     // 自定义信号——JS 可通过 .connect() 注册回调
-    void notificationPushed(const QString &message);
+    void notificationPushed(const QString& message);
 
-private:
+  private:
     void incrementCount();
 
     int m_callCount;

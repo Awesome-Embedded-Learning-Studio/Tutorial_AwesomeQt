@@ -27,9 +27,9 @@ void demonstrateBasicMatching() {
 
     if (match.hasMatch()) {
         qDebug() << "原始文本:" << text;
-        qDebug() << "匹配到数字:" << match.captured(0);      // captured(0) 是完整匹配
-        qDebug() << "匹配位置:" << match.capturedStart(0);   // 匹配起始位置
-        qDebug() << "匹配长度:" << match.capturedLength(0);  // 匹配字符长度
+        qDebug() << "匹配到数字:" << match.captured(0);     // captured(0) 是完整匹配
+        qDebug() << "匹配位置:" << match.capturedStart(0);  // 匹配起始位置
+        qDebug() << "匹配长度:" << match.capturedLength(0); // 匹配字符长度
     }
 
     qDebug() << "";
@@ -53,10 +53,10 @@ void demonstrateCaptureGroups() {
 
     if (match.hasMatch()) {
         qDebug() << "原始文本:" << text;
-        qDebug() << "完整日期 (captured 0):" << match.captured(0);  // "2025-03-17"
-        qDebug() << "年份 (captured 1):" << match.captured(1);       // "2025"
-        qDebug() << "月份 (captured 2):" << match.captured(2);       // "03"
-        qDebug() << "日期 (captured 3):" << match.captured(3);       // "17"
+        qDebug() << "完整日期 (captured 0):" << match.captured(0); // "2025-03-17"
+        qDebug() << "年份 (captured 1):" << match.captured(1);     // "2025"
+        qDebug() << "月份 (captured 2):" << match.captured(2);     // "03"
+        qDebug() << "日期 (captured 3):" << match.captured(3);     // "17"
     }
 
     // 使用命名捕获组提高可读性
@@ -65,7 +65,7 @@ void demonstrateCaptureGroups() {
     QRegularExpressionMatch namedMatch = namedDateRe.match(text);
 
     if (namedMatch.hasMatch()) {
-        qDebug() << "年份:" << namedMatch.captured("year");   // 比 captured(1) 清晰
+        qDebug() << "年份:" << namedMatch.captured("year"); // 比 captured(1) 清晰
         qDebug() << "月份:" << namedMatch.captured("month");
         qDebug() << "日期:" << namedMatch.captured("day");
     }
@@ -239,7 +239,7 @@ void demonstrateEmailExtraction() {
     qDebug() << "";
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 使用 QTextStream 输出到 stdout（更可靠）

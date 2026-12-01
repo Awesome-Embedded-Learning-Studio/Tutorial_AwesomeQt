@@ -10,17 +10,13 @@
 // ===========================================================================
 
 MessageEvent::MessageEvent(const QString& message, int priority)
-    : QEvent(eventId), m_message(message), m_priority(priority)
-{
-}
+    : QEvent(eventId), m_message(message), m_priority(priority) {}
 
-QString MessageEvent::message() const
-{
+QString MessageEvent::message() const {
     return m_message;
 }
 
-int MessageEvent::priority() const
-{
+int MessageEvent::priority() const {
     return m_priority;
 }
 
@@ -28,16 +24,12 @@ int MessageEvent::priority() const
 // EventReceiver
 // ===========================================================================
 
-EventReceiver::EventReceiver(QObject* parent) : QObject(parent)
-{
-}
+EventReceiver::EventReceiver(QObject* parent) : QObject(parent) {}
 
-void EventReceiver::customEvent(QEvent* event)
-{
+void EventReceiver::customEvent(QEvent* event) {
     if (event->type() == MessageEvent::eventId) {
         auto* msgEvent = static_cast<MessageEvent*>(event);
-        qDebug() << "  [customEvent] 收到消息:"
-                 << msgEvent->message()
+        qDebug() << "  [customEvent] 收到消息:" << msgEvent->message()
                  << "优先级:" << msgEvent->priority();
         event->accept();
     } else {
@@ -49,8 +41,7 @@ void EventReceiver::customEvent(QEvent* event)
 // 演示函数
 // ===========================================================================
 
-void demoSendVsPost()
-{
+void demoSendVsPost() {
     qDebug() << "\n=== sendEvent vs postEvent 对比 ===";
 
     EventReceiver receiver;
@@ -73,8 +64,7 @@ void demoSendVsPost()
     qDebug() << "processEvents() 后，异步消息已被处理";
 }
 
-void demoCrossThreadEvent()
-{
+void demoCrossThreadEvent() {
     qDebug() << "\n=== 跨线程 postEvent ===";
 
     EventReceiver receiver;

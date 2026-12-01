@@ -15,11 +15,10 @@
 ///
 /// 每个 demo 方法打印 "Qt5 风格（已废弃）" vs "Qt6 推荐写法" 的对比输出，
 /// 帮助开发者快速识别迁移中需要关注的 API 变更点。
-class MigrationDemo : public QObject
-{
+class MigrationDemo : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit MigrationDemo(QObject* parent = nullptr);
@@ -27,7 +26,7 @@ public:
     /// @brief 依次运行所有迁移演示，输出对比信息到控制台。
     void runAllDemos();
 
-private:
+  private:
     /// @brief Demo 1：QHash 迭代顺序变化。
     /// Qt5 中 QHash 迭代顺序不确定，Qt6 改为按插入顺序 deterministic 迭代。
     void demoHashIterationOrder();

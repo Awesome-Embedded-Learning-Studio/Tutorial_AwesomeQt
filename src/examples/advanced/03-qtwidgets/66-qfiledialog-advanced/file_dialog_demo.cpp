@@ -12,15 +12,11 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-FileDialogDemo::FileDialogDemo(QWidget* parent)
-    : QWidget(parent)
-    , m_resultLabel(nullptr)
-{
+FileDialogDemo::FileDialogDemo(QWidget* parent) : QWidget(parent), m_resultLabel(nullptr) {
     setupUI();
 }
 
-void FileDialogDemo::setupUI()
-{
+void FileDialogDemo::setupUI() {
     auto* mainLayout = new QVBoxLayout(this);
 
     // 按钮区域
@@ -54,16 +50,13 @@ void FileDialogDemo::setupUI()
     resize(500, 250);
 }
 
-void FileDialogDemo::openFile()
-{
+void FileDialogDemo::openFile() {
     // @note 名称过滤器使用 "显示名 (glob)" 格式，多个过滤器用 ;; 分隔
-    const QString filter = tr(
-        "Images (*.png *.jpg *.jpeg *.bmp *.gif);;"
-        "Text files (*.txt *.md *.cpp *.h);;"
-        "All files (*)");
+    const QString filter = tr("Images (*.png *.jpg *.jpeg *.bmp *.gif);;"
+                              "Text files (*.txt *.md *.cpp *.h);;"
+                              "All files (*)");
 
-    const QString fileName = QFileDialog::getOpenFileName(
-        this, tr("Open File"), QString(), filter);
+    const QString fileName = QFileDialog::getOpenFileName(this, tr("Open File"), QString(), filter);
 
     if (!fileName.isEmpty()) {
         updateResult(tr("Opened: %1").arg(fileName));
@@ -72,15 +65,12 @@ void FileDialogDemo::openFile()
     }
 }
 
-void FileDialogDemo::saveFile()
-{
-    const QString filter = tr(
-        "Text files (*.txt);;"
-        "JSON files (*.json);;"
-        "All files (*)");
+void FileDialogDemo::saveFile() {
+    const QString filter = tr("Text files (*.txt);;"
+                              "JSON files (*.json);;"
+                              "All files (*)");
 
-    const QString fileName = QFileDialog::getSaveFileName(
-        this, tr("Save File"), QString(), filter);
+    const QString fileName = QFileDialog::getSaveFileName(this, tr("Save File"), QString(), filter);
 
     if (!fileName.isEmpty()) {
         updateResult(tr("Save to: %1").arg(fileName));
@@ -89,11 +79,10 @@ void FileDialogDemo::saveFile()
     }
 }
 
-void FileDialogDemo::selectDirectory()
-{
-    const QString dir = QFileDialog::getExistingDirectory(
-        this, tr("Select Directory"), QString(),
-        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+void FileDialogDemo::selectDirectory() {
+    const QString dir = QFileDialog::getExistingDirectory(this, tr("Select Directory"), QString(),
+                                                          QFileDialog::ShowDirsOnly |
+                                                              QFileDialog::DontResolveSymlinks);
 
     if (!dir.isEmpty()) {
         updateResult(tr("Directory: %1").arg(dir));
@@ -102,8 +91,7 @@ void FileDialogDemo::selectDirectory()
     }
 }
 
-void FileDialogDemo::openFileQtDialog()
-{
+void FileDialogDemo::openFileQtDialog() {
     // @note DontUseNativeDialog 使用 Qt 内置实现，可以进行更多自定义
     // 在 Linux 上原生对话框和 Qt 对话框差异较大
     QFileDialog dialog(this, tr("Open File (Qt Built-in)"));
@@ -129,7 +117,6 @@ void FileDialogDemo::openFileQtDialog()
     }
 }
 
-void FileDialogDemo::updateResult(const QString& text)
-{
+void FileDialogDemo::updateResult(const QString& text) {
     m_resultLabel->setText(tr("Result: %1").arg(text));
 }

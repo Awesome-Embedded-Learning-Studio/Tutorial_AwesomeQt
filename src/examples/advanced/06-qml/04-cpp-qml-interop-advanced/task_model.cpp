@@ -7,9 +7,7 @@
 
 #include <QDateTime>
 
-TaskModel::TaskModel(QObject* parent)
-    : QAbstractListModel(parent)
-{
+TaskModel::TaskModel(QObject* parent) : QAbstractListModel(parent) {
     // 填充 5 条示例任务，让示例启动即有内容可交互
     m_tasks = {
         {QStringLiteral("Review pull requests"), false, 3},
@@ -20,30 +18,23 @@ TaskModel::TaskModel(QObject* parent)
     };
 }
 
-int TaskModel::rowCount(const QModelIndex& parent) const
-{
+int TaskModel::rowCount(const QModelIndex& parent) const {
     // 平铺列表模型，parent 有效时返回 0（无子项）
-    if (parent.isValid())
-    {
+    if (parent.isValid()) {
         return 0;
     }
     return static_cast<int>(m_tasks.size());
 }
 
-QVariant TaskModel::data(const QModelIndex& index, int role) const
-{
+QVariant TaskModel::data(const QModelIndex& index, int role) const {
     // 越界检查，防止 QML 端传入无效索引导致越界访问
-    if (!index.isValid()
-        || index.row() < 0
-        || index.row() >= static_cast<int>(m_tasks.size()))
-    {
+    if (!index.isValid() || index.row() < 0 || index.row() >= static_cast<int>(m_tasks.size())) {
         return {};
     }
 
     const TaskItem& item = m_tasks.at(index.row());
 
-    switch (role)
-    {
+    switch (role) {
     case kNameRole:
         return item.name;
     case kDoneRole:
@@ -55,8 +46,7 @@ QVariant TaskModel::data(const QModelIndex& index, int role) const
     }
 }
 
-QHash<int, QByteArray> TaskModel::roleNames() const
-{
+QHash<int, QByteArray> TaskModel::roleNames() const {
     // QML 通过这些字符串名访问角色，必须与 delegate 中的属性名一致
     return {
         {kNameRole, "taskName"},
@@ -65,8 +55,7 @@ QHash<int, QByteArray> TaskModel::roleNames() const
     };
 }
 
-void TaskModel::addTask(const QString& name, int priority)
-{
+void TaskModel::addTask(const QString& name, int priority) {
     // beginInsertRows / endInsertRows 通知 QML 视图有新行插入
     const int newRow = static_cast<int>(m_tasks.size());
     beginInsertRows(QModelIndex(), newRow, newRow);
@@ -74,10 +63,8 @@ void TaskModel::addTask(const QString& name, int priority)
     endInsertRows();
 }
 
-void TaskModel::toggleTask(int index)
-{
-    if (index < 0 || index >= static_cast<int>(m_tasks.size()))
-    {
+void TaskModel::toggleTask(int index) {
+    if (index < 0 || index >= static_cast<int>(m_tasks.size())) {
         return;
     }
 
@@ -88,10 +75,8 @@ void TaskModel::toggleTask(int index)
     emit dataChanged(changed, changed, {kDoneRole});
 }
 
-void TaskModel::removeTask(int index)
-{
-    if (index < 0 || index >= static_cast<int>(m_tasks.size()))
-    {
+void TaskModel::removeTask(int index) {
+    if (index < 0 || index >= static_cast<int>(m_tasks.size())) {
         return;
     }
 
@@ -101,13 +86,10 @@ void TaskModel::removeTask(int index)
     endRemoveRows();
 }
 
-int TaskModel::completedCount() const
-{
+int TaskModel::completedCount() const {
     int count = 0;
-    for (const auto& task : m_tasks)
-    {
-        if (task.done)
-        {
+    for (const auto& task : m_tasks) {
+        if (task.done) {
             ++count;
         }
     }

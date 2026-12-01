@@ -13,9 +13,7 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-CustomComboPopup::CustomComboPopup(QWidget* parent)
-    : QComboBox(parent)
-{
+CustomComboPopup::CustomComboPopup(QWidget* parent) : QComboBox(parent) {
     // AdjustToContents 让弹窗宽度自适应最宽的选项，避免文本被截断
     setSizeAdjustPolicy(QComboBox::AdjustToContents);
 }
@@ -24,8 +22,7 @@ CustomComboPopup::CustomComboPopup(QWidget* parent)
 // showPopup 覆写
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CustomComboPopup::showPopup()
-{
+void CustomComboPopup::showPopup() {
     // 先让默认实现创建并显示弹窗
     QComboBox::showPopup();
 
@@ -44,8 +41,7 @@ void CustomComboPopup::showPopup()
 // 屏幕边界约束
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CustomComboPopup::clampToScreen(QRect& popup) const
-{
+void CustomComboPopup::clampToScreen(QRect& popup) const {
     // 获取当前控件所在屏幕的可用几何区域（排除任务栏等）
     auto* scr = screen();
     QRect avail =

@@ -18,17 +18,24 @@
 /// @param[in] type    消息类型（调试、信息、警告等）。
 /// @param[in] context 消息的源文件位置信息。
 /// @param[in] msg     消息内容。
-static void messageHandler(QtMsgType type,
-                           const QMessageLogContext& context,
-                           const QString& msg)
-{
+static void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& msg) {
     const char* prefix = "";
     switch (type) {
-    case QtDebugMsg:    prefix = "DEBUG";    break;
-    case QtInfoMsg:     prefix = "INFO";     break;
-    case QtWarningMsg:  prefix = "WARNING";  break;
-    case QtCriticalMsg: prefix = "CRITICAL"; break;
-    case QtFatalMsg:    prefix = "FATAL";    break;
+    case QtDebugMsg:
+        prefix = "DEBUG";
+        break;
+    case QtInfoMsg:
+        prefix = "INFO";
+        break;
+    case QtWarningMsg:
+        prefix = "WARNING";
+        break;
+    case QtCriticalMsg:
+        prefix = "CRITICAL";
+        break;
+    case QtFatalMsg:
+        prefix = "FATAL";
+        break;
     }
 
     // 简化输出：仅显示前缀和消息，不显示文件名/行号
@@ -42,8 +49,7 @@ static void messageHandler(QtMsgType type,
 /// @param[in] argc 命令行参数个数。
 /// @param[in] argv 命令行参数数组。
 /// @return 应用程序退出码。
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     // 安装消息处理器，确保控制台可见所有日志输出
     qInstallMessageHandler(messageHandler);
 

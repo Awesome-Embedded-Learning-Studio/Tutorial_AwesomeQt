@@ -11,15 +11,12 @@
 #include <QRadialGradient>
 #include <QResizeEvent>
 
-PaintWidget::PaintWidget(QWidget* parent)
-    : QWidget(parent)
-{
+PaintWidget::PaintWidget(QWidget* parent) : QWidget(parent) {
     resize(800, 600);
     setWindowTitle(QStringLiteral("QPainter Advanced Demo"));
 }
 
-void PaintWidget::paintEvent(QPaintEvent* /*event*/)
-{
+void PaintWidget::paintEvent(QPaintEvent* /*event*/) {
     if (m_buffer.isNull()) {
         return;
     }
@@ -29,8 +26,7 @@ void PaintWidget::paintEvent(QPaintEvent* /*event*/)
     screenPainter.drawPixmap(0, 0, m_buffer);
 }
 
-void PaintWidget::resizeEvent(QResizeEvent* event)
-{
+void PaintWidget::resizeEvent(QResizeEvent* event) {
     // 窗口大小变化时重建画布，避免拉伸模糊
     m_buffer = QPixmap(event->size());
     m_buffer.fill(Qt::white);
@@ -38,8 +34,7 @@ void PaintWidget::resizeEvent(QResizeEvent* event)
     update();
 }
 
-void PaintWidget::renderToBuffer()
-{
+void PaintWidget::renderToBuffer() {
     if (m_buffer.isNull()) {
         return;
     }
@@ -52,8 +47,7 @@ void PaintWidget::renderToBuffer()
     drawGradientDemo(painter);
 }
 
-void PaintWidget::drawAntialiasDemo(QPainter& painter)
-{
+void PaintWidget::drawAntialiasDemo(QPainter& painter) {
     painter.save();
 
     // 左上角标题
@@ -80,8 +74,7 @@ void PaintWidget::drawAntialiasDemo(QPainter& painter)
     painter.restore();
 }
 
-void PaintWidget::drawCompositionDemo(QPainter& painter)
-{
+void PaintWidget::drawCompositionDemo(QPainter& painter) {
     painter.save();
 
     int baseX = 300;
@@ -129,8 +122,7 @@ void PaintWidget::drawCompositionDemo(QPainter& painter)
     painter.restore();
 }
 
-void PaintWidget::drawGradientDemo(QPainter& painter)
-{
+void PaintWidget::drawGradientDemo(QPainter& painter) {
     painter.save();
 
     int baseY = 210;
@@ -165,10 +157,8 @@ void PaintWidget::drawGradientDemo(QPainter& painter)
     int pathX = 500;
     QPainterPath path;
     path.moveTo(pathX + 50, baseY + 20);
-    path.cubicTo(pathX + 100, baseY + 10, pathX + 150, baseY + 60,
-                 pathX + 100, baseY + 120);
-    path.cubicTo(pathX + 50, baseY + 80, pathX + 20, baseY + 50,
-                 pathX + 50, baseY + 20);
+    path.cubicTo(pathX + 100, baseY + 10, pathX + 150, baseY + 60, pathX + 100, baseY + 120);
+    path.cubicTo(pathX + 50, baseY + 80, pathX + 20, baseY + 50, pathX + 50, baseY + 20);
 
     QLinearGradient pathGrad(pathX, baseY + 20, pathX + 150, baseY + 120);
     pathGrad.setColorAt(0.0, QColor(255, 100, 100));

@@ -16,11 +16,10 @@
 ///
 /// 通过 setItemDelegate 安装到 QComboBox 后，
 /// 弹窗中的 QListView 会调用 paint 进行自定义渲染。
-class ComboItemDelegate : public QStyledItemDelegate
-{
+class ComboItemDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit ComboItemDelegate(QObject* parent = nullptr);
@@ -36,6 +35,5 @@ public:
     /// @param[in] option 绘制选项。
     /// @param[in] index  当前项的 Model 索引。
     /// @return 推荐的行尺寸。
-    QSize sizeHint(const QStyleOptionViewItem& option,
-                   const QModelIndex& index) const override;
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 };

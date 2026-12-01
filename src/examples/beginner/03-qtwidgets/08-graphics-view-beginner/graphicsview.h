@@ -6,16 +6,15 @@
 
 #include <QGraphicsView>
 
-class GraphicsView : public QGraphicsView
-{
+class GraphicsView : public QGraphicsView {
     Q_OBJECT
 
-public:
-    explicit GraphicsView(QGraphicsScene *scene, QWidget *parent = nullptr);
+  public:
+    explicit GraphicsView(QGraphicsScene* scene, QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 滚轮缩放视图
-    void wheelEvent(QWheelEvent *event) override;
+    void wheelEvent(QWheelEvent* event) override;
 };
 
 #endif // GRAPHICSVIEW_H

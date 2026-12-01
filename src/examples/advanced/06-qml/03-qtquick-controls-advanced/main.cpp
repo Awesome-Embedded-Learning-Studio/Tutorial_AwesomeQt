@@ -7,16 +7,15 @@
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-#include <QQuickStyle>                                              // 运行时风格选择
+#include <QQuickStyle> // 运行时风格选择
 
-using namespace Qt::StringLiterals;                                 // 字符串字面量 _s
+using namespace Qt::StringLiterals; // 字符串字面量 _s
 
 /// @brief  应用程序入口，设置 Material 风格并启动 QML 引擎。
 /// @param[in] argc 命令行参数个数。
 /// @param[in] argv 命令行参数数组。
 /// @return 应用程序退出码。
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     // 必须在 QGuiApplication 构造之后、引擎加载之前调用 setStyle
     // 否则 Controls 无法正确应用目标风格
     QGuiApplication app(argc, argv);
@@ -31,8 +30,7 @@ int main(int argc, char* argv[])
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreated, &app,
         [url](QObject* obj, const QUrl& objUrl) {
-            if (!obj && url == objUrl)
-            {
+            if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);
             }
         },

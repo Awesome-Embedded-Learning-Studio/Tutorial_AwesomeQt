@@ -15,16 +15,15 @@
 /// PhysicsConfig provides gravity, force strength, and an invocable
 /// method to trigger impulse application. The QML layer binds to these
 /// properties and reacts to the applyForce signal.
-class PhysicsConfig : public QObject
-{
+class PhysicsConfig : public QObject {
     Q_OBJECT
     QML_ELEMENT
 
     Q_PROPERTY(qreal gravity READ gravity WRITE setGravity NOTIFY gravityChanged)
-    Q_PROPERTY(qreal forceStrength READ forceStrength WRITE setForceStrength
-                   NOTIFY forceStrengthChanged)
+    Q_PROPERTY(
+        qreal forceStrength READ forceStrength WRITE setForceStrength NOTIFY forceStrengthChanged)
 
-public:
+  public:
     /// @brief Constructs a PhysicsConfig with default physics values.
     /// @param[in] parent Parent QObject for ownership via Qt object tree.
     /// @note Defaults approximate Earth gravity (-9.81 m/s^2) and a
@@ -42,7 +41,7 @@ public:
     ///       velocity changes to the simulated bodies.
     Q_INVOKABLE void applyForce();
 
-public slots:
+  public slots:
     /// @brief Sets the gravity acceleration value.
     /// @param[in] value New gravity in m/s^2 (negative = downward).
     void setGravity(qreal value);
@@ -51,7 +50,7 @@ public slots:
     /// @param[in] value New force magnitude (arbitrary units).
     void setForceStrength(qreal value);
 
-signals:
+  signals:
     /// @brief Emitted when the gravity value changes.
     void gravityChanged();
 
@@ -63,7 +62,7 @@ signals:
     ///       each dynamic body using the current forceStrength.
     void forceApplied();
 
-private:
-    qreal m_gravity;        ///< Gravity acceleration in m/s^2
-    qreal m_forceStrength;  ///< Impulse force magnitude
+  private:
+    qreal m_gravity;       ///< Gravity acceleration in m/s^2
+    qreal m_forceStrength; ///< Impulse force magnitude
 };

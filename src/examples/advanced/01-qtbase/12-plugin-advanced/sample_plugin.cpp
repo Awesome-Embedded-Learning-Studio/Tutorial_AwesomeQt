@@ -5,34 +5,27 @@
 
 #include "sample_plugin.h"
 
-SamplePlugin::SamplePlugin()
-    : m_initialized(false)
-{
+SamplePlugin::SamplePlugin() : m_initialized(false) {
     qDebug() << "[SamplePlugin] 构造函数调用";
 }
 
-SamplePlugin::~SamplePlugin()
-{
+SamplePlugin::~SamplePlugin() {
     qDebug() << "[SamplePlugin] 析构函数调用";
 }
 
-QString SamplePlugin::name() const
-{
+QString SamplePlugin::name() const {
     return "SamplePlugin";
 }
 
-QString SamplePlugin::description() const
-{
+QString SamplePlugin::description() const {
     return "示例插件 - 演示 Qt 插件系统的接口实现";
 }
 
-int SamplePlugin::version() const
-{
+int SamplePlugin::version() const {
     return 1;
 }
 
-bool SamplePlugin::initialize()
-{
+bool SamplePlugin::initialize() {
     if (m_initialized) {
         qDebug() << "[SamplePlugin] 已经初始化，跳过";
         return true;
@@ -45,19 +38,14 @@ bool SamplePlugin::initialize()
     return true;
 }
 
-QString SamplePlugin::execute(const QString& input)
-{
+QString SamplePlugin::execute(const QString& input) {
     qDebug() << "[SamplePlugin] 执行功能，输入:" << input;
-    QString result = QString("[%1 v%2] %3")
-        .arg(name())
-        .arg(version())
-        .arg(input.toUpper());
+    QString result = QString("[%1 v%2] %3").arg(name()).arg(version()).arg(input.toUpper());
     qDebug() << "[SamplePlugin] 执行结果:" << result;
     return result;
 }
 
-void SamplePlugin::shutdown()
-{
+void SamplePlugin::shutdown() {
     qDebug() << "[SamplePlugin] 关闭中...";
     m_initialized = false;
     qDebug() << "[SamplePlugin] 已关闭";

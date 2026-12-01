@@ -13,15 +13,14 @@ class QTextEdit;
 // ============================================================================
 // MainWindow: QSplitter 综合演示主窗口（模拟 IDE 三区布局）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-private:
+  private:
     /// @brief 初始化界面：外层水平分割 + 内层垂直分割
     void initUi();
 
@@ -41,12 +40,12 @@ private:
     void restoreSplitterState();
 
     /// @brief 在输出面板中追加一行日志
-    void log(const QString &message);
+    void log(const QString& message);
 
-private:
-    QSplitter *m_outerSplitter = nullptr;
-    QSplitter *m_innerSplitter = nullptr;
-    QTreeWidget *m_treeWidget = nullptr;
-    QTextEdit *m_editor = nullptr;
-    QTextEdit *m_outputPanel = nullptr;
+  private:
+    QSplitter* m_outerSplitter = nullptr;
+    QSplitter* m_innerSplitter = nullptr;
+    QTreeWidget* m_treeWidget = nullptr;
+    QTextEdit* m_editor = nullptr;
+    QTextEdit* m_outputPanel = nullptr;
 };

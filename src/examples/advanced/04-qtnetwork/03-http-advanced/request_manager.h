@@ -21,17 +21,15 @@
 #include <vector>
 
 /// @brief 管理 HTTP 请求的优先级队列，控制最大并发数，并支持请求拦截器。
-class RequestManager : public QObject
-{
+class RequestManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 请求优先级枚举，数值越小优先级越高。
-    enum class Priority
-    {
-        kHigh   = 0,  ///< 高优先级，优先出队
-        kNormal = 1,  ///< 普通优先级，默认
-        kLow    = 2   ///< 低优先级，最后出队
+    enum class Priority {
+        kHigh = 0,   ///< 高优先级，优先出队
+        kNormal = 1, ///< 普通优先级，默认
+        kLow = 2     ///< 低优先级，最后出队
     };
     Q_ENUM(Priority)
 
@@ -70,7 +68,7 @@ public:
     /// @brief 返回当前正在执行的请求数量。
     [[nodiscard]] int activeCount() const;
 
-signals:
+  signals:
     /// @brief 某个请求完成时发射。
     /// @param url      请求的 URL。
     /// @param httpStatus HTTP 状态码（0 表示网络错误，无有效响应）。
@@ -80,10 +78,9 @@ signals:
     /// @brief 所有请求（排队 + 活跃）均已完成时发射。
     void allFinished();
 
-private:
+  private:
     /// @brief 内部请求条目，保存 URL 和优先级。
-    struct RequestEntry
-    {
+    struct RequestEntry {
         QUrl url;
         Priority priority;
     };
@@ -98,23 +95,20 @@ private:
     void handleReplyFinished(QNetworkReply* reply);
 
     /// @brief 优先级队列比较器：priority 值小的排前面。
-    struct PriorityCompare
-    {
-        bool operator()(const RequestEntry& a, const RequestEntry& b) const
-        {
+    struct PriorityCompare {
+        bool operator()(const RequestEntry& a, const RequestEntry& b) const {
             return static_cast<int>(a.priority) > static_cast<int>(b.priority);
         }
     };
 
-    QNetworkAccessManager* m_nam;              ///< Qt 网络访问管理器
-    Interceptor m_interceptor;                 ///< 请求拦截器回调
-    int m_maxConcurrent;                       ///< 最大并发请求数
-    int m_activeCount;                         ///< 当前活跃请求数
-    int m_totalEnqueued;                       ///< 已入队的总请求数（用于追踪完成状态）
-    int m_totalFinished;                       ///< 已完成的总请求数
+    QNetworkAccessManager* m_nam; ///< Qt 网络访问管理器
+    Interceptor m_interceptor;    ///< 请求拦截器回调
+    int m_maxConcurrent;          ///< 最大并发请求数
+    int m_activeCount;            ///< 当前活跃请求数
+    int m_totalEnqueued;          ///< 已入队的总请求数（用于追踪完成状态）
+    int m_totalFinished;          ///< 已完成的总请求数
 
     /// @note 使用 std::priority_queue 实现 O(log n) 的优先级出队。
     ///       QList + std::make_heap 也可，但 std::priority_queue 更直观。
-    std::priority_queue<RequestEntry, std::vector<RequestEntry>, PriorityCompare>
-        m_queue;
+    std::priority_queue<RequestEntry, std::vector<RequestEntry>, PriorityCompare> m_queue;
 };

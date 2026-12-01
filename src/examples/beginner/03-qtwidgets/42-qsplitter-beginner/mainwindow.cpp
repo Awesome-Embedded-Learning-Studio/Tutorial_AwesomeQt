@@ -16,20 +16,19 @@
 // ============================================================================
 // MainWindow: QSplitter 综合演示主窗口（模拟 IDE 三区布局）
 // ============================================================================
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QSplitter 综合演示 — IDE 布局");
     resize(960, 640);
     initUi();
     restoreSplitterState();
 }
 
-MainWindow::~MainWindow() { saveSplitterState(); }
+MainWindow::~MainWindow() {
+    saveSplitterState();
+}
 
 /// @brief 初始化界面：外层水平分割 + 内层垂直分割
-void MainWindow::initUi()
-{
+void MainWindow::initUi() {
     // ================================================================
     // 外层水平分割器：左侧文件树 | 右侧垂直分割器
     // ================================================================
@@ -45,9 +44,8 @@ void MainWindow::initUi()
     m_innerSplitter = new QSplitter(Qt::Vertical);
 
     m_editor = new QTextEdit;
-    m_editor->setPlaceholderText(
-        "// 在此编写代码...\n// 拖动分割线调整各区域大小\n"
-        "// 关闭窗口后分割比例会被保存");
+    m_editor->setPlaceholderText("// 在此编写代码...\n// 拖动分割线调整各区域大小\n"
+                                 "// 关闭窗口后分割比例会被保存");
 
     m_outputPanel = new QTextEdit;
     m_outputPanel->setReadOnly(true);
@@ -73,17 +71,15 @@ void MainWindow::initUi()
     // ================================================================
     // 工具栏
     // ================================================================
-    auto *toolbar = addToolBar("操作");
+    auto* toolbar = addToolBar("操作");
     toolbar->setMovable(false);
 
-    auto *resetBtn = new QPushButton("重置默认布局");
-    connect(resetBtn, &QPushButton::clicked, this,
-            &MainWindow::resetToDefaultLayout);
+    auto* resetBtn = new QPushButton("重置默认布局");
+    connect(resetBtn, &QPushButton::clicked, this, &MainWindow::resetToDefaultLayout);
     toolbar->addWidget(resetBtn);
 
-    auto *showSizesBtn = new QPushButton("打印当前 sizes()");
-    connect(showSizesBtn, &QPushButton::clicked, this,
-            &MainWindow::showCurrentSizes);
+    auto* showSizesBtn = new QPushButton("打印当前 sizes()");
+    connect(showSizesBtn, &QPushButton::clicked, this, &MainWindow::showCurrentSizes);
     toolbar->addWidget(showSizesBtn);
 
     // ---- 初始日志 ----
@@ -95,14 +91,13 @@ void MainWindow::initUi()
 }
 
 /// @brief 填充示例文件树
-void MainWindow::populateSampleTree()
-{
-    auto *srcItem = new QTreeWidgetItem(m_treeWidget, {"src"});
+void MainWindow::populateSampleTree() {
+    auto* srcItem = new QTreeWidgetItem(m_treeWidget, {"src"});
     new QTreeWidgetItem(srcItem, {"main.cpp"});
     new QTreeWidgetItem(srcItem, {"widget.cpp"});
     new QTreeWidgetItem(srcItem, {"widget.h"});
 
-    auto *resItem = new QTreeWidgetItem(m_treeWidget, {"resources"});
+    auto* resItem = new QTreeWidgetItem(m_treeWidget, {"resources"});
     new QTreeWidgetItem(resItem, {"icon.png"});
     new QTreeWidgetItem(resItem, {"style.qss"});
 
@@ -113,46 +108,35 @@ void MainWindow::populateSampleTree()
 }
 
 /// @brief 重置分割器到默认布局
-void MainWindow::resetToDefaultLayout()
-{
+void MainWindow::resetToDefaultLayout() {
     m_outerSplitter->setSizes({200, 700});
     m_innerSplitter->setSizes({450, 150});
     log("布局已重置为默认值：文件树=200, 编辑区=450, 输出=150");
 }
 
 /// @brief 打印当前各分割器的 sizes() 值
-void MainWindow::showCurrentSizes()
-{
+void MainWindow::showCurrentSizes() {
     QList<int> outer = m_outerSplitter->sizes();
     QList<int> inner = m_innerSplitter->sizes();
-    log(QString("外层 sizes(): [%1, %2]")
-            .arg(outer.value(0))
-            .arg(outer.value(1)));
-    log(QString("内层 sizes(): [%1, %2]")
-            .arg(inner.value(0))
-            .arg(inner.value(1)));
+    log(QString("外层 sizes(): [%1, %2]").arg(outer.value(0)).arg(outer.value(1)));
+    log(QString("内层 sizes(): [%1, %2]").arg(inner.value(0)).arg(inner.value(1)));
 }
 
 /// @brief 保存分割器状态到 QSettings
-void MainWindow::saveSplitterState()
-{
+void MainWindow::saveSplitterState() {
     QSettings settings("AwesomeQt", "QSplitterDemo");
     settings.setValue("outerSplitter", m_outerSplitter->saveState());
     settings.setValue("innerSplitter", m_innerSplitter->saveState());
 }
 
 /// @brief 从 QSettings 恢复分割器状态
-void MainWindow::restoreSplitterState()
-{
+void MainWindow::restoreSplitterState() {
     QSettings settings("AwesomeQt", "QSplitterDemo");
-    m_outerSplitter->restoreState(
-        settings.value("outerSplitter").toByteArray());
-    m_innerSplitter->restoreState(
-        settings.value("innerSplitter").toByteArray());
+    m_outerSplitter->restoreState(settings.value("outerSplitter").toByteArray());
+    m_innerSplitter->restoreState(settings.value("innerSplitter").toByteArray());
 }
 
 /// @brief 在输出面板中追加一行日志
-void MainWindow::log(const QString &message)
-{
+void MainWindow::log(const QString& message) {
     m_outputPanel->append(message);
 }

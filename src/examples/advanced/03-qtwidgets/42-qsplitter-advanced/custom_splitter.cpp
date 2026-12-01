@@ -6,11 +6,8 @@
 #include "custom_splitter.h"
 
 CustomSplitter::CustomSplitter(Qt::Orientation orientation, QWidget* parent)
-    : QSplitter(orientation, parent)
-{
-}
+    : QSplitter(orientation, parent) {}
 
-QSplitterHandle* CustomSplitter::createHandle()
-{
+QSplitterHandle* CustomSplitter::createHandle() {
     return new CustomHandle(orientation(), this);
 }

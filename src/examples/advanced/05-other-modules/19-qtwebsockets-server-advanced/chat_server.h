@@ -15,11 +15,10 @@
 #include <memory>
 
 /// @brief 单个客户端的上下文信息。
-struct ClientInfo
-{
-    QWebSocket* socket;   ///< 底层 WebSocket 连接（服务器拥有所有权）
-    QString username;     ///< 客户端显示名
-    QString room;         ///< 当前所在房间名，空串表示未加入
+struct ClientInfo {
+    QWebSocket* socket; ///< 底层 WebSocket 连接（服务器拥有所有权）
+    QString username;   ///< 客户端显示名
+    QString room;       ///< 当前所在房间名，空串表示未加入
 };
 
 /// @brief 基于 QWebSocketServer 的聊天服务器。
@@ -29,11 +28,10 @@ struct ClientInfo
 ///   - {"type":"msg","text":"hello"}      向同房间广播消息
 ///   - {"type":"pm","to":"user","text":""} 房间内私信
 ///   - {"type":"leave"}                   离开当前房间
-class ChatServer : public QObject
-{
+class ChatServer : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象，用于 Qt 对象树生命周期管理。
     explicit ChatServer(QObject* parent = nullptr);
@@ -61,12 +59,12 @@ public:
     /// @return 该房间内的客户端数量。
     int clientCount(const QString& room) const;
 
-signals:
+  signals:
     /// @brief 服务器运行日志信号，用于外部打印或记录。
     /// @param[in] msg 日志消息文本。
     void serverInfo(const QString& msg);
 
-private slots:
+  private slots:
     /// @brief 有新客户端连接时由 QWebSocketServer 触发。
     void onNewConnection();
 
@@ -77,7 +75,7 @@ private slots:
     /// @brief 客户端断开连接时清理资源。
     void onClientDisconnected();
 
-private:
+  private:
     /// @brief 根据 WebSocket 指针查找对应的 ClientInfo。
     /// @param[in] socket 客户端 WebSocket 连接。
     /// @return 指向 ClientInfo 的指针，未找到则返回 nullptr。
@@ -93,15 +91,13 @@ private:
     /// @param[in] targetName 目标用户名。
     /// @param[in] text 私信内容。
     /// @return true 表示找到目标用户并已发送。
-    bool sendPrivateMessage(QWebSocket* sender, const QString& targetName,
-                            const QString& text);
+    bool sendPrivateMessage(QWebSocket* sender, const QString& targetName, const QString& text);
 
     /// @brief 向单个客户端发送 JSON 消息。
     /// @param[in] socket 目标 WebSocket 连接。
     /// @param[in] type   消息类型字段。
     /// @param[in] data   附加数据键值对。
-    void sendJson(QWebSocket* socket, const QString& type,
-                  const QHash<QString, QString>& data);
+    void sendJson(QWebSocket* socket, const QString& type, const QHash<QString, QString>& data);
 
     /// @brief 重新计算并广播指定房间的客户端计数。
     /// @param[in] room 房间名称。

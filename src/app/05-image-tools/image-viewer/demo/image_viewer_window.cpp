@@ -322,26 +322,26 @@ void ImageViewerWindow::exitSlideshow() {
 
 void ImageViewerWindow::keyPressEvent(QKeyEvent* event) {
     switch (event->key()) {
-        case Qt::Key_Escape:
-            if (slideshow_on_) {
-                exitSlideshow();
-                return;
-            }
-            break;
-        case Qt::Key_Space:
-            if (slideshow_on_) {
-                exitSlideshow();
-                return;
-            }
-            break;
-        case Qt::Key_Left:
-            onPrevious();
+    case Qt::Key_Escape:
+        if (slideshow_on_) {
+            exitSlideshow();
             return;
-        case Qt::Key_Right:
-            onNext();
+        }
+        break;
+    case Qt::Key_Space:
+        if (slideshow_on_) {
+            exitSlideshow();
             return;
-        default:
-            break;
+        }
+        break;
+    case Qt::Key_Left:
+        onPrevious();
+        return;
+    case Qt::Key_Right:
+        onNext();
+        return;
+    default:
+        break;
     }
     QMainWindow::keyPressEvent(event);
 }

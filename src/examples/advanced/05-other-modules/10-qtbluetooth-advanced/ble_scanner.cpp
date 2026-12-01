@@ -16,27 +16,23 @@
 // ────────────────────────────────────────────────────────────
 
 BleScanner::BleScanner(QObject* parent)
-    : QObject(parent)
-    , m_discoveryAgent(new QBluetoothDeviceDiscoveryAgent(this))
-    , m_count(0)
-{
+    : QObject(parent), m_discoveryAgent(new QBluetoothDeviceDiscoveryAgent(this)), m_count(0) {
     // 使用低功耗蓝牙方法扫描，过滤掉经典蓝牙设备
-    m_discoveryAgent->setLowEnergyDiscoveryTimeout(3000);  // 3 秒 BLE 扫描窗口
+    m_discoveryAgent->setLowEnergyDiscoveryTimeout(3000); // 3 秒 BLE 扫描窗口
 
-    connect(m_discoveryAgent, &QBluetoothDeviceDiscoveryAgent::deviceDiscovered,
-            this, &BleScanner::onDeviceDiscovered);
+    connect(m_discoveryAgent, &QBluetoothDeviceDiscoveryAgent::deviceDiscovered, this,
+            &BleScanner::onDeviceDiscovered);
 
-    connect(m_discoveryAgent, &QBluetoothDeviceDiscoveryAgent::finished,
-            this, &BleScanner::onScanFinished);
+    connect(m_discoveryAgent, &QBluetoothDeviceDiscoveryAgent::finished, this,
+            &BleScanner::onScanFinished);
 
-    connect(m_discoveryAgent, &QBluetoothDeviceDiscoveryAgent::errorOccurred,
-            this, [](QBluetoothDeviceDiscoveryAgent::Error error) {
+    connect(m_discoveryAgent, &QBluetoothDeviceDiscoveryAgent::errorOccurred, this,
+            [](QBluetoothDeviceDiscoveryAgent::Error error) {
                 qWarning() << "[BleScanner] Discovery error:" << error;
             });
 }
 
-BleScanner::~BleScanner()
-{
+BleScanner::~BleScanner() {
     // 确保扫描停止；代理由 Qt 对象树自动释放
     if (m_discoveryAgent->isActive()) {
         m_discoveryAgent->stop();
@@ -47,8 +43,7 @@ BleScanner::~BleScanner()
 // 公有方法
 // ────────────────────────────────────────────────────────────
 
-void BleScanner::startScan()
-{
+void BleScanner::startScan() {
     if (m_discoveryAgent->isActive()) {
         m_discoveryAgent->stop();
     }
@@ -57,14 +52,13 @@ void BleScanner::startScan()
     m_count = 0;
 
     qDebug() << "[BleScanner] Starting BLE device discovery...";
-    qDebug() << "[BleScanner] Scan timeout:"
-             << m_discoveryAgent->lowEnergyDiscoveryTimeout() << "ms";
+    qDebug() << "[BleScanner] Scan timeout:" << m_discoveryAgent->lowEnergyDiscoveryTimeout()
+             << "ms";
 
     m_discoveryAgent->start(QBluetoothDeviceDiscoveryAgent::LowEnergyMethod);
 }
 
-[[nodiscard]] int BleScanner::discoveredCount() const
-{
+[[nodiscard]] int BleScanner::discoveredCount() const {
     return m_count;
 }
 
@@ -72,11 +66,9 @@ void BleScanner::startScan()
 // 私有槽
 // ────────────────────────────────────────────────────────────
 
-void BleScanner::onDeviceDiscovered(const QBluetoothDeviceInfo& info)
-{
+void BleScanner::onDeviceDiscovered(const QBluetoothDeviceInfo& info) {
     // 过滤：只保留低功耗蓝牙设备，忽略经典蓝牙
-    if (info.coreConfigurations()
-        != QBluetoothDeviceInfo::LowEnergyCoreConfiguration) {
+    if (info.coreConfigurations() != QBluetoothDeviceInfo::LowEnergyCoreConfiguration) {
         return;
     }
 
@@ -93,10 +85,8 @@ void BleScanner::onDeviceDiscovered(const QBluetoothDeviceInfo& info)
     displayDeviceInfo(info);
 }
 
-void BleScanner::onScanFinished()
-{
-    qDebug() << "[BleScanner] Discovery finished. Total BLE devices found:"
-             << m_count;
+void BleScanner::onScanFinished() {
+    qDebug() << "[BleScanner] Discovery finished. Total BLE devices found:" << m_count;
     emit scanFinished(m_count);
 }
 
@@ -104,8 +94,7 @@ void BleScanner::onScanFinished()
 // 私有方法
 // ────────────────────────────────────────────────────────────
 
-void BleScanner::displayDeviceInfo(const QBluetoothDeviceInfo& info) const
-{
+void BleScanner::displayDeviceInfo(const QBluetoothDeviceInfo& info) const {
     qDebug() << "---- BLE Device #" << m_count << "----";
     qDebug() << "  Name:    "
              << (info.name().isEmpty() ? QStringLiteral("(unnamed)") : info.name());
