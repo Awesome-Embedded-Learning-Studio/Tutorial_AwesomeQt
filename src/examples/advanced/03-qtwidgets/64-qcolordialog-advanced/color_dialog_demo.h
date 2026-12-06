@@ -12,23 +12,22 @@ class QLabel;
 class QPushButton;
 
 /// @brief 自定义颜色选择器面板，集成 QColorDialog。
-class ColorDialogDemo : public QWidget
-{
+class ColorDialogDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit ColorDialogDemo(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 打开 QColorDialog 选择颜色（带 alpha 通道）。
     void pickColor();
 
     /// @brief 从预定义色板中选择颜色。
     void selectPresetColor();
 
-private:
+  private:
     /// @brief 构建界面。
     void setupUI();
 
@@ -36,7 +35,7 @@ private:
     /// @param[in] color 新选中的颜色。
     void updateColorDisplay(const QColor& color);
 
-    QLabel* m_previewLabel;         ///< 颜色预览色块
-    QLabel* m_infoLabel;            ///< 颜色 hex/RGB 信息
-    QColor m_currentColor;          ///< 当前选中的颜色
+    QLabel* m_previewLabel; ///< 颜色预览色块
+    QLabel* m_infoLabel;    ///< 颜色 hex/RGB 信息
+    QColor m_currentColor;  ///< 当前选中的颜色
 };

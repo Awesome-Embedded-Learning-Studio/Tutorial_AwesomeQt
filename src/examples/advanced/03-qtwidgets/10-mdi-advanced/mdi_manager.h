@@ -18,16 +18,15 @@ class QLabel;
 /// - 级联/平铺排列子窗口
 /// - 动态更新的窗口菜单（列出所有子窗口，当前活动窗口打勾）
 /// - 状态栏显示当前文档标题和打开文档总数
-class MdiManager : public QMainWindow
-{
+class MdiManager : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建菜单栏、工具栏、MDI 区域和状态栏。
     /// @param[in] parent 父控件指针。
     explicit MdiManager(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 创建一个新的 MDI 子窗口（内含文本编辑器）。
     void createChild();
 
@@ -44,8 +43,8 @@ private:
     /// @brief 重建窗口菜单，列出所有子窗口并标记当前活动窗口。
     void rebuildWindowMenu();
 
-    QMdiArea* m_mdiArea;     // MDI 区域控件
-    QMenu* m_windowMenu;     // 窗口菜单
-    QLabel* m_statusLabel;   // 状态栏标签
-    int m_childCounter;      // 子窗口递增编号计数器
+    QMdiArea* m_mdiArea;   // MDI 区域控件
+    QMenu* m_windowMenu;   // 窗口菜单
+    QLabel* m_statusLabel; // 状态栏标签
+    int m_childCounter;    // 子窗口递增编号计数器
 };

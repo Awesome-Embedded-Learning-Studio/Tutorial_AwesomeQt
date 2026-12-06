@@ -21,8 +21,7 @@
 /// @brief Runs all demo stages sequentially, then schedules application exit.
 /// @note Using a single-shot QTimer with interval 0 ensures the event loop
 ///       starts (required by QMediaDevices) and then quits cleanly.
-static void runDemos()
-{
+static void runDemos() {
     // ---- Demo 1: Device enumeration ----
     qDebug() << "========================================";
     qDebug() << " Demo 1: Camera & Audio Device Enumeration";
@@ -70,11 +69,10 @@ static void runDemos()
                 const QCameraFormat& fmt = videoFormats.at(i);
                 const QSize res = fmt.resolution();
                 qDebug().noquote()
-                    << QString("    %1x%2  %3-%4 FPS").arg(
-                           QString::number(res.width()),
-                           QString::number(res.height()),
-                           QString::number(fmt.minFrameRate(), 'f', 1),
-                           QString::number(fmt.maxFrameRate(), 'f', 1));
+                    << QString("    %1x%2  %3-%4 FPS")
+                           .arg(QString::number(res.width()), QString::number(res.height()),
+                                QString::number(fmt.minFrameRate(), 'f', 1),
+                                QString::number(fmt.maxFrameRate(), 'f', 1));
             }
         }
     } else {
@@ -87,8 +85,7 @@ static void runDemos()
     QTimer::singleShot(0, qApp, &QCoreApplication::quit);
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // Invoke the demo function once the event loop is running.

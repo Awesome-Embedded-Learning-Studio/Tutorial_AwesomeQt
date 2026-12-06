@@ -11,18 +11,14 @@
 // GlobalEventFilter
 // ===========================================================================
 
-GlobalEventFilter::GlobalEventFilter(QObject* parent) : QObject(parent)
-{
-}
+GlobalEventFilter::GlobalEventFilter(QObject* parent) : QObject(parent) {}
 
-bool GlobalEventFilter::eventFilter(QObject* watched, QEvent* event)
-{
+bool GlobalEventFilter::eventFilter(QObject* watched, QEvent* event) {
     // 拦截键盘事件
     if (event->type() == QEvent::KeyPress) {
         auto* keyEvent = static_cast<QKeyEvent*>(event);
         qDebug() << "  [eventFilter] 拦截键盘事件:"
-                 << "key=" << keyEvent->key()
-                 << "text=" << keyEvent->text();
+                 << "key=" << keyEvent->key() << "text=" << keyEvent->text();
 
         // 拦截 Escape 键，阻止传递
         if (keyEvent->key() == Qt::Key_Escape) {
@@ -35,8 +31,7 @@ bool GlobalEventFilter::eventFilter(QObject* watched, QEvent* event)
     if (event->type() == QEvent::MouseButtonPress) {
         auto* mouseEvent = static_cast<QMouseEvent*>(event);
         qDebug() << "  [eventFilter] 拦截鼠标事件:"
-                 << "pos=" << mouseEvent->position()
-                 << "button=" << mouseEvent->button();
+                 << "pos=" << mouseEvent->position() << "button=" << mouseEvent->button();
     }
 
     // 其他事件正常传递
@@ -47,14 +42,12 @@ bool GlobalEventFilter::eventFilter(QObject* watched, QEvent* event)
 // FilteredObject
 // ===========================================================================
 
-FilteredObject::FilteredObject(QObject* parent) : QObject(parent)
-{
+FilteredObject::FilteredObject(QObject* parent) : QObject(parent) {
     // 给自身安装事件过滤器
     installEventFilter(this);
 }
 
-bool FilteredObject::event(QEvent* event)
-{
+bool FilteredObject::event(QEvent* event) {
     if (event->type() == QEvent::KeyPress) {
         auto* keyEvent = static_cast<QKeyEvent*>(event);
         qDebug() << "  [event] 收到按键:" << keyEvent->key();
@@ -62,8 +55,7 @@ bool FilteredObject::event(QEvent* event)
     return QObject::event(event);
 }
 
-bool FilteredObject::eventFilter(QObject* watched, QEvent* event)
-{
+bool FilteredObject::eventFilter(QObject* watched, QEvent* event) {
     if (event->type() == QEvent::KeyPress) {
         auto* keyEvent = static_cast<QKeyEvent*>(event);
         qDebug() << "  [自身过滤器] 按键:" << keyEvent->text();
@@ -76,8 +68,7 @@ bool FilteredObject::eventFilter(QObject* watched, QEvent* event)
 // 演示函数
 // ===========================================================================
 
-void demoEventFilter()
-{
+void demoEventFilter() {
     qDebug() << "\n=== 事件过滤器演示 ===";
 
     // 注意: 在控制台应用中无法真正生成键盘/鼠标事件

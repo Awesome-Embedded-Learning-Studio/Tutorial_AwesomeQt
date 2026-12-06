@@ -12,8 +12,7 @@
 
 #include <QStringList>
 
-void printAllProperties(const QObject* obj)
-{
+void printAllProperties(const QObject* obj) {
     const QMetaObject* metaObj = obj->metaObject();
 
     qDebug() << "=== 属性枚举 ===";
@@ -25,8 +24,7 @@ void printAllProperties(const QObject* obj)
     // 从 0 开始遍历所有属性（包括从 QObject 继承的 objectName）
     for (int i = 0; i < metaObj->propertyCount(); ++i) {
         QMetaProperty prop = metaObj->property(i);
-        qDebug() << "  [" << i << "]" << prop.name()
-                 << "类型:" << prop.typeName();
+        qDebug() << "  [" << i << "]" << prop.name() << "类型:" << prop.typeName();
 
         QStringList tags;
         if (prop.isReadable()) {
@@ -53,21 +51,18 @@ void printAllProperties(const QObject* obj)
     qDebug() << "";
 }
 
-void printOwnProperties(const QObject* obj)
-{
+void printOwnProperties(const QObject* obj) {
     const QMetaObject* metaObj = obj->metaObject();
 
     qDebug() << "=== 本类属性（不含继承）===";
     for (int i = metaObj->propertyOffset(); i < metaObj->propertyCount(); ++i) {
         QMetaProperty prop = metaObj->property(i);
-        qDebug() << "  [" << i << "]" << prop.name()
-                 << "=" << prop.read(obj).toString();
+        qDebug() << "  [" << i << "]" << prop.name() << "=" << prop.read(obj).toString();
     }
     qDebug() << "";
 }
 
-void checkPropertyCapabilities(const QObject* obj)
-{
+void checkPropertyCapabilities(const QObject* obj) {
     const QMetaObject* metaObj = obj->metaObject();
 
     qDebug() << "=== 属性能力检测 ===";
@@ -89,8 +84,7 @@ void checkPropertyCapabilities(const QObject* obj)
     qDebug() << "";
 }
 
-void printClassInfo(const QObject* obj)
-{
+void printClassInfo(const QObject* obj) {
     const QMetaObject* metaObj = obj->metaObject();
 
     qDebug() << "=== Q_CLASSINFO 元数据 ===";

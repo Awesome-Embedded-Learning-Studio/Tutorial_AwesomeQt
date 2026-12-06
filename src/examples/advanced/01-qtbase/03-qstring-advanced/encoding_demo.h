@@ -7,9 +7,8 @@
 
 #pragma once
 
-class EncodingDemo
-{
-public:
+class EncodingDemo {
+  public:
     /// @brief 运行全部编码转换演示。
     static void runAll();
 

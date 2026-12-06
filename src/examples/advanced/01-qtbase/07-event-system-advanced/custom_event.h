@@ -15,7 +15,7 @@
 // ---------------------------------------------------------------------------
 /// @brief 携带消息和优先级的自定义事件。
 class MessageEvent : public QEvent {
-public:
+  public:
     /// @brief MessageEvent 的全局唯一事件 ID，通过 registerEventType() 注册。
     /// @note QEvent::User 是自定义事件的起始 ID，+1 避免与基线冲突。
     static const QEvent::Type eventId;
@@ -33,9 +33,9 @@ public:
     /// @return 优先级整数值。
     int priority() const;
 
-private:
-    QString m_message;   ///< 事件携带的消息文本
-    int m_priority;      ///< 消息优先级
+  private:
+    QString m_message; ///< 事件携带的消息文本
+    int m_priority;    ///< 消息优先级
 };
 
 // 使用 inline 避免多定义链接错误（头文件被多个编译单元包含时）
@@ -48,12 +48,12 @@ inline const QEvent::Type MessageEvent::eventId =
 /// @brief 通过重写 customEvent() 接收并处理自定义事件的对象。
 class EventReceiver : public QObject {
     Q_OBJECT
-public:
+  public:
     /// @brief 构造事件接收者。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit EventReceiver(QObject* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 重写 customEvent()，在事件循环中处理自定义事件。
     /// @param[in] event 待处理的事件指针。
     /// @note 只有自定义事件（ID >= QEvent::User）会进入此方法。

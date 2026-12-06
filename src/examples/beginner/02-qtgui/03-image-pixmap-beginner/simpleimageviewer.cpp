@@ -8,24 +8,23 @@
 #include <QMessageBox>
 #include <QPainter>
 
-SimpleImageViewer::SimpleImageViewer(QWidget *parent) : QWidget(parent)
-{
+SimpleImageViewer::SimpleImageViewer(QWidget* parent) : QWidget(parent) {
     setWindowTitle("简易图片查看器");
     resize(700, 500);
 
-    auto *mainLayout = new QVBoxLayout(this);
+    auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(10, 10, 10, 10);
 
     // ---- 工具栏 ----
-    auto *toolbar = new QHBoxLayout;
+    auto* toolbar = new QHBoxLayout;
 
-    auto *openBtn = new QPushButton("打开文件", this);
+    auto* openBtn = new QPushButton("打开文件", this);
     // 动态生成一个文件夹图标
     openBtn->setIcon(createFolderIcon());
     openBtn->setIconSize(QSize(20, 20));
 
-    auto *fitBtn = new QPushButton("适应窗口", this);
-    auto *originalBtn = new QPushButton("原始尺寸", this);
+    auto* fitBtn = new QPushButton("适应窗口", this);
+    auto* originalBtn = new QPushButton("原始尺寸", this);
 
     m_infoLabel = new QLabel("未加载图片", this);
     m_infoLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -43,16 +42,18 @@ SimpleImageViewer::SimpleImageViewer(QWidget *parent) : QWidget(parent)
     mainLayout->addWidget(m_imageWidget, 1);
 
     // ---- 连接信号 ----
-    connect(openBtn, &QPushButton::clicked,
-            this, &SimpleImageViewer::openFile);
-    connect(fitBtn, &QPushButton::clicked,
-            this, [this]() { m_fitMode = true; m_imageWidget->update(); });
-    connect(originalBtn, &QPushButton::clicked,
-            this, [this]() { m_fitMode = false; m_imageWidget->update(); });
+    connect(openBtn, &QPushButton::clicked, this, &SimpleImageViewer::openFile);
+    connect(fitBtn, &QPushButton::clicked, this, [this]() {
+        m_fitMode = true;
+        m_imageWidget->update();
+    });
+    connect(originalBtn, &QPushButton::clicked, this, [this]() {
+        m_fitMode = false;
+        m_imageWidget->update();
+    });
 }
 
-QIcon SimpleImageViewer::createFolderIcon()
-{
+QIcon SimpleImageViewer::createFolderIcon() {
     QPixmap pixmap(24, 24);
     pixmap.fill(Qt::transparent);
 
@@ -70,18 +71,16 @@ QIcon SimpleImageViewer::createFolderIcon()
     return QIcon(pixmap);
 }
 
-void SimpleImageViewer::openFile()
-{
+void SimpleImageViewer::openFile() {
     QString filePath = QFileDialog::getOpenFileName(
-        this, "选择图片", QString(),
-        "图片文件 (*.png *.jpg *.jpeg *.bmp *.gif *.svg)");
+        this, "选择图片", QString(), "图片文件 (*.png *.jpg *.jpeg *.bmp *.gif *.svg)");
 
-    if (filePath.isEmpty()) return;
+    if (filePath.isEmpty())
+        return;
 
     QPixmap pixmap(filePath);
     if (pixmap.isNull()) {
-        QMessageBox::warning(this, "加载失败",
-                             "无法加载图片: " + filePath);
+        QMessageBox::warning(this, "加载失败", "无法加载图片: " + filePath);
         return;
     }
 
@@ -89,9 +88,8 @@ void SimpleImageViewer::openFile()
     m_fitMode = true;
 
     QFileInfo info(filePath);
-    m_infoLabel->setText(
-        QString("%1 | %2x%3 | 适应模式")
-            .arg(info.fileName())
-            .arg(pixmap.width())
-            .arg(pixmap.height()));
+    m_infoLabel->setText(QString("%1 | %2x%3 | 适应模式")
+                             .arg(info.fileName())
+                             .arg(pixmap.width())
+                             .arg(pixmap.height()));
 }

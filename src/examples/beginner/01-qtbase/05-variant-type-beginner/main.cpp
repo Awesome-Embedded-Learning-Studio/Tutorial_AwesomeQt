@@ -19,9 +19,7 @@ struct Person {
     int age;
 
     // 方便调试输出
-    QString toString() const {
-        return QString("Person(name=%1, age=%2)").arg(name).arg(age);
-    }
+    QString toString() const { return QString("Person(name=%1, age=%2)").arg(name).arg(age); }
 };
 
 // 注册类型到 Qt 元对象系统（这是使用 QVariant 存储自定义类型的关键）
@@ -35,11 +33,11 @@ void demo1_BasicUsage() {
     qDebug() << "=== 演示 1: QVariant 基础用法 ===";
 
     // 存储不同类型的值
-    QVariant v1 = 42;                           // 存储 int
-    QVariant v2 = 3.14;                         // 存储 double
-    QVariant v3 = true;                         // 存储 bool
-    QVariant v4 = QString("Hello Qt");          // 存储 QString
-    QVariant v5 = QColor(255, 0, 0);            // 存储 QColor
+    QVariant v1 = 42;                  // 存储 int
+    QVariant v2 = 3.14;                // 存储 double
+    QVariant v3 = true;                // 存储 bool
+    QVariant v4 = QString("Hello Qt"); // 存储 QString
+    QVariant v5 = QColor(255, 0, 0);   // 存储 QColor
 
     qDebug() << "int:" << v1.toInt();
     qDebug() << "double:" << v2.toDouble();
@@ -66,12 +64,12 @@ void demo2_TypeChecking() {
 
     // 不安全的做法：直接转换（可能得到意外结果）
     int unsafeNum = v.toInt();
-    qDebug() << "不安全转换结果:" << unsafeNum;  // 输出 123，看起来正确
+    qDebug() << "不安全转换结果:" << unsafeNum; // 输出 123，看起来正确
 
     // 换个字符串试试
     QVariant v2 = "hello";
     int unsafeNum2 = v2.toInt();
-    qDebug() << "\"hello\" 转换为 int:" << unsafeNum2;  // 输出 0，这是错误的！
+    qDebug() << "\"hello\" 转换为 int:" << unsafeNum2; // 输出 0，这是错误的！
 
     // 安全的做法：先检查类型
     if (v2.typeId() == QMetaType::QString) {
@@ -83,7 +81,7 @@ void demo2_TypeChecking() {
     QVariant v3 = "456";
     if (v3.canConvert<int>()) {
         bool ok;
-        int num = v3.toString().toInt(&ok);  // 转换并检查是否成功
+        int num = v3.toString().toInt(&ok); // 转换并检查是否成功
         if (ok) {
             qDebug() << "\"456\" 成功转换为 int:" << num;
         }
@@ -112,7 +110,7 @@ void demo3_Containers() {
 
     // 遍历并处理不同类型
     qDebug() << "遍历列表:";
-    for (const QVariant &item : list) {
+    for (const QVariant& item : list) {
         if (item.typeId() == QMetaType::Int) {
             qDebug() << "  Int:" << item.toInt();
         } else if (item.typeId() == QMetaType::QString) {
@@ -171,7 +169,7 @@ void demo4_CustomType() {
     people << QVariant::fromValue(Person{"David", 28});
 
     qDebug() << "遍历存储 Person 的列表:";
-    for (const QVariant &v : people) {
+    for (const QVariant& v : people) {
         Person p = v.value<Person>();
         qDebug() << "  " << p.toString();
     }
@@ -202,7 +200,7 @@ void demo5_ConfigSystem() {
     config["user.rememberMe"] = true;
 
     // 读取配置的辅助函数（使用模板）
-    auto getConfig = [&config](const QString &key, const QVariant &defaultValue = QVariant()) {
+    auto getConfig = [&config](const QString& key, const QVariant& defaultValue = QVariant()) {
         if (config.contains(key)) {
             return config[key];
         }
@@ -248,7 +246,7 @@ void demo6_ConversionPitfalls() {
     // 陷阱 1：字符串转数字失败
     qDebug() << "--- 陷阱 1: 字符串转数字 ---";
     QVariant v1 = "abc";
-    int num1 = v1.toInt();  // 返回 0，但没有错误提示
+    int num1 = v1.toInt(); // 返回 0，但没有错误提示
     qDebug() << "\"abc\" 转为 int:" << num1 << "(可能是错误的！)";
 
     // 正确做法
@@ -261,17 +259,17 @@ void demo6_ConversionPitfalls() {
     // 陷阱 2：浮点数转整数精度丢失
     qDebug() << "\n--- 陷阱 2: 浮点数转整数 ---";
     QVariant v2 = 3.99;
-    int num2 = v2.toInt();  // 返回 3，不是 4！
+    int num2 = v2.toInt(); // 返回 3，不是 4！
     qDebug() << "3.99 转为 int:" << num2 << "(精度丢失！)";
 
     // 陷阱 3：bool 和 int 的混淆
     qDebug() << "\n--- 陷阱 3: bool 和 int 的混淆 ---";
-    QVariant v3 = 2;  // 非 0 非 1 的整数
-    bool b = v3.toBool();  // 任何非零值都是 true
+    QVariant v3 = 2;      // 非 0 非 1 的整数
+    bool b = v3.toBool(); // 任何非零值都是 true
     qDebug() << "int 2 转为 bool:" << b;
 
     QVariant v4 = true;
-    int i = v4.toInt();  // true 转为 1
+    int i = v4.toInt(); // true 转为 1
     qDebug() << "bool true 转为 int:" << i;
 
     qDebug() << "";
@@ -281,7 +279,7 @@ void demo6_ConversionPitfalls() {
 // main 函数
 // ================================
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 运行所有演示

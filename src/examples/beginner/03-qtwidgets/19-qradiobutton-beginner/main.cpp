@@ -11,8 +11,7 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 全局 QSS: 圆形 indicator 美化
@@ -58,8 +57,7 @@ int main(int argc, char *argv[])
         "QRadioButton:hover {"
         "  background-color: rgba(25, 118, 210, 0.04);"
         "  border-radius: 4px;"
-        "}"
-    );
+        "}");
 
     SettingsWidget widget;
     widget.show();

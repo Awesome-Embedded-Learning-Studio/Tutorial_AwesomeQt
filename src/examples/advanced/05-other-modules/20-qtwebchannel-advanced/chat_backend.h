@@ -18,8 +18,7 @@
 /// Remote clients can call sendMessage() and getMessageHistory(), read
 /// lastMessage / messageCount properties, and connect to the
 /// messageReceived signal — all through the WebChannel bridge.
-class ChatBackend : public QObject
-{
+class ChatBackend : public QObject {
     Q_OBJECT
 
     /// Last message text received by the backend.
@@ -27,7 +26,7 @@ class ChatBackend : public QObject
     /// Total number of messages processed so far.
     Q_PROPERTY(int messageCount READ messageCount NOTIFY messageCountChanged)
 
-public:
+  public:
     /// @brief Constructs the backend with an optional parent for ownership.
     /// @param[in] parent  Parent QObject for Qt object-tree lifecycle.
     explicit ChatBackend(QObject* parent = nullptr);
@@ -48,7 +47,7 @@ public:
     /// @return A QStringList containing every message in order.
     Q_INVOKABLE QStringList getMessageHistory();
 
-signals:
+  signals:
     /// @brief Emitted whenever a new message arrives (from client or auto).
     /// @param from  Identifier of the sender ("Client" or "Server").
     /// @param text  The message body.
@@ -60,12 +59,12 @@ signals:
     /// @brief Notifies that the messageCount property has changed.
     void messageCountChanged();
 
-private:
+  private:
     /// @brief Generates a canned auto-response for demonstration.
     /// @param[in] userText  The user message to base the response on.
     void generateAutoResponse(const QString& userText);
 
-    QVector<QString> m_history;  ///< All messages in chronological order.
-    QString m_lastMessage;       ///< Cached last message for Q_PROPERTY read.
-    int m_messageCount = 0;      ///< Running counter of total messages.
+    QVector<QString> m_history; ///< All messages in chronological order.
+    QString m_lastMessage;      ///< Cached last message for Q_PROPERTY read.
+    int m_messageCount = 0;     ///< Running counter of total messages.
 };

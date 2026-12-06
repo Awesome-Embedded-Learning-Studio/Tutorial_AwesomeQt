@@ -14,8 +14,7 @@
 #include <QPlainTextEdit>
 #include <QSplitter>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 使用 QSplitter 分割选区控件和日志面板
@@ -27,13 +26,13 @@ int main(int argc, char* argv[])
     // 右侧：事件日志面板
     auto* logPanel = new QPlainTextEdit;
     logPanel->setReadOnly(true);
-    logPanel->setMaximumBlockCount(200);  // 限制日志行数，避免内存无限增长
+    logPanel->setMaximumBlockCount(200); // 限制日志行数，避免内存无限增长
     logPanel->setWindowTitle(QStringLiteral("Event Log"));
 
     splitter->addWidget(rubberBand);
     splitter->addWidget(logPanel);
-    splitter->setStretchFactor(0, 3);  // 选区控件占更多空间
-    splitter->setStretchFactor(1, 2);  // 日志面板占较少空间
+    splitter->setStretchFactor(0, 3); // 选区控件占更多空间
+    splitter->setStretchFactor(1, 2); // 日志面板占较少空间
 
     // 创建事件过滤器并安装到橡皮筋选区控件
     // eventFilter 优先级高于 event() 和 specific handler

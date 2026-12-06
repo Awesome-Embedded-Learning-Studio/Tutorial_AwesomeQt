@@ -19,14 +19,13 @@
 // ============================================================================
 // LcdDemoWidget: QLCDNumber 综合演示窗口
 // ============================================================================
-class LcdDemoWidget : public QWidget
-{
+class LcdDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit LcdDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit LcdDemoWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -42,17 +41,17 @@ private:
     /// @brief 清除 overflow 状态标签
     void clearOverflowStatus();
 
-private:
-    QLCDNumber *m_mainLcd = nullptr;
-    QSlider *m_slider = nullptr;
-    QLabel *m_sliderValueLabel = nullptr;
-    QComboBox *m_modeCombo = nullptr;
-    QDoubleSpinBox *m_doubleSpin = nullptr;
-    QPushButton *m_smallDecimalBtn = nullptr;
-    QPushButton *m_timerBtn = nullptr;
-    QPushButton *m_resetBtn = nullptr;
-    QLabel *m_statusLabel = nullptr;
-    QTimer *m_timer = nullptr;
+  private:
+    QLCDNumber* m_mainLcd = nullptr;
+    QSlider* m_slider = nullptr;
+    QLabel* m_sliderValueLabel = nullptr;
+    QComboBox* m_modeCombo = nullptr;
+    QDoubleSpinBox* m_doubleSpin = nullptr;
+    QPushButton* m_smallDecimalBtn = nullptr;
+    QPushButton* m_timerBtn = nullptr;
+    QPushButton* m_resetBtn = nullptr;
+    QLabel* m_statusLabel = nullptr;
+    QTimer* m_timer = nullptr;
 
     int m_elapsedSeconds = 0;
     bool m_timerRunning = false;

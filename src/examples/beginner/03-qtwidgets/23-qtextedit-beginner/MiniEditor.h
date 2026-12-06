@@ -14,23 +14,22 @@ class QCloseEvent;
 // ============================================================================
 // MiniEditor: 迷你文本编辑器，展示 QTextEdit 的核心能力
 // ============================================================================
-class MiniEditor : public QWidget
-{
+class MiniEditor : public QWidget {
     Q_OBJECT
 
-public:
-    explicit MiniEditor(QWidget *parent = nullptr);
+  public:
+    explicit MiniEditor(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 关闭事件: 检查文档修改状态
-    void closeEvent(QCloseEvent *event) override;
+    void closeEvent(QCloseEvent* event) override;
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 对当前选中文字应用字符格式
-    void applyFormat(const QTextCharFormat &format);
+    void applyFormat(const QTextCharFormat& format);
 
     /// @brief 在当前光标位置插入一段蓝色加粗的标题文字
     void insertBlueTitle();
@@ -41,9 +40,9 @@ private:
     /// @brief 文档修改状态变化: 更新标签和窗口标题
     void onModificationChanged(bool modified);
 
-private:
-    QTextEdit *m_editor = nullptr;
-    QLabel *m_charCountLabel = nullptr;
-    QLabel *m_lineCountLabel = nullptr;
-    QLabel *m_modifiedLabel = nullptr;
+  private:
+    QTextEdit* m_editor = nullptr;
+    QLabel* m_charCountLabel = nullptr;
+    QLabel* m_lineCountLabel = nullptr;
+    QLabel* m_modifiedLabel = nullptr;
 };

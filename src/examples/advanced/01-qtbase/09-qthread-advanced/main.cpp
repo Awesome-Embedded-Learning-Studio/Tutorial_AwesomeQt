@@ -13,8 +13,7 @@
 #include "rwlock_demo.h"
 #include "threadpool_tasks.h"
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "========== Qt 高级线程示例 ==========";

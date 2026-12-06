@@ -27,32 +27,31 @@ class QScxmlStateMachine;
 // SCXML 驱动的交通灯模拟器窗口
 // ========================================
 
-class TrafficLightWindow : public QWidget
-{
+class TrafficLightWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit TrafficLightWindow(QWidget *parent = nullptr);
+  public:
+    explicit TrafficLightWindow(QWidget* parent = nullptr);
     ~TrafficLightWindow() override = default;
 
-private:
+  private:
     /// 构建 UI 界面
     void setupUi();
 
     /// 创建一个圆形灯控件
-    QWidget *createLight(const QColor &color);
+    QWidget* createLight(const QColor& color);
 
     /// 连接状态机信号和按钮事件
     void connectStateMachine();
 
     /// 状态变化回调：更新 UI 显示
-    void onStateChanged(const QSet<QString> &states);
+    void onStateChanged(const QSet<QString>& states);
 
-private:
-    QScxmlStateMachine *machine_ = nullptr;
-    QWidget *red_light_ = nullptr;
-    QWidget *yellow_light_ = nullptr;
-    QWidget *green_light_ = nullptr;
-    QLabel *status_label_ = nullptr;
-    QPushButton *next_btn_ = nullptr;
+  private:
+    QScxmlStateMachine* machine_ = nullptr;
+    QWidget* red_light_ = nullptr;
+    QWidget* yellow_light_ = nullptr;
+    QWidget* green_light_ = nullptr;
+    QLabel* status_label_ = nullptr;
+    QPushButton* next_btn_ = nullptr;
 };

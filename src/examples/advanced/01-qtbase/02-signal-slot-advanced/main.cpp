@@ -15,8 +15,7 @@
 #include <QThread>
 #include <QTimer>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 演示 1: DirectConnection vs QueuedConnection
@@ -51,13 +50,10 @@ int main(int argc, char* argv[])
         int count = 0;
 
         // connect 返回 QMetaObject::Connection 对象
-        QMetaObject::Connection conn = QObject::connect(
-            &timer, &QTimer::timeout,
-            [&count]() {
-                count++;
-                qDebug() << "  槽函数被调用，count:" << count;
-            }
-        );
+        QMetaObject::Connection conn = QObject::connect(&timer, &QTimer::timeout, [&count]() {
+            count++;
+            qDebug() << "  槽函数被调用，count:" << count;
+        });
 
         qDebug() << "连接是否有效:" << static_cast<bool>(conn);
 
@@ -69,8 +65,7 @@ int main(int argc, char* argv[])
 
         // 手动断开这条特定连接
         QObject::disconnect(conn);
-        qDebug() << "手动 disconnect 后，连接是否有效:"
-                 << static_cast<bool>(conn);
+        qDebug() << "手动 disconnect 后，连接是否有效:" << static_cast<bool>(conn);
 
         QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
         qDebug() << "断开后 count 仍然是:" << count;
@@ -88,27 +83,20 @@ int main(int argc, char* argv[])
         int count = 0;
 
         // 普通连接：connect 两次，槽被调用两次
-        QObject::connect(&timer, &QTimer::timeout, [&count]() {
-            count++;
-        });
-        QObject::connect(&timer, &QTimer::timeout, [&count]() {
-            count++;
-        });
+        QObject::connect(&timer, &QTimer::timeout, [&count]() { count++; });
+        QObject::connect(&timer, &QTimer::timeout, [&count]() { count++; });
 
         timer.start(50);
         QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
         timer.stop();
-        qDebug() << "普通连接 connect 两次，一次触发后 count:" << count
-                 << "(每次触发调用 2 次)";
+        qDebug() << "普通连接 connect 两次，一次触发后 count:" << count << "(每次触发调用 2 次)";
 
         // UniqueConnection：已存在相同连接则跳过
         count = 0;
-        QObject::connect(&timer, &QTimer::timeout, &timer, [&count]() {
-            count++;
-        }, Qt::UniqueConnection);
-        QObject::connect(&timer, &QTimer::timeout, &timer, [&count]() {
-            count++;
-        }, Qt::UniqueConnection);
+        QObject::connect(
+            &timer, &QTimer::timeout, &timer, [&count]() { count++; }, Qt::UniqueConnection);
+        QObject::connect(
+            &timer, &QTimer::timeout, &timer, [&count]() { count++; }, Qt::UniqueConnection);
 
         timer.start(50);
         QCoreApplication::processEvents(QEventLoop::AllEvents, 100);

@@ -27,9 +27,7 @@
 /// @brief 向所有已连接的客户端广播文本消息
 /// @param clients 当前在线的客户端列表
 /// @param message 要广播的文本消息
-void broadcast_message(const QList<QWebSocket*> &clients,
-                        const QString &message)
-{
+void broadcast_message(const QList<QWebSocket*>& clients, const QString& message) {
     for (QWebSocket* client : clients) {
         // 跳过已断开的连接（disconnected 信号可能有延迟）
         if (client->state() == QAbstractSocket::ConnectedState) {

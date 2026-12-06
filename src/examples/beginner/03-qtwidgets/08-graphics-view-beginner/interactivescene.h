@@ -7,12 +7,11 @@
 #include <QGraphicsScene>
 #include <QColor>
 
-class InteractiveScene : public QGraphicsScene
-{
+class InteractiveScene : public QGraphicsScene {
     Q_OBJECT
 
-public:
-    explicit InteractiveScene(QObject *parent = nullptr);
+  public:
+    explicit InteractiveScene(QObject* parent = nullptr);
 
     /// @brief 添加一个随机颜色的矩形
     void addRandomRect();
@@ -23,19 +22,19 @@ public:
     /// @brief 删除所有选中的图元
     void deleteSelectedItems();
 
-signals:
+  signals:
     /// @brief 鼠标在场景中移动时发出，携带场景坐标
-    void mouseScenePosChanged(const QPointF &scenePos);
+    void mouseScenePosChanged(const QPointF& scenePos);
 
     /// @brief 选中图元数量变化时发出
     void selectionCountChanged(int count);
 
-protected:
-    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
-    void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
+  protected:
+    void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
 
-private:
+  private:
     void setupPresetItems();
     QColor randomColor() const;
 };

@@ -18,11 +18,10 @@ class QTableWidget;
 ///
 /// 创建三个 QDockWidget（文件树、属性表、输出面板），通过 QSettings
 /// 在关闭时保存几何信息与停靠状态，在启动时自动恢复。
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面并尝试恢复上次的布局。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit MainWindow(QWidget* parent = nullptr);
@@ -30,12 +29,12 @@ public:
     /// @brief 析构函数，保存当前窗口布局到 QSettings。
     ~MainWindow() override;
 
-protected:
+  protected:
     /// @brief 关闭事件处理，在窗口关闭前持久化布局。
     /// @param[in,out] event 关闭事件对象。
     void closeEvent(QCloseEvent* event) override;
 
-private:
+  private:
     /// @brief 创建所有 QDockWidget 及其内容控件。
     void setupDockWidgets();
 
@@ -55,11 +54,11 @@ private:
     /// @note 当用户把面板拖乱后，可通过菜单触发此函数一键恢复。
     void resetLayout();
 
-    QDockWidget* m_fileTreeDock;    ///< 文件树停靠面板
-    QDockWidget* m_propertiesDock;  ///< 属性表停靠面板
-    QDockWidget* m_outputDock;      ///< 输出日志停靠面板
+    QDockWidget* m_fileTreeDock;   ///< 文件树停靠面板
+    QDockWidget* m_propertiesDock; ///< 属性表停靠面板
+    QDockWidget* m_outputDock;     ///< 输出日志停靠面板
 
-    QTreeWidget* m_fileTree;        ///< 文件树控件
-    QTableWidget* m_propertiesTable;///< 属性表格控件
-    QTextEdit* m_outputLog;         ///< 输出日志文本框
+    QTreeWidget* m_fileTree;         ///< 文件树控件
+    QTableWidget* m_propertiesTable; ///< 属性表格控件
+    QTextEdit* m_outputLog;          ///< 输出日志文本框
 };

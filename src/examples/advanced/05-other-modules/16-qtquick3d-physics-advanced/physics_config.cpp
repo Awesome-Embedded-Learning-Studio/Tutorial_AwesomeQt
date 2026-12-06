@@ -14,31 +14,23 @@ static constexpr qreal kDefaultGravity = -9.81;
 static constexpr qreal kDefaultForceStrength = 100.0;
 
 PhysicsConfig::PhysicsConfig(QObject* parent)
-    : QObject(parent)
-    , m_gravity(kDefaultGravity)
-    , m_forceStrength(kDefaultForceStrength)
-{
-}
+    : QObject(parent), m_gravity(kDefaultGravity), m_forceStrength(kDefaultForceStrength) {}
 
-qreal PhysicsConfig::gravity() const
-{
+qreal PhysicsConfig::gravity() const {
     return m_gravity;
 }
 
-qreal PhysicsConfig::forceStrength() const
-{
+qreal PhysicsConfig::forceStrength() const {
     return m_forceStrength;
 }
 
-void PhysicsConfig::applyForce()
-{
+void PhysicsConfig::applyForce() {
     // Simply notify the QML layer — actual velocity changes happen in QML
     // where direct access to body transforms is available.
     emit forceApplied();
 }
 
-void PhysicsConfig::setGravity(qreal value)
-{
+void PhysicsConfig::setGravity(qreal value) {
     if (qFuzzyCompare(m_gravity, value)) {
         return;
     }
@@ -46,8 +38,7 @@ void PhysicsConfig::setGravity(qreal value)
     emit gravityChanged();
 }
 
-void PhysicsConfig::setForceStrength(qreal value)
-{
+void PhysicsConfig::setForceStrength(qreal value) {
     if (qFuzzyCompare(m_forceStrength, value)) {
         return;
     }

@@ -19,19 +19,18 @@
 #include <QStringEncoder>
 #include <QDebug>
 
-void demoQStringVsByteArray()
-{
+void demoQStringVsByteArray() {
     qDebug() << "===== 1. QString vs QByteArray =====";
 
     // QString 存储文本，内部是 UTF-16
-    QString text = "你好世界";  // 中文字符串字面量
-    qDebug() << "QString length:" << text.length();  // 4，字符数
+    QString text = "你好世界";                      // 中文字符串字面量
+    qDebug() << "QString length:" << text.length(); // 4，字符数
     qDebug() << "QString data:" << text;
 
     // QByteArray 存储原始字节
-    QByteArray utf8Bytes = text.toUtf8();  // 转换为 UTF-8 字节序列
-    qDebug() << "UTF-8 bytes length:" << utf8Bytes.length();  // 12，每个汉字 3 字节
-    qDebug() << "UTF-8 bytes:" << utf8Bytes.toHex(' ');  // 十六进制显示
+    QByteArray utf8Bytes = text.toUtf8();                    // 转换为 UTF-8 字节序列
+    qDebug() << "UTF-8 bytes length:" << utf8Bytes.length(); // 12，每个汉字 3 字节
+    qDebug() << "UTF-8 bytes:" << utf8Bytes.toHex(' ');      // 十六进制显示
 
     // 从 UTF-8 字节构造 QString
     QString fromUtf8 = QString::fromUtf8(utf8Bytes);
@@ -40,8 +39,7 @@ void demoQStringVsByteArray()
     qDebug() << "";
 }
 
-void demoStringView()
-{
+void demoStringView() {
     qDebug() << "===== 2. QStringView 零拷贝演示 =====";
 
     QString original = "Hello, Qt 6!";
@@ -57,14 +55,13 @@ void demoStringView()
     qDebug() << "Literal view:" << literalView.toString();
 
     // 截取子串视图（零拷贝）
-    QStringView subView = original.mid(7, 3);  // "Qt"
+    QStringView subView = original.mid(7, 3); // "Qt"
     qDebug() << "Substring view:" << subView.toString();
 
     qDebug() << "";
 }
 
-void demoStringOperations()
-{
+void demoStringOperations() {
     qDebug() << "===== 3. 常用字符串操作 =====";
 
     QString csv = "apple,banana,cherry,date";
@@ -92,7 +89,7 @@ void demoStringOperations()
     qDebug() << "Formatted string:" << formatted;
 
     // 数字转换
-    QString numStr = QString::number(3.14159, 'f', 2);  // 保留 2 位小数
+    QString numStr = QString::number(3.14159, 'f', 2); // 保留 2 位小数
     qDebug() << "Number to string:" << numStr;
 
     double value = numStr.toDouble();
@@ -101,8 +98,7 @@ void demoStringOperations()
     qDebug() << "";
 }
 
-void demoEncodingConversion()
-{
+void demoEncodingConversion() {
     qDebug() << "===== 4. 编码转换演示 =====";
 
     // UTF-8 转换（最常用）
@@ -121,7 +117,7 @@ void demoEncodingConversion()
 
         // GBK 转换示例（假设我们有 GBK 编码的字节）
         // 这里用 UTF-8 模拟，实际使用时替换为真实的 GBK 字节
-        QByteArray gbkSimulated = "\xd6\xd0\xce\xc4";  // "中文" 的 GBK 编码（示意）
+        QByteArray gbkSimulated = "\xd6\xd0\xce\xc4"; // "中文" 的 GBK 编码（示意）
         QString gbkText = decoder(gbkSimulated);
         qDebug() << "GBK decoded:" << gbkText;
     } else {
@@ -135,8 +131,7 @@ void demoEncodingConversion()
     qDebug() << "";
 }
 
-void demoStringLiteral()
-{
+void demoStringLiteral() {
     qDebug() << "===== 5. QStringLiteral 编译期优化 =====";
 
     // 普通构造（运行时）
@@ -151,30 +146,28 @@ void demoStringLiteral()
     qDebug() << "";
 }
 
-void demoCommonPitfalls()
-{
+void demoCommonPitfalls() {
     qDebug() << "===== 6. 常见坑点演示 =====";
 
     // 坑 1： QByteArray 直接构造 QString 会当作 Latin1
-    QByteArray utf8Text = "你好";  // UTF-8 编码的字节
-    QString wrongWay(utf8Text);    // 错误：当作 Latin1 解析
-    QString rightWay = QString::fromUtf8(utf8Text);  // 正确：按 UTF-8 解析
+    QByteArray utf8Text = "你好";                   // UTF-8 编码的字节
+    QString wrongWay(utf8Text);                     // 错误：当作 Latin1 解析
+    QString rightWay = QString::fromUtf8(utf8Text); // 正确：按 UTF-8 解析
 
-    qDebug() << "Wrong way (Latin1):" << wrongWay;  // 乱码
-    qDebug() << "Right way (UTF-8):" << rightWay;   // 正确
+    qDebug() << "Wrong way (Latin1):" << wrongWay; // 乱码
+    qDebug() << "Right way (UTF-8):" << rightWay;  // 正确
 
     // 坑 2：QString::number 默认精度
     double pi = 3.1415926535;
-    QString lowPrecision = QString::number(pi);      // 默认 6 位
-    QString highPrecision = QString::number(pi, 'f', 10);  // 指定 10 位
+    QString lowPrecision = QString::number(pi);           // 默认 6 位
+    QString highPrecision = QString::number(pi, 'f', 10); // 指定 10 位
     qDebug() << "Default precision:" << lowPrecision;
     qDebug() << "High precision:" << highPrecision;
 
     qDebug() << "";
 }
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 设置编码用于 qDebug 输出（控制台可能需要）

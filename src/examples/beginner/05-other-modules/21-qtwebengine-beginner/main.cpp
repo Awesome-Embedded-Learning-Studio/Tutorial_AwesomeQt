@@ -3,8 +3,7 @@
 
 #include "browserwindow.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     qDebug() << "QtWebEngine 内嵌浏览器示例";

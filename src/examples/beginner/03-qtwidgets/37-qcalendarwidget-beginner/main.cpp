@@ -11,27 +11,24 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QGroupBox {"
-        "  font-weight: bold;"
-        "  border: 1px solid #DDD;"
-        "  border-radius: 4px;"
-        "  margin-top: 8px;"
-        "  padding-top: 16px;"
-        "}"
-        "QGroupBox::title {"
-        "  subcontrol-origin: margin;"
-        "  left: 12px;"
-        "  padding: 0 4px;"
-        "}"
-        "#qt_calendar_navigationbar {"
-        "  background-color: #E3F2FD;"
-        "}"
-    );
+    app.setStyleSheet("QGroupBox {"
+                      "  font-weight: bold;"
+                      "  border: 1px solid #DDD;"
+                      "  border-radius: 4px;"
+                      "  margin-top: 8px;"
+                      "  padding-top: 16px;"
+                      "}"
+                      "QGroupBox::title {"
+                      "  subcontrol-origin: margin;"
+                      "  left: 12px;"
+                      "  padding: 0 4px;"
+                      "}"
+                      "#qt_calendar_navigationbar {"
+                      "  background-color: #E3F2FD;"
+                      "}");
 
     CalendarDemoWidget demo;
     demo.show();

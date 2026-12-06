@@ -11,20 +11,14 @@
 // ---------------------------------------------------------------------------
 
 TcpServer::TcpServer(QObject* parent)
-    : QObject(parent)
-    , m_server(new QTcpServer(this))
-    , m_heartbeatTimer(new QTimer(this))
-{
-    connect(m_server, &QTcpServer::newConnection,
-            this,     &TcpServer::onNewConnection);
+    : QObject(parent), m_server(new QTcpServer(this)), m_heartbeatTimer(new QTimer(this)) {
+    connect(m_server, &QTcpServer::newConnection, this, &TcpServer::onNewConnection);
 
     // @note Heartbeat timer drives both outgoing pings and timeout detection.
-    connect(m_heartbeatTimer, &QTimer::timeout,
-            this,             &TcpServer::onHeartbeatTick);
+    connect(m_heartbeatTimer, &QTimer::timeout, this, &TcpServer::onHeartbeatTick);
 }
 
-bool TcpServer::listen(quint16 port)
-{
+bool TcpServer::listen(quint16 port) {
     if (!m_server->listen(QHostAddress::Any, port)) {
         return false;
     }
@@ -36,8 +30,7 @@ bool TcpServer::listen(quint16 port)
 // Public helpers
 // ---------------------------------------------------------------------------
 
-void TcpServer::sendToClient(int clientId, const QByteArray& payload)
-{
+void TcpServer::sendToClient(int clientId, const QByteArray& payload) {
     auto it = m_clients.find(clientId);
     if (it == m_clients.end()) {
         return;
@@ -46,16 +39,14 @@ void TcpServer::sendToClient(int clientId, const QByteArray& payload)
     it->socket->write(frame);
 }
 
-void TcpServer::broadcast(const QByteArray& payload)
-{
+void TcpServer::broadcast(const QByteArray& payload) {
     const QByteArray frame = ProtocolFrame::encode(payload);
     for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
         it->socket->write(frame);
     }
 }
 
-int TcpServer::clientCount() const
-{
+int TcpServer::clientCount() const {
     return static_cast<int>(m_clients.size());
 }
 
@@ -63,16 +54,14 @@ int TcpServer::clientCount() const
 // Private slots
 // ---------------------------------------------------------------------------
 
-void TcpServer::onNewConnection()
-{
+void TcpServer::onNewConnection() {
     while (m_server->hasPendingConnections()) {
         QTcpSocket* socket = m_server->nextPendingConnection();
         registerClient(socket);
     }
 }
 
-void TcpServer::onReadyRead()
-{
+void TcpServer::onReadyRead() {
     auto* socket = qobject_cast<QTcpSocket*>(sender());
     if (!socket) {
         return;
@@ -91,16 +80,14 @@ void TcpServer::onReadyRead()
     m_clients[id].parser->parse(data);
 }
 
-void TcpServer::onClientDisconnected()
-{
+void TcpServer::onClientDisconnected() {
     auto* socket = qobject_cast<QTcpSocket*>(sender());
     if (socket) {
         unregisterClient(socket);
     }
 }
 
-void TcpServer::onHeartbeatTick()
-{
+void TcpServer::onHeartbeatTick() {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
 
     // Build the list of IDs to evict first so we don't mutate the map
@@ -130,8 +117,7 @@ void TcpServer::onHeartbeatTick()
 // Private helpers
 // ---------------------------------------------------------------------------
 
-void TcpServer::registerClient(QTcpSocket* socket)
-{
+void TcpServer::registerClient(QTcpSocket* socket) {
     int id = m_nextId++;
 
     // @note FrameParser is created as a child of TcpServer so it is
@@ -145,27 +131,20 @@ void TcpServer::registerClient(QTcpSocket* socket)
     m_clients.insert(id, info);
 
     // Wire up socket signals.
-    connect(socket, &QTcpSocket::readyRead,
-            this,   &TcpServer::onReadyRead);
-    connect(socket, &QTcpSocket::disconnected,
-            this,   &TcpServer::onClientDisconnected);
+    connect(socket, &QTcpSocket::readyRead, this, &TcpServer::onReadyRead);
+    connect(socket, &QTcpSocket::disconnected, this, &TcpServer::onClientDisconnected);
 
     // Forward parsed frames as server-level signals.
-    connect(parser, &FrameParser::frameReady,
-            this,   [this, id](const QByteArray& payload) {
-                emit frameReceived(id, payload);
-            });
+    connect(parser, &FrameParser::frameReady, this,
+            [this, id](const QByteArray& payload) { emit frameReceived(id, payload); });
 
-    qInfo("Client %d connected (%s:%d)",
-          id,
-          socket->peerAddress().toString().toUtf8().constData(),
+    qInfo("Client %d connected (%s:%d)", id, socket->peerAddress().toString().toUtf8().constData(),
           socket->peerPort());
 
     emit clientConnected(id);
 }
 
-void TcpServer::unregisterClient(QTcpSocket* socket)
-{
+void TcpServer::unregisterClient(QTcpSocket* socket) {
     int id = idForSocket(socket);
     if (id < 0) {
         return;
@@ -183,8 +162,7 @@ void TcpServer::unregisterClient(QTcpSocket* socket)
     emit clientDisconnected(id);
 }
 
-int TcpServer::idForSocket(QTcpSocket* socket) const
-{
+int TcpServer::idForSocket(QTcpSocket* socket) const {
     for (auto it = m_clients.constBegin(); it != m_clients.constEnd(); ++it) {
         if (it->socket == socket) {
             return it.key();

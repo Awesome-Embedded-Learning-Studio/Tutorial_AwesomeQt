@@ -13,9 +13,8 @@
 #include <QScopedPointer>
 
 /// 追踪对象生命周期的辅助类，用于演示智能指针行为。
-class TrackedObject
-{
-public:
+class TrackedObject {
+  public:
     /// @brief 构造一个带名称的追踪对象。
     /// @param[in] name 用于在日志中区分不同实例。
     explicit TrackedObject(const QString& name);
@@ -27,8 +26,8 @@ public:
     /// @return 对象名称的 const 引用。
     QString name() const;
 
-private:
-    QString m_name;  // 对象名称，仅用于日志输出
+  private:
+    QString m_name; // 对象名称，仅用于日志输出
 };
 
 // ---------------------------------------------------------------------------

@@ -12,31 +12,25 @@
 #include <QSslSocket>
 
 SslAnalyzer::SslAnalyzer(QObject* parent)
-    : QObject(parent)
-    , m_socket(new QSslSocket(this))   // Qt 对象树管理生命周期
-    , m_hostName()
-{
+    : QObject(parent), m_socket(new QSslSocket(this)) // Qt 对象树管理生命周期
+      ,
+      m_hostName() {
     // 连接加密成功信号，在握手完成后提取证书链
-    connect(m_socket, &QSslSocket::encrypted,
-            this,     &SslAnalyzer::onEncrypted);
+    connect(m_socket, &QSslSocket::encrypted, this, &SslAnalyzer::onEncrypted);
 
     // 忽略 SSL 错误以保证即使证书过期或自签名也能提取信息
-    connect(m_socket, &QSslSocket::sslErrors,
-            this,     &SslAnalyzer::onSslErrors);
+    connect(m_socket, &QSslSocket::sslErrors, this, &SslAnalyzer::onSslErrors);
 }
 
-void SslAnalyzer::analyzeHost(const QString& hostName, quint16 port)
-{
+void SslAnalyzer::analyzeHost(const QString& hostName, quint16 port) {
     m_hostName = hostName;
-    qDebug() << "=== SslAnalyzer: connecting to" << hostName << "on port" << port
-             << "===";
+    qDebug() << "=== SslAnalyzer: connecting to" << hostName << "on port" << port << "===";
 
     // ignoreSslErrors 允许在证书无效时继续握手，方便教学观察
     m_socket->connectToHostEncrypted(hostName, port);
 }
 
-void SslAnalyzer::onEncrypted()
-{
+void SslAnalyzer::onEncrypted() {
     qDebug() << "\n[Encrypted] SSL handshake with" << m_hostName << "succeeded.\n";
 
     // 提取对端证书链，链首为终端实体证书（Leaf Certificate）
@@ -65,8 +59,7 @@ void SslAnalyzer::onEncrypted()
 
     // 打印当前会话使用的加密套件
     QSslCipher cipher = m_socket->sessionCipher();
-    qDebug() << "Session cipher:" << cipher.name()
-             << "| Protocol:" << cipher.protocolString()
+    qDebug() << "Session cipher:" << cipher.name() << "| Protocol:" << cipher.protocolString()
              << "| Bits:" << cipher.usedBits();
 
     // 验证整条证书链
@@ -75,8 +68,7 @@ void SslAnalyzer::onEncrypted()
     emit analysisComplete();
 }
 
-void SslAnalyzer::onSslErrors(const QList<QSslError>& errors)
-{
+void SslAnalyzer::onSslErrors(const QList<QSslError>& errors) {
     // 教学示例：打印遇到的 SSL 错误但不中止连接
     for (const QSslError& err : errors) {
         qDebug() << "  [SSL Warning]" << err.errorString();
@@ -86,28 +78,22 @@ void SslAnalyzer::onSslErrors(const QList<QSslError>& errors)
     m_socket->ignoreSslErrors();
 }
 
-void SslAnalyzer::printCertificateInfo(const QSslCertificate& cert, int index,
-                                       bool isLeaf)
-{
+void SslAnalyzer::printCertificateInfo(const QSslCertificate& cert, int index, bool isLeaf) {
     const QString role = isLeaf ? "Leaf (Server)" : "CA (Intermediate/Root)";
 
     qDebug() << "--- Certificate #" << index << "|" << role << "---";
 
     // Subject 信息：证书颁发给谁
     // subjectInfo 返回 QStringList，多数 CN 只有一个值
-    const QStringList subjectCnList =
-        cert.subjectInfo(QSslCertificate::CommonName);
-    const QStringList subjectOrgList =
-        cert.subjectInfo(QSslCertificate::Organization);
+    const QStringList subjectCnList = cert.subjectInfo(QSslCertificate::CommonName);
+    const QStringList subjectOrgList = cert.subjectInfo(QSslCertificate::Organization);
 
     qDebug() << "  Subject CN:  " << subjectCnList.join(", ");
     qDebug() << "  Subject Org: " << subjectOrgList.join(", ");
 
     // Issuer 信息：谁签发了这张证书
-    const QStringList issuerCnList =
-        cert.issuerInfo(QSslCertificate::CommonName);
-    const QStringList issuerOrgList =
-        cert.issuerInfo(QSslCertificate::Organization);
+    const QStringList issuerCnList = cert.issuerInfo(QSslCertificate::CommonName);
+    const QStringList issuerOrgList = cert.issuerInfo(QSslCertificate::Organization);
 
     qDebug() << "  Issuer CN:   " << issuerCnList.join(", ");
     qDebug() << "  Issuer Org:  " << issuerOrgList.join(", ");
@@ -124,8 +110,7 @@ void SslAnalyzer::printCertificateInfo(const QSslCertificate& cert, int index,
     qDebug() << "";
 }
 
-void SslAnalyzer::verifyCertificateChain(const QList<QSslCertificate>& chain)
-{
+void SslAnalyzer::verifyCertificateChain(const QList<QSslCertificate>& chain) {
     qDebug() << "\n=== Certificate Chain Verification ===";
 
     if (chain.isEmpty()) {

@@ -6,19 +6,18 @@
 #include <QTcpSocket>
 #include <QList>
 
-class EchoServer : public QObject
-{
+class EchoServer : public QObject {
     Q_OBJECT
 
-public:
-    explicit EchoServer(QObject *parent = nullptr);
+  public:
+    explicit EchoServer(QObject* parent = nullptr);
 
     /// 返回当前连接的客户端数量
     int clientCount() const { return m_clients.size(); }
 
-private:
+  private:
     void handleNewConnection();
 
-    QTcpServer *m_server;
-    QList<QTcpSocket *> m_clients;
+    QTcpServer* m_server;
+    QList<QTcpSocket*> m_clients;
 };

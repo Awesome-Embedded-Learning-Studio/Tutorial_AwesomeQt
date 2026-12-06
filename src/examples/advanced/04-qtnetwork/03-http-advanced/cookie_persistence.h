@@ -15,17 +15,15 @@
 /// @brief 支持 JSON 文件持久化的 Cookie Jar。
 /// @note  继承 QNetworkCookieJar 后重写 cookiesForUrl / setCookiesFromUrl，
 ///        在基类行为之上叠加磁盘读写。QSettings 提供跨平台的存储路径解析。
-class PersistentCookieJar : public QNetworkCookieJar
-{
+class PersistentCookieJar : public QNetworkCookieJar {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，从磁盘加载已保存的 Cookie。
     /// @param[in] filePath Cookie 存储文件的完整路径。为空时使用 QSettings 默认路径。
     /// @param[in] parent   父对象指针。
     /// @note 若文件不存在或内容损坏，将创建空存储，不会抛出异常。
-    explicit PersistentCookieJar(const QString& filePath = QString(),
-                                 QObject* parent = nullptr);
+    explicit PersistentCookieJar(const QString& filePath = QString(), QObject* parent = nullptr);
 
     /// @brief 析构函数，自动将当前所有 Cookie 保存到磁盘。
     ~PersistentCookieJar() override;
@@ -47,8 +45,7 @@ public:
     /// @param[in] url        目标 URL。
     /// @return 设置是否成功。
     /// @note 每次调用均会触发磁盘写入，确保 Cookie 立即持久化。
-    bool setCookiesFromUrl(const QList<QNetworkCookie>& cookieList,
-                           const QUrl& url) override;
+    bool setCookiesFromUrl(const QList<QNetworkCookie>& cookieList, const QUrl& url) override;
 
     /// @brief 将当前 Jar 中所有 Cookie 强制写入磁盘。
     /// @note 正常流程下析构时会自动保存，此方法用于需要手动触发持久化的场景。
@@ -64,7 +61,7 @@ public:
     /// @note 适用于需要从外部注入预设 Cookie 的场景。
     void setAllCookiesAndSave(const QList<QNetworkCookie>& cookies);
 
-private:
+  private:
     /// @brief 从磁盘加载 Cookie 到 Jar 中。
     /// @note 加载后使用 setAllCookies 批量注入基类数据结构。
     void loadFromDisk();
@@ -72,14 +69,12 @@ private:
     /// @brief 将 Cookie 列表序列化为 JSON 格式的字节数组。
     /// @param[in] cookies 待序列化的 Cookie 列表。
     /// @return JSON 字节数组。
-    [[nodiscard]] static QByteArray serializeCookies(
-        const QList<QNetworkCookie>& cookies);
+    [[nodiscard]] static QByteArray serializeCookies(const QList<QNetworkCookie>& cookies);
 
     /// @brief 从 JSON 字节数组反序列化出 Cookie 列表。
     /// @param[in] data JSON 格式的字节数据。
     /// @return 解析得到的 Cookie 列表。解析失败时返回空列表。
-    [[nodiscard]] static QList<QNetworkCookie> deserializeCookies(
-        const QByteArray& data);
+    [[nodiscard]] static QList<QNetworkCookie> deserializeCookies(const QByteArray& data);
 
-    QString m_filePath;  ///< Cookie 存储文件路径
+    QString m_filePath; ///< Cookie 存储文件路径
 };

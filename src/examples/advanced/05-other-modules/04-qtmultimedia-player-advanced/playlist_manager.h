@@ -11,11 +11,10 @@
 #include <QUrl>
 
 /// @brief 播放列表的播放模式枚举。
-enum class PlayMode
-{
-    kSequential,  ///< 顺序播放，播完最后一首停止
-    kLoop,        ///< 列表循环，最后一首之后回到第一首
-    kShuffle      ///< 随机播放，每次下一首随机选取
+enum class PlayMode {
+    kSequential, ///< 顺序播放，播完最后一首停止
+    kLoop,       ///< 列表循环，最后一首之后回到第一首
+    kShuffle     ///< 随机播放，每次下一首随机选取
 };
 
 /// @brief 管理播放列表的曲目集合与播放顺序。
@@ -24,11 +23,10 @@ enum class PlayMode
 /// 内部使用 QList<QUrl> 存储曲目 URL，不依赖 QMediaPlaylist
 /// （QMediaPlaylist 在 Qt 6 中被移至 QtMultimediaWidgets 模块），
 /// 以保持轻量并演示列表管理的核心逻辑。
-class PlaylistManager : public QObject
-{
+class PlaylistManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit PlaylistManager(QObject* parent = nullptr);
@@ -74,19 +72,19 @@ public:
     /// @return 当前 PlayMode 枚举值。
     [[nodiscard]] PlayMode playMode() const;
 
-signals:
+  signals:
     /// @brief 当前曲目发生变化时发射。
     /// @param[out] index 新曲目的索引。
     /// @param[out] url 新曲目的 URL。
     void currentTrackChanged(int index, const QUrl& url);
 
-private:
+  private:
     /// @brief 在随机模式下选取一个不同于当前的索引。
     /// @return 随机选取的索引；列表不足 2 首时返回当前索引。
     /// @note 使用 QRandomGenerator 生成随机数，避免连续播放同一首。
     int pickShuffleIndex() const;
 
-    QList<QUrl> m_tracks;      ///< 曲目 URL 列表
-    int m_currentIndex;         ///< 当前播放索引，-1 表示无曲目
-    PlayMode m_playMode;        ///< 当前播放模式
+    QList<QUrl> m_tracks; ///< 曲目 URL 列表
+    int m_currentIndex;   ///< 当前播放索引，-1 表示无曲目
+    PlayMode m_playMode;  ///< 当前播放模式
 };

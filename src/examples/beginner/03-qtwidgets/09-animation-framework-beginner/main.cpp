@@ -12,32 +12,29 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QMainWindow { background-color: #FAFAFA; }"
-        "QPushButton {"
-        "  padding: 8px 20px;"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 4px;"
-        "  background-color: #FFF;"
-        "  font-size: 13px;"
-        "}"
-        "QPushButton:hover {"
-        "  background-color: #E8E8E8;"
-        "}"
-        "QPushButton:pressed {"
-        "  background-color: #DDD;"
-        "}"
-        "QComboBox {"
-        "  padding: 5px 10px;"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 4px;"
-        "  min-width: 150px;"
-        "}"
-    );
+    app.setStyleSheet("QMainWindow { background-color: #FAFAFA; }"
+                      "QPushButton {"
+                      "  padding: 8px 20px;"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 4px;"
+                      "  background-color: #FFF;"
+                      "  font-size: 13px;"
+                      "}"
+                      "QPushButton:hover {"
+                      "  background-color: #E8E8E8;"
+                      "}"
+                      "QPushButton:pressed {"
+                      "  background-color: #DDD;"
+                      "}"
+                      "QComboBox {"
+                      "  padding: 5px 10px;"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 4px;"
+                      "  min-width: 150px;"
+                      "}");
 
     AnimationDemoWindow window;
     window.show();

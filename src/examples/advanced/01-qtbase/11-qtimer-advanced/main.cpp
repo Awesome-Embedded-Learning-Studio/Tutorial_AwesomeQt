@@ -27,8 +27,7 @@
 /// - 确保 UI 更新后再执行操作
 ///
 /// 0ms 定时器的优先级低于普通事件，因此不会阻塞其他事件处理。
-static void demo4_zeroTimer()
-{
+static void demo4_zeroTimer() {
     qDebug() << "\n[演示 4] 0ms QTimer 零定时器延迟执行";
 
     // 零定时器：立即返回，在下一次事件循环迭代时触发
@@ -65,7 +64,7 @@ static void demo4_zeroTimer()
     int processed = 0;
 
     QTimer batchTimer;
-    batchTimer.setInterval(0);  // 0ms = 每次事件循环迭代都触发
+    batchTimer.setInterval(0); // 0ms = 每次事件循环迭代都触发
 
     QObject::connect(&batchTimer, &QTimer::timeout, &batchTimer, [&]() {
         // 每次处理 3 个项目
@@ -97,8 +96,7 @@ static void demo4_zeroTimer()
 /// @param[in] argc 命令行参数个数。
 /// @param[in] argv 命令行参数数组。
 /// @return 程序退出码。
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "========== QTimer 高级示例 ==========";

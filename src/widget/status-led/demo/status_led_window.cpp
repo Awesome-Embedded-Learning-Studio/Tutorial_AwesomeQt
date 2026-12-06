@@ -31,8 +31,10 @@ QWidget* StatusLEDWindow::setup_static_layout() {
         Status status;
         QString name;
     } items[] = {
-        {Status::NORMAL, "Normal"}, {Status::WARNING, "Warning"},
-        {Status::ERROR, "Error"},   {Status::OFFLINE, "Offline"},
+        {Status::NORMAL, "Normal"},
+        {Status::WARNING, "Warning"},
+        {Status::ERROR, "Error"},
+        {Status::OFFLINE, "Offline"},
     };
 
     for (int i = 0; i < 4; ++i) {

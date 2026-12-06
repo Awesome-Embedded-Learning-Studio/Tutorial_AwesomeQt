@@ -17,15 +17,14 @@
 
 class QChartView;
 
-class Demo : public QObject
-{
+class Demo : public QObject {
     Q_OBJECT
 
-public:
-    explicit Demo(QObject *parent = nullptr);
+  public:
+    explicit Demo(QObject* parent = nullptr);
     void run();
 
-private:
+  private:
     QChartView* createLineChart();
     QChartView* createBarChart();
     QChartView* createPieChart();

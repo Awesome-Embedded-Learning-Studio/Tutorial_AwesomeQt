@@ -4,12 +4,10 @@
 #include <QSslError>
 #include <QSslSocket>
 
-void demoHttpsRequest(const QString &hostname, const QString &path)
-{
-    qDebug() << "\n=== Demo 3: HTTPS Request to"
-             << hostname << "===";
+void demoHttpsRequest(const QString& hostname, const QString& path) {
+    qDebug() << "\n=== Demo 3: HTTPS Request to" << hostname << "===";
 
-    QSslSocket *socket = new QSslSocket();
+    QSslSocket* socket = new QSslSocket();
 
     QObject::connect(socket, &QSslSocket::encrypted, [=]() {
         qDebug() << "  [OK] TLS connected, sending HTTP request...";
@@ -40,8 +38,7 @@ void demoHttpsRequest(const QString &hostname, const QString &path)
     });
 
     // SSL 错误处理
-    QObject::connect(socket, &QSslSocket::sslErrors,
-            [=](const QList<QSslError> &errors) {
+    QObject::connect(socket, &QSslSocket::sslErrors, [=](const QList<QSslError>& errors) {
         qDebug() << "  [SSL Errors]:" << errors.size();
         socket->ignoreSslErrors();
     });
@@ -54,10 +51,10 @@ void demoHttpsRequest(const QString &hostname, const QString &path)
 
     // 错误处理
     QObject::connect(socket, &QAbstractSocket::errorOccurred,
-            [=](QAbstractSocket::SocketError error) {
-        qDebug() << "  [Error]:" << error << socket->errorString();
-        socket->deleteLater();
-    });
+                     [=](QAbstractSocket::SocketError error) {
+                         qDebug() << "  [Error]:" << error << socket->errorString();
+                         socket->deleteLater();
+                     });
 
     socket->connectToHostEncrypted(hostname, 443);
 }

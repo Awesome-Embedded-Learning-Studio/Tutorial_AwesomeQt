@@ -15,10 +15,8 @@
 // ---------------------------------------------------------------------------
 
 PdfSearchEngine::PdfSearchEngine(QObject* parent)
-    : QObject(parent)
-    , m_document{new QPdfDocument(this)}  // child — auto-deleted by Qt object tree
-{
-}
+    : QObject(parent), m_document{new QPdfDocument(this)} // child — auto-deleted by Qt object tree
+{}
 
 PdfSearchEngine::~PdfSearchEngine() = default;
 
@@ -26,8 +24,7 @@ PdfSearchEngine::~PdfSearchEngine() = default;
 // Document loading
 // ---------------------------------------------------------------------------
 
-bool PdfSearchEngine::loadDocument(const QString& path)
-{
+bool PdfSearchEngine::loadDocument(const QString& path) {
     // Close any previously opened document before loading a new one
     m_document->close();
 
@@ -46,8 +43,7 @@ bool PdfSearchEngine::loadDocument(const QString& path)
 // Page count
 // ---------------------------------------------------------------------------
 
-int PdfSearchEngine::getPageCount() const
-{
+int PdfSearchEngine::getPageCount() const {
     return m_document->pageCount();
 }
 
@@ -55,16 +51,14 @@ int PdfSearchEngine::getPageCount() const
 // Text extraction
 // ---------------------------------------------------------------------------
 
-QString PdfSearchEngine::extractPageText(int page) const
-{
+QString PdfSearchEngine::extractPageText(int page) const {
     if (page < 0 || page >= m_document->pageCount()) {
         return {};
     }
     return doGetPageText(page);
 }
 
-QString PdfSearchEngine::doGetPageText(int page) const
-{
+QString PdfSearchEngine::doGetPageText(int page) const {
     // QPdfDocument::getAllText() extracts all text from a given page as a
     // single string. The page index is zero-based.
     const QPdfSelection selection = m_document->getAllText(page);
@@ -75,8 +69,7 @@ QString PdfSearchEngine::doGetPageText(int page) const
 // Search
 // ---------------------------------------------------------------------------
 
-QVector<int> PdfSearchEngine::search(const QString& text)
-{
+QVector<int> PdfSearchEngine::search(const QString& text) {
     QVector<int> matchingPages;
 
     if (text.isEmpty()) {
@@ -104,8 +97,7 @@ QVector<int> PdfSearchEngine::search(const QString& text)
 // Bookmarks
 // ---------------------------------------------------------------------------
 
-QStringList PdfSearchEngine::getBookmarkNames() const
-{
+QStringList PdfSearchEngine::getBookmarkNames() const {
     QStringList names;
 
     // QPdfDocument does not expose a dedicated bookmark/outline API in all

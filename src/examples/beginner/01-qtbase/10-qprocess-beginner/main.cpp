@@ -1,20 +1,19 @@
 // QProcess 入门示例 - 演示启动外部进程、读取输出、异步处理
 // 本示例展示 QProcess 的核心用法：启动命令、读取 stdout/stderr、异步等待
 
-#include <QCoreApplication>         // 应用程序核心类，非 GUI 程序用这个代替 QApplication
-#include <QProcess>                 // 进程管理类，用于启动外部程序并通信
-#include <QDebug>                   // 调试输出流
-#include <QByteArray>               // 字节数组类，用于存储进程输出
-#include <QString>                  // Qt 字符串类
-#include <QTimer>                   // 定时器，用于演示异步处理
+#include <QCoreApplication> // 应用程序核心类，非 GUI 程序用这个代替 QApplication
+#include <QProcess>         // 进程管理类，用于启动外部程序并通信
+#include <QDebug>           // 调试输出流
+#include <QByteArray>       // 字节数组类，用于存储进程输出
+#include <QString>          // Qt 字符串类
+#include <QTimer>           // 定时器，用于演示异步处理
 
 // 示例 1：同步启动进程并读取输出（阻塞方式）
-void example1_SyncProcess()
-{
+void example1_SyncProcess() {
     qDebug() << "=== 示例 1：同步启动进程 ===";
 
-    QProcess process;                // 创建进程对象
-    process.start("echo", QStringList() << "Hello from QProcess!");  // 启动命令
+    QProcess process;                                               // 创建进程对象
+    process.start("echo", QStringList() << "Hello from QProcess!"); // 启动命令
 
     // 等待进程结束（最多等待 3 秒）
     if (process.waitForFinished(3000)) {
@@ -38,11 +37,10 @@ void example1_SyncProcess()
 }
 
 // 示例 2：异步启动进程并实时读取输出（非阻塞方式）
-void example2_AsyncProcess()
-{
+void example2_AsyncProcess() {
     qDebug() << "\n=== 示例 2：异步启动进程 ===";
 
-    QProcess *process = new QProcess;  // 使用指针，因为需要异步访问
+    QProcess* process = new QProcess; // 使用指针，因为需要异步访问
 
     // 连接信号：当有标准输出可读时触发
     QObject::connect(process, &QProcess::readyReadStandardOutput, [=]() {
@@ -52,14 +50,14 @@ void example2_AsyncProcess()
 
     // 连接信号：当进程结束时触发
     QObject::connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-                    [=](int exitCode, QProcess::ExitStatus exitStatus) {
-        if (exitStatus == QProcess::NormalExit) {
-            qDebug() << "进程正常结束，退出码:" << exitCode;
-        } else {
-            qDebug() << "进程崩溃";
-        }
-        process->deleteLater();  // 异步删除对象
-    });
+                     [=](int exitCode, QProcess::ExitStatus exitStatus) {
+                         if (exitStatus == QProcess::NormalExit) {
+                             qDebug() << "进程正常结束，退出码:" << exitCode;
+                         } else {
+                             qDebug() << "进程崩溃";
+                         }
+                         process->deleteLater(); // 异步删除对象
+                     });
 
     // 连接信号：当进程启动失败时触发
     QObject::connect(process, &QProcess::errorOccurred, [=](QProcess::ProcessError error) {
@@ -76,24 +74,23 @@ void example2_AsyncProcess()
 }
 
 // 示例 3：分离式启动进程（独立运行）
-void example3_DetachedProcess()
-{
+void example3_DetachedProcess() {
     qDebug() << "\n=== 示例 3：分离式启动进程 ===";
 
     // startDetached 启动的进程独立于父进程运行
     // 这里以启动记事本/文本编辑器为例
     QString program;
 #ifdef Q_OS_WIN
-    program = "notepad.exe";  // Windows 记事本
+    program = "notepad.exe"; // Windows 记事本
 #elif defined(Q_OS_MACOS)
-    program = "open";  // macOS open 命令
+    program = "open"; // macOS open 命令
 #else
-    program = "xdg-open";  // Linux xdg-open 命令
+    program = "xdg-open"; // Linux xdg-open 命令
 #endif
 
     QStringList arguments;
 #ifndef Q_OS_WIN
-    arguments << "/tmp";  // 打开临时目录
+    arguments << "/tmp"; // 打开临时目录
 #endif
 
     bool success = QProcess::startDetached(program, arguments);
@@ -105,8 +102,7 @@ void example3_DetachedProcess()
 }
 
 // 示例 4：设置工作目录和环境变量
-void example4_ProcessEnvironment()
-{
+void example4_ProcessEnvironment() {
     qDebug() << "\n=== 示例 4：设置工作目录和环境变量 ===";
 
     QProcess process;
@@ -130,8 +126,7 @@ void example4_ProcessEnvironment()
 }
 
 // 示例 5：通过管道传递数据给进程
-void example5_WriteToProcess()
-{
+void example5_WriteToProcess() {
     qDebug() << "\n=== 示例 5：向进程写入数据 ===";
 
     QProcess process;
@@ -146,15 +141,14 @@ void example5_WriteToProcess()
     // 向进程的标准输入写入数据
     process.write("Hello World\n");
     process.write("Goodbye World\n");
-    process.closeWriteChannel();  // 关闭写入通道，表示输入结束
+    process.closeWriteChannel(); // 关闭写入通道，表示输入结束
 
     process.waitForFinished();
     qDebug() << "过滤结果:" << QString::fromUtf8(process.readAllStandardOutput()).trimmed();
 }
 
-int main(int argc, char *argv[])
-{
-    QCoreApplication app(argc, argv);  // 创建控制台应用程序
+int main(int argc, char* argv[]) {
+    QCoreApplication app(argc, argv); // 创建控制台应用程序
 
     // 运行同步示例（阻塞方式）
     example1_SyncProcess();

@@ -15,11 +15,10 @@
 /// 继承 QAbstractScrollArea，手动管理文本内容的绘制与滚动。
 /// 重写 scrollContentsBy 在滚动时发射 scrollChanged 信号，
 /// 供外部实现双区域同步滚动。
-class SyncTextArea : public QAbstractScrollArea
-{
+class SyncTextArea : public QAbstractScrollArea {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，加载示例文本并初始化滚动条范围。
     /// @param[in] parent 父控件指针。
     explicit SyncTextArea(QWidget* parent = nullptr);
@@ -36,12 +35,12 @@ public:
     /// @param[in] value 目标滚动位置。
     void setScrollValueSilently(int value);
 
-signals:
+  signals:
     /// @brief 滚动位置发生变化时发射，供外部同步使用。
     /// @param[in] value 新的垂直滚动条值。
     void scrollChanged(int value);
 
-protected:
+  protected:
     /// @brief 滚动内容时由 QAbstractScrollArea 内部调用。
     /// @param[in] dx 水平滚动偏移（像素）。
     /// @param[in] dy 垂直滚动偏移（像素）。
@@ -55,7 +54,7 @@ protected:
     /// @param[in] event 滚轮事件。
     void wheelEvent(QWheelEvent* event) override;
 
-private:
+  private:
     /// @brief 根据文本行数和字体高度重新计算滚动条范围。
     void updateScrollBarRange();
 
@@ -63,7 +62,7 @@ private:
     /// @return 包含多行文本的字符串列表。
     static QStringList generateSampleText();
 
-    QStringList m_lines;          // 要显示的文本行
-    int m_lineHeight;             // 每行文本的像素高度
-    int m_totalHeight;            // 所有文本行的总像素高度
+    QStringList m_lines; // 要显示的文本行
+    int m_lineHeight;    // 每行文本的像素高度
+    int m_totalHeight;   // 所有文本行的总像素高度
 };

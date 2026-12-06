@@ -13,17 +13,14 @@
 
 #include <cstring>
 
-RegisterMap::RegisterMap()
-{
+RegisterMap::RegisterMap() {
     // Predefined holding registers for a simulated industrial sensor/controller device.
     // Layout follows common PLC convention: address 4xxxx maps to holding registers.
     m_entries = {
-        {40001, 2, "Temperature",  "float",   QString::fromUtf8("°C"),
+        {40001, 2, "Temperature", "float", QString::fromUtf8("°C"),
          "Process fluid temperature measured by PT100 sensor"},
-        {40003, 2, "Pressure",     "float",   "bar",
-         "Pipe pressure from 4-20mA transducer"},
-        {40005, 1, "Motor Speed",  "quint16", "RPM",
-         "Current motor rotational speed"},
+        {40003, 2, "Pressure", "float", "bar", "Pipe pressure from 4-20mA transducer"},
+        {40005, 1, "Motor Speed", "quint16", "RPM", "Current motor rotational speed"},
         {40006, 1, "Status Flags", "quint16", "bitmask",
          "Bitfield: bit0=Running, bit1=Alarm, bit2=OverTemp, bit3=Fault"},
     };
@@ -34,8 +31,7 @@ RegisterMap::RegisterMap()
     }
 }
 
-RegisterEntry RegisterMap::getEntry(int address) const
-{
+RegisterEntry RegisterMap::getEntry(int address) const {
     auto it = m_addressIndex.constFind(address);
     if (it != m_addressIndex.constEnd()) {
         return m_entries[it.value()];
@@ -44,8 +40,7 @@ RegisterEntry RegisterMap::getEntry(int address) const
     return {-1, 0, {}, {}, {}, {}};
 }
 
-QString RegisterMap::formatValue(int address, const QVector<quint16>& registers) const
-{
+QString RegisterMap::formatValue(int address, const QVector<quint16>& registers) const {
     const RegisterEntry entry = getEntry(address);
 
     // Unknown register address: return raw hex dump
@@ -80,16 +75,18 @@ QString RegisterMap::formatValue(int address, const QVector<quint16>& registers)
         if (entry.unit == "bitmask") {
             // Decode status bitmask into individual flag labels
             QStringList flags;
-            if (rawVal & 0x0001) flags << "Running";
-            if (rawVal & 0x0002) flags << "Alarm";
-            if (rawVal & 0x0004) flags << "OverTemp";
-            if (rawVal & 0x0008) flags << "Fault";
+            if (rawVal & 0x0001)
+                flags << "Running";
+            if (rawVal & 0x0002)
+                flags << "Alarm";
+            if (rawVal & 0x0004)
+                flags << "OverTemp";
+            if (rawVal & 0x0008)
+                flags << "Fault";
             if (flags.isEmpty()) {
                 flags << "Idle";
             }
-            return QString("0x%1 [%2]")
-                .arg(rawVal, 4, 16, QChar('0'))
-                .arg(flags.join(" | "));
+            return QString("0x%1 [%2]").arg(rawVal, 4, 16, QChar('0')).arg(flags.join(" | "));
         }
 
         return QString("%1 %2").arg(rawVal).arg(entry.unit);
@@ -98,13 +95,11 @@ QString RegisterMap::formatValue(int address, const QVector<quint16>& registers)
     return QString("Unsupported type: %1").arg(entry.dataType);
 }
 
-const QVector<RegisterEntry>& RegisterMap::allEntries() const
-{
+const QVector<RegisterEntry>& RegisterMap::allEntries() const {
     return m_entries;
 }
 
-int RegisterMap::addressToOffset(int address)
-{
+int RegisterMap::addressToOffset(int address) {
     // Holding register convention: 4xxxx addresses map to table offset (xxxx - 1)
     return address - 40001;
 }

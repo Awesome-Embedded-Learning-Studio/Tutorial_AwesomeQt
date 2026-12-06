@@ -7,16 +7,18 @@
 namespace AwesomeQt {
 
 namespace {
-constexpr int kHandlePad = 3;        // 滑块到轨道边的留白
-constexpr int kDragThreshold = 4;    // 超过这个像素才算拖动，否则当点击
+constexpr int kHandlePad = 3;     // 滑块到轨道边的留白
+constexpr int kDragThreshold = 4; // 超过这个像素才算拖动，否则当点击
 
 // 线性插值两色（t 自动夹到 [0,1]）
 QColor blend(const QColor& a, const QColor& b, qreal t) {
-    if (t < 0.0) t = 0.0;
-    if (t > 1.0) t = 1.0;
-    return QColor(a.red()   + int((b.red()   - a.red())   * t),
+    if (t < 0.0)
+        t = 0.0;
+    if (t > 1.0)
+        t = 1.0;
+    return QColor(a.red() + int((b.red() - a.red()) * t),
                   a.green() + int((b.green() - a.green()) * t),
-                  a.blue()  + int((b.blue()  - a.blue())  * t));
+                  a.blue() + int((b.blue() - a.blue()) * t));
 }
 } // namespace
 
@@ -44,44 +46,62 @@ void ToggleSwitch::animate_to(bool checked) {
     handle_anim_->start();
 }
 
-bool ToggleSwitch::checked() const { return checked_; }
+bool ToggleSwitch::checked() const {
+    return checked_;
+}
 
 void ToggleSwitch::setChecked(bool checked) {
-    if (checked_ == checked) return;
+    if (checked_ == checked)
+        return;
     checked_ = checked;
     animate_to(checked);
     emit toggled(checked);
 }
 
-qreal ToggleSwitch::handlePos() const { return handle_pos_; }
+qreal ToggleSwitch::handlePos() const {
+    return handle_pos_;
+}
 
 void ToggleSwitch::setHandlePos(qreal pos) {
-    if (pos < 0.0) pos = 0.0;
-    if (pos > 1.0) pos = 1.0;
-    if (handle_pos_ == pos) return;
+    if (pos < 0.0)
+        pos = 0.0;
+    if (pos > 1.0)
+        pos = 1.0;
+    if (handle_pos_ == pos)
+        return;
     handle_pos_ = pos;
     update();
     emit handlePosChanged(pos);
 }
 
-QColor ToggleSwitch::trackColorOn() const { return track_on_; }
+QColor ToggleSwitch::trackColorOn() const {
+    return track_on_;
+}
 void ToggleSwitch::setTrackColorOn(const QColor& c) {
-    if (track_on_ == c) return;
+    if (track_on_ == c)
+        return;
     track_on_ = c;
     update();
     emit trackColorOnChanged(c);
 }
 
-QColor ToggleSwitch::trackColorOff() const { return track_off_; }
+QColor ToggleSwitch::trackColorOff() const {
+    return track_off_;
+}
 void ToggleSwitch::setTrackColorOff(const QColor& c) {
-    if (track_off_ == c) return;
+    if (track_off_ == c)
+        return;
     track_off_ = c;
     update();
     emit trackColorOffChanged(c);
 }
 
-QSize ToggleSwitch::sizeHint() const { return {52, 28}; }
-QSize ToggleSwitch::minimumSizeHint() const { return {36, 20}; }
+QSize ToggleSwitch::sizeHint() const {
+    return {52, 28};
+}
+QSize ToggleSwitch::minimumSizeHint() const {
+    return {36, 20};
+}
 
 QRectF ToggleSwitch::track_rect() const {
     // 留 0.5px 让圆角边缘不被控件边界裁切
@@ -99,7 +119,8 @@ qreal ToggleSwitch::x_to_pos(qreal x) const {
     const qreal handle_d = tr.height() - 2 * kHandlePad;
     const qreal left = tr.left() + kHandlePad + handle_d / 2.0;
     const qreal range = handle_range();
-    if (range <= 0.0) return handle_pos_; // 控件太窄，滑块动不了，保持原位
+    if (range <= 0.0)
+        return handle_pos_; // 控件太窄，滑块动不了，保持原位
     return (x - left) / range;
 }
 

@@ -21,8 +21,7 @@
 #include "rep_sensordata_replica.h"
 #include "sensorsource.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "Qt Remote Objects 传感器数据共享示例";
@@ -63,11 +62,10 @@ int main(int argc, char *argv[])
             sensorSource.setStatus(QStringLiteral("Normal"));
         }
 
-        qDebug().noquote()
-            << QStringLiteral("[Source] 更新: temp=%1 hum=%2 count=%3")
-                   .arg(temp, 0, 'f', 1)
-                   .arg(hum, 0, 'f', 1)
-                   .arg(count);
+        qDebug().noquote() << QStringLiteral("[Source] 更新: temp=%1 hum=%2 count=%3")
+                                  .arg(temp, 0, 'f', 1)
+                                  .arg(hum, 0, 'f', 1)
+                                  .arg(count);
     });
     updateTimer.start(1000);
 
@@ -78,33 +76,25 @@ int main(int argc, char *argv[])
     QRemoteObjectNode replicaNode;
     replicaNode.connectToNode(QUrl(QStringLiteral("local:sensordata")));
 
-    SensorDataReplica *replica
-        = replicaNode.acquire<SensorDataReplica>(QStringLiteral("sensor"));
+    SensorDataReplica* replica = replicaNode.acquire<SensorDataReplica>(QStringLiteral("sensor"));
 
     // 等待 Replica 初始化完成
     if (replica->waitForSource(3000)) {
         qDebug() << "[Replica] 已连接到远程传感器";
-        qDebug().noquote()
-            << QStringLiteral("[Replica] 初始数据: temp=%1 hum=%2 status=%3")
-                   .arg(replica->temperature(), 0, 'f', 1)
-                   .arg(replica->humidity(), 0, 'f', 1)
-                   .arg(replica->status());
+        qDebug().noquote() << QStringLiteral("[Replica] 初始数据: temp=%1 hum=%2 status=%3")
+                                  .arg(replica->temperature(), 0, 'f', 1)
+                                  .arg(replica->humidity(), 0, 'f', 1)
+                                  .arg(replica->status());
 
         // 监听温度变化
-        QObject::connect(replica,
-            &SensorDataReplica::temperatureChanged,
-            [](double temp) {
-                qDebug().noquote()
-                    << QStringLiteral("[Replica] 温度变化: %1")
-                           .arg(temp, 0, 'f', 1);
-            });
+        QObject::connect(replica, &SensorDataReplica::temperatureChanged, [](double temp) {
+            qDebug().noquote() << QStringLiteral("[Replica] 温度变化: %1").arg(temp, 0, 'f', 1);
+        });
 
         // 监听状态变化信号
-        QObject::connect(replica,
-            &SensorDataReplica::statusChanged,
-            [](const QString &newStatus) {
-                qDebug() << "[Replica] 状态信号:" << newStatus;
-            });
+        QObject::connect(replica, &SensorDataReplica::statusChanged, [](const QString& newStatus) {
+            qDebug() << "[Replica] 状态信号:" << newStatus;
+        });
 
         // 3 秒后从 Replica 端触发 reset
         QTimer::singleShot(3000, [replica]() {

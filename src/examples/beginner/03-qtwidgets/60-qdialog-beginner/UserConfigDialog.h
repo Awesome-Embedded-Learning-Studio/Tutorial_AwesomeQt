@@ -24,12 +24,11 @@
 // ============================================================================
 // UserConfigDialog: 模态对话框 — 采集用户配置信息
 // ============================================================================
-class UserConfigDialog : public QDialog
-{
+class UserConfigDialog : public QDialog {
     Q_OBJECT
 
-public:
-    explicit UserConfigDialog(QWidget *parent = nullptr);
+  public:
+    explicit UserConfigDialog(QWidget* parent = nullptr);
 
     /// @brief 获取用户名
     QString username() const { return m_nameEdit->text(); }
@@ -40,14 +39,14 @@ public:
     /// @brief 获取角色
     QString role() const { return m_roleCombo->currentText(); }
 
-private:
+  private:
     /// @brief 带校验的 accept — 校验失败则不关闭
     void tryAccept();
 
-    QLineEdit *m_nameEdit = nullptr;
-    QSpinBox *m_ageSpin = nullptr;
-    QComboBox *m_roleCombo = nullptr;
-    QDialogButtonBox *m_buttonBox = nullptr;
+    QLineEdit* m_nameEdit = nullptr;
+    QSpinBox* m_ageSpin = nullptr;
+    QComboBox* m_roleCombo = nullptr;
+    QDialogButtonBox* m_buttonBox = nullptr;
 };
 
 #endif // USERCONFIGDIALOG_H

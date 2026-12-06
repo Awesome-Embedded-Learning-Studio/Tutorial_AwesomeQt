@@ -5,19 +5,18 @@
 #include <QUdpSocket>
 #include <QHostAddress>
 
-class UdpReceiver : public QObject
-{
+class UdpReceiver : public QObject {
     Q_OBJECT
 
-public:
-    explicit UdpReceiver(quint16 port, QObject *parent = nullptr);
+  public:
+    explicit UdpReceiver(quint16 port, QObject* parent = nullptr);
 
-private:
+  private:
     void readPendingDatagrams();
 
     /// 获取本机首选局域网 IP（非 loopback）
     static QString getLocalIP();
 
-    QUdpSocket *m_socket;
+    QUdpSocket* m_socket;
     quint16 m_port;
 };

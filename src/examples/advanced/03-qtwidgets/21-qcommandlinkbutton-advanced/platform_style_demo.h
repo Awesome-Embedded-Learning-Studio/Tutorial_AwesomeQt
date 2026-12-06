@@ -17,16 +17,15 @@ class QPushButton;
 /// - QCommandLinkButton 带 description 文本的基本用法
 /// - 动态更新 description 文本对 sizeHint 和布局的影响
 /// - 三种实现"标题+描述"按钮的方案对比（原生、QSS美化、自定义widget）
-class PlatformStyleDemo : public QWidget
-{
+class PlatformStyleDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面布局与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit PlatformStyleDemo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 创建原生 QCommandLinkButton 演示区域。
     /// @return 包含完整演示控件的 QWidget 指针。
     QWidget* createNativeSection();
@@ -43,11 +42,11 @@ private:
     /// @param[in] choice 用户选择的安装方式名称。
     void onChoiceSelected(const QString& choice);
 
-private:
-    QLabel* m_resultLabel;           // 显示用户选择结果的状态标签
+  private:
+    QLabel* m_resultLabel; // 显示用户选择结果的状态标签
 
     // --- 动态 description 区域成员 ---
-    QCommandLinkButton* m_dynamicBtn;   // 动态切换描述的按钮
-    QPushButton* m_toggleDescBtn;       // 触发描述文本切换的按钮
-    int m_descIndex;                    // 当前描述文本索引
+    QCommandLinkButton* m_dynamicBtn; // 动态切换描述的按钮
+    QPushButton* m_toggleDescBtn;     // 触发描述文本切换的按钮
+    int m_descIndex;                  // 当前描述文本索引
 };

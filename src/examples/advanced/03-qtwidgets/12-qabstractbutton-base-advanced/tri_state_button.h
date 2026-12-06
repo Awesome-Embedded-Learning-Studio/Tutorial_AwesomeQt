@@ -14,11 +14,10 @@
 /// - 重写 nextCheckState() 控制三态循环路径
 /// - 重写 hitButton() 限定圆形点击区域
 /// - setCheckable(true) + 手动 checkState 管理
-class TriStateButton : public QAbstractButton
-{
+class TriStateButton : public QAbstractButton {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化三态按钮。
     /// @param[in] text   按钮显示文本。
     /// @param[in] parent 父控件指针。
@@ -32,12 +31,12 @@ public:
     /// @param[in] state 目标状态。
     void setCheckState(Qt::CheckState state);
 
-Q_SIGNALS:
+  Q_SIGNALS:
     /// @brief 三态变化信号，比 toggled(bool) 更精确。
     /// @param state 新的 Qt::CheckState 枚举值。
     void stateChanged(int state);
 
-protected:
+  protected:
     /// @brief 重写绘制——根据当前状态画不同颜色的圆形按钮。
     /// @param[in] event 绘制事件（未使用）。
     void paintEvent(QPaintEvent* event) override;
@@ -50,6 +49,6 @@ protected:
     /// @return 是否在圆形区域内。
     bool hitButton(const QPoint& pos) const override;
 
-private:
-    Qt::CheckState m_checkState;  // 三态选中状态
+  private:
+    Qt::CheckState m_checkState; // 三态选中状态
 };

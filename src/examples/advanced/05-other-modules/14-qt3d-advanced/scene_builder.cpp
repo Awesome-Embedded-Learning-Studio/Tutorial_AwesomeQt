@@ -29,9 +29,7 @@ SceneBuilder::SceneBuilder(QObject* parent) : QObject(parent) {}
 /// @brief 为 Qt3DWindow 配置相机和轨道控制器。
 /// @param[in,out] window 目标 Qt3D 窗口。
 /// @param[in] rootEntity 场景根实体，轨道控制器挂载到该实体下。
-void SceneBuilder::setupCamera(Qt3DExtras::Qt3DWindow* window,
-                               Qt3DCore::QEntity* rootEntity)
-{
+void SceneBuilder::setupCamera(Qt3DExtras::Qt3DWindow* window, Qt3DCore::QEntity* rootEntity) {
     // 获取窗口默认相机，设置透视投影参数
     Qt3DRender::QCamera* camera = window->camera();
     camera->lens()->setPerspectiveProjection(45.0f, 16.0f / 9.0f, 0.1f, 1000.0f);
@@ -41,8 +39,7 @@ void SceneBuilder::setupCamera(Qt3DExtras::Qt3DWindow* window,
 
     // @note OrbitCameraController 允许鼠标拖拽旋转视角、滚轮缩放
     //       其父实体设为 rootEntity，确保控制器能遍历整个场景
-    auto* controller =
-        new Qt3DExtras::QOrbitCameraController(rootEntity);
+    auto* controller = new Qt3DExtras::QOrbitCameraController(rootEntity);
     controller->setCamera(camera);
     controller->setLinearSpeed(50.0f);
     controller->setLookSpeed(180.0f);
@@ -50,8 +47,7 @@ void SceneBuilder::setupCamera(Qt3DExtras::Qt3DWindow* window,
 
 /// @brief 在根实体上构建完整的 3D 场景。
 /// @param[in] rootEntity 场景根节点。
-void SceneBuilder::buildScene(Qt3DCore::QEntity* rootEntity)
-{
+void SceneBuilder::buildScene(Qt3DCore::QEntity* rootEntity) {
     // === 光源 ===
     // @note 方向光模拟平行光（如太阳光）， intensity 控制光照强度
     auto* lightEntity = new Qt3DCore::QEntity(rootEntity);
@@ -71,9 +67,9 @@ void SceneBuilder::buildScene(Qt3DCore::QEntity* rootEntity)
 
     // Phong 材质：环境光 + 漫反射 + 镜面反射的经典光照模型
     auto* sphereMaterial = new Qt3DExtras::QPhongMaterial(sphereEntity);
-    sphereMaterial->setDiffuse(QColor(200, 30, 30));   // 漫反射颜色（红色）
+    sphereMaterial->setDiffuse(QColor(200, 30, 30));    // 漫反射颜色（红色）
     sphereMaterial->setSpecular(QColor(255, 200, 200)); // 镜面高光颜色
-    sphereMaterial->setShininess(50.0f);                 // 镜面高光锐度
+    sphereMaterial->setShininess(50.0f);                // 镜面高光锐度
 
     auto* sphereTransform = new Qt3DCore::QTransform(sphereEntity);
     sphereTransform->setTranslation(QVector3D(0.0f, 2.0f, 0.0f));
@@ -94,7 +90,7 @@ void SceneBuilder::buildScene(Qt3DCore::QEntity* rootEntity)
     cylinderMesh->setSlices(16);
 
     auto* cylinderMaterial = new Qt3DExtras::QPhongMaterial(cylinderEntity);
-    cylinderMaterial->setDiffuse(QColor(30, 30, 200));   // 漫反射颜色（蓝色）
+    cylinderMaterial->setDiffuse(QColor(30, 30, 200));    // 漫反射颜色（蓝色）
     cylinderMaterial->setSpecular(QColor(200, 200, 255)); // 镜面高光颜色
     cylinderMaterial->setShininess(50.0f);
 

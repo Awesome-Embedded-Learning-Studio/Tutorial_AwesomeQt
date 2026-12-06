@@ -22,9 +22,19 @@ interface Volume {
   urlPrefix: string
 }
 
-// 旧版教程归档在 tutorial/legacy/ 下（issue #35）：原样保留、停止维护，只改路径不改内容。
-// 卷名不变，缓存目录沿用；目录哈希变了，首次构建会全量重建一次。
+// 新结构（issue #35）：入门（旧入门+进阶合并，scripts/merge_legacy.py 生成到 tutorial/beginner）、
+// Qt 源码分析（旧专家搬到 tutorial/expert）。按模块分卷，跟旧版一样。
 const VOLUMES: Volume[] = [
+  { name: 'new-beginner-00-env', srcDir: 'beginner/00-environment-setup', urlPrefix: '/beginner/00-environment-setup' },
+  { name: 'new-beginner-01-base', srcDir: 'beginner/01-qtbase', urlPrefix: '/beginner/01-qtbase' },
+  { name: 'new-beginner-02-gui', srcDir: 'beginner/02-qtgui', urlPrefix: '/beginner/02-qtgui' },
+  { name: 'new-beginner-03-widgets', srcDir: 'beginner/03-qtwidgets', urlPrefix: '/beginner/03-qtwidgets' },
+  { name: 'new-beginner-04-network', srcDir: 'beginner/04-qtnetwork', urlPrefix: '/beginner/04-qtnetwork' },
+  { name: 'new-beginner-05-other', srcDir: 'beginner/05-other-modules', urlPrefix: '/beginner/05-other-modules' },
+  { name: 'new-beginner-06-qml', srcDir: 'beginner/06-qml', urlPrefix: '/beginner/06-qml' },
+  { name: 'new-expert', srcDir: 'expert', urlPrefix: '/expert' },
+  // 旧版教程归档在 tutorial/legacy/ 下：原样保留、停止维护，只改路径不改内容。
+  // 卷名不变，缓存目录沿用；目录哈希变了，首次构建会全量重建一次。
   { name: 'beginner-00-env', srcDir: 'legacy/beginner/00-environment-setup', urlPrefix: '/legacy/beginner/00-environment-setup' },
   { name: 'beginner-01-base', srcDir: 'legacy/beginner/01-qtbase', urlPrefix: '/legacy/beginner/01-qtbase' },
   { name: 'beginner-02-gui', srcDir: 'legacy/beginner/02-qtgui', urlPrefix: '/legacy/beginner/02-qtgui' },
@@ -509,8 +519,8 @@ async function main() {
     const s = join(DOCUMENTS, f)
     if (existsSync(s)) cpSync(s, join(rootSrcDir, f))
   }
-  // Copy layer index pages（旧版教程：legacy 总入口页 + 各层入口页，路径与 VOLUMES 的 legacy 前缀一致）
-  for (const layer of ['legacy', 'legacy/beginner', 'legacy/engineering', 'legacy/advanced', 'legacy/expert']) {
+  // Copy layer index pages（新版 beginner/expert 入口页 + 旧版 legacy 各层入口页，路径与 VOLUMES 的前缀一致）
+  for (const layer of ['beginner', 'expert', 'legacy', 'legacy/beginner', 'legacy/engineering', 'legacy/advanced', 'legacy/expert']) {
     const s = join(DOCUMENTS, `${layer}/index.md`)
     if (existsSync(s)) {
       mkdirSync(join(rootSrcDir, layer), { recursive: true })

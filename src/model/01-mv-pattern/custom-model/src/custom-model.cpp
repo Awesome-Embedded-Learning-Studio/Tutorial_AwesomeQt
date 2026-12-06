@@ -61,53 +61,53 @@ QVariant CustomTableModel::data(const QModelIndex& index, int role) const {
     const Task& task = tasks_.at(index.row());
 
     switch (role) {
-        case Qt::DisplayRole:
-            // 显示文本：布尔列显示「是/否」更可读，而非 1/0
-            return displayText(task, index.column());
+    case Qt::DisplayRole:
+        // 显示文本：布尔列显示「是/否」更可读，而非 1/0
+        return displayText(task, index.column());
 
-        case Qt::EditRole:
-            // 编辑值：双击进入编辑器时，编辑器拿到/回写的原始值
-            return editValue(task, index.column());
+    case Qt::EditRole:
+        // 编辑值：双击进入编辑器时，编辑器拿到/回写的原始值
+        return editValue(task, index.column());
 
-        case Qt::TextAlignmentRole:
-            // 对齐：优先级 + 完成态居中（短字段好看），其余靠左
-            if (index.column() == kPriority || index.column() == kDone) {
-                return QVariant(Qt::AlignCenter);
-            }
-            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
+    case Qt::TextAlignmentRole:
+        // 对齐：优先级 + 完成态居中（短字段好看），其余靠左
+        if (index.column() == kPriority || index.column() == kDone) {
+            return QVariant(Qt::AlignCenter);
+        }
+        return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
 
-        case Qt::BackgroundRole:
-            // 底色：高优先级行整行泛浅红，扫一眼就能定位紧急任务
-            if (task.priority >= kHighPriorityThreshold) {
-                return QVariant(QBrush(QColor(255, 235, 235)));
-            }
-            return {};
+    case Qt::BackgroundRole:
+        // 底色：高优先级行整行泛浅红，扫一眼就能定位紧急任务
+        if (task.priority >= kHighPriorityThreshold) {
+            return QVariant(QBrush(QColor(255, 235, 235)));
+        }
+        return {};
 
-        case Qt::ForegroundRole:
-            // 前景色：已完成行字色变灰，降低视觉权重（演示 ForegroundRole）
-            if (task.done) {
-                return QVariant(QBrush(QColor(150, 150, 150)));
-            }
-            return {};
+    case Qt::ForegroundRole:
+        // 前景色：已完成行字色变灰，降低视觉权重（演示 ForegroundRole）
+        if (task.done) {
+            return QVariant(QBrush(QColor(150, 150, 150)));
+        }
+        return {};
 
-        case Qt::ToolTipRole:
-            // 悬停提示：给整行一个摘要，演示 ToolTipRole
-            return QVariant(QStringLiteral("任务：%1　负责人：%2　优先级：%3")
-                                .arg(task.title, task.assignee)
-                                .arg(task.priority));
+    case Qt::ToolTipRole:
+        // 悬停提示：给整行一个摘要，演示 ToolTipRole
+        return QVariant(QStringLiteral("任务：%1　负责人：%2　优先级：%3")
+                            .arg(task.title, task.assignee)
+                            .arg(task.priority));
 
-        case Qt::FontRole:
-            // 字体：已完成行加删除线效果（用 strikeout 近似），演示 FontRole
-            if (task.done) {
-                QFont font;
-                font.setStrikeOut(true);
-                return QVariant(font);
-            }
-            return {};
+    case Qt::FontRole:
+        // 字体：已完成行加删除线效果（用 strikeout 近似），演示 FontRole
+        if (task.done) {
+            QFont font;
+            font.setStrikeOut(true);
+            return QVariant(font);
+        }
+        return {};
 
-        default:
-            // 其余 role（DecorationRole / SizeHintRole 等）不关心，交还基类语义
-            return {};
+    default:
+        // 其余 role（DecorationRole / SizeHintRole 等）不关心，交还基类语义
+        return {};
     }
 }
 
@@ -215,16 +215,16 @@ QVariant CustomTableModel::headerData(int section, Qt::Orientation orientation, 
     if (orientation == Qt::Horizontal) {
         // 水平表头：列名
         switch (section) {
-            case kTitle:
-                return QVariant(QStringLiteral("任务标题"));
-            case kAssignee:
-                return QVariant(QStringLiteral("负责人"));
-            case kPriority:
-                return QVariant(QStringLiteral("优先级"));
-            case kDone:
-                return QVariant(QStringLiteral("完成"));
-            default:
-                return {};
+        case kTitle:
+            return QVariant(QStringLiteral("任务标题"));
+        case kAssignee:
+            return QVariant(QStringLiteral("负责人"));
+        case kPriority:
+            return QVariant(QStringLiteral("优先级"));
+        case kDone:
+            return QVariant(QStringLiteral("完成"));
+        default:
+            return {};
         }
     }
 
@@ -269,63 +269,63 @@ int CustomTableModel::taskCount() const {
 // ============================================================================
 QString CustomTableModel::displayText(const Task& task, int column) const {
     switch (column) {
-        case kTitle:
-            return task.title;
-        case kAssignee:
-            return task.assignee;
-        case kPriority:
-            return QString::number(task.priority);
-        case kDone:
-            // 布尔显示「是/否」比 1/0 可读
-            return task.done ? QStringLiteral("是") : QStringLiteral("否");
-        default:
-            return {};
+    case kTitle:
+        return task.title;
+    case kAssignee:
+        return task.assignee;
+    case kPriority:
+        return QString::number(task.priority);
+    case kDone:
+        // 布尔显示「是/否」比 1/0 可读
+        return task.done ? QStringLiteral("是") : QStringLiteral("否");
+    default:
+        return {};
     }
 }
 
 QVariant CustomTableModel::editValue(const Task& task, int column) const {
     switch (column) {
-        case kTitle:
-            return QVariant(task.title);
-        case kAssignee:
-            return QVariant(task.assignee);
-        case kPriority:
-            return QVariant(task.priority);
-        case kDone:
-            return QVariant(task.done);
-        default:
-            return {};
+    case kTitle:
+        return QVariant(task.title);
+    case kAssignee:
+        return QVariant(task.assignee);
+    case kPriority:
+        return QVariant(task.priority);
+    case kDone:
+        return QVariant(task.done);
+    default:
+        return {};
     }
 }
 
 bool CustomTableModel::applyEdit(Task& task, int column, const QVariant& value) {
     switch (column) {
-        case kTitle:
-            task.title = value.toString();
-            return true;
-        case kAssignee:
-            task.assignee = value.toString();
-            return true;
-        case kPriority: {
-            bool ok = false;
-            const int v = value.toInt(&ok);
-            if (!ok) {
-                return false;
-            }
-            // 夹到 0..3，防止视图编辑器塞进越界值（虽然 QSpinBox 会拦，这里再兜一道）
-            task.priority = (v < 0) ? 0 : (v > 3 ? 3 : v);
-            return true;
-        }
-        case kDone: {
-            // 布尔列：接受 bool 或可转 bool 的值（如 QCheckBox 的 Qt::Checked）
-            if (value.canConvert<bool>()) {
-                task.done = value.toBool();
-                return true;
-            }
+    case kTitle:
+        task.title = value.toString();
+        return true;
+    case kAssignee:
+        task.assignee = value.toString();
+        return true;
+    case kPriority: {
+        bool ok = false;
+        const int v = value.toInt(&ok);
+        if (!ok) {
             return false;
         }
-        default:
-            return false;
+        // 夹到 0..3，防止视图编辑器塞进越界值（虽然 QSpinBox 会拦，这里再兜一道）
+        task.priority = (v < 0) ? 0 : (v > 3 ? 3 : v);
+        return true;
+    }
+    case kDone: {
+        // 布尔列：接受 bool 或可转 bool 的值（如 QCheckBox 的 Qt::Checked）
+        if (value.canConvert<bool>()) {
+            task.done = value.toBool();
+            return true;
+        }
+        return false;
+    }
+    default:
+        return false;
     }
 }
 

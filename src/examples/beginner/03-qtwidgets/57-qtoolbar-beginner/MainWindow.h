@@ -12,14 +12,13 @@
 // ============================================================================
 // MainWindow: 演示三个工具栏的完整配置
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 菜单栏
     // ====================================================================
@@ -40,10 +39,10 @@ private:
     // ====================================================================
     void setupDrawingToolBar();
 
-private:
-    QPlainTextEdit *m_editor = nullptr;
-    QToolBar *m_fileToolBar = nullptr;
-    QToolBar *m_formatToolBar = nullptr;
-    QToolBar *m_drawToolBar = nullptr;
-    QMenu *m_viewMenu = nullptr;
+  private:
+    QPlainTextEdit* m_editor = nullptr;
+    QToolBar* m_fileToolBar = nullptr;
+    QToolBar* m_formatToolBar = nullptr;
+    QToolBar* m_drawToolBar = nullptr;
+    QMenu* m_viewMenu = nullptr;
 };

@@ -13,10 +13,10 @@
 QTextStream out(stdout);
 
 // 辅助函数：打印 QList 内容
-template<typename T>
-void printList(const QString &title, const QList<T> &list) {
+template <typename T>
+void printList(const QString& title, const QList<T>& list) {
     out << title << ": ";
-    for (const auto &item : list) {
+    for (const auto& item : list) {
         out << item << " ";
     }
     out << Qt::endl;
@@ -31,17 +31,17 @@ void demonstrateQList() {
     printList("初始列表", numbers);
 
     // 添加元素
-    numbers.append(6);              // 尾部追加，均摊 O(1)
-    numbers.prepend(0);             // 头部插入，O(n)
+    numbers.append(6);  // 尾部追加，均摊 O(1)
+    numbers.prepend(0); // 头部插入，O(n)
     printList("追加后", numbers);
 
     // 插入和访问
-    numbers.insert(2, 99);          // 在索引 2 位置插入 99
+    numbers.insert(2, 99); // 在索引 2 位置插入 99
     printList("插入后", numbers);
 
     // 安全访问与不安全访问
-    int safeValue = numbers.at(3);  // 越界会报错，安全
-    int fastValue = numbers[3];     // 不检查越界，更快
+    int safeValue = numbers.at(3); // 越界会报错，安全
+    int fastValue = numbers[3];    // 不检查越界，更快
     out << "at(3): " << safeValue << " operator[](3): " << fastValue << Qt::endl;
 
     // 获取底层 C 数组指针
@@ -50,7 +50,7 @@ void demonstrateQList() {
 
     // 使用范围-based for 遍历（配合 std::as_const 避免隐式 detach）
     out << "遍历元素: ";
-    for (const auto &item : std::as_const(numbers)) {
+    for (const auto& item : std::as_const(numbers)) {
         out << item << " ";
     }
     out << Qt::endl << Qt::endl;
@@ -79,7 +79,7 @@ void demonstrateQMap() {
     }
 
     // value() 方法找不到时返回默认值，不插入新元素
-    int missing = scores.value("David", -1);  // 不存在则返回 -1
+    int missing = scores.value("David", -1); // 不存在则返回 -1
     out << "查找不存在的学生: " << missing << Qt::endl;
     out << Qt::endl;
 }
@@ -103,12 +103,13 @@ void demonstrateQHash() {
     // 演示 operator[] 的陷阱：找不到时会自动插入
     out << Qt::endl << "operator[] 陷阱演示:" << Qt::endl;
     out << "插入前 contains('David')? " << (hashScores.contains("David") ? "是" : "否") << Qt::endl;
-    int temp = hashScores["David"];  // 这会插入一个默认值 0！
-    out << "访问 'David' 后 contains('David')? " << (hashScores.contains("David") ? "是" : "否") << Qt::endl;
+    int temp = hashScores["David"]; // 这会插入一个默认值 0！
+    out << "访问 'David' 后 contains('David')? " << (hashScores.contains("David") ? "是" : "否")
+        << Qt::endl;
     out << "自动插入的值: " << hashScores["David"] << Qt::endl;
 
     // 正确的查询方式
-    int safeLookup = hashScores.value("Eve", -1);  // 不插入
+    int safeLookup = hashScores.value("Eve", -1); // 不插入
     out << "安全查询 'Eve': " << safeLookup << Qt::endl;
     out << Qt::endl;
 }
@@ -122,34 +123,40 @@ void demonstrateQSet() {
     QSet<int> uniqueNumbers(numbers.begin(), numbers.end());
 
     out << "原始列表: ";
-    for (int n : numbers) out << n << " ";
+    for (int n : numbers)
+        out << n << " ";
     out << Qt::endl;
 
     out << "去重后: ";
-    for (int n : uniqueNumbers.values()) out << n << " ";
+    for (int n : uniqueNumbers.values())
+        out << n << " ";
     out << Qt::endl;
 
     // 集合运算
     QSet<int> set1 = {1, 2, 3, 4};
     QSet<int> set2 = {3, 4, 5, 6};
 
-    QSet<int> intersection = set1.intersect(set2);  // 交集
-    QSet<int> unionSet = set1.unite(set2);          // 并集
+    QSet<int> intersection = set1.intersect(set2); // 交集
+    QSet<int> unionSet = set1.unite(set2);         // 并集
 
     out << Qt::endl << "集合1: ";
-    for (int n : set1.values()) out << n << " ";
+    for (int n : set1.values())
+        out << n << " ";
     out << Qt::endl;
 
     out << "集合2: ";
-    for (int n : set2.values()) out << n << " ";
+    for (int n : set2.values())
+        out << n << " ";
     out << Qt::endl;
 
     out << "交集: ";
-    for (int n : intersection.values()) out << n << " ";
+    for (int n : intersection.values())
+        out << n << " ";
     out << Qt::endl;
 
     out << "并集: ";
-    for (int n : unionSet.values()) out << n << " ";
+    for (int n : unionSet.values())
+        out << n << " ";
     out << Qt::endl << Qt::endl;
 }
 
@@ -186,9 +193,9 @@ void demonstrateCharCounting() {
 
     for (QChar c : text) {
         if (charCount.contains(c)) {
-            charCount[c]++;           // 计数加一
+            charCount[c]++; // 计数加一
         } else {
-            charCount[c] = 1;         // 首次出现设为 1
+            charCount[c] = 1; // 首次出现设为 1
         }
     }
 
@@ -200,7 +207,7 @@ void demonstrateCharCounting() {
     out << Qt::endl;
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     out << "Qt 容器入门示例" << Qt::endl;

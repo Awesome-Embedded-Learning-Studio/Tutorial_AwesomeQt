@@ -8,8 +8,8 @@
 #ifndef TEXTPROCESSOR_INTERFACE_H
 #define TEXTPROCESSOR_INTERFACE_H
 
-#include <QObject>       // 必须包含 QObject 才能使用 Q_DECLARE_INTERFACE
-#include <QString>       // 字符串类
+#include <QObject> // 必须包含 QObject 才能使用 Q_DECLARE_INTERFACE
+#include <QString> // 字符串类
 
 /**
  * @brief 文本处理插件接口
@@ -21,7 +21,7 @@
  * 3. version() - 返回插件版本
  */
 class TextProcessorInterface {
-public:
+  public:
     /**
      * @brief 虚析构函数
      *
@@ -38,7 +38,7 @@ public:
      * 这是一个纯虚函数，所有插件必须实现它
      * 具体的处理逻辑由各插件自行决定（如转大写、反转等）
      */
-    virtual QString process(const QString &input) = 0;
+    virtual QString process(const QString& input) = 0;
 
     /**
      * @brief 获取插件名称

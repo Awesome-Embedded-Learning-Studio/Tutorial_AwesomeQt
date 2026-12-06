@@ -12,8 +12,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 使用顶层 QWidget 来组合工具栏、编辑器和状态栏

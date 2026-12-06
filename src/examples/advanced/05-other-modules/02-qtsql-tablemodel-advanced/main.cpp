@@ -27,8 +27,7 @@
 /// @param[in] model    已执行 select() 的关系型模型。
 /// @param[in] header   打印前显示的标题行。
 /// @note 通过 record() 获取字段名，保证列顺序与模型一致。
-static void printModelRows(QSqlRelationalTableModel* model, const QString& header)
-{
+static void printModelRows(QSqlRelationalTableModel* model, const QString& header) {
     if (model == nullptr) {
         qWarning() << "[printModelRows] model is null.";
         return;
@@ -65,8 +64,7 @@ static void printModelRows(QSqlRelationalTableModel* model, const QString& heade
 /// @param[in] header 打印前显示的标题行。
 /// @note QSqlRelationalTableModel 只支持单列外键映射，
 ///       复杂多表 JOIN 仍需使用 QSqlQuery 手动编写 SQL。
-static void printJoinQuery(QSqlDatabase& db, const QString& sql, const QString& header)
-{
+static void printJoinQuery(QSqlDatabase& db, const QString& sql, const QString& header) {
     qDebug().noquote() << "";
     qDebug().noquote() << "===" << header << "===";
 
@@ -101,8 +99,7 @@ static void printJoinQuery(QSqlDatabase& db, const QString& sql, const QString& 
 /// @param[in] argc 命令行参数个数。
 /// @param[in] argv 命令行参数数组。
 /// @return 应用程序退出码。
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // -----------------------------------------------------------------------
@@ -164,9 +161,9 @@ int main(int argc, char* argv[])
     //       但 setValue("dept_id", ...) 仍然有效——Qt 内部会映射回外键列。
     //       此处使用列索引赋值，更直观且不依赖字段名字符串。
     QSqlRecord newEmployee = model->record();
-    newEmployee.setValue(1, "Grace");          // 列 1 = name
-    newEmployee.setValue(2, 1);                // 列 2 = dept_id (1=Engineering)
-    newEmployee.setValue(3, 68000.0);          // 列 3 = salary
+    newEmployee.setValue(1, "Grace"); // 列 1 = name
+    newEmployee.setValue(2, 1);       // 列 2 = dept_id (1=Engineering)
+    newEmployee.setValue(3, 68000.0); // 列 3 = salary
     // 列 0 = id，不设置则 SQLite AUTOINCREMENT 自动分配
 
     if (!model->insertRecord(-1, newEmployee)) {
@@ -201,12 +198,11 @@ int main(int argc, char* argv[])
     if (model->rowCount() > 0) {
         // setData(ModelIndex, value) 修改指定单元格
         // 使用 model->index(row, col) 获取模型索引
-        QModelIndex deptIndex = model->index(0, 2);   // 列 2 = dept_id
-        if (!model->setData(deptIndex, 1)) {           // 1 = Engineering
+        QModelIndex deptIndex = model->index(0, 2); // 列 2 = dept_id
+        if (!model->setData(deptIndex, 1)) {        // 1 = Engineering
             qWarning() << "[main] setData failed:" << model->lastError().text();
         } else if (!model->submitAll()) {
-            qWarning() << "[main] submitAll after update failed:"
-                       << model->lastError().text();
+            qWarning() << "[main] submitAll after update failed:" << model->lastError().text();
             model->revertAll();
         } else {
             qDebug().noquote() << "";
@@ -227,14 +223,13 @@ int main(int argc, char* argv[])
     // QSqlRelationalTableModel 仅支持单列外键映射，
     // 复杂查询仍需手写 SQL，这里展示三表 JOIN
     QSqlDatabase db = setup.database();
-    printJoinQuery(
-        db,
-        "SELECT e.name AS employee, d.name AS department, t.title "
-        "FROM employees e "
-        "LEFT JOIN departments d ON e.dept_id = d.id "
-        "LEFT JOIN titles t ON (e.salary >= 65000 AND t.title = 'Senior Engineer') "
-        "ORDER BY e.name",
-        "Multi-table JOIN (employees + departments + titles)");
+    printJoinQuery(db,
+                   "SELECT e.name AS employee, d.name AS department, t.title "
+                   "FROM employees e "
+                   "LEFT JOIN departments d ON e.dept_id = d.id "
+                   "LEFT JOIN titles t ON (e.salary >= 65000 AND t.title = 'Senior Engineer') "
+                   "ORDER BY e.name",
+                   "Multi-table JOIN (employees + departments + titles)");
 
     // -----------------------------------------------------------------------
     // 控制台应用自动退出，无需进入事件循环

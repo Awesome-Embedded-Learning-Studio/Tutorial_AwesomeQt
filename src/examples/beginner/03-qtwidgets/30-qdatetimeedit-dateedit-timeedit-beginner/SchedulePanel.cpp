@@ -24,27 +24,23 @@
 // SchedulePanel: 日程安排面板
 // 覆盖 QDateEdit / QTimeEdit / QDateTimeEdit 的核心用法
 // ============================================================================
-SchedulePanel::SchedulePanel(QWidget *parent)
-    : QWidget(parent)
-{
-    setWindowTitle(
-        "QDateEdit / QTimeEdit / QDateTimeEdit 综合演示 — 日程安排");
+SchedulePanel::SchedulePanel(QWidget* parent) : QWidget(parent) {
+    setWindowTitle("QDateEdit / QTimeEdit / QDateTimeEdit 综合演示 — 日程安排");
     resize(720, 540);
     initUi();
 }
 
 /// @brief 初始化界面
-void SchedulePanel::initUi()
-{
-    auto *mainLayout = new QVBoxLayout(this);
+void SchedulePanel::initUi() {
+    auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(12);
     mainLayout->setContentsMargins(20, 20, 20, 20);
 
     // ================================================================
     // 上方：日程信息输入区
     // ================================================================
-    auto *inputGroup = new QGroupBox("日程信息");
-    auto *formLayout = new QFormLayout(inputGroup);
+    auto* inputGroup = new QGroupBox("日程信息");
+    auto* formLayout = new QFormLayout(inputGroup);
     formLayout->setSpacing(10);
 
     // ---- 标题输入 ----
@@ -73,13 +69,11 @@ void SchedulePanel::initUi()
     m_endDateTimeEdit = new QDateTimeEdit();
     m_endDateTimeEdit->setCalendarPopup(true);
     m_endDateTimeEdit->setDisplayFormat("yyyy-MM-dd HH:mm");
-    m_endDateTimeEdit->setMinimumDateTime(
-        QDateTime(QDate::currentDate(), QTime(6, 0, 0)));
+    m_endDateTimeEdit->setMinimumDateTime(QDateTime(QDate::currentDate(), QTime(6, 0, 0)));
     m_endDateTimeEdit->setMaximumDateTime(
         QDateTime(QDate::currentDate().addYears(1), QTime(23, 0, 0)));
     // 默认截止时间为当天 18:00
-    m_endDateTimeEdit->setDateTime(
-        QDateTime(QDate::currentDate(), QTime(18, 0, 0)));
+    m_endDateTimeEdit->setDateTime(QDateTime(QDate::currentDate(), QTime(18, 0, 0)));
     formLayout->addRow("截止时间:", m_endDateTimeEdit);
 
     mainLayout->addWidget(inputGroup);
@@ -87,19 +81,18 @@ void SchedulePanel::initUi()
     // ================================================================
     // 中间：摘要信息
     // ================================================================
-    auto *summaryGroup = new QGroupBox("时长摘要");
-    auto *summaryLayout = new QVBoxLayout(summaryGroup);
+    auto* summaryGroup = new QGroupBox("时长摘要");
+    auto* summaryLayout = new QVBoxLayout(summaryGroup);
 
     m_summaryLabel = new QLabel();
     m_summaryLabel->setWordWrap(true);
     m_summaryLabel->setAlignment(Qt::AlignCenter);
-    m_summaryLabel->setStyleSheet(
-        "background-color: #E8F5E9;"
-        "border: 1px solid #A5D6A7;"
-        "border-radius: 6px;"
-        "padding: 14px;"
-        "font-size: 14px;"
-        "color: #2E7D32;");
+    m_summaryLabel->setStyleSheet("background-color: #E8F5E9;"
+                                  "border: 1px solid #A5D6A7;"
+                                  "border-radius: 6px;"
+                                  "padding: 14px;"
+                                  "font-size: 14px;"
+                                  "color: #2E7D32;");
     summaryLayout->addWidget(m_summaryLabel);
 
     mainLayout->addWidget(summaryGroup);
@@ -107,53 +100,51 @@ void SchedulePanel::initUi()
     // ================================================================
     // 下方：添加按钮 + 日程列表
     // ================================================================
-    auto *bottomLayout = new QHBoxLayout();
+    auto* bottomLayout = new QHBoxLayout();
     bottomLayout->setSpacing(12);
 
     // ---- 添加按钮 ----
-    auto *addButton = new QPushButton("添加日程");
-    addButton->setStyleSheet(
-        "QPushButton {"
-        "  background-color: #1976D2;"
-        "  color: white;"
-        "  border: none;"
-        "  border-radius: 4px;"
-        "  padding: 8px 20px;"
-        "  font-size: 14px;"
-        "  font-weight: bold;"
-        "}"
-        "QPushButton:hover {"
-        "  background-color: #1565C0;"
-        "}"
-        "QPushButton:pressed {"
-        "  background-color: #0D47A1;"
-        "}");
+    auto* addButton = new QPushButton("添加日程");
+    addButton->setStyleSheet("QPushButton {"
+                             "  background-color: #1976D2;"
+                             "  color: white;"
+                             "  border: none;"
+                             "  border-radius: 4px;"
+                             "  padding: 8px 20px;"
+                             "  font-size: 14px;"
+                             "  font-weight: bold;"
+                             "}"
+                             "QPushButton:hover {"
+                             "  background-color: #1565C0;"
+                             "}"
+                             "QPushButton:pressed {"
+                             "  background-color: #0D47A1;"
+                             "}");
 
-    auto *buttonLayout = new QVBoxLayout();
+    auto* buttonLayout = new QVBoxLayout();
     buttonLayout->addWidget(addButton);
     buttonLayout->addStretch();
     bottomLayout->addLayout(buttonLayout);
 
     // ---- 日程列表 ----
-    auto *listGroup = new QGroupBox("已添加的日程");
-    auto *listLayout = new QVBoxLayout(listGroup);
+    auto* listGroup = new QGroupBox("已添加的日程");
+    auto* listLayout = new QVBoxLayout(listGroup);
 
     m_scheduleList = new QListWidget();
-    m_scheduleList->setStyleSheet(
-        "QListWidget {"
-        "  border: 1px solid #DDD;"
-        "  border-radius: 4px;"
-        "  padding: 4px;"
-        "  font-size: 13px;"
-        "}"
-        "QListWidget::item {"
-        "  padding: 6px;"
-        "  border-bottom: 1px solid #EEE;"
-        "}"
-        "QListWidget::item:selected {"
-        "  background-color: #E3F2FD;"
-        "  color: #1565C0;"
-        "}");
+    m_scheduleList->setStyleSheet("QListWidget {"
+                                  "  border: 1px solid #DDD;"
+                                  "  border-radius: 4px;"
+                                  "  padding: 4px;"
+                                  "  font-size: 13px;"
+                                  "}"
+                                  "QListWidget::item {"
+                                  "  padding: 6px;"
+                                  "  border-bottom: 1px solid #EEE;"
+                                  "}"
+                                  "QListWidget::item:selected {"
+                                  "  background-color: #E3F2FD;"
+                                  "  color: #1565C0;"
+                                  "}");
     listLayout->addWidget(m_scheduleList);
 
     bottomLayout->addWidget(listGroup, 1);
@@ -162,25 +153,20 @@ void SchedulePanel::initUi()
     // ================================================================
     // 信号连接
     // ================================================================
-    connect(m_startDateEdit, &QDateEdit::dateChanged,
-            this, &SchedulePanel::updateSummary);
-    connect(m_startTimeEdit, &QTimeEdit::timeChanged,
-            this, &SchedulePanel::updateSummary);
-    connect(m_endDateTimeEdit, &QDateTimeEdit::dateTimeChanged,
-            this, &SchedulePanel::updateSummary);
-    connect(addButton, &QPushButton::clicked,
-            this, &SchedulePanel::onAddSchedule);
+    connect(m_startDateEdit, &QDateEdit::dateChanged, this, &SchedulePanel::updateSummary);
+    connect(m_startTimeEdit, &QTimeEdit::timeChanged, this, &SchedulePanel::updateSummary);
+    connect(m_endDateTimeEdit, &QDateTimeEdit::dateTimeChanged, this,
+            &SchedulePanel::updateSummary);
+    connect(addButton, &QPushButton::clicked, this, &SchedulePanel::onAddSchedule);
 
     // 初始化摘要
     updateSummary();
 }
 
 /// @brief 更新时长摘要
-void SchedulePanel::updateSummary()
-{
+void SchedulePanel::updateSummary() {
     // 从 QDateEdit 和 QTimeEdit 构建 QDateTime
-    QDateTime startDateTime(m_startDateEdit->date(),
-                            m_startTimeEdit->time());
+    QDateTime startDateTime(m_startDateEdit->date(), m_startTimeEdit->time());
     QDateTime endDateTime = m_endDateTimeEdit->dateTime();
 
     QString startStr = startDateTime.toString("yyyy-MM-dd HH:mm");
@@ -188,8 +174,7 @@ void SchedulePanel::updateSummary()
 
     if (endDateTime <= startDateTime) {
         m_summaryLabel->setText(
-            QString("从 %1 到 %2\n截止时间必须晚于开始时间！")
-                .arg(startStr, endStr));
+            QString("从 %1 到 %2\n截止时间必须晚于开始时间！").arg(startStr, endStr));
         return;
     }
 
@@ -214,26 +199,22 @@ void SchedulePanel::updateSummary()
     }
 
     m_summaryLabel->setText(
-        QString("从 %1 到 %2\n持续时长: %3")
-            .arg(startStr, endStr, durationText));
+        QString("从 %1 到 %2\n持续时长: %3").arg(startStr, endStr, durationText));
 }
 
 /// @brief 添加日程到列表
-void SchedulePanel::onAddSchedule()
-{
+void SchedulePanel::onAddSchedule() {
     QString title = m_titleEdit->text().trimmed();
     if (title.isEmpty()) {
         QMessageBox::warning(this, "提示", "请输入日程标题！");
         return;
     }
 
-    QDateTime startDateTime(m_startDateEdit->date(),
-                            m_startTimeEdit->time());
+    QDateTime startDateTime(m_startDateEdit->date(), m_startTimeEdit->time());
     QDateTime endDateTime = m_endDateTimeEdit->dateTime();
 
     if (endDateTime <= startDateTime) {
-        QMessageBox::warning(this, "提示",
-                             "截止时间必须晚于开始时间！");
+        QMessageBox::warning(this, "提示", "截止时间必须晚于开始时间！");
         return;
     }
 

@@ -14,23 +14,22 @@ class QLabel;
 // ============================================================================
 // FileDialog: 模拟文件操作对话框，继承 QDialog 以演示 setDefault
 // ============================================================================
-class FileDialog : public QDialog
-{
+class FileDialog : public QDialog {
     Q_OBJECT
 
-public:
-    explicit FileDialog(QWidget *parent = nullptr);
+  public:
+    explicit FileDialog(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 更新操作结果展示
-    void setResult(const QString &text);
+    void setResult(const QString& text);
 
-private:
-    QLabel *m_resultLabel = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QLabel* m_resultLabel = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };
 
 #endif // FILE_DIALOG_H

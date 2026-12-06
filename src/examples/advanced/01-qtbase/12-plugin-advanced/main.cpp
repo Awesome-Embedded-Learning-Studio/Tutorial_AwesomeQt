@@ -27,8 +27,7 @@
 /// @details 演示通过 IPlugin 接口使用插件实例，以及版本兼容性检查。
 ///          在真实场景中，插件实例来自 QPluginLoader::instance()，
 ///          这里直接使用内联的 SamplePlugin 来演示接口交互。
-static void demo1_interfaceAndVersion()
-{
+static void demo1_interfaceAndVersion() {
     qDebug() << "\n[演示 1] 插件接口与版本兼容性检查";
 
     // 创建内联插件实例（真实场景中由 QPluginLoader 加载）
@@ -44,8 +43,8 @@ static void demo1_interfaceAndVersion()
     // 版本兼容性检查：主程序要求的最低版本
     int requiredVersion = 1;
     if (interface->version() >= requiredVersion) {
-        qDebug() << "[接口] 版本兼容（插件 v" << interface->version()
-                 << ">= 要求 v" << requiredVersion << "）";
+        qDebug() << "[接口] 版本兼容（插件 v" << interface->version() << ">= 要求 v"
+                 << requiredVersion << "）";
 
         // 初始化并执行插件功能
         if (interface->initialize()) {
@@ -63,8 +62,8 @@ static void demo1_interfaceAndVersion()
     if (interface->version() >= highVersion) {
         qDebug() << "[接口] 版本兼容（不会执行到这里）";
     } else {
-        qDebug() << "[接口] 版本不兼容：插件 v" << interface->version()
-                 << "< 要求 v" << highVersion << "，拒绝加载";
+        qDebug() << "[接口] 版本不兼容：插件 v" << interface->version() << "< 要求 v" << highVersion
+                 << "，拒绝加载";
     }
 }
 
@@ -72,8 +71,7 @@ static void demo1_interfaceAndVersion()
 ///
 /// @details 演示 QPluginLoader 的基本 API。由于本示例不生成独立的 .so 文件，
 ///          演示加载不存在的插件时的错误处理，以及 load/unload 的概念。
-static void demo2_loadUnload()
-{
+static void demo2_loadUnload() {
     qDebug() << "\n[演示 2] QPluginLoader load/unload 热加载与卸载";
 
     // 尝试加载一个不存在的插件文件
@@ -104,8 +102,7 @@ static void demo2_loadUnload()
 
         // 尝试加载不存在的文件
         bool result = manager.loadPlugin("fake_plugin.so");
-        qDebug() << "[热加载] 加载不存在的文件:"
-                 << (result ? "成功" : "失败（预期）");
+        qDebug() << "[热加载] 加载不存在的文件:" << (result ? "成功" : "失败（预期）");
 
         // 加载成功时可以执行操作
         qDebug() << "[热加载] 已加载插件数量:" << manager.pluginCount();
@@ -127,8 +124,7 @@ static void demo2_loadUnload()
 /// @details 每个 Qt 插件都可以通过 Q_PLUGIN_METADATA 的 FILE 参数
 ///          关联一个 JSON 文件。QPluginLoader::metaData() 可以在不加载
 ///          插件的情况下读取这些元数据，非常适合快速扫描插件目录。
-static void demo3_metadata()
-{
+static void demo3_metadata() {
     qDebug() << "\n[演示 3] QPluginLoader::metaData() 读取 JSON 元数据";
 
     // 尝试读取不存在文件的元数据
@@ -172,8 +168,7 @@ static void demo3_metadata()
 ///
 /// @details 演示使用 QDir 扫描目录发现插件文件，以及使用 errorString()
 ///          诊断各种加载失败原因。
-static void demo4_discoveryAndErrors()
-{
+static void demo4_discoveryAndErrors() {
     qDebug() << "\n[演示 4] 目录发现与错误诊断";
 
     PluginManager manager;
@@ -251,8 +246,7 @@ static void demo4_discoveryAndErrors()
     qDebug() << "[架构] 6. unload() 热卸载/替换插件";
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "========== Qt 插件系统高级示例 ==========";

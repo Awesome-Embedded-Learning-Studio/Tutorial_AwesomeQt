@@ -26,22 +26,17 @@
 #include <QTime>
 
 /// 将毫秒转换为 "mm:ss" 格式的字符串
-static QString formatTime(qint64 milliseconds)
-{
+static QString formatTime(qint64 milliseconds) {
     qint64 seconds = milliseconds / 1000;
     int minutes = static_cast<int>(seconds / 60);
     int secs = static_cast<int>(seconds % 60);
-    return QString("%1:%2")
-        .arg(minutes, 2, 10, QChar('0'))
-        .arg(secs, 2, 10, QChar('0'));
+    return QString("%1:%2").arg(minutes, 2, 10, QChar('0')).arg(secs, 2, 10, QChar('0'));
 }
 
 // ============================================================================
 // 主窗口：简易视频播放器
 // ============================================================================
-PlayerWindow::PlayerWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+PlayerWindow::PlayerWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QtMultimedia 音视频播放示例");
     resize(800, 600);
 
@@ -55,9 +50,9 @@ PlayerWindow::PlayerWindow(QWidget *parent)
     audio_output_->setVolume(0.8);
 
     // ---- 控制面板 ----
-    auto *open_button = new QPushButton("打开文件", this);
-    auto *play_button = new QPushButton("播放", this);
-    auto *stop_button = new QPushButton("停止", this);
+    auto* open_button = new QPushButton("打开文件", this);
+    auto* play_button = new QPushButton("播放", this);
+    auto* stop_button = new QPushButton("停止", this);
 
     progress_slider_ = new QSlider(Qt::Horizontal, this);
     progress_slider_->setRange(0, 0);
@@ -65,8 +60,8 @@ PlayerWindow::PlayerWindow(QWidget *parent)
     time_label_ = new QLabel("00:00 / 00:00", this);
     time_label_->setMinimumWidth(120);
 
-    auto *volume_label = new QLabel("音量:", this);
-    auto *volume_slider = new QSlider(Qt::Horizontal, this);
+    auto* volume_label = new QLabel("音量:", this);
+    auto* volume_slider = new QSlider(Qt::Horizontal, this);
     volume_slider->setRange(0, 100);
     volume_slider->setValue(80);
     volume_slider->setMaximumWidth(120);
@@ -76,20 +71,20 @@ PlayerWindow::PlayerWindow(QWidget *parent)
     error_label_->hide();
 
     // ---- 布局 ----
-    auto *central = new QWidget(this);
-    auto *main_layout = new QVBoxLayout(central);
+    auto* central = new QWidget(this);
+    auto* main_layout = new QVBoxLayout(central);
 
     // 视频显示区域
     main_layout->addWidget(video_widget_, 1);
 
     // 进度条行
-    auto *progress_layout = new QHBoxLayout();
+    auto* progress_layout = new QHBoxLayout();
     progress_layout->addWidget(progress_slider_, 1);
     progress_layout->addWidget(time_label_);
     main_layout->addLayout(progress_layout);
 
     // 控制按钮行
-    auto *control_layout = new QHBoxLayout();
+    auto* control_layout = new QHBoxLayout();
     control_layout->addWidget(open_button);
     control_layout->addWidget(play_button);
     control_layout->addWidget(stop_button);
@@ -108,16 +103,13 @@ PlayerWindow::PlayerWindow(QWidget *parent)
     // 打开文件
     connect(open_button, &QPushButton::clicked, this, [this]() {
         QString file = QFileDialog::getOpenFileName(
-            this,
-            "选择媒体文件",
-            {},
+            this, "选择媒体文件", {},
             "Media Files (*.mp4 *.avi *.mkv *.mp3 *.wav *.flac *.ogg);;"
             "All Files (*)");
         if (!file.isEmpty()) {
             player_->setSource(QUrl::fromLocalFile(file));
             error_label_->hide();
-            setWindowTitle("QtMultimedia 音视频播放示例 - "
-                           + QFileInfo(file).fileName());
+            setWindowTitle("QtMultimedia 音视频播放示例 - " + QFileInfo(file).fileName());
         }
     });
 
@@ -134,33 +126,25 @@ PlayerWindow::PlayerWindow(QWidget *parent)
     connect(stop_button, &QPushButton::clicked, player_, &QMediaPlayer::stop);
 
     // 进度条：播放位置 → 滑块
-    connect(player_, &QMediaPlayer::positionChanged, this,
-            [this](qint64 position) {
-                if (!progress_slider_->isSliderDown()) {
-                    progress_slider_->blockSignals(true);
-                    progress_slider_->setValue(static_cast<int>(position));
-                    progress_slider_->blockSignals(false);
-                }
-                time_label_->setText(
-                    formatTime(position) + " / "
-                    + formatTime(player_->duration()));
-            });
+    connect(player_, &QMediaPlayer::positionChanged, this, [this](qint64 position) {
+        if (!progress_slider_->isSliderDown()) {
+            progress_slider_->blockSignals(true);
+            progress_slider_->setValue(static_cast<int>(position));
+            progress_slider_->blockSignals(false);
+        }
+        time_label_->setText(formatTime(position) + " / " + formatTime(player_->duration()));
+    });
 
     // 进度条：拖拽 → 跳转位置
-    connect(progress_slider_, &QSlider::sliderMoved, player_,
-            &QMediaPlayer::setPosition);
+    connect(progress_slider_, &QSlider::sliderMoved, player_, &QMediaPlayer::setPosition);
 
     // 总时长变化 → 更新滑块范围
     connect(player_, &QMediaPlayer::durationChanged, this,
-            [this](qint64 duration) {
-                progress_slider_->setRange(0, static_cast<int>(duration));
-            });
+            [this](qint64 duration) { progress_slider_->setRange(0, static_cast<int>(duration)); });
 
     // 音量滑块
     connect(volume_slider, &QSlider::valueChanged, this,
-            [this](int value) {
-                audio_output_->setVolume(value / 100.0);
-            });
+            [this](int value) { audio_output_->setVolume(value / 100.0); });
 
     // 播放状态变化 → 更新按钮文字
     connect(player_, &QMediaPlayer::playbackStateChanged, this,
@@ -180,7 +164,7 @@ PlayerWindow::PlayerWindow(QWidget *parent)
 
     // 错误处理
     connect(player_, &QMediaPlayer::errorOccurred, this,
-            [this](QMediaPlayer::Error, const QString &error_string) {
+            [this](QMediaPlayer::Error, const QString& error_string) {
                 error_label_->setText("播放出错: " + error_string);
                 error_label_->show();
             });
@@ -190,8 +174,7 @@ PlayerWindow::PlayerWindow(QWidget *parent)
             [this](QMediaPlayer::MediaStatus status) {
                 if (status == QMediaPlayer::EndOfMedia) {
                     progress_slider_->setValue(0);
-                    time_label_->setText(
-                        "00:00 / " + formatTime(player_->duration()));
+                    time_label_->setText("00:00 / " + formatTime(player_->duration()));
                 }
             });
 }

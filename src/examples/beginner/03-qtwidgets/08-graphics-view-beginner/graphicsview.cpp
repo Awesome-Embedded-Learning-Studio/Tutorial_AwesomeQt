@@ -5,9 +5,7 @@
 
 #include <QWheelEvent>
 
-GraphicsView::GraphicsView(QGraphicsScene *scene, QWidget *parent)
-    : QGraphicsView(scene, parent)
-{
+GraphicsView::GraphicsView(QGraphicsScene* scene, QWidget* parent) : QGraphicsView(scene, parent) {
     setRenderHint(QPainter::Antialiasing);
     setDragMode(QGraphicsView::RubberBandDrag);
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
@@ -15,12 +13,11 @@ GraphicsView::GraphicsView(QGraphicsScene *scene, QWidget *parent)
     setMinimumSize(600, 400);
 }
 
-void GraphicsView::wheelEvent(QWheelEvent *event)
-{
+void GraphicsView::wheelEvent(QWheelEvent* event) {
     double factor = 1.15;
     if (event->angleDelta().y() > 0) {
-        scale(factor, factor);     // 放大
+        scale(factor, factor); // 放大
     } else {
-        scale(1.0 / factor, 1.0 / factor);  // 缩小
+        scale(1.0 / factor, 1.0 / factor); // 缩小
     }
 }

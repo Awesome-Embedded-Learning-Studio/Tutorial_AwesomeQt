@@ -25,28 +25,25 @@
 // ============================================================================
 // MainWindow: QListWidget 综合演示（待办任务管理器）
 // ============================================================================
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("QListWidget 综合演示 — 待办任务管理器");
     resize(480, 540);
     initUi();
 }
 
-void MainWindow::initUi()
-{
-    auto *centralWidget = new QWidget;
-    auto *mainLayout = new QVBoxLayout(centralWidget);
+void MainWindow::initUi() {
+    auto* centralWidget = new QWidget;
+    auto* mainLayout = new QVBoxLayout(centralWidget);
 
     // ================================================================
     // 顶部：添加任务输入栏
     // ================================================================
-    auto *inputLayout = new QHBoxLayout;
+    auto* inputLayout = new QHBoxLayout;
 
     m_taskInput = new QLineEdit;
     m_taskInput->setPlaceholderText("输入新任务名称，按回车或点击添加...");
 
-    auto *addBtn = new QPushButton("添加任务");
+    auto* addBtn = new QPushButton("添加任务");
     addBtn->setFixedWidth(90);
 
     inputLayout->addWidget(m_taskInput);
@@ -56,20 +53,19 @@ void MainWindow::initUi()
     // 中间：任务列表 QListWidget
     // ================================================================
     m_taskList = new QListWidget;
-    m_taskList->setSelectionMode(
-        QAbstractItemView::ExtendedSelection);
+    m_taskList->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_taskList->setContextMenuPolicy(Qt::CustomContextMenu);
 
     // ================================================================
     // 底部：状态栏 + 操作按钮
     // ================================================================
-    auto *bottomLayout = new QHBoxLayout;
+    auto* bottomLayout = new QHBoxLayout;
 
     m_statusLabel = new QLabel;
     updateStatusText();
 
-    auto *deleteBtn = new QPushButton("删除选中");
-    auto *clearDoneBtn = new QPushButton("清除已完成");
+    auto* deleteBtn = new QPushButton("删除选中");
+    auto* clearDoneBtn = new QPushButton("清除已完成");
 
     bottomLayout->addWidget(m_statusLabel, 1);
     bottomLayout->addWidget(deleteBtn);
@@ -85,30 +81,22 @@ void MainWindow::initUi()
     // ================================================================
     // 信号连接
     // ================================================================
-    connect(addBtn, &QPushButton::clicked, this,
-            &MainWindow::onAddTask);
-    connect(m_taskInput, &QLineEdit::returnPressed, this,
-            &MainWindow::onAddTask);
-    connect(deleteBtn, &QPushButton::clicked, this,
-            &MainWindow::onDeleteSelected);
-    connect(clearDoneBtn, &QPushButton::clicked, this,
-            &MainWindow::onClearDone);
+    connect(addBtn, &QPushButton::clicked, this, &MainWindow::onAddTask);
+    connect(m_taskInput, &QLineEdit::returnPressed, this, &MainWindow::onAddTask);
+    connect(deleteBtn, &QPushButton::clicked, this, &MainWindow::onDeleteSelected);
+    connect(clearDoneBtn, &QPushButton::clicked, this, &MainWindow::onClearDone);
 
     // 条目变化时更新样式和状态文字
-    connect(m_taskList, &QListWidget::itemChanged, this,
-            &MainWindow::onItemChanged);
+    connect(m_taskList, &QListWidget::itemChanged, this, &MainWindow::onItemChanged);
 
     // 双击编辑任务名称
-    connect(m_taskList, &QListWidget::itemDoubleClicked, this,
-            &MainWindow::onItemDoubleClicked);
+    connect(m_taskList, &QListWidget::itemDoubleClicked, this, &MainWindow::onItemDoubleClicked);
 
     // 右键上下文菜单
-    connect(m_taskList, &QListWidget::customContextMenuRequested,
-            this, &MainWindow::onContextMenu);
+    connect(m_taskList, &QListWidget::customContextMenuRequested, this, &MainWindow::onContextMenu);
 
     // 选中变化时更新状态文字
-    connect(m_taskList, &QListWidget::itemSelectionChanged,
-            this, &MainWindow::updateStatusText);
+    connect(m_taskList, &QListWidget::itemSelectionChanged, this, &MainWindow::updateStatusText);
 
     // 预填充任务（在 m_statusLabel 初始化之后）
     addTask("完成 Qt 教程第 46 篇", 1);
@@ -118,9 +106,8 @@ void MainWindow::initUi()
     addTask("部署测试环境", 1);
 }
 
-void MainWindow::addTask(const QString &name, int priority)
-{
-    auto *item = new QListWidgetItem;
+void MainWindow::addTask(const QString& name, int priority) {
+    auto* item = new QListWidgetItem;
     item->setText(name);
     item->setCheckState(Qt::Unchecked);
     item->setData(kPriorityRole, priority);
@@ -132,8 +119,7 @@ void MainWindow::addTask(const QString &name, int priority)
     updateStatusText();
 }
 
-void MainWindow::applyPriorityStyle(QListWidgetItem *item, int priority)
-{
+void MainWindow::applyPriorityStyle(QListWidgetItem* item, int priority) {
     switch (priority) {
     case 1:
         item->setForeground(QColor("#D32F2F"));
@@ -147,8 +133,7 @@ void MainWindow::applyPriorityStyle(QListWidgetItem *item, int priority)
     }
 }
 
-void MainWindow::onAddTask()
-{
+void MainWindow::onAddTask() {
     QString text = m_taskInput->text().trimmed();
     if (text.isEmpty()) {
         return;
@@ -159,21 +144,19 @@ void MainWindow::onAddTask()
     m_taskList->scrollToBottom();
 }
 
-void MainWindow::onDeleteSelected()
-{
+void MainWindow::onDeleteSelected() {
     const auto selected = m_taskList->selectedItems();
-    for (auto *item : selected) {
+    for (auto* item : selected) {
         int row = m_taskList->row(item);
         delete m_taskList->takeItem(row);
     }
     updateStatusText();
 }
 
-void MainWindow::onClearDone()
-{
+void MainWindow::onClearDone() {
     int row = m_taskList->count() - 1;
     while (row >= 0) {
-        auto *item = m_taskList->item(row);
+        auto* item = m_taskList->item(row);
         if (item && item->checkState() == Qt::Checked) {
             delete m_taskList->takeItem(row);
         }
@@ -182,9 +165,9 @@ void MainWindow::onClearDone()
     updateStatusText();
 }
 
-void MainWindow::onItemChanged(QListWidgetItem *item)
-{
-    if (!item) return;
+void MainWindow::onItemChanged(QListWidgetItem* item) {
+    if (!item)
+        return;
 
     // 阻塞信号避免递归
     m_taskList->blockSignals(true);
@@ -208,18 +191,13 @@ void MainWindow::onItemChanged(QListWidgetItem *item)
     updateStatusText();
 }
 
-void MainWindow::onItemDoubleClicked(QListWidgetItem *item)
-{
-    if (!item) return;
+void MainWindow::onItemDoubleClicked(QListWidgetItem* item) {
+    if (!item)
+        return;
 
     bool ok = false;
     QString newName = QInputDialog::getText(
-        this,
-        "修改任务名称",
-        "请输入新的任务名称:",
-        QLineEdit::Normal,
-        item->text(),
-        &ok);
+        this, "修改任务名称", "请输入新的任务名称:", QLineEdit::Normal, item->text(), &ok);
 
     if (ok && !newName.trimmed().isEmpty()) {
         m_taskList->blockSignals(true);
@@ -228,12 +206,12 @@ void MainWindow::onItemDoubleClicked(QListWidgetItem *item)
     }
 }
 
-void MainWindow::onContextMenu(const QPoint &pos)
-{
-    auto *item = m_taskList->itemAt(pos);
-    if (!item) return;
+void MainWindow::onContextMenu(const QPoint& pos) {
+    auto* item = m_taskList->itemAt(pos);
+    if (!item)
+        return;
 
-    auto *menu = new QMenu(this);
+    auto* menu = new QMenu(this);
     menu->addAction("设为高优先级", [this, item]() {
         m_taskList->blockSignals(true);
         item->setData(kPriorityRole, 1);
@@ -269,8 +247,7 @@ void MainWindow::onContextMenu(const QPoint &pos)
     menu->deleteLater();
 }
 
-void MainWindow::updateStatusText()
-{
+void MainWindow::updateStatusText() {
     int total = m_taskList->count();
     int done = 0;
     for (int i = 0; i < total; ++i) {
@@ -281,8 +258,5 @@ void MainWindow::updateStatusText()
     int selected = m_taskList->selectedItems().size();
 
     m_statusLabel->setText(
-        QString("总计: %1  已完成: %2  选中: %3")
-            .arg(total)
-            .arg(done)
-            .arg(selected));
+        QString("总计: %1  已完成: %2  选中: %3").arg(total).arg(done).arg(selected));
 }

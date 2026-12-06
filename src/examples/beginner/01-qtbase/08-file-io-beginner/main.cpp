@@ -1,14 +1,14 @@
-#include <QCoreApplication>      // QApplication 的控制台版本
-#include <QFile>                 // 文件读写类
-#include <QDir>                  // 目录操作类
-#include <QFileInfo>             // 文件信息查询类
-#include <QTextStream>           // 文本流操作类
-#include <QDataStream>           // 二进制数据流类
-#include <QDebug>                // 调试输出
-#include <QDate>                 // 日期类
-#include <QDateTime>             // 日期时间类
+#include <QCoreApplication> // QApplication 的控制台版本
+#include <QFile>            // 文件读写类
+#include <QDir>             // 目录操作类
+#include <QFileInfo>        // 文件信息查询类
+#include <QTextStream>      // 文本流操作类
+#include <QDataStream>      // 二进制数据流类
+#include <QDebug>           // 调试输出
+#include <QDate>            // 日期类
+#include <QDateTime>        // 日期时间类
 
-#include <iostream>              // 标准输入输出
+#include <iostream> // 标准输入输出
 
 /**
  * Qt 文件与 IO 示例程序
@@ -24,8 +24,7 @@
 // ============================================================================
 // 第一部分：QFile 基础文本读写
 // ============================================================================
-void demonstrateQFileBasic()
-{
+void demonstrateQFileBasic() {
     qDebug() << "\n=== 1. QFile 基础文本读写 ===";
 
     // 写入文本文件
@@ -66,7 +65,7 @@ void demonstrateQFileBasic()
             while (!readFile.atEnd()) {
                 QByteArray line = readFile.readLine();
                 lineNum++;
-                qDebug() << "行" << lineNum << ":" << line.trimmed();  // trimmed() 去掉换行符
+                qDebug() << "行" << lineNum << ":" << line.trimmed(); // trimmed() 去掉换行符
             }
 
             readFile.close();
@@ -77,8 +76,7 @@ void demonstrateQFileBasic()
 // ============================================================================
 // 第二部分：QTextStream 流式文本操作
 // ============================================================================
-void demonstrateQTextStream()
-{
+void demonstrateQTextStream() {
     qDebug() << "\n=== 2. QTextStream 流式文本操作 ===";
 
     // 使用 QTextStream 写入配置文件
@@ -132,8 +130,7 @@ void demonstrateQTextStream()
 // ============================================================================
 // 第三部分：QDataStream 二进制序列化
 // ============================================================================
-void demonstrateQDataStream()
-{
+void demonstrateQDataStream() {
     qDebug() << "\n=== 3. QDataStream 二进制序列化 ===";
 
     // 写入二进制数据
@@ -145,10 +142,10 @@ void demonstrateQDataStream()
         qDebug() << "写入二进制数据...";
 
         // 写入各种基本类型
-        out << 42;                           // int
-        out << 3.1415926;                    // double
-        out << QString("Hello, Binary!");    // QString
-        out << QByteArray("ABC");            // QByteArray
+        out << 42;                        // int
+        out << 3.1415926;                 // double
+        out << QString("Hello, Binary!"); // QString
+        out << QByteArray("ABC");         // QByteArray
 
         // 写入容器
         QList<int> numbers = {10, 20, 30, 40, 50};
@@ -196,8 +193,7 @@ void demonstrateQDataStream()
 // ============================================================================
 // 第四部分：QDir 目录操作
 // ============================================================================
-void demonstrateQDir()
-{
+void demonstrateQDir() {
     qDebug() << "\n=== 4. QDir 目录操作 ===";
 
     // 创建目录结构
@@ -246,7 +242,7 @@ void demonstrateQDir()
     QFileInfoList fileList = currentDir.entryInfoList();
 
     qDebug() << "目录内容（" << fileList.size() << "项）:";
-    for (const QFileInfo &fileInfo : fileList) {
+    for (const QFileInfo& fileInfo : fileList) {
         QString type = fileInfo.isDir() ? "[DIR]" : "[FILE]";
         qDebug() << "  " << type << fileInfo.fileName();
     }
@@ -258,7 +254,7 @@ void demonstrateQDir()
     currentDir.setNameFilters(filters);
 
     QStringList txtFiles = currentDir.entryList();
-    for (const QString &fileName : txtFiles) {
+    for (const QString& fileName : txtFiles) {
         qDebug() << "  " << fileName;
     }
 }
@@ -266,8 +262,7 @@ void demonstrateQDir()
 // ============================================================================
 // 第五部分：QFileInfo 文件信息查询
 // ============================================================================
-void demonstrateQFileInfo()
-{
+void demonstrateQFileInfo() {
     qDebug() << "\n=== 5. QFileInfo 文件信息查询 ===";
 
     // 先确保测试文件存在
@@ -292,8 +287,8 @@ void demonstrateQFileInfo()
 
     qDebug() << "\n--- 文件后缀信息 ---";
     qDebug() << "后缀名:" << fileInfo.suffix();           // txt
-    qDebug() << "基础名称:" << fileInfo.baseName();        // test_info
-    qDebug() << "完整后缀:" << fileInfo.completeSuffix();  // txt
+    qDebug() << "基础名称:" << fileInfo.baseName();       // test_info
+    qDebug() << "完整后缀:" << fileInfo.completeSuffix(); // txt
 
     qDebug() << "\n--- 时间信息 ---";
     qDebug() << "创建时间:" << fileInfo.birthTime().toString("yyyy-MM-dd hh:mm:ss");
@@ -304,19 +299,16 @@ void demonstrateQFileInfo()
     QFileInfo tarInfo("archive.tar.gz");
     qDebug() << "\n--- 多重后缀示例 ---";
     qDebug() << "文件名:" << tarInfo.fileName();
-    qDebug() << "suffix() 返回:" << tarInfo.suffix();             // gz
-    qDebug() << "completeSuffix() 返回:" << tarInfo.completeSuffix();  // tar.gz
+    qDebug() << "suffix() 返回:" << tarInfo.suffix();                 // gz
+    qDebug() << "completeSuffix() 返回:" << tarInfo.completeSuffix(); // tar.gz
 }
 
 // ============================================================================
 // 第六部分：简单日志管理器（综合示例）
 // ============================================================================
-class SimpleLogManager
-{
-public:
-    explicit SimpleLogManager(const QString &logPath)
-        : m_logPath(logPath)
-    {
+class SimpleLogManager {
+  public:
+    explicit SimpleLogManager(const QString& logPath) : m_logPath(logPath) {
         // 确保日志目录存在
         QDir dir;
         if (!dir.exists(m_logPath)) {
@@ -326,11 +318,10 @@ public:
     }
 
     // 写入日志
-    void writeLog(const QString &level, const QString &message)
-    {
+    void writeLog(const QString& level, const QString& message) {
         // 按日期生成日志文件名
-        QString fileName = m_logPath + "/log_" +
-                          QDate::currentDate().toString("yyyy-MM-dd") + ".txt";
+        QString fileName =
+            m_logPath + "/log_" + QDate::currentDate().toString("yyyy-MM-dd") + ".txt";
 
         QFile file(fileName);
 
@@ -340,8 +331,7 @@ public:
             out.setEncoding(QStringConverter::Utf8);
 
             // 写入时间戳 + 日志级别 + 消息
-            out << QDateTime::currentDateTime().toString("hh:mm:ss")
-                << " [" << level << "] "
+            out << QDateTime::currentDateTime().toString("hh:mm:ss") << " [" << level << "] "
                 << message << "\n";
 
             file.close();
@@ -349,10 +339,9 @@ public:
     }
 
     // 读取今天的所有日志
-    QStringList readTodayLogs()
-    {
-        QString fileName = m_logPath + "/log_" +
-                          QDate::currentDate().toString("yyyy-MM-dd") + ".txt";
+    QStringList readTodayLogs() {
+        QString fileName =
+            m_logPath + "/log_" + QDate::currentDate().toString("yyyy-MM-dd") + ".txt";
 
         QFile file(fileName);
         QStringList logs;
@@ -371,12 +360,11 @@ public:
         return logs;
     }
 
-private:
+  private:
     QString m_logPath;
 };
 
-void demonstrateLogManager()
-{
+void demonstrateLogManager() {
     qDebug() << "\n=== 6. 简单日志管理器（综合示例） ===";
 
     SimpleLogManager logger("logs");
@@ -397,7 +385,7 @@ void demonstrateLogManager()
     if (logs.isEmpty()) {
         qDebug() << "今天还没有日志记录";
     } else {
-        for (const QString &log : logs) {
+        for (const QString& log : logs) {
             qDebug() << "  " << log;
         }
     }
@@ -406,8 +394,7 @@ void demonstrateLogManager()
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "========================================";

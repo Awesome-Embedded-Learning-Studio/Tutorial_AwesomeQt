@@ -22,8 +22,7 @@
 /// @brief 演示 setProcessChannelMode(MergedChannels) 合并输出。
 /// @note 默认情况下 stdout 和 stderr 是分离的。使用 MergedChannels
 ///       可以将两者合并，这在需要统一处理所有输出的场景很有用。
-static void demo1_mergedChannels()
-{
+static void demo1_mergedChannels() {
     qDebug() << "\n[演示 1] setProcessChannelMode(MergedChannels) 合并输出";
 
     QProcess process;
@@ -32,12 +31,10 @@ static void demo1_mergedChannels()
     process.setProcessChannelMode(QProcess::MergedChannels);
 
     // 执行一个同时输出 stdout 和 stderr 的命令
-    process.start("sh",
-                  QStringList()
-                      << "-c"
-                      << "echo 'stdout: 正常输出'; "
-                         "echo 'stderr: 错误输出' >&2; "
-                         "echo 'stdout: 再次正常输出'");
+    process.start("sh", QStringList() << "-c"
+                                      << "echo 'stdout: 正常输出'; "
+                                         "echo 'stderr: 错误输出' >&2; "
+                                         "echo 'stdout: 再次正常输出'");
 
     process.waitForFinished();
 
@@ -48,15 +45,12 @@ static void demo1_mergedChannels()
     // 对比：使用 SeparateChannels（默认模式）
     QProcess process2;
     process2.setProcessChannelMode(QProcess::SeparateChannels);
-    process2.start("sh",
-                   QStringList() << "-c"
-                                 << "echo 'stdout line'; echo 'stderr line' >&2");
+    process2.start("sh", QStringList() << "-c"
+                                       << "echo 'stdout line'; echo 'stderr line' >&2");
     process2.waitForFinished();
 
-    QString stdoutOutput =
-        QString::fromUtf8(process2.readAllStandardOutput()).trimmed();
-    QString stderrOutput =
-        QString::fromUtf8(process2.readAllStandardError()).trimmed();
+    QString stdoutOutput = QString::fromUtf8(process2.readAllStandardOutput()).trimmed();
+    QString stderrOutput = QString::fromUtf8(process2.readAllStandardError()).trimmed();
     qDebug() << "[分离输出] stdout:" << stdoutOutput;
     qDebug() << "[分离输出] stderr:" << stderrOutput;
 }
@@ -64,8 +58,7 @@ static void demo1_mergedChannels()
 /// @brief 演示 readyReadStandardOutput 信号驱动异步读取。
 /// @note 异步模式适合长时间运行的进程，通过信号实时接收数据，
 ///       不会阻塞事件循环。AsyncProcessReader 封装了这种模式。
-static void demo2_asyncRead()
-{
+static void demo2_asyncRead() {
     qDebug() << "\n[演示 2] readyReadStandardOutput 信号驱动异步读取";
 
     AsyncProcessReader reader;
@@ -82,20 +75,17 @@ static void demo2_asyncRead()
 }
 
 /// @brief 演示管道连接和崩溃检测。
-static void demo3_pipeAndCrash()
-{
+static void demo3_pipeAndCrash() {
     demoProcessPipe();
     demoCrashDetection();
 }
 
 /// @brief 演示 QTimer 超时终止（terminate -> kill 两阶段）。
-static void demo4_timeoutManagement()
-{
+static void demo4_timeoutManagement() {
     demoTimeoutManagement();
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "========== QProcess 高级示例 ==========";

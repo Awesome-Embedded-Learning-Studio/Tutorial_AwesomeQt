@@ -7,53 +7,39 @@
 
 #include <QDateTime>
 
-AppController::AppController(QObject* parent)
-    : QObject(parent)
-{
-}
+AppController::AppController(QObject* parent) : QObject(parent) {}
 
-int AppController::totalTasks() const
-{
+int AppController::totalTasks() const {
     return m_totalTasks;
 }
 
-void AppController::setTotalTasks(int count)
-{
-    if (m_totalTasks == count)
-    {
+void AppController::setTotalTasks(int count) {
+    if (m_totalTasks == count) {
         return;
     }
     m_totalTasks = count;
     emit totalTasksChanged();
 }
 
-QString AppController::formatTime() const
-{
+QString AppController::formatTime() const {
     // 使用 Qt 的时间格式化，保证跨平台一致
     return QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"));
 }
 
-QString AppController::greeting(const QString& name) const
-{
+QString AppController::greeting(const QString& name) const {
     // 根据当前小时判断时段，生成更自然的问候语
     const int hour = QTime::currentTime().hour();
     QString period;
 
-    if (hour < 12)
-    {
+    if (hour < 12) {
         period = QStringLiteral("Good morning");
-    }
-    else if (hour < 18)
-    {
+    } else if (hour < 18) {
         period = QStringLiteral("Good afternoon");
-    }
-    else
-    {
+    } else {
         period = QStringLiteral("Good evening");
     }
 
-    if (name.isEmpty())
-    {
+    if (name.isEmpty()) {
         return period + QLatin1String(", friend!");
     }
     return period + ", " + name + QLatin1Char('!');

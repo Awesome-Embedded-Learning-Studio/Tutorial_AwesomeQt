@@ -10,9 +10,7 @@
 #include <QMediaMetaData>
 
 MetadataReader::MetadataReader(QObject* parent)
-    : QObject(parent)
-    , m_player(new QMediaPlayer(this))
-{
+    : QObject(parent), m_player(new QMediaPlayer(this)) {
     // 播放器状态变化时检查元数据就绪情况
     connect(m_player, &QMediaPlayer::mediaStatusChanged, this,
             &MetadataReader::onMediaStatusChanged);
@@ -20,8 +18,7 @@ MetadataReader::MetadataReader(QObject* parent)
 
 MetadataReader::~MetadataReader() = default;
 
-void MetadataReader::analyzeFile(const QUrl& url)
-{
+void MetadataReader::analyzeFile(const QUrl& url) {
     if (!url.isValid()) {
         emit error(QStringLiteral("Invalid URL: ") + url.toString());
         return;
@@ -31,8 +28,7 @@ void MetadataReader::analyzeFile(const QUrl& url)
     m_player->setSource(url);
 }
 
-void MetadataReader::onMediaStatusChanged(int status)
-{
+void MetadataReader::onMediaStatusChanged(int status) {
     // LoadedMedia 表示媒体已加载完成，元数据此时可用
     if (status == QMediaPlayer::LoadedMedia) {
         QMap<QString, QVariant> data;
@@ -41,30 +37,21 @@ void MetadataReader::onMediaStatusChanged(int status)
         const QMediaMetaData metaData = m_player->metaData();
 
         // 提取常见音频元数据字段
-        data[QStringLiteral("Title")] =
-            metaData.value(QMediaMetaData::Title);
-        data[QStringLiteral("Author")] =
-            metaData.value(QMediaMetaData::Author);
-        data[QStringLiteral("Album")] =
-            metaData.value(QMediaMetaData::AlbumTitle);
-        data[QStringLiteral("Duration")] =
-            metaData.value(QMediaMetaData::Duration);
-        data[QStringLiteral("TrackNumber")] =
-            metaData.value(QMediaMetaData::TrackNumber);
-        data[QStringLiteral("AudioBitRate")] =
-            metaData.value(QMediaMetaData::AudioBitRate);
-        data[QStringLiteral("AudioCodec")] =
-            metaData.value(QMediaMetaData::FileFormat);
+        data[QStringLiteral("Title")] = metaData.value(QMediaMetaData::Title);
+        data[QStringLiteral("Author")] = metaData.value(QMediaMetaData::Author);
+        data[QStringLiteral("Album")] = metaData.value(QMediaMetaData::AlbumTitle);
+        data[QStringLiteral("Duration")] = metaData.value(QMediaMetaData::Duration);
+        data[QStringLiteral("TrackNumber")] = metaData.value(QMediaMetaData::TrackNumber);
+        data[QStringLiteral("AudioBitRate")] = metaData.value(QMediaMetaData::AudioBitRate);
+        data[QStringLiteral("AudioCodec")] = metaData.value(QMediaMetaData::FileFormat);
 
         emit metadataReady(data);
-    }
-    else if (status == QMediaPlayer::InvalidMedia) {
+    } else if (status == QMediaPlayer::InvalidMedia) {
         emit error(QStringLiteral("Failed to load media: invalid or corrupt file"));
     }
 }
 
-QMap<QString, QVariant> MetadataReader::generateDemoMetadata(int trackIndex)
-{
+QMap<QString, QVariant> MetadataReader::generateDemoMetadata(int trackIndex) {
     // 模拟 5 首不同曲目的元数据，覆盖常见字段
     // 教学用：展示 QMediaMetaData 包含哪些典型信息
 
@@ -108,8 +95,7 @@ QMap<QString, QVariant> MetadataReader::generateDemoMetadata(int trackIndex)
           {QStringLiteral("Duration"), 345000},
           {QStringLiteral("TrackNumber"), 1},
           {QStringLiteral("AudioBitRate"), 320000},
-          {QStringLiteral("AudioCodec"), QStringLiteral("audio/mpeg")}}}
-    };
+          {QStringLiteral("AudioCodec"), QStringLiteral("audio/mpeg")}}}};
 
     // 返回对应索引的曲目数据；越界时返回空 map
     auto it = kDemoTracks.find(trackIndex);

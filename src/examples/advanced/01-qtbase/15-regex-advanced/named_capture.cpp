@@ -21,15 +21,13 @@
 ///   (?P<path>/[^?]*)?       - 可选路径
 ///   (\?(?P<query>[^#]*))?   - 可选查询字符串
 ///   (#(?P<fragment>.*))?    - 可选片段标识符
-static void demoURLParsing()
-{
+static void demoURLParsing() {
     qDebug() << "  [URL 解析] 使用命名捕获组解析 URL 组成部分";
     qDebug() << "  " << QString(46, '-');
 
     // Qt 使用 PCRE2 引擎，支持 Python 风格的命名捕获组 (?P<name>...)
     QRegularExpression urlRegex(
-        R"((?P<scheme>https?)://(?P<host>[^/:]+)(:(?P<port>\d+))?(?P<path>/[^?]*)?(\?(?P<query>[^#]*))?(#(?P<fragment>.*))?)"
-    );
+        R"((?P<scheme>https?)://(?P<host>[^/:]+)(:(?P<port>\d+))?(?P<path>/[^?]*)?(\?(?P<query>[^#]*))?(#(?P<fragment>.*))?)");
 
     QStringList urls = {
         "https://www.example.com:8080/path/to/resource?key=value&lang=zh#section1",
@@ -44,14 +42,15 @@ static void demoURLParsing()
             qDebug() << "  URL:" << url;
             qDebug() << "    scheme  =" << match.captured("scheme");
             qDebug() << "    host    =" << match.captured("host");
-            qDebug() << "    port    =" << (match.captured("port").isEmpty()
-                                               ? "(default)" : match.captured("port"));
-            qDebug() << "    path    =" << (match.captured("path").isEmpty()
-                                               ? "/" : match.captured("path"));
-            qDebug() << "    query   =" << (match.captured("query").isEmpty()
-                                               ? "(none)" : match.captured("query"));
-            qDebug() << "    fragment=" << (match.captured("fragment").isEmpty()
-                                               ? "(none)" : match.captured("fragment"));
+            qDebug() << "    port    ="
+                     << (match.captured("port").isEmpty() ? "(default)" : match.captured("port"));
+            qDebug() << "    path    ="
+                     << (match.captured("path").isEmpty() ? "/" : match.captured("path"));
+            qDebug() << "    query   ="
+                     << (match.captured("query").isEmpty() ? "(none)" : match.captured("query"));
+            qDebug() << "    fragment="
+                     << (match.captured("fragment").isEmpty() ? "(none)"
+                                                              : match.captured("fragment"));
             qDebug() << "";
         } else {
             qDebug() << "  URL 解析失败:" << url;
@@ -60,8 +59,7 @@ static void demoURLParsing()
 }
 
 /// @brief 使用命名捕获组解析电子邮件地址（简化版）。
-static void demoEmailParsing()
-{
+static void demoEmailParsing() {
     qDebug() << "  [电子邮件解析] 提取用户名和域名";
     qDebug() << "  " << QString(46, '-');
 
@@ -69,18 +67,15 @@ static void demoEmailParsing()
     QRegularExpression emailRegex(R"((?P<local>[^@]+)@(?P<domain>.+))");
 
     QStringList emails = {
-        "user@example.com",
-        "john.doe@company.co.uk",
-        "admin+tag@subdomain.example.org",
-        "invalid-email",          // 无效格式
-        "@missing-local.com",     // 无效格式
+        "user@example.com",   "john.doe@company.co.uk", "admin+tag@subdomain.example.org",
+        "invalid-email",      // 无效格式
+        "@missing-local.com", // 无效格式
     };
 
     for (const auto& email : emails) {
         QRegularExpressionMatch match = emailRegex.match(email);
         if (match.hasMatch()) {
-            qDebug() << "  " << email
-                     << "-> 本地部分:" << match.captured("local")
+            qDebug() << "  " << email << "-> 本地部分:" << match.captured("local")
                      << "域名:" << match.captured("domain");
         } else {
             qDebug() << "  " << email << "-> 无效的邮件地址格式";
@@ -91,15 +86,13 @@ static void demoEmailParsing()
 /// @brief 解析常见格式的日志文件行。
 ///
 /// 在实际项目的日志分析中非常有用。
-static void demoLogLineParsing()
-{
+static void demoLogLineParsing() {
     qDebug() << "";
     qDebug() << "  [日志行解析] 提取日志级别、时间戳和消息";
     qDebug() << "  " << QString(46, '-');
 
     QRegularExpression logRegex(
-        R"(\[(?P<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\]\[(?P<level>\w+)\]\s*(?P<message>.*))"
-    );
+        R"(\[(?P<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\]\[(?P<level>\w+)\]\s*(?P<message>.*))");
 
     QStringList logLines = {
         "[2025-06-15 14:30:45.123][INFO ] Server started on port 8080",
@@ -127,8 +120,7 @@ static void demoLogLineParsing()
 }
 
 /// @brief 演示 PatternOptions 常用选项。
-static void demoPatternOptions()
-{
+static void demoPatternOptions() {
     qDebug() << "";
     qDebug() << "  [PatternOptions] 正则表达式常用选项";
     qDebug() << "  " << QString(46, '-');
@@ -159,19 +151,16 @@ static void demoPatternOptions()
             -                 # 分隔符
             (?P<day>\d{2})    # 2 位日期
         )",
-        QRegularExpression::ExtendedPatternSyntaxOption
-    );
+        QRegularExpression::ExtendedPatternSyntaxOption);
     QRegularExpressionMatch dateMatch = extended.match("2025-06-15");
     if (dateMatch.hasMatch()) {
         qDebug() << "  ExtendedPatternSyntax (带注释的正则):";
-        qDebug() << "    年:" << dateMatch.captured("year")
-                 << "月:" << dateMatch.captured("month")
+        qDebug() << "    年:" << dateMatch.captured("year") << "月:" << dateMatch.captured("month")
                  << "日:" << dateMatch.captured("day");
     }
 }
 
-void runNamedCaptureDemo()
-{
+void runNamedCaptureDemo() {
     demoURLParsing();
     demoEmailParsing();
     demoLogLineParsing();

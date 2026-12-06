@@ -19,11 +19,10 @@
 /// Provides a simplified interface to load an SCXML file, submit events,
 /// read/write data model variables, and observe state transitions.
 /// All state changes are logged to stdout for demonstration purposes.
-class MicrowaveController : public QObject
-{
+class MicrowaveController : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the controller with an optional parent.
     /// @param[in] parent  Parent QObject for Qt object tree ownership.
     explicit MicrowaveController(QObject* parent = nullptr);
@@ -58,15 +57,15 @@ public:
     /// @return true if the machine is active in that state.
     bool isInState(const QString& stateName) const;
 
-signals:
+  signals:
     /// @brief Emitted when the state machine transitions to a new state.
     /// @param stateName  The name of the entered state.
     void stateChanged(const QString& stateName);
 
-private:
+  private:
     /// @brief Connects internal signal handlers for state monitoring.
     /// @note Called once during loadMachine() to wire up logging callbacks.
     void connectStateHandlers();
 
-    QScxmlStateMachine* m_machine;  ///< The loaded SCXML state machine (child-owned).
+    QScxmlStateMachine* m_machine; ///< The loaded SCXML state machine (child-owned).
 };

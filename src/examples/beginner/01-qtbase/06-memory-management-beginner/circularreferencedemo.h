@@ -7,8 +7,7 @@
 #include <QWeakPointer>
 
 // 演示循环引用问题的类
-class CircularReferenceDemo : public QObject
-{
+class CircularReferenceDemo : public QObject {
     Q_OBJECT
 
     // 前向声明
@@ -16,30 +15,25 @@ class CircularReferenceDemo : public QObject
     class NodeB;
 
     // 节点 A 类
-    class NodeA : public QObject
-    {
-    public:
-        QSharedPointer<NodeB> partner;  // 持有 B 的共享指针
+    class NodeA : public QObject {
+      public:
+        QSharedPointer<NodeB> partner; // 持有 B 的共享指针
         ~NodeA() { qDebug() << "[NodeA] 析构"; }
     };
 
     // 节点 B 类
-    class NodeB : public QObject
-    {
-    public:
-        QSharedPointer<NodeA> partner;  // 持有 A 的共享指针 - 这会导致循环引用！
+    class NodeB : public QObject {
+      public:
+        QSharedPointer<NodeA> partner; // 持有 A 的共享指针 - 这会导致循环引用！
         ~NodeB() { qDebug() << "[NodeB] 析构"; }
     };
 
-public:
-    explicit CircularReferenceDemo(QObject* parent = nullptr)
-        : QObject(parent)
-    {
+  public:
+    explicit CircularReferenceDemo(QObject* parent = nullptr) : QObject(parent) {
         qDebug() << "\n=== 演示 5：避免循环引用 ===";
     }
 
-    void demonstrateBad()
-    {
+    void demonstrateBad() {
         qDebug() << "\n错误示例：循环引用导致内存泄漏";
 
         // 创建两个互相引用的节点
@@ -50,8 +44,8 @@ public:
         nodeA->partner = nodeB;
         nodeB->partner = nodeA;
 
-        qDebug() << "nodeA 被两个强引用持有";  // nodeA 自身 + nodeB->partner
-        qDebug() << "nodeB 被两个强引用持有";  // nodeB 自身 + nodeA->partner
+        qDebug() << "nodeA 被两个强引用持有"; // nodeA 自身 + nodeB->partner
+        qDebug() << "nodeB 被两个强引用持有"; // nodeB 自身 + nodeA->partner
 
         // 当 nodeA 和 nodeB 离开作用域时
         // 它们的引用计数只会减 1，变成 1，不会归零
@@ -59,20 +53,17 @@ public:
         qDebug() << "函数结束时，两个对象的引用计数不会归零，内存泄漏！";
     }
 
-    void demonstrateGood()
-    {
+    void demonstrateGood() {
         qDebug() << "\n正确示例：使用弱引用打破循环";
 
         // 定义正确版本的节点类（在函数外定义避免类型问题）
-        struct NodeACorrected : public QObject
-        {
-            QSharedPointer<QObject> partner;  // 使用 QObject 基类避免类型循环
+        struct NodeACorrected : public QObject {
+            QSharedPointer<QObject> partner; // 使用 QObject 基类避免类型循环
             ~NodeACorrected() { qDebug() << "[NodeACorrected] 析构"; }
         };
 
-        struct NodeBCorrected : public QObject
-        {
-            QWeakPointer<QObject> partner;  // 使用弱引用打破循环
+        struct NodeBCorrected : public QObject {
+            QWeakPointer<QObject> partner; // 使用弱引用打破循环
             ~NodeBCorrected() { qDebug() << "[NodeBCorrected] 析构"; }
         };
 

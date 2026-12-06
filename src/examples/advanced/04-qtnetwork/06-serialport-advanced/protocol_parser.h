@@ -14,30 +14,27 @@
 ///
 /// Uses a state machine to handle partial reads, burst data, and
 /// frame integrity verification via XOR checksum.
-class ProtocolParser : public QObject
-{
+class ProtocolParser : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Parser state machine states.
     /// @note Using kPascalCase to distinguish protocol constants from Qt enums.
-    enum class State
-    {
-        kWaitHeader1,   ///< Waiting for first header byte (0xAA)
-        kWaitHeader2,   ///< Waiting for second header byte (0x55)
-        kWaitCmd,       ///< Waiting for command byte
-        kWaitLen1,      ///< Waiting for length high byte (big-endian)
-        kWaitLen2,      ///< Waiting for length low byte (big-endian)
-        kWaitPayload,   ///< Collecting payload bytes
-        kWaitChecksum   ///< Waiting for checksum byte
+    enum class State {
+        kWaitHeader1, ///< Waiting for first header byte (0xAA)
+        kWaitHeader2, ///< Waiting for second header byte (0x55)
+        kWaitCmd,     ///< Waiting for command byte
+        kWaitLen1,    ///< Waiting for length high byte (big-endian)
+        kWaitLen2,    ///< Waiting for length low byte (big-endian)
+        kWaitPayload, ///< Collecting payload bytes
+        kWaitChecksum ///< Waiting for checksum byte
     };
 
     /// @brief Error codes emitted when protocol parsing fails.
-    enum class ErrorCode
-    {
-        kChecksumMismatch,  ///< Computed checksum does not match received
-        kFrameTooLong,      ///< Payload length exceeds maximum allowed
-        kUnexpectedByte     ///< Unexpected byte in header sequence
+    enum class ErrorCode {
+        kChecksumMismatch, ///< Computed checksum does not match received
+        kFrameTooLong,     ///< Payload length exceeds maximum allowed
+        kUnexpectedByte    ///< Unexpected byte in header sequence
     };
 
     /// @brief Maximum allowed payload size to prevent memory exhaustion.
@@ -71,7 +68,7 @@ public:
     /// @note Static so it can be used without a parser instance.
     static QByteArray buildFrame(quint8 cmd, const QByteArray& payload);
 
-signals:
+  signals:
     /// @brief Emitted when a complete, verified frame has been parsed.
     /// @param command  The command byte from the frame.
     /// @param payload  The payload bytes (checksum already verified).
@@ -81,7 +78,7 @@ signals:
     /// @param error  The specific error that occurred.
     void error(ErrorCode error);
 
-private:
+  private:
     /// @brief Process a single byte through the state machine.
     /// @param[in] byte  One raw byte from the serial stream.
     void processByte(quint8 byte);
@@ -91,12 +88,11 @@ private:
     /// @param[in] length   Payload length (big-endian pair).
     /// @param[in] payload  Payload bytes.
     /// @return The XOR checksum byte.
-    static quint8 computeChecksum(quint8 cmd, quint16 length,
-                                  const QByteArray& payload);
+    static quint8 computeChecksum(quint8 cmd, quint16 length, const QByteArray& payload);
 
-    State m_state = State::kWaitHeader1;  ///< Current state machine position
-    quint8 m_cmd = 0;                     ///< Command byte being assembled
-    quint16 m_payloadLen = 0;             ///< Expected payload length
-    QByteArray m_payload;                 ///< Accumulated payload bytes
-    quint8 m_checksum = 0;                ///< Running checksum accumulator
+    State m_state = State::kWaitHeader1; ///< Current state machine position
+    quint8 m_cmd = 0;                    ///< Command byte being assembled
+    quint16 m_payloadLen = 0;            ///< Expected payload length
+    QByteArray m_payload;                ///< Accumulated payload bytes
+    quint8 m_checksum = 0;               ///< Running checksum accumulator
 };

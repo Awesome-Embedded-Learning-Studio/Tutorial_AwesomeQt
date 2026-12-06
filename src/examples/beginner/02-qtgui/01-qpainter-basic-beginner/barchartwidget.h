@@ -5,19 +5,18 @@
 #include <QWidget>
 
 // 简易柱状图控件
-class BarChartWidget : public QWidget
-{
+class BarChartWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit BarChartWidget(QWidget *parent = nullptr);
+  public:
+    explicit BarChartWidget(QWidget* parent = nullptr);
 
-    void setData(const QList<int> &data);
+    void setData(const QList<int>& data);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
 
-private:
+  private:
     QList<int> m_data;
     QStringList m_labels;
 };

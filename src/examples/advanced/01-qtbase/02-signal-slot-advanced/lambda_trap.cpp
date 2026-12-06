@@ -11,8 +11,7 @@
 
 #include <QCoreApplication>
 
-void demoRawPointerTrap()
-{
+void demoRawPointerTrap() {
     qDebug() << "--- Lambda 裸指针捕获陷阱 ---";
 
     QObject* target = new QObject();
@@ -52,8 +51,7 @@ void demoRawPointerTrap()
     qDebug() << "";
 }
 
-void demoQPointerSafeCapture()
-{
+void demoQPointerSafeCapture() {
     qDebug() << "--- QPointer 安全捕获 ---";
 
     QObject* raw = new QObject();
@@ -68,8 +66,7 @@ void demoQPointerSafeCapture()
     // 安全：QPointer 捕获，对象销毁后 safePtr 变为 nullptr
     QObject::connect(&timer, &QTimer::timeout, [safePtr]() {
         if (safePtr) {
-            qDebug() << "  QPointer Lambda: 对象存活, name:"
-                     << safePtr->objectName();
+            qDebug() << "  QPointer Lambda: 对象存活, name:" << safePtr->objectName();
         } else {
             qDebug() << "  QPointer Lambda: 对象已销毁, 安全跳过";
         }

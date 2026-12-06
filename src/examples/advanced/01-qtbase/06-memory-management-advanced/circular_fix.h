@@ -19,9 +19,8 @@ class NodeB;
 // ---------------------------------------------------------------------------
 
 /// 演示节点 A，持有对 NodeB 的强引用，用于构造循环引用场景。
-class NodeA
-{
-public:
+class NodeA {
+  public:
     /// @brief 构造一个带名称的 NodeA。
     /// @param[in] name 用于日志输出的节点名称。
     explicit NodeA(const QString& name);
@@ -37,7 +36,7 @@ public:
     /// @return 节点名称的 const 引用。
     QString name() const;
 
-private:
+  private:
     QString m_name;                  // 节点名称
     QSharedPointer<NodeB> m_partner; // 强引用，可能导致循环引用
 };
@@ -47,9 +46,8 @@ private:
 // ---------------------------------------------------------------------------
 
 /// 演示节点 B，持有对 NodeA 的弱引用，打破循环引用。
-class NodeB
-{
-public:
+class NodeB {
+  public:
     /// @brief 构造一个带名称的 NodeB。
     /// @param[in] name 用于日志输出的节点名称。
     explicit NodeB(const QString& name);
@@ -69,8 +67,8 @@ public:
     /// @return 节点名称的 const 引用。
     QString name() const;
 
-private:
-    QString m_name;                // 节点名称
+  private:
+    QString m_name;                    // 节点名称
     QWeakPointer<NodeA> m_weakPartner; // 弱引用，打破循环
 };
 

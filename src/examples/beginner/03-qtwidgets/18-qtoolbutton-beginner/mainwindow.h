@@ -18,23 +18,22 @@ class QToolButton;
 // ============================================================================
 // MainWindow: QToolButton 综合演示主窗口
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 在 QTextEdit 中追加一行日志
-    void log(const QString &message);
+    void log(const QString& message);
 
-private:
-    QToolBar *m_toolbar = nullptr;
-    QTextEdit *m_textEdit = nullptr;
+  private:
+    QToolBar* m_toolbar = nullptr;
+    QTextEdit* m_textEdit = nullptr;
 };
 
 #endif // MAINWINDOW_H

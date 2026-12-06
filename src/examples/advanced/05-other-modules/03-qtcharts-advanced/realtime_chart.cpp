@@ -13,12 +13,8 @@
 // ---- 构造与析构 ----
 
 RealtimeChart::RealtimeChart(QWidget* parent)
-    : QChartView(parent)
-    , m_series{new QLineSeries()}
-    , m_axisX{new QValueAxis()}
-    , m_axisY{new QValueAxis()}
-    , m_timer{new QTimer(this)}
-{
+    : QChartView(parent), m_series{new QLineSeries()}, m_axisX{new QValueAxis()},
+      m_axisY{new QValueAxis()}, m_timer{new QTimer(this)} {
     // -- 图表基本配置 --
     auto* chart = this->chart();
     chart->addSeries(m_series);
@@ -48,8 +44,7 @@ RealtimeChart::RealtimeChart(QWidget* parent)
 
 // ---- 公有接口 ----
 
-void RealtimeChart::start()
-{
+void RealtimeChart::start() {
     if (m_running) {
         return;
     }
@@ -57,8 +52,7 @@ void RealtimeChart::start()
     m_timer->start(kUpdateIntervalMs);
 }
 
-void RealtimeChart::stop()
-{
+void RealtimeChart::stop() {
     if (!m_running) {
         return;
     }
@@ -66,18 +60,15 @@ void RealtimeChart::stop()
     m_timer->stop();
 }
 
-[[nodiscard]] bool RealtimeChart::isRunning() const
-{
+[[nodiscard]] bool RealtimeChart::isRunning() const {
     return m_running;
 }
 
 // ---- 私有方法 ----
 
-void RealtimeChart::appendDataPoint()
-{
+void RealtimeChart::appendDataPoint() {
     const double value = generateSensorValue();
-    const double elapsedSec = static_cast<double>(m_elapsedCount)
-                              * kUpdateIntervalMs / 1000.0;
+    const double elapsedSec = static_cast<double>(m_elapsedCount) * kUpdateIntervalMs / 1000.0;
 
     m_series->append(elapsedSec, value);
     ++m_elapsedCount;
@@ -105,8 +96,7 @@ void RealtimeChart::appendDataPoint()
     rescaleYAxis();
 }
 
-void RealtimeChart::rescaleYAxis()
-{
+void RealtimeChart::rescaleYAxis() {
     if (m_series->count() == 0) {
         return;
     }
@@ -132,20 +122,17 @@ void RealtimeChart::rescaleYAxis()
     m_axisY->setRange(yMin - lowerPadding, yMax + padding);
 }
 
-[[nodiscard]] double RealtimeChart::generateSensorValue() const
-{
+[[nodiscard]] double RealtimeChart::generateSensorValue() const {
     // 使用稳态时钟的纳秒计数驱动正弦波，保证连续性
     const auto now = std::chrono::steady_clock::now();
-    const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
-                       now.time_since_epoch())
-                       .count();
+    const auto ns =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
     const double phase = static_cast<double>(ns) * 1e-9;
 
     // 正弦基波 + 均匀分布伪噪声
     // @note 使用简单的线性同余法生成伪随机数，避免引入 <random> 的开销；
     //       教学演示足够，生产环境请使用 std::mt19937 等引擎。
-    const double noise = kNoiseAmplitude
-                         * std::sin(phase * 137.5)  // 高频正弦模拟噪声
+    const double noise = kNoiseAmplitude * std::sin(phase * 137.5) // 高频正弦模拟噪声
                          * std::cos(phase * 251.3);
     return std::sin(phase * 2.0) + noise;
 }

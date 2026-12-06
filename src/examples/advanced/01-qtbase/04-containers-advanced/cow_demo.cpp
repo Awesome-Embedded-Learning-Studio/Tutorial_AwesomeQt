@@ -16,8 +16,7 @@
 ///
 /// 非 const 的 begin()/operator[]/data() 在共享状态下会触发 detach（深拷贝），
 /// 而 const 版本的 cbegin()/constData() 不会。
-void demoDetachBehavior()
-{
+void demoDetachBehavior() {
     qDebug() << "=== COW detach 行为演示 ===";
 
     // 创建一个较大的列表用于观察
@@ -41,8 +40,7 @@ void demoDetachBehavior()
         Q_UNUSED(it)
 
         qint64 detachTime = timer.nsecsElapsed();
-        qDebug() << "非 const begin() 触发 detach, 耗时:"
-                 << detachTime / 1000 << "us";
+        qDebug() << "非 const begin() 触发 detach, 耗时:" << detachTime / 1000 << "us";
     }
 
     // 现在 shared 和 original 已经不共享数据了，重新创建共享状态
@@ -59,8 +57,7 @@ void demoDetachBehavior()
         Q_UNUSED(cit)
 
         qint64 constTime = timer.nsecsElapsed();
-        qDebug() << "const cbegin() 不触发 detach, 耗时:"
-                 << constTime / 1000 << "us"
+        qDebug() << "const cbegin() 不触发 detach, 耗时:" << constTime / 1000 << "us"
                  << "(几乎为零)";
     }
 
@@ -71,12 +68,11 @@ void demoDetachBehavior()
 ///
 /// 非 const 的 range-for 在引用计数 > 1 时会 detach，
 /// 用 std::as_const() 将容器转为 const 引用即可避免。
-void demoStdAsConst()
-{
+void demoStdAsConst() {
     qDebug() << "=== std::as_const() 防止意外深拷贝 ===";
 
     QList<int> data = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-    QList<int> ref = data;  // 共享数据
+    QList<int> ref = data; // 共享数据
 
     // 危险：range-based for 内部调用非 const 的 begin()/end()
     // 如果 ref count > 1，这里会触发 detach
@@ -84,8 +80,7 @@ void demoStdAsConst()
     for (auto& item : ref) {
         sum1 += item;
     }
-    qDebug() << "非 const range-for 后 data 是否仍共享:"
-             << (data.constData() == ref.constData())
+    qDebug() << "非 const range-for 后 data 是否仍共享:" << (data.constData() == ref.constData())
              << "(不共享，已被 detach)";
 
     // 重新共享
@@ -98,16 +93,14 @@ void demoStdAsConst()
         sum2 += item;
     }
     qDebug() << "std::as_const() range-for 后 data 是否仍共享:"
-             << (data.constData() == ref.constData())
-             << "(仍然共享，没有 detach)";
+             << (data.constData() == ref.constData()) << "(仍然共享，没有 detach)";
 
     qDebug() << "两个 sum 相等:" << (sum1 == sum2);
     qDebug() << "";
 }
 
 /// @brief 演示 STL 算法（sort / find_if / transform / erase-remove）在 QList 上的使用。
-void demoStlAlgorithms()
-{
+void demoStlAlgorithms() {
     qDebug() << "=== STL 算法 on QList ===";
 
     QList<int> data = {5, 3, 8, 1, 9, 2, 7, 4, 6, 10};
@@ -117,8 +110,7 @@ void demoStlAlgorithms()
     qDebug() << "std::sort 后:" << data;
 
     // std::find_if 查找
-    auto it = std::find_if(data.cbegin(), data.cend(),
-                           [](int v) { return v > 7; });
+    auto it = std::find_if(data.cbegin(), data.cend(), [](int v) { return v > 7; });
     if (it != data.cend()) {
         qDebug() << "std::find_if (>7): 第一个满足条件的元素 =" << *it;
     }
@@ -126,14 +118,12 @@ void demoStlAlgorithms()
     // std::transform 变换到新容器
     QList<int> doubled;
     doubled.reserve(data.size());
-    std::transform(data.cbegin(), data.cend(),
-                   std::back_inserter(doubled),
+    std::transform(data.cbegin(), data.cend(), std::back_inserter(doubled),
                    [](int v) { return v * 2; });
     qDebug() << "std::transform (x2):" << doubled;
 
     // erase-remove 惯用法：删除所有偶数
-    data.erase(std::remove_if(data.begin(), data.end(),
-                               [](int v) { return v % 2 == 0; }),
+    data.erase(std::remove_if(data.begin(), data.end(), [](int v) { return v % 2 == 0; }),
                data.end());
     qDebug() << "erase-remove (去偶数):" << data;
 
@@ -144,8 +134,7 @@ void demoStlAlgorithms()
 ///
 /// Qt6 中 QList 和 QVector 是同一类型（typedef 关系），toVector() 和
 /// 迭代器构造可以高效互转。
-void demoQListQVectorInterop()
-{
+void demoQListQVectorInterop() {
     qDebug() << "=== QList/QVector 互操作 ===";
 
     QList<int> qlist = {1, 2, 3, 4, 5};

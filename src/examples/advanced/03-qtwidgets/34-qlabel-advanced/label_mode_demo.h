@@ -18,16 +18,15 @@ class QPushButton;
 /// - setTextFormat 三种模式（PlainText / RichText / AutoText）的行为差异
 /// - setBuddy 快捷键注册机制及其与文本中 & 标记的依赖关系
 /// - QFontMetrics::elidedText 文本截断的正确用法
-class LabelModeDemo : public QWidget
-{
+class LabelModeDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面布局与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit LabelModeDemo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 创建 setTextFormat 三种模式对比演示区域。
     /// @return 包含完整演示控件的 QWidget 指针。
     QWidget* createTextFormatSection();
@@ -49,23 +48,23 @@ private:
     /// @brief 根据当前标签宽度重新计算 elidedText 截断。
     void updateElideDisplay();
 
-private:
+  private:
     // --- setTextFormat 演示区成员 ---
-    QLineEdit* m_formatInput;        // 用户输入的测试文本
-    QComboBox* m_formatCombo;        // 格式选择下拉框
-    QLabel* m_plainLabel;            // PlainText 模式标签
-    QLabel* m_richLabel;             // RichText 模式标签
-    QLabel* m_autoLabel;             // AutoText 模式标签
+    QLineEdit* m_formatInput; // 用户输入的测试文本
+    QComboBox* m_formatCombo; // 格式选择下拉框
+    QLabel* m_plainLabel;     // PlainText 模式标签
+    QLabel* m_richLabel;      // RichText 模式标签
+    QLabel* m_autoLabel;      // AutoText 模式标签
 
     // --- setBuddy 演示区成员 ---
-    QLabel* m_buddyLabel;            // 带 buddy 关联的标签
-    QLineEdit* m_buddyEdit;          // buddy 目标输入框
-    QPushButton* m_toggleBuddyBtn;   // 切换标签文本（含 & 或不含）
-    bool m_buddyHasMarker;           // 当前标签文本是否包含 & 快捷键标记
+    QLabel* m_buddyLabel;          // 带 buddy 关联的标签
+    QLineEdit* m_buddyEdit;        // buddy 目标输入框
+    QPushButton* m_toggleBuddyBtn; // 切换标签文本（含 & 或不含）
+    bool m_buddyHasMarker;         // 当前标签文本是否包含 & 快捷键标记
 
     // --- elidedText 演示区成员 ---
-    QLabel* m_elideLabel;            // 被截断的标签
-    QLabel* m_elideInfo;             // 显示截断方式信息的标签
-    QLineEdit* m_elideInput;         // 用户输入的长文本
-    QComboBox* m_elideModeCombo;     // 截断模式选择（左/中/右）
+    QLabel* m_elideLabel;        // 被截断的标签
+    QLabel* m_elideInfo;         // 显示截断方式信息的标签
+    QLineEdit* m_elideInput;     // 用户输入的长文本
+    QComboBox* m_elideModeCombo; // 截断模式选择（左/中/右）
 };

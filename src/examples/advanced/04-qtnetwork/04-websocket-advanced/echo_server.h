@@ -12,11 +12,10 @@
 #include <QWebSocketServer>
 
 /// @brief WebSocket Echo 服务器，将收到的消息原样回传。
-class EchoServer : public QObject
-{
+class EchoServer : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针，Qt 对象树管理生命周期。
     explicit EchoServer(QObject* parent = nullptr);
@@ -42,7 +41,7 @@ public:
     /// @return 活跃连接数。
     int clientCount() const;
 
-signals:
+  signals:
     /// @brief 有新的客户端连接成功。
     void clientConnected();
 
@@ -54,7 +53,7 @@ signals:
     /// @param[in] message 回传的消息内容。
     void messageEchoed(const QString& message);
 
-private slots:
+  private slots:
     /// @brief 有新连接接入回调。
     void onNewConnection();
 
@@ -65,7 +64,7 @@ private slots:
     /// @brief 客户端断开连接回调。
     void onClientDisconnected();
 
-private:
-    QWebSocketServer* m_server;                 ///< WebSocket 服务器实例
-    QList<QWebSocket*> m_clients;               ///< 当前已连接的客户端列表
+  private:
+    QWebSocketServer* m_server;   ///< WebSocket 服务器实例
+    QList<QWebSocket*> m_clients; ///< 当前已连接的客户端列表
 };

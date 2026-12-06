@@ -128,25 +128,25 @@ QSize LogViewer::sizeHint() const {
 
 QColor LogViewer::colorForLevel(Level level) const {
     switch (level) {
-        case Level::Info:
-            // 返回无效色：用 view 默认前景色
-            return QColor();
-        case Level::Warning:
-            return QColor(180, 120, 0); // 暗黄
-        case Level::Error:
-            return QColor(200, 0, 0); // 红
+    case Level::Info:
+        // 返回无效色：用 view 默认前景色
+        return QColor();
+    case Level::Warning:
+        return QColor(180, 120, 0); // 暗黄
+    case Level::Error:
+        return QColor(200, 0, 0); // 红
     }
     return QColor();
 }
 
 QString LogViewer::levelLabel(Level level) {
     switch (level) {
-        case Level::Info:
-            return QStringLiteral("INFO");
-        case Level::Warning:
-            return QStringLiteral("WARN");
-        case Level::Error:
-            return QStringLiteral("ERROR");
+    case Level::Info:
+        return QStringLiteral("INFO");
+    case Level::Warning:
+        return QStringLiteral("WARN");
+    case Level::Error:
+        return QStringLiteral("ERROR");
     }
     return QStringLiteral("INFO");
 }

@@ -10,14 +10,13 @@
 // ============================================================================
 // HighlightPlainTextEdit: 带当前行高亮的纯文本编辑器
 // ============================================================================
-class HighlightPlainTextEdit : public QPlainTextEdit
-{
+class HighlightPlainTextEdit : public QPlainTextEdit {
     Q_OBJECT
 
-public:
-    explicit HighlightPlainTextEdit(QWidget *parent = nullptr);
+  public:
+    explicit HighlightPlainTextEdit(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 高亮当前光标所在行
     void highlightCurrentLine();
 };

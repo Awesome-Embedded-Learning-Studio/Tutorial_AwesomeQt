@@ -16,11 +16,10 @@
 ///
 /// Encapsulates QSerialPort configuration, frame building, and incoming
 /// data parsing. Tracks transmit/receive statistics for diagnostics.
-class SerialManager : public QObject
-{
+class SerialManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Construct a serial manager with parser and port setup.
     /// @param[in] parent  Parent QObject for ownership management.
     explicit SerialManager(QObject* parent = nullptr);
@@ -61,7 +60,7 @@ public:
     /// @return Count of errors (checksum mismatch, frame too long, etc.).
     int errorCount() const;
 
-signals:
+  signals:
     /// @brief Emitted when a complete, verified frame arrives from the port.
     /// @param cmd      Command byte from the received frame.
     /// @param payload  Verified payload bytes.
@@ -71,7 +70,7 @@ signals:
     /// @param errorMessage  Human-readable error description.
     void portError(const QString& errorMessage);
 
-private slots:
+  private slots:
     /// @brief Handle incoming serial data by feeding it to the parser.
     /// @note Connected to QSerialPort::readyRead automatically.
     void handleReadyRead();
@@ -80,10 +79,10 @@ private slots:
     /// @param[in] error  The serial port error that occurred.
     void handleSerialError(QSerialPort::SerialPortError error);
 
-private:
-    QSerialPort m_serialPort;          ///< Underlying serial port instance
-    ProtocolParser m_parser;           ///< State machine parser for incoming data
-    int m_framesSent = 0;              ///< Counter for sent frames
-    int m_framesReceived = 0;          ///< Counter for successfully parsed frames
-    int m_errorCount = 0;              ///< Counter for protocol and port errors
+  private:
+    QSerialPort m_serialPort; ///< Underlying serial port instance
+    ProtocolParser m_parser;  ///< State machine parser for incoming data
+    int m_framesSent = 0;     ///< Counter for sent frames
+    int m_framesReceived = 0; ///< Counter for successfully parsed frames
+    int m_errorCount = 0;     ///< Counter for protocol and port errors
 };

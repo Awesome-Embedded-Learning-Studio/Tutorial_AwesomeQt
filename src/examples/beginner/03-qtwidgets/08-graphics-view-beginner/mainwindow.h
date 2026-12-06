@@ -10,27 +10,26 @@ class InteractiveScene;
 class GraphicsView;
 class QLabel;
 
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     void setupToolBar();
     void setupStatusBar();
 
-private slots:
-    void onMousePosChanged(const QPointF &scenePos);
+  private slots:
+    void onMousePosChanged(const QPointF& scenePos);
     void onSelectionChanged(int count);
 
-private:
-    InteractiveScene *m_scene = nullptr;
-    GraphicsView *m_view = nullptr;
-    QLabel *m_posLabel = nullptr;
-    QLabel *m_selectedLabel = nullptr;
-    QLabel *m_itemCountLabel = nullptr;
+  private:
+    InteractiveScene* m_scene = nullptr;
+    GraphicsView* m_view = nullptr;
+    QLabel* m_posLabel = nullptr;
+    QLabel* m_selectedLabel = nullptr;
+    QLabel* m_itemCountLabel = nullptr;
 };
 
 #endif // MAINWINDOW_H

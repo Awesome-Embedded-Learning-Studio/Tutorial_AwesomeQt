@@ -5,23 +5,22 @@
 #include <QWebSocket>
 #include <QTimer>
 
-class ChatClient : public QObject
-{
+class ChatClient : public QObject {
     Q_OBJECT
 
-public:
-    explicit ChatClient(QObject *parent = nullptr);
+  public:
+    explicit ChatClient(QObject* parent = nullptr);
 
     ~ChatClient() override;
 
     /// 连接到 WebSocket 服务器
-    void connectToServer(const QUrl &url);
+    void connectToServer(const QUrl& url);
 
     /// 发送文本消息
-    void sendTextMessage(const QString &message);
+    void sendTextMessage(const QString& message);
 
     /// 发送二进制消息
-    void sendBinaryMessage(const QByteArray &data);
+    void sendBinaryMessage(const QByteArray& data);
 
     /// 主动断开连接
     void disconnectFromServer();
@@ -29,8 +28,8 @@ public:
     /// 返回已接收的消息数量
     int messageCount() const { return m_messageCount; }
 
-private:
-    QWebSocket *m_ws;
-    QTimer *m_heartbeatTimer;
+  private:
+    QWebSocket* m_ws;
+    QTimer* m_heartbeatTimer;
     int m_messageCount;
 };

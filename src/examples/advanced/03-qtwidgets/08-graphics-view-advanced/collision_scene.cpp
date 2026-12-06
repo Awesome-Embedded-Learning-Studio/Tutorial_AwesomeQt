@@ -23,9 +23,7 @@ static constexpr qreal kItemSize = 60.0;
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-CollisionScene::CollisionScene(QWidget* parent)
-    : QGraphicsView(parent)
-{
+CollisionScene::CollisionScene(QWidget* parent) : QGraphicsView(parent) {
     auto* scene = new QGraphicsScene(this);
     scene->setSceneRect(0, 0, kSceneWidth, kSceneHeight);
     setScene(scene);
@@ -48,8 +46,7 @@ CollisionScene::CollisionScene(QWidget* parent)
 // 创建预设图元
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CollisionScene::populateScene()
-{
+void CollisionScene::populateScene() {
     auto* s = scene();
 
     // 两个圆形——初始位置有一定重叠，便于观察碰撞效果
@@ -89,9 +86,8 @@ void CollisionScene::populateScene()
     s->addItem(rect3);
 
     // 提示文字
-    auto* hint = s->addText(QStringLiteral(
-        "拖拽图元观察碰撞检测——碰撞时变为红色，"
-        "shape() 提供精确轮廓而非 boundingRect 矩形近似"));
+    auto* hint = s->addText(QStringLiteral("拖拽图元观察碰撞检测——碰撞时变为红色，"
+                                           "shape() 提供精确轮廓而非 boundingRect 矩形近似"));
     hint->setPos(10, kSceneHeight - 60);
 }
 
@@ -99,8 +95,7 @@ void CollisionScene::populateScene()
 // 碰撞检测
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CollisionScene::detectCollisions()
-{
+void CollisionScene::detectCollisions() {
     const auto items = scene()->items();
 
     // 先重置所有图元为非碰撞状态

@@ -16,11 +16,10 @@ class CustomSchemeHandler;
 ///
 /// Separates profile configuration from UI logic so the same setup can be
 /// reused across different windows or tests.
-class WebProfileManager : public QObject
-{
+class WebProfileManager : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the profile manager.
     /// @param[in] parent  Parent QObject for Qt object-tree ownership.
     explicit WebProfileManager(QObject* parent = nullptr);
@@ -35,6 +34,6 @@ public:
     /// @return Pointer to the handler; ownership stays with this manager.
     CustomSchemeHandler* schemeHandler() const;
 
-private:
-    CustomSchemeHandler* m_schemeHandler;  ///< Handles demo:// URLs
+  private:
+    CustomSchemeHandler* m_schemeHandler; ///< Handles demo:// URLs
 };

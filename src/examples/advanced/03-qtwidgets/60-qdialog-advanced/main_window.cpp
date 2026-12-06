@@ -16,10 +16,7 @@
 #include <QTextEdit>
 #include <QVBoxLayout>
 
-MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
-    , m_logOutput(nullptr)
-{
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), m_logOutput(nullptr) {
     setWindowTitle(tr("QDialog Async Demo"));
     resize(500, 400);
 
@@ -39,23 +36,19 @@ MainWindow::MainWindow(QWidget* parent)
     // 日志输出区域
     m_logOutput = new QTextEdit(this);
     m_logOutput->setReadOnly(true);
-    m_logOutput->setPlaceholderText(
-        tr("Dialog results will appear here..."));
+    m_logOutput->setPlaceholderText(tr("Dialog results will appear here..."));
     mainLayout->addWidget(m_logOutput);
 
     setCentralWidget(centralWidget);
 
     // 连接按钮信号
-    connect(blockingBtn, &QPushButton::clicked,
-            this, &MainWindow::openBlockingDialog);
-    connect(nonBlockingBtn, &QPushButton::clicked,
-            this, &MainWindow::openNonBlockingDialog);
+    connect(blockingBtn, &QPushButton::clicked, this, &MainWindow::openBlockingDialog);
+    connect(nonBlockingBtn, &QPushButton::clicked, this, &MainWindow::openNonBlockingDialog);
 
     appendLog(tr("Ready. Click a button to open a dialog."));
 }
 
-void MainWindow::openBlockingDialog()
-{
+void MainWindow::openBlockingDialog() {
     appendLog(tr("--- Blocking dialog opened ---"));
 
     // @note exec() 启动一个局部事件循环，阻塞直到对话框关闭。
@@ -63,21 +56,16 @@ void MainWindow::openBlockingDialog()
     UserInputDialog dialog(this);
     int result = dialog.exec();
 
-    if (result == QDialog::Accepted)
-    {
-        appendLog(tr("[Blocking] Accepted: Name=%1, Email=%2")
-                      .arg(dialog.name(), dialog.email()));
-    }
-    else
-    {
+    if (result == QDialog::Accepted) {
+        appendLog(tr("[Blocking] Accepted: Name=%1, Email=%2").arg(dialog.name(), dialog.email()));
+    } else {
         appendLog(tr("[Blocking] Rejected (user cancelled)."));
     }
 
     appendLog(tr("--- Blocking dialog closed ---"));
 }
 
-void MainWindow::openNonBlockingDialog()
-{
+void MainWindow::openNonBlockingDialog() {
     appendLog(tr("--- Non-blocking dialog opened ---"));
     appendLog(tr("You can still interact with this window."));
 
@@ -93,32 +81,26 @@ void MainWindow::openNonBlockingDialog()
     //       避免在 onDialogAccepted 中访问已销毁的对象。
     QPointer<UserInputDialog> dialogPtr(dialog);
 
-    connect(dialog, &QDialog::accepted, this, [this, dialogPtr]()
-    {
-        if (dialogPtr)
-        {
+    connect(dialog, &QDialog::accepted, this, [this, dialogPtr]() {
+        if (dialogPtr) {
             appendLog(tr("[Non-Blocking] Accepted: Name=%1, Email=%2")
                           .arg(dialogPtr->name(), dialogPtr->email()));
         }
     });
 
-    connect(dialog, &QDialog::rejected, this, [this]()
-    {
-        appendLog(tr("[Non-Blocking] Rejected (user cancelled)."));
-    });
+    connect(dialog, &QDialog::rejected, this,
+            [this]() { appendLog(tr("[Non-Blocking] Rejected (user cancelled).")); });
 
     // show() 立即返回，不阻塞主窗口
     dialog->show();
 }
 
-void MainWindow::onDialogAccepted()
-{
+void MainWindow::onDialogAccepted() {
     // 此槽函数保留为信号槽风格的备选方案，
     // 实际演示中使用了 lambda 以便捕获对话框指针。
     // 详见 openNonBlockingDialog() 中的 connect 调用。
 }
 
-void MainWindow::appendLog(const QString& message)
-{
+void MainWindow::appendLog(const QString& message) {
     m_logOutput->append(message);
 }

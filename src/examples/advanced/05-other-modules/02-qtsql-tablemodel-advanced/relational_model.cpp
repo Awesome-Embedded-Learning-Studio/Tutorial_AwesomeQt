@@ -16,26 +16,21 @@
 // ----------------------------------------------------------------------------
 // Private 实现结构体，隐藏 QSqlDatabase 和 QSqlRelationalTableModel 细节
 // ----------------------------------------------------------------------------
-struct RelationalModelSetup::Private
-{
-    QSqlDatabase db;                            ///< SQLite 内存数据库连接
-    QSqlRelationalTableModel* model = nullptr;  ///< 关系型表格模型
+struct RelationalModelSetup::Private {
+    QSqlDatabase db;                           ///< SQLite 内存数据库连接
+    QSqlRelationalTableModel* model = nullptr; ///< 关系型表格模型
 };
 
 // ----------------------------------------------------------------------------
 // 构造 / 析构
 // ----------------------------------------------------------------------------
-RelationalModelSetup::RelationalModelSetup(QObject* parent)
-    : QObject(parent)
-    , m_d(new Private())
-{
+RelationalModelSetup::RelationalModelSetup(QObject* parent) : QObject(parent), m_d(new Private()) {
     // 使用连接名 "relational_demo" 避免与其它连接冲突
     m_d->db = QSqlDatabase::addDatabase("QSQLITE", "relational_demo");
-    m_d->db.setDatabaseName(":memory:");    // 内存数据库，进程退出即销毁
+    m_d->db.setDatabaseName(":memory:"); // 内存数据库，进程退出即销毁
 }
 
-RelationalModelSetup::~RelationalModelSetup()
-{
+RelationalModelSetup::~RelationalModelSetup() {
     // 必须先销毁 model，因为它持有基于该连接的 QSqlQuery
     if (m_d->model != nullptr) {
         delete m_d->model;
@@ -44,7 +39,7 @@ RelationalModelSetup::~RelationalModelSetup()
 
     // 先保存连接名，再将 QSqlDatabase 对象置为空（释放连接引用）
     const QString connName = m_d->db.connectionName();
-    m_d->db = QSqlDatabase();  // 断开引用，否则 removeDatabase 会报警
+    m_d->db = QSqlDatabase(); // 断开引用，否则 removeDatabase 会报警
 
     // 移除命名连接，防止同名连接冲突
     QSqlDatabase::removeDatabase(connName);
@@ -55,8 +50,7 @@ RelationalModelSetup::~RelationalModelSetup()
 // ----------------------------------------------------------------------------
 // 公有方法
 // ----------------------------------------------------------------------------
-bool RelationalModelSetup::createAndPopulateDatabase()
-{
+bool RelationalModelSetup::createAndPopulateDatabase() {
     if (!m_d->db.open()) {
         qWarning() << "[RelationalModelSetup] Failed to open database:"
                    << m_d->db.lastError().text();
@@ -77,8 +71,7 @@ bool RelationalModelSetup::createAndPopulateDatabase()
     return true;
 }
 
-QSqlRelationalTableModel* RelationalModelSetup::setupRelationalModel()
-{
+QSqlRelationalTableModel* RelationalModelSetup::setupRelationalModel() {
     // 每次调用都重新创建，避免残留旧状态
     if (m_d->model != nullptr) {
         delete m_d->model;
@@ -108,52 +101,46 @@ QSqlRelationalTableModel* RelationalModelSetup::setupRelationalModel()
     return m_d->model;
 }
 
-QSqlDatabase RelationalModelSetup::database() const
-{
+QSqlDatabase RelationalModelSetup::database() const {
     return m_d->db;
 }
 
-QSqlRelationalTableModel* RelationalModelSetup::model() const
-{
+QSqlRelationalTableModel* RelationalModelSetup::model() const {
     return m_d->model;
 }
 
 // ----------------------------------------------------------------------------
 // 私有方法
 // ----------------------------------------------------------------------------
-bool RelationalModelSetup::createTables(QSqlDatabase& db)
-{
+bool RelationalModelSetup::createTables(QSqlDatabase& db) {
     QSqlQuery query(db);
 
     // departments 表：部门信息，作为 employees.dept_id 的外键目标
-    if (!query.exec(
-            "CREATE TABLE IF NOT EXISTS departments ("
-            "    id   INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    name TEXT    NOT NULL UNIQUE"
-            ")")) {
+    if (!query.exec("CREATE TABLE IF NOT EXISTS departments ("
+                    "    id   INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    "    name TEXT    NOT NULL UNIQUE"
+                    ")")) {
         qWarning() << "[createTables] departments:" << query.lastError().text();
         return false;
     }
 
     // employees 表：员工信息，dept_id 引用 departments.id
-    if (!query.exec(
-            "CREATE TABLE IF NOT EXISTS employees ("
-            "    id      INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    name    TEXT    NOT NULL,"
-            "    dept_id INTEGER NOT NULL,"
-            "    salary  REAL    NOT NULL,"
-            "    FOREIGN KEY (dept_id) REFERENCES departments(id)"
-            ")")) {
+    if (!query.exec("CREATE TABLE IF NOT EXISTS employees ("
+                    "    id      INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    "    name    TEXT    NOT NULL,"
+                    "    dept_id INTEGER NOT NULL,"
+                    "    salary  REAL    NOT NULL,"
+                    "    FOREIGN KEY (dept_id) REFERENCES departments(id)"
+                    ")")) {
         qWarning() << "[createTables] employees:" << query.lastError().text();
         return false;
     }
 
     // titles 表：职级信息（本示例仅建表，不建立外键映射）
-    if (!query.exec(
-            "CREATE TABLE IF NOT EXISTS titles ("
-            "    id    INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    title TEXT    NOT NULL UNIQUE"
-            ")")) {
+    if (!query.exec("CREATE TABLE IF NOT EXISTS titles ("
+                    "    id    INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    "    title TEXT    NOT NULL UNIQUE"
+                    ")")) {
         qWarning() << "[createTables] titles:" << query.lastError().text();
         return false;
     }
@@ -161,23 +148,20 @@ bool RelationalModelSetup::createTables(QSqlDatabase& db)
     return true;
 }
 
-bool RelationalModelSetup::insertSampleData(QSqlDatabase& db)
-{
+bool RelationalModelSetup::insertSampleData(QSqlDatabase& db) {
     QSqlQuery query(db);
 
     // 开启事务，保证三张表数据要么全部写入，要么全部回滚
     if (!db.transaction()) {
-        qWarning() << "[insertSampleData] begin transaction failed:"
-                   << db.lastError().text();
+        qWarning() << "[insertSampleData] begin transaction failed:" << db.lastError().text();
         return false;
     }
 
     // ---- departments：3 个部门 ----
-    if (!query.exec("INSERT INTO departments (name) VALUES ('Engineering')")
-        || !query.exec("INSERT INTO departments (name) VALUES ('Marketing')")
-        || !query.exec("INSERT INTO departments (name) VALUES ('Human Resources')")) {
-        qWarning() << "[insertSampleData] departments insert failed:"
-                   << query.lastError().text();
+    if (!query.exec("INSERT INTO departments (name) VALUES ('Engineering')") ||
+        !query.exec("INSERT INTO departments (name) VALUES ('Marketing')") ||
+        !query.exec("INSERT INTO departments (name) VALUES ('Human Resources')")) {
+        qWarning() << "[insertSampleData] departments insert failed:" << query.lastError().text();
         db.rollback();
         return false;
     }
@@ -195,8 +179,7 @@ bool RelationalModelSetup::insertSampleData(QSqlDatabase& db)
 
     for (const auto& sql : employeeInserts) {
         if (!query.exec(sql)) {
-            qWarning() << "[insertSampleData] employee insert failed:"
-                       << query.lastError().text();
+            qWarning() << "[insertSampleData] employee insert failed:" << query.lastError().text();
             db.rollback();
             return false;
         }
@@ -212,8 +195,7 @@ bool RelationalModelSetup::insertSampleData(QSqlDatabase& db)
 
     for (const auto& sql : titleInserts) {
         if (!query.exec(sql)) {
-            qWarning() << "[insertSampleData] title insert failed:"
-                       << query.lastError().text();
+            qWarning() << "[insertSampleData] title insert failed:" << query.lastError().text();
             db.rollback();
             return false;
         }

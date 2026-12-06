@@ -11,27 +11,26 @@
 // ============================================================================
 // TimelineScrollArea: 继承 QAbstractScrollArea 的时间轴控件
 // ============================================================================
-class TimelineScrollArea : public QAbstractScrollArea
-{
+class TimelineScrollArea : public QAbstractScrollArea {
     Q_OBJECT
 
-public:
-    explicit TimelineScrollArea(QWidget *parent = nullptr);
+  public:
+    explicit TimelineScrollArea(QWidget* parent = nullptr);
 
     /// @brief 获取当前滚动位置对应的时间单位
     [[nodiscard]] double currentTimeUnit() const;
 
-protected:
+  protected:
     /// @brief 视口大小变化时更新滚动条参数
-    void resizeEvent(QResizeEvent *event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
     /// @brief 内容滚动时的回调
     void scrollContentsBy(int dx, int dy) override;
 
     /// @brief 在视口上绘制时间轴内容
-    void paintEvent(QPaintEvent *event) override;
+    void paintEvent(QPaintEvent* event) override;
 
-private:
+  private:
     /// @brief 更新垂直滚动条的范围和 pageStep
     void updateScrollBarRange();
 

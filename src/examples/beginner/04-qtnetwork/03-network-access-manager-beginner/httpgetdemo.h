@@ -3,4 +3,4 @@
 
 #include <QNetworkAccessManager>
 
-void demoGetRequest(QNetworkAccessManager *manager);
+void demoGetRequest(QNetworkAccessManager* manager);

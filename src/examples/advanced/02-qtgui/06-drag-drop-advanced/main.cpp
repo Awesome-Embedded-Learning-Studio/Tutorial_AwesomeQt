@@ -12,8 +12,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-auto main(int argc, char* argv[]) -> int
-{
+auto main(int argc, char* argv[]) -> int {
     QApplication app(argc, argv);
 
     // 主窗口

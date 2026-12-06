@@ -13,16 +13,14 @@
 #include <QLabel>
 #include <QSlider>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
     auto* layout = new QVBoxLayout(window);
 
     // 标题说明
-    auto* title = new QLabel(
-        QStringLiteral("StyledGauge —— QStylePainter + heightForWidth 演示"));
+    auto* title = new QLabel(QStringLiteral("StyledGauge —— QStylePainter + heightForWidth 演示"));
     layout->addWidget(title);
 
     // 环形仪表盘控件，heightForWidth 保证它始终是正方形
@@ -43,8 +41,7 @@ int main(int argc, char* argv[])
 
     // 进度变化时同步窗口标题，方便观察
     QObject::connect(gauge, &StyledGauge::progressChanged, [&](int value) {
-        window->setWindowTitle(
-            QStringLiteral("StyledGauge — 进度: %1%").arg(value));
+        window->setWindowTitle(QStringLiteral("StyledGauge — 进度: %1%").arg(value));
     });
 
     window->resize(300, 400);

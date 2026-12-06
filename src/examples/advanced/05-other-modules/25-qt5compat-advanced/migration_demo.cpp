@@ -7,7 +7,7 @@
 #include <QRegularExpression>
 #include <QStringView>
 
-#include <QRegExp>  // Core5Compat 兼容头，提供 Qt5 的 QRegExp
+#include <QRegExp> // Core5Compat 兼容头，提供 Qt5 的 QRegExp
 
 #include <typeinfo>
 
@@ -21,8 +21,7 @@ MigrationDemo::MigrationDemo(QObject* parent) : QObject(parent) {}
 // Public entry
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::runAllDemos()
-{
+void MigrationDemo::runAllDemos() {
     qInfo() << "=== Qt5 → Qt6 API Migration Demos ===\n";
 
     demoHashIterationOrder();
@@ -38,8 +37,7 @@ void MigrationDemo::runAllDemos()
 // Demo 1: QHash iteration order
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::demoHashIterationOrder()
-{
+void MigrationDemo::demoHashIterationOrder() {
     printSeparator("Demo 1: QHash Iteration Order");
 
     qInfo() << "[Qt5 behavior] QHash iteration order was arbitrary / undefined.";
@@ -73,8 +71,7 @@ void MigrationDemo::demoHashIterationOrder()
 // Demo 2: QRegExp → QRegularExpression migration
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::demoRegExpMigration()
-{
+void MigrationDemo::demoRegExpMigration() {
     printSeparator("Demo 2: QRegExp → QRegularExpression Migration");
 
     qInfo() << "[Qt5 pattern] QRegExp rx(\"(\\\\d+)\");  // removed from Qt6 Core";
@@ -95,15 +92,13 @@ void MigrationDemo::demoRegExpMigration()
     QRegExp qt5Capture(QStringLiteral("(\\w+)@(\\w+)"));
     qt5Capture.indexIn(QStringLiteral("user@host"));
     qInfo() << "";
-    qInfo() << "[Qt5 capture] cap(0):" << qt5Capture.cap(0)
-            << "cap(1):" << qt5Capture.cap(1)
+    qInfo() << "[Qt5 capture] cap(0):" << qt5Capture.cap(0) << "cap(1):" << qt5Capture.cap(1)
             << "cap(2):" << qt5Capture.cap(2);
 
     QRegularExpression qt6Capture(QStringLiteral("(\\w+)@(\\w+)"));
     QRegularExpressionMatch capMatch = qt6Capture.match(QStringLiteral("user@host"));
     qInfo() << "[Qt6 capture] captured(0):" << capMatch.captured(0)
-            << "captured(1):" << capMatch.captured(1)
-            << "captured(2):" << capMatch.captured(2);
+            << "captured(1):" << capMatch.captured(1) << "captured(2):" << capMatch.captured(2);
 
     qInfo() << "";
     qInfo() << "[Migration note] QRegExp is removed from Qt6 Core.";
@@ -115,8 +110,7 @@ void MigrationDemo::demoRegExpMigration()
 // Demo 3: QStringRef -> QStringView
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::demoStringRefMigration()
-{
+void MigrationDemo::demoStringRefMigration() {
     printSeparator("Demo 3: QStringRef → QStringView Migration");
 
     qInfo() << "[Qt5 pattern] QStringRef ref = str.midRef(0, 5);  // deprecated in Qt6";
@@ -157,8 +151,7 @@ void MigrationDemo::demoStringRefMigration()
 // Demo 4: Enum type changes (scoped enums)
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::demoEnumTypeChanges()
-{
+void MigrationDemo::demoEnumTypeChanges() {
     printSeparator("Demo 4: Enum Type Changes (Scoped Enums)");
 
     qInfo() << "[Qt5 behavior] Many enums were unscoped: Qt::black, Qt::AlignLeft";
@@ -189,8 +182,7 @@ void MigrationDemo::demoEnumTypeChanges()
 // Demo 5: QVector → QList unification
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::demoVectorListUnification()
-{
+void MigrationDemo::demoVectorListUnification() {
     printSeparator("Demo 5: QVector → QList Unification");
 
     qInfo() << "[Qt5 behavior] QList<T> and QVector<T> were distinct classes.";
@@ -209,7 +201,7 @@ void MigrationDemo::demoVectorListUnification()
     qInfo() << "After prepend/append:" << numbers;
 
     // QVector 仍然存在，但是 QList 的别名
-    QVector<int> alias = numbers;  // 完全相同类型，无转换
+    QVector<int> alias = numbers; // 完全相同类型，无转换
     qInfo() << "QVector<int> alias (same type):" << alias;
 
     // 验证类型一致性
@@ -230,8 +222,7 @@ void MigrationDemo::demoVectorListUnification()
 // Utility
 // ----------------------------------------------------------------------------
 
-void MigrationDemo::printSeparator(const QString& title) const
-{
+void MigrationDemo::printSeparator(const QString& title) const {
     qInfo() << "----------------------------------------";
     qInfo() << title;
     qInfo() << "----------------------------------------";

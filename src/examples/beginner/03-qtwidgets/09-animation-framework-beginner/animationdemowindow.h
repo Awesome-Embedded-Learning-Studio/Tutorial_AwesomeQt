@@ -14,14 +14,13 @@ class QLabel;
 // ============================================================================
 // AnimationDemoWindow: 动画演示主窗口
 // ============================================================================
-class AnimationDemoWindow : public QMainWindow
-{
+class AnimationDemoWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit AnimationDemoWindow(QWidget *parent = nullptr);
+  public:
+    explicit AnimationDemoWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 获取当前选择的缓动曲线
     QEasingCurve currentCurve() const;
 
@@ -34,12 +33,12 @@ private:
     /// @brief 重置所有色块到初始位置和颜色
     void resetAll();
 
-private:
-    ColorWidget *m_block1 = nullptr;
-    ColorWidget *m_block2 = nullptr;
-    ColorWidget *m_block3 = nullptr;
-    QComboBox *m_curveCombo = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    ColorWidget* m_block1 = nullptr;
+    ColorWidget* m_block2 = nullptr;
+    ColorWidget* m_block3 = nullptr;
+    QComboBox* m_curveCombo = nullptr;
+    QLabel* m_statusLabel = nullptr;
     QPoint m_pos1;
     QPoint m_pos2;
     QPoint m_pos3;

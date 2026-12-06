@@ -8,15 +8,14 @@
 // ============================================================================
 // MainWindow: 演示 QErrorMessage 各种用法
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-private:
+  private:
     void ensureErrorDialog();
     void onTriggerError();
     void onRepeatError();
@@ -26,8 +25,8 @@ private:
     void onTriggerCritical();
     void onResetSuppressed();
 
-    QTextEdit *m_logEdit = nullptr;
-    QErrorMessage *m_errorMsg = nullptr;
+    QTextEdit* m_logEdit = nullptr;
+    QErrorMessage* m_errorMsg = nullptr;
 };
 
 #endif // MAINWINDOW_H

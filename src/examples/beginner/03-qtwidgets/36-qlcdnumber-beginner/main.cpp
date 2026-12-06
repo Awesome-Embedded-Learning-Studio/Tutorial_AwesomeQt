@@ -11,30 +11,27 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QGroupBox {"
-        "  font-weight: bold;"
-        "  border: 1px solid #DDD;"
-        "  border-radius: 4px;"
-        "  margin-top: 8px;"
-        "  padding-top: 16px;"
-        "}"
-        "QGroupBox::title {"
-        "  subcontrol-origin: margin;"
-        "  left: 12px;"
-        "  padding: 0 4px;"
-        "}"
-        "QLCDNumber {"
-        "  background-color: #1a1a2e;"
-        "  color: #00ff88;"
-        "  border: 2px solid #333;"
-        "  border-radius: 6px;"
-        "}"
-    );
+    app.setStyleSheet("QGroupBox {"
+                      "  font-weight: bold;"
+                      "  border: 1px solid #DDD;"
+                      "  border-radius: 4px;"
+                      "  margin-top: 8px;"
+                      "  padding-top: 16px;"
+                      "}"
+                      "QGroupBox::title {"
+                      "  subcontrol-origin: margin;"
+                      "  left: 12px;"
+                      "  padding: 0 4px;"
+                      "}"
+                      "QLCDNumber {"
+                      "  background-color: #1a1a2e;"
+                      "  color: #00ff88;"
+                      "  border: 2px solid #333;"
+                      "  border-radius: 6px;"
+                      "}");
 
     LcdDemoWidget demo;
     demo.show();

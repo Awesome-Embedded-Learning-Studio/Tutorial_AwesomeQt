@@ -17,16 +17,15 @@ class QLabel;
 
 /// @brief A demo window containing a styled QToolBox and buttons for
 ///        dynamically adding and removing pages at runtime.
-class ToolboxDemo : public QWidget
-{
+class ToolboxDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the demo widget.
     /// @param[in] parent Parent widget for Qt ownership.
     explicit ToolboxDemo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief Sets up the QToolBox with initial pages and QSS styling.
     /// @note QSS is applied globally to the toolbox to customize the tab
     ///       title bar appearance, including custom backgrounds, borders,
@@ -48,9 +47,9 @@ private:
     ///       Guarded to keep at least one page in the toolbox.
     void removePage();
 
-    QToolBox* m_toolBox{nullptr};       ///< The styled QToolBox widget
-    QPushButton* m_addBtn{nullptr};     ///< Button to add a new page
-    QPushButton* m_removeBtn{nullptr};  ///< Button to remove the last page
-    QLabel* m_statusLabel{nullptr};     ///< Shows current page count
-    int m_dynamicCount{0};              ///< Counter for dynamically added pages
+    QToolBox* m_toolBox{nullptr};      ///< The styled QToolBox widget
+    QPushButton* m_addBtn{nullptr};    ///< Button to add a new page
+    QPushButton* m_removeBtn{nullptr}; ///< Button to remove the last page
+    QLabel* m_statusLabel{nullptr};    ///< Shows current page count
+    int m_dynamicCount{0};             ///< Counter for dynamically added pages
 };

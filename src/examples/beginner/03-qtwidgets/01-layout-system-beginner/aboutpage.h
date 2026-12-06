@@ -2,10 +2,9 @@
 
 #include <QWidget>
 
-class AboutPage : public QWidget
-{
+class AboutPage : public QWidget {
     Q_OBJECT
 
-public:
-    explicit AboutPage(QWidget *parent = nullptr);
+  public:
+    explicit AboutPage(QWidget* parent = nullptr);
 };

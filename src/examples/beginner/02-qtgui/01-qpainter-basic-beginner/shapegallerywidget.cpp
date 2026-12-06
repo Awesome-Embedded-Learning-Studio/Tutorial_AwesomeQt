@@ -10,16 +10,14 @@
 
 #include <cmath>
 
-ShapeGalleryWidget::ShapeGalleryWidget(QWidget *parent) : QWidget(parent)
-{
+ShapeGalleryWidget::ShapeGalleryWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QPainter 基本图形展示");
     resize(600, 500);
 }
 
-void ShapeGalleryWidget::paintEvent(QPaintEvent *)
-{
+void ShapeGalleryWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);  // 开启抗锯齿，线条更平滑
+    painter.setRenderHint(QPainter::Antialiasing); // 开启抗锯齿，线条更平滑
 
     // ------------------------------------------------------------------
     // 1. 直线 —— 画一条红色的对角线
@@ -32,7 +30,7 @@ void ShapeGalleryWidget::paintEvent(QPaintEvent *)
     // 2. 矩形 —— 蓝色边框 + 浅蓝填充
     // ------------------------------------------------------------------
     QPen bluePen(Qt::blue, 2);
-    QBrush lightBlueBrush(QColor(173, 216, 230));  // 浅蓝色
+    QBrush lightBlueBrush(QColor(173, 216, 230)); // 浅蓝色
     painter.setPen(bluePen);
     painter.setBrush(lightBlueBrush);
     painter.drawRect(200, 20, 150, 80);
@@ -41,7 +39,7 @@ void ShapeGalleryWidget::paintEvent(QPaintEvent *)
     // 3. 椭圆 —— 绿色边框 + 半透明绿色填充
     // ------------------------------------------------------------------
     QPen greenPen(Qt::darkGreen, 2);
-    QBrush transGreenBrush(QColor(0, 200, 0, 120));  // RGBA 带透明度
+    QBrush transGreenBrush(QColor(0, 200, 0, 120)); // RGBA 带透明度
     painter.setPen(greenPen);
     painter.setBrush(transGreenBrush);
     painter.drawEllipse(400, 20, 160, 80);
@@ -82,7 +80,7 @@ void ShapeGalleryWidget::paintEvent(QPaintEvent *)
     // ------------------------------------------------------------------
     QPen dashPen(Qt::gray, 2, Qt::DashLine);
     painter.setPen(dashPen);
-    painter.setBrush(Qt::NoBrush);  // 不填充
+    painter.setBrush(Qt::NoBrush); // 不填充
     painter.drawLine(20, 300, 580, 300);
 
     // ------------------------------------------------------------------
@@ -97,7 +95,7 @@ void ShapeGalleryWidget::paintEvent(QPaintEvent *)
     // ------------------------------------------------------------------
     // 8. fillRect —— 快速填充一个矩形区域（不需要设置画笔）
     // ------------------------------------------------------------------
-    painter.fillRect(20, 380, 560, 80, QColor(240, 248, 255));  // 爱丽丝蓝背景
+    painter.fillRect(20, 380, 560, 80, QColor(240, 248, 255)); // 爱丽丝蓝背景
     painter.setPen(QPen(Qt::darkGray, 1));
     painter.drawRect(20, 380, 560, 80);
 

@@ -8,8 +8,7 @@
 #include <QMediaDevices>
 #include <QSize>
 
-CameraInfo::CameraInfo(QObject* parent) : QObject(parent)
-{
+CameraInfo::CameraInfo(QObject* parent) : QObject(parent) {
     // QMediaDevices is not a singleton in Qt 6.x; we create an instance and
     // connect its signals to detect hot-plug events (e.g. USB camera inserted).
     auto* mediaDevices = new QMediaDevices(this);
@@ -19,8 +18,7 @@ CameraInfo::CameraInfo(QObject* parent) : QObject(parent)
 
 CameraInfo::~CameraInfo() = default;
 
-void CameraInfo::enumerateCameras() const
-{
+void CameraInfo::enumerateCameras() const {
     const QList<QCameraDevice> cameras = QMediaDevices::videoInputs();
 
     if (cameras.isEmpty()) {
@@ -34,12 +32,12 @@ void CameraInfo::enumerateCameras() const
     for (int i = 0; i < cameras.size(); ++i) {
         const QCameraDevice& dev = cameras.at(i);
         qDebug().noquote() << QString("  [%1] %2").arg(i).arg(dev.description());
-        qDebug().noquote() << QString("      ID  : %1").arg(
-            QString::fromUtf8(dev.id().toHex()));
-        qDebug().noquote() << QString("      Pos : %1").arg(
-            dev.position() == QCameraDevice::BackFace      ? "Back"
-            : dev.position() == QCameraDevice::FrontFace   ? "Front"
-                                                            : "Unspecified");
+        qDebug().noquote() << QString("      ID  : %1").arg(QString::fromUtf8(dev.id().toHex()));
+        qDebug().noquote() << QString("      Pos : %1")
+                                  .arg(dev.position() == QCameraDevice::BackFace ? "Back"
+                                       : dev.position() == QCameraDevice::FrontFace
+                                           ? "Front"
+                                           : "Unspecified");
 
         // Photo resolutions — list the first few to avoid flooding the console.
         const QList<QSize> photoRes = dev.photoResolutions();
@@ -49,8 +47,9 @@ void CameraInfo::enumerateCameras() const
                                       .arg(showCount)
                                       .arg(photoRes.size());
             for (int r = 0; r < showCount; ++r) {
-                qDebug().noquote() << QString("        %1x%2").arg(
-                    photoRes.at(r).width()).arg(photoRes.at(r).height());
+                qDebug().noquote() << QString("        %1x%2")
+                                          .arg(photoRes.at(r).width())
+                                          .arg(photoRes.at(r).height());
             }
         }
 
@@ -61,24 +60,21 @@ void CameraInfo::enumerateCameras() const
             const int showFmt = qMin(formats.size(), 5);
             for (int f = 0; f < showFmt; ++f) {
                 const QCameraFormat& fmt = formats.at(f);
-                qDebug().noquote()
-                    << QString("        %1x%2  %3-%4 FPS").arg(
-                           fmt.resolution().width())
-                        .arg(fmt.resolution().height())
-                        .arg(fmt.minFrameRate(), 0, 'f', 1)
-                        .arg(fmt.maxFrameRate(), 0, 'f', 1);
+                qDebug().noquote() << QString("        %1x%2  %3-%4 FPS")
+                                          .arg(fmt.resolution().width())
+                                          .arg(fmt.resolution().height())
+                                          .arg(fmt.minFrameRate(), 0, 'f', 1)
+                                          .arg(fmt.maxFrameRate(), 0, 'f', 1);
             }
         }
     }
 }
 
-QCameraDevice CameraInfo::getDefaultCamera() const
-{
+QCameraDevice CameraInfo::getDefaultCamera() const {
     return QMediaDevices::defaultVideoInput();
 }
 
-void CameraInfo::enumerateAudioInputs() const
-{
+void CameraInfo::enumerateAudioInputs() const {
     const QList<QAudioDevice> inputs = QMediaDevices::audioInputs();
 
     if (inputs.isEmpty()) {
@@ -90,14 +86,12 @@ void CameraInfo::enumerateAudioInputs() const
     for (int i = 0; i < inputs.size(); ++i) {
         const QAudioDevice& dev = inputs.at(i);
         qDebug().noquote() << QString("  [%1] %2").arg(i).arg(dev.description());
-        qDebug().noquote()
-            << QString("      Mode: %1").arg(
-                   dev.mode() == QAudioDevice::Input ? "Input" : "Output");
+        qDebug().noquote() << QString("      Mode: %1")
+                                  .arg(dev.mode() == QAudioDevice::Input ? "Input" : "Output");
     }
 }
 
-void CameraInfo::enumerateAudioOutputs() const
-{
+void CameraInfo::enumerateAudioOutputs() const {
     const QList<QAudioDevice> outputs = QMediaDevices::audioOutputs();
 
     if (outputs.isEmpty()) {
@@ -112,8 +106,7 @@ void CameraInfo::enumerateAudioOutputs() const
     }
 }
 
-QString CameraInfo::formatResolution(const QSize& resolution)
-{
+QString CameraInfo::formatResolution(const QSize& resolution) {
     if (resolution.isValid()) {
         return QString("%1x%2").arg(resolution.width()).arg(resolution.height());
     }

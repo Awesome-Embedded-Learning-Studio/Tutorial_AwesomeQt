@@ -212,50 +212,50 @@ void IpEdit::keyPressEvent(QKeyEvent* event) {
     QLineEdit* edit = octet(current);
 
     switch (event->key()) {
-        case Qt::Key_Period:
-        case Qt::Key_Comma: // 兼容小键盘/中文输入习惯
-            // 按 '.' → 跳下一段，消费掉这个点（不输入）
-            if (current < kOctetCount - 1) {
-                focusNextOctet(current);
-                event->accept();
-                return;
-            }
-            // 末段按点 → 当作回车发 editingFinished
-            if (current == kOctetCount - 1) {
-                emit editingFinished();
-                event->accept();
-                return;
-            }
-            break;
-
-        case Qt::Key_Backspace:
-            // 段首退格且段空 → 跳上段（让它继续删上段末位）
-            if (edit && edit->text().isEmpty() && edit->cursorPosition() == 0 && current > 0) {
-                QLineEdit* prev = octet(current - 1);
-                if (prev) {
-                    prev->setFocus();
-                    prev->setCursorPosition(prev->text().length()); // 光标置段末
-                    prev->backspace();                              // 删上段末位
-                }
-                event->accept();
-                return;
-            }
-            break;
-
-        case Qt::Key_Return:
-        case Qt::Key_Enter:
-            // 任意段回车：非末段跳下段，末段发 editingFinished
-            if (current < kOctetCount - 1) {
-                focusNextOctet(current);
-                event->accept();
-                return;
-            }
+    case Qt::Key_Period:
+    case Qt::Key_Comma: // 兼容小键盘/中文输入习惯
+        // 按 '.' → 跳下一段，消费掉这个点（不输入）
+        if (current < kOctetCount - 1) {
+            focusNextOctet(current);
+            event->accept();
+            return;
+        }
+        // 末段按点 → 当作回车发 editingFinished
+        if (current == kOctetCount - 1) {
             emit editingFinished();
             event->accept();
             return;
+        }
+        break;
 
-        default:
-            break;
+    case Qt::Key_Backspace:
+        // 段首退格且段空 → 跳上段（让它继续删上段末位）
+        if (edit && edit->text().isEmpty() && edit->cursorPosition() == 0 && current > 0) {
+            QLineEdit* prev = octet(current - 1);
+            if (prev) {
+                prev->setFocus();
+                prev->setCursorPosition(prev->text().length()); // 光标置段末
+                prev->backspace();                              // 删上段末位
+            }
+            event->accept();
+            return;
+        }
+        break;
+
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+        // 任意段回车：非末段跳下段，末段发 editingFinished
+        if (current < kOctetCount - 1) {
+            focusNextOctet(current);
+            event->accept();
+            return;
+        }
+        emit editingFinished();
+        event->accept();
+        return;
+
+    default:
+        break;
     }
 
     QWidget::keyPressEvent(event); // 其余键走默认（含 Tab 由焦点链处理）

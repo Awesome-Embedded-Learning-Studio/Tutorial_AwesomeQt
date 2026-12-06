@@ -21,14 +21,13 @@
 // ============================================================================
 // MainWindow: 演示四种 QMessageBox + 线程安全触发
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // information: 纯信息提示
     // ====================================================================
@@ -56,7 +55,7 @@ private:
 
     void bgBtnSetEnabled(bool enabled);
 
-    QTextEdit *m_resultEdit = nullptr;
+    QTextEdit* m_resultEdit = nullptr;
 };
 
 #endif // MAINWINDOW_H

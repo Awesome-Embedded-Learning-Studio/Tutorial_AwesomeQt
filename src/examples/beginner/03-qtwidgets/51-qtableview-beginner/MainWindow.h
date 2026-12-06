@@ -16,14 +16,13 @@ class QTableView;
 // ============================================================================
 // MainWindow: QTableView 综合演示（员工管理表）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -39,11 +38,11 @@ private:
     /// @brief 更新底部统计数据
     void updateStatistics();
 
-private:
-    QStandardItemModel *m_model = nullptr;
-    QSortFilterProxyModel *m_proxyModel = nullptr;
-    QTableView *m_tableView = nullptr;
-    QLineEdit *m_searchEdit = nullptr;
-    QComboBox *m_deptCombo = nullptr;
-    QLabel *m_statsLabel = nullptr;
+  private:
+    QStandardItemModel* m_model = nullptr;
+    QSortFilterProxyModel* m_proxyModel = nullptr;
+    QTableView* m_tableView = nullptr;
+    QLineEdit* m_searchEdit = nullptr;
+    QComboBox* m_deptCombo = nullptr;
+    QLabel* m_statsLabel = nullptr;
 };

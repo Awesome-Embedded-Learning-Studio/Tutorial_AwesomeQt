@@ -4,16 +4,15 @@
 #include <QStringList>
 #include <QWidget>
 
-class MetricsLayoutWidget : public QWidget
-{
+class MetricsLayoutWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit MetricsLayoutWidget(QWidget *parent = nullptr);
+  public:
+    explicit MetricsLayoutWidget(QWidget* parent = nullptr);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
 
-private:
-    QStringList wrapText(const QFontMetrics &fm, const QString &text, int maxWidth);
+  private:
+    QStringList wrapText(const QFontMetrics& fm, const QString& text, int maxWidth);
 };

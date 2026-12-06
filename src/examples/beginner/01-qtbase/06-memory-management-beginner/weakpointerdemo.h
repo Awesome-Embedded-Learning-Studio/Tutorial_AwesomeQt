@@ -8,26 +8,22 @@
 #include "task.h"
 
 // 演示 QWeakPointer 弱引用的类
-class WeakPointerDemo : public QObject
-{
+class WeakPointerDemo : public QObject {
     Q_OBJECT
 
-public:
-    explicit WeakPointerDemo(QObject* parent = nullptr)
-        : QObject(parent)
-    {
+  public:
+    explicit WeakPointerDemo(QObject* parent = nullptr) : QObject(parent) {
         qDebug() << "\n=== 演示 3：QWeakPointer 弱引用 ===";
     }
 
-    void demonstrate()
-    {
+    void demonstrate() {
         // 创建共享指针
         QSharedPointer<Task> strongTask = QSharedPointer<Task>::create("弱引用演示任务");
-        qDebug() << "强引用创建，对象被引用计数管理";  // 引用计数为 1
+        qDebug() << "强引用创建，对象被引用计数管理"; // 引用计数为 1
 
         // 创建弱引用，不增加引用计数
         QWeakPointer<Task> weakTask = strongTask;
-        qDebug() << "弱引用创建，不增加引用计数";  // 引用计数仍为 1
+        qDebug() << "弱引用创建，不增加引用计数"; // 引用计数仍为 1
 
         // 使用弱引用前，需要先转换为强引用
         if (!weakTask.isNull()) {

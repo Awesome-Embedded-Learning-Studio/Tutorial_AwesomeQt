@@ -162,15 +162,15 @@ void PasswordEdit::updateStrengthIndicator() {
     const int lit = static_cast<int>(strength_) + 1; // kWeak=1, kMedium=2, kStrong=3
     const char* on_style = kStyleWeak;
     switch (strength_) {
-        case Strength::kWeak:
-            on_style = kStyleWeak;
-            break;
-        case Strength::kMedium:
-            on_style = kStyleMedium;
-            break;
-        case Strength::kStrong:
-            on_style = kStyleStrong;
-            break;
+    case Strength::kWeak:
+        on_style = kStyleWeak;
+        break;
+    case Strength::kMedium:
+        on_style = kStyleMedium;
+        break;
+    case Strength::kStrong:
+        on_style = kStyleStrong;
+        break;
     }
     for (int i = 0; i < 3; ++i) {
         strength_labels_[i]->setStyleSheet(i < lit ? on_style : kStyleOff);

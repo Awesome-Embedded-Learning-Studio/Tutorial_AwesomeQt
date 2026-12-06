@@ -6,8 +6,7 @@
 // 主函数
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     qDebug() << "Qt NFC 标签读写工具";

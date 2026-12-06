@@ -16,12 +16,12 @@
 
 /// @brief 定时器精度测试结果，用于汇总单次测试的统计数据。
 struct TimerPrecisionResult {
-    Qt::TimerType timerType;         ///< 定时器类型
-    QString name;                    ///< 类型名称
-    qint64 targetIntervalMs;         ///< 目标间隔（ms）
-    QList<qint64> actualIntervals;   ///< 实际间隔记录（ms）
-    qint64 avgDeviation;             ///< 平均偏差（ms）
-    qint64 maxDeviation;             ///< 最大偏差（ms）
+    Qt::TimerType timerType;       ///< 定时器类型
+    QString name;                  ///< 类型名称
+    qint64 targetIntervalMs;       ///< 目标间隔（ms）
+    QList<qint64> actualIntervals; ///< 实际间隔记录（ms）
+    qint64 avgDeviation;           ///< 平均偏差（ms）
+    qint64 maxDeviation;           ///< 最大偏差（ms）
 };
 
 /// @brief 执行单种定时器类型的精度测试。
@@ -34,9 +34,8 @@ struct TimerPrecisionResult {
 /// @param[in] intervalMs  目标间隔（毫秒）。
 /// @param[in] count       测试次数。
 /// @return 精度测试结果结构体。
-TimerPrecisionResult testTimerPrecision(
-    Qt::TimerType timerType, const QString& name,
-    int intervalMs, int count);
+TimerPrecisionResult testTimerPrecision(Qt::TimerType timerType, const QString& name,
+                                        int intervalMs, int count);
 
 /// @brief 打印精度测试结果到调试输出。
 /// @param[in] result 待打印的精度测试结果。

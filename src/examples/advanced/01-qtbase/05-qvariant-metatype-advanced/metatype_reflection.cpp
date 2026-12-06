@@ -17,8 +17,7 @@
 // ---------------------------------------------------------------------------
 // 演示 4: QMetaType 反射能力
 // ---------------------------------------------------------------------------
-void demoMetaTypeReflection()
-{
+void demoMetaTypeReflection() {
     qDebug() << "\n=== QMetaType 反射能力 ===";
 
     // Qt6 推荐使用 fromType<T>() 获取 QMetaType 实例
@@ -43,8 +42,7 @@ void demoMetaTypeReflection()
 
     // QMetaType 可以检查是否关联了 QMetaObject（仅 QObject 派生类型）
     QMetaType objMeta = QMetaType::fromType<QObject*>();
-    if (const QMetaObject* mo = objMeta.metaObject())
-    {
+    if (const QMetaObject* mo = objMeta.metaObject()) {
         qDebug() << "QObject* 的元对象类名:" << mo->className();
     }
 }
@@ -52,8 +50,7 @@ void demoMetaTypeReflection()
 // ---------------------------------------------------------------------------
 // 演示 5: QVariant 容器与异构存储
 // ---------------------------------------------------------------------------
-void demoVariantContainer()
-{
+void demoVariantContainer() {
     qDebug() << "\n=== QVariant 容器与异构存储 ===";
 
     QVariantMap config;
@@ -67,21 +64,18 @@ void demoVariantContainer()
 
     // 遍历 QVariantMap，展示异构存储效果
     qDebug() << "配置项列表:";
-    for (auto it = config.constBegin(); it != config.constEnd(); ++it)
-    {
-        qDebug() << "  " << it.key() << "=" << it.value()
-                 << "(类型:" << it.value().typeName() << ")";
+    for (auto it = config.constBegin(); it != config.constEnd(); ++it) {
+        qDebug() << "  " << it.key() << "=" << it.value() << "(类型:" << it.value().typeName()
+                 << ")";
     }
 
     // 类型安全的提取
-    if (config["debug"].canConvert<bool>())
-    {
+    if (config["debug"].canConvert<bool>()) {
         bool debug = config["debug"].toBool();
         qDebug() << "\ndebug 模式:" << debug;
     }
 
-    if (config["lastSensorReading"].canConvert<SensorData>())
-    {
+    if (config["lastSensorReading"].canConvert<SensorData>()) {
         SensorData s = config["lastSensorReading"].value<SensorData>();
         qDebug() << "传感器读数:" << s.m_value << s.m_unit;
     }

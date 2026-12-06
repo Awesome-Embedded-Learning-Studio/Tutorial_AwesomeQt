@@ -16,16 +16,15 @@
 ///
 /// Exposes a `filterString` QML property so the QML TextField can drive
 /// the filter directly without calling setFilterFixedString() from C++.
-class SortFilterModel : public QSortFilterProxyModel
-{
+class SortFilterModel : public QSortFilterProxyModel {
     Q_OBJECT
     QML_ELEMENT
 
     /// @brief The substring to match against contact names (case-insensitive).
-    Q_PROPERTY(QString filterString READ filterString WRITE setFilterString
-                   NOTIFY filterStringChanged)
+    Q_PROPERTY(
+        QString filterString READ filterString WRITE setFilterString NOTIFY filterStringChanged)
 
-public:
+  public:
     /// @brief Constructs the proxy with dynamic sorting enabled.
     /// @param[in] parent Parent QObject for ownership.
     explicit SortFilterModel(QObject* parent = nullptr);
@@ -42,13 +41,12 @@ public:
     /// @param[in] sourceRow      Row index in the source model.
     /// @param[in] sourceParent   Parent index in the source model.
     /// @return true if the row should be visible.
-    bool filterAcceptsRow(int sourceRow,
-                          const QModelIndex& sourceParent) const override;
+    bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
 
-signals:
+  signals:
     /// @brief Emitted when filterString changes.
     void filterStringChanged();
 
-private:
-    QString m_filterString;  ///< Current filter substring
+  private:
+    QString m_filterString; ///< Current filter substring
 };

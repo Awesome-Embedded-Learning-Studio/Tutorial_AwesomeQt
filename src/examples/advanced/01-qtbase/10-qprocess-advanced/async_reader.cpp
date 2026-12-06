@@ -9,31 +9,23 @@
 #include <QEventLoop>
 #include <QTimer>
 
-AsyncProcessReader::AsyncProcessReader(QObject* parent)
-    : QObject(parent)
-    , m_lineCount(0)
-{
+AsyncProcessReader::AsyncProcessReader(QObject* parent) : QObject(parent), m_lineCount(0) {
     // readyReadStandardOutput: stdout 有新数据可读时触发
-    connect(&m_process, &QProcess::readyReadStandardOutput,
-            this, &AsyncProcessReader::onReadyRead);
+    connect(&m_process, &QProcess::readyReadStandardOutput, this, &AsyncProcessReader::onReadyRead);
 
     // readyReadStandardError: stderr 有新数据可读时触发
-    connect(&m_process, &QProcess::readyReadStandardError,
-            this, &AsyncProcessReader::onReadyReadError);
+    connect(&m_process, &QProcess::readyReadStandardError, this,
+            &AsyncProcessReader::onReadyReadError);
 
     // finished: 进程正常结束或被终止时触发
-    connect(&m_process,
-            QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-            this, &AsyncProcessReader::onFinished);
+    connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            &AsyncProcessReader::onFinished);
 
     // errorOccurred: 进程启动失败或运行时发生错误
-    connect(&m_process, &QProcess::errorOccurred,
-            this, &AsyncProcessReader::onError);
+    connect(&m_process, &QProcess::errorOccurred, this, &AsyncProcessReader::onError);
 }
 
-void AsyncProcessReader::start(const QString& program,
-                               const QStringList& arguments)
-{
+void AsyncProcessReader::start(const QString& program, const QStringList& arguments) {
     m_lineCount = 0;
 
     // 合并 stdout 和 stderr：方便统一处理所有输出
@@ -44,18 +36,15 @@ void AsyncProcessReader::start(const QString& program,
     m_process.start(program, arguments);
 }
 
-bool AsyncProcessReader::startAndWait(const QString& program,
-                                      const QStringList& arguments,
-                                      int timeoutMs)
-{
+bool AsyncProcessReader::startAndWait(const QString& program, const QStringList& arguments,
+                                      int timeoutMs) {
     start(program, arguments);
 
     QEventLoop loop;
     bool success = false;
 
-    connect(&m_process,
-            QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-            &loop, [&](int exitCode, QProcess::ExitStatus status) {
+    connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), &loop,
+            [&](int exitCode, QProcess::ExitStatus status) {
                 success = (status == QProcess::NormalExit && exitCode == 0);
                 loop.quit();
             });
@@ -80,18 +69,15 @@ bool AsyncProcessReader::startAndWait(const QString& program,
     return success;
 }
 
-int AsyncProcessReader::lineCount() const
-{
+int AsyncProcessReader::lineCount() const {
     return m_lineCount;
 }
 
-QString AsyncProcessReader::allOutput() const
-{
+QString AsyncProcessReader::allOutput() const {
     return m_outputBuffer;
 }
 
-void AsyncProcessReader::onReadyRead()
-{
+void AsyncProcessReader::onReadyRead() {
     // 逐行读取：更适合文本输出的场景
     while (m_process.canReadLine()) {
         QString line = QString::fromUtf8(m_process.readLine()).trimmed();
@@ -114,32 +100,39 @@ void AsyncProcessReader::onReadyRead()
     }
 }
 
-void AsyncProcessReader::onReadyReadError()
-{
+void AsyncProcessReader::onReadyReadError() {
     QByteArray data = m_process.readAllStandardError();
     qDebug() << "[AsyncReader] stderr:" << QString::fromUtf8(data).trimmed();
 }
 
-void AsyncProcessReader::onFinished(int exitCode,
-                                    QProcess::ExitStatus exitStatus)
-{
+void AsyncProcessReader::onFinished(int exitCode, QProcess::ExitStatus exitStatus) {
     qDebug() << "[AsyncReader] 进程结束"
              << "退出码:" << exitCode
-             << "状态:"
-             << (exitStatus == QProcess::NormalExit ? "正常退出" : "崩溃")
+             << "状态:" << (exitStatus == QProcess::NormalExit ? "正常退出" : "崩溃")
              << "总行数:" << m_lineCount;
 }
 
-void AsyncProcessReader::onError(QProcess::ProcessError error)
-{
+void AsyncProcessReader::onError(QProcess::ProcessError error) {
     QString errorMsg;
     switch (error) {
-    case QProcess::FailedToStart: errorMsg = "进程启动失败"; break;
-    case QProcess::Crashed:       errorMsg = "进程崩溃"; break;
-    case QProcess::Timedout:      errorMsg = "等待超时"; break;
-    case QProcess::WriteError:    errorMsg = "写入错误"; break;
-    case QProcess::ReadError:     errorMsg = "读取错误"; break;
-    default:                      errorMsg = "未知错误"; break;
+    case QProcess::FailedToStart:
+        errorMsg = "进程启动失败";
+        break;
+    case QProcess::Crashed:
+        errorMsg = "进程崩溃";
+        break;
+    case QProcess::Timedout:
+        errorMsg = "等待超时";
+        break;
+    case QProcess::WriteError:
+        errorMsg = "写入错误";
+        break;
+    case QProcess::ReadError:
+        errorMsg = "读取错误";
+        break;
+    default:
+        errorMsg = "未知错误";
+        break;
     }
     qDebug() << "[AsyncReader] 错误:" << errorMsg;
 }

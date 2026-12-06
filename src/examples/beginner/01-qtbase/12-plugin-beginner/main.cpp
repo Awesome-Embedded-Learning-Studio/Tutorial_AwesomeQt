@@ -9,17 +9,17 @@
  * 5. 自动发现并加载多个插件
  */
 
-#include <QCoreApplication>      // 应用程序核心类
-#include <QPluginLoader>        // 插件加载器
-#include <QDir>                 // 目录操作
-#include <QDebug>               // 调试输出
-#include <QJsonObject>          // JSON 对象
-#include <QJsonArray>           // JSON 数组
-#include <cstdio>               // 标准输入输出
-#include "textprocessor_interface.h"  // 插件接口定义
+#include <QCoreApplication>          // 应用程序核心类
+#include <QPluginLoader>             // 插件加载器
+#include <QDir>                      // 目录操作
+#include <QDebug>                    // 调试输出
+#include <QJsonObject>               // JSON 对象
+#include <QJsonArray>                // JSON 数组
+#include <cstdio>                    // 标准输入输出
+#include "textprocessor_interface.h" // 插件接口定义
 
 // 自定义消息处理器：确保输出立即显示
-void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg) {
+void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& msg) {
     Q_UNUSED(type)
     Q_UNUSED(context)
     QTextStream stream(stdout);
@@ -32,7 +32,7 @@ void messageHandler(QtMsgType type, const QMessageLogContext &context, const QSt
  * @param pluginPath 插件文件的绝对路径
  * @return 加载是否成功
  */
-bool loadSinglePlugin(const QString &pluginPath) {
+bool loadSinglePlugin(const QString& pluginPath) {
     qDebug() << "\n========== 加载单个插件 ==========";
     qDebug() << "插件路径:" << pluginPath;
 
@@ -40,7 +40,7 @@ bool loadSinglePlugin(const QString &pluginPath) {
     QPluginLoader loader(pluginPath);
 
     // 加载插件并获取根对象
-    QObject *plugin = loader.instance();
+    QObject* plugin = loader.instance();
 
     if (!plugin) {
         qDebug() << "加载失败:" << loader.errorString();
@@ -51,8 +51,7 @@ bool loadSinglePlugin(const QString &pluginPath) {
 
     // 使用 qobject_cast 验证并转换接口
     // 这是类型安全的转换，如果对象不支持目标接口，返回 nullptr
-    TextProcessorInterface *processor =
-        qobject_cast<TextProcessorInterface*>(plugin);
+    TextProcessorInterface* processor = qobject_cast<TextProcessorInterface*>(plugin);
 
     if (!processor) {
         qDebug() << "错误：插件不实现 TextProcessorInterface 接口";
@@ -77,7 +76,7 @@ bool loadSinglePlugin(const QString &pluginPath) {
  * @param pluginsDir 插件所在目录
  * @return 成功加载的插件数量
  */
-int discoverAndLoadPlugins(const QString &pluginsDir) {
+int discoverAndLoadPlugins(const QString& pluginsDir) {
     qDebug() << "\n========== 自动发现插件 ==========";
     qDebug() << "插件目录:" << pluginsDir;
 
@@ -103,24 +102,22 @@ int discoverAndLoadPlugins(const QString &pluginsDir) {
     qDebug() << "找到" << pluginFiles.size() << "个可能的插件文件";
 
     int loadedCount = 0;
-    for (const QFileInfo &fileInfo : pluginFiles) {
+    for (const QFileInfo& fileInfo : pluginFiles) {
         QString pluginPath = fileInfo.absoluteFilePath();
         qDebug() << "\n--- 尝试加载:" << fileInfo.fileName() << "---";
 
         QPluginLoader loader(pluginPath);
-        QObject *plugin = loader.instance();
+        QObject* plugin = loader.instance();
 
         if (!plugin) {
             qDebug() << "跳过（加载失败）:" << loader.errorString();
             continue;
         }
 
-        TextProcessorInterface *processor =
-            qobject_cast<TextProcessorInterface*>(plugin);
+        TextProcessorInterface* processor = qobject_cast<TextProcessorInterface*>(plugin);
 
         if (processor) {
-            qDebug() << "成功加载:" << processor->name()
-                     << "v" << processor->version();
+            qDebug() << "成功加载:" << processor->name() << "v" << processor->version();
 
             // 演示每个插件的功能
             QString testInput = fileInfo.fileName();
@@ -143,7 +140,7 @@ int discoverAndLoadPlugins(const QString &pluginsDir) {
  * @brief 演示插件的元数据读取
  * @param pluginPath 插件路径
  */
-void showPluginMetadata(const QString &pluginPath) {
+void showPluginMetadata(const QString& pluginPath) {
     qDebug() << "\n========== 插件元数据 ==========";
     qDebug() << "插件路径:" << pluginPath;
 
@@ -162,7 +159,7 @@ void showPluginMetadata(const QString &pluginPath) {
     qDebug() << "类名:" << classNameData["stringValue"].toString();
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 安装自定义消息处理器，确保输出立即显示

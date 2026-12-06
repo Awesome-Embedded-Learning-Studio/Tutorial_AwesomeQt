@@ -22,11 +22,10 @@ class QLabel;
 /// - 通过 buttonRole() 判断用户点击了哪个角色的按钮
 /// - 为每个按钮设置独立的工具提示
 /// - 演示自定义按钮文本和图标
-class SettingsDialog : public QDialog
-{
+class SettingsDialog : public QDialog {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面和按钮盒。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit SettingsDialog(QWidget* parent = nullptr);
@@ -39,7 +38,7 @@ public:
     /// @return 端口号。
     int port() const;
 
-private:
+  private:
     /// @brief 初始化界面布局。
     void setupUi();
 

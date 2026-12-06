@@ -13,49 +13,38 @@
 #include <QUrl>
 
 /// @brief 演示控制器，编排服务器启停和客户端消息发送的时序。
-class DemoController : public QObject
-{
+class DemoController : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化服务器和客户端。
     /// @param[in] parent 父对象指针。
     explicit DemoController(QObject* parent = nullptr)
-        : QObject(parent)
-        , m_server(this)
-        , m_client(this)
-        , m_messageIndex(0)
-        , m_reconnectObserved(false)
-    {
+        : QObject(parent), m_server(this), m_client(this), m_messageIndex(0),
+          m_reconnectObserved(false) {
         // 监听客户端状态变化
-        connect(&m_client, &ReconnectClient::stateChanged,
-                this, &DemoController::onClientStateChanged);
+        connect(&m_client, &ReconnectClient::stateChanged, this,
+                &DemoController::onClientStateChanged);
 
         // 监听客户端收到消息
-        connect(&m_client, &ReconnectClient::messageReceived,
-                this, &DemoController::onMessageReceived);
+        connect(&m_client, &ReconnectClient::messageReceived, this,
+                &DemoController::onMessageReceived);
 
         // 监听服务器消息回传
-        connect(&m_server, &EchoServer::messageEchoed,
-                this, [this](const QString& msg) {
-                    qDebug("  [Server] echoed: %s", qPrintable(msg));
-                });
+        connect(&m_server, &EchoServer::messageEchoed, this,
+                [this](const QString& msg) { qDebug("  [Server] echoed: %s", qPrintable(msg)); });
 
-        connect(&m_server, &EchoServer::clientConnected,
-                this, [this]() {
-                    qDebug("  [Server] client count: %d", m_server.clientCount());
-                });
+        connect(&m_server, &EchoServer::clientConnected, this,
+                [this]() { qDebug("  [Server] client count: %d", m_server.clientCount()); });
     }
 
     /// @brief 启动演示流程。
-    void run()
-    {
+    void run() {
         qDebug("=== WebSocket Reconnect + Heartbeat Demo ===\n");
 
         // 阶段 1: 启动服务器并连接
         qDebug("--- Phase 1: Start server and connect ---");
-        if (!m_server.start(kServerPort))
-        {
+        if (!m_server.start(kServerPort)) {
             qCritical("Failed to start echo server, aborting");
             QCoreApplication::quit();
             return;
@@ -93,8 +82,7 @@ public:
         QTimer::singleShot(8000, this, [this]() {
             qDebug("\n--- Phase 5: Restart server (client should reconnect) ---");
             m_reconnectObserved = true;
-            if (!m_server.start(kServerPort))
-            {
+            if (!m_server.start(kServerPort)) {
                 qWarning("Failed to restart server");
             }
         });
@@ -113,20 +101,16 @@ public:
             m_server.stop();
 
             qDebug("\n=== Demo complete. Quitting in 1 second... ===");
-            QTimer::singleShot(1000, this, []() {
-                QCoreApplication::quit();
-            });
+            QTimer::singleShot(1000, this, []() { QCoreApplication::quit(); });
         });
     }
 
-private slots:
+  private slots:
     /// @brief 客户端状态变化回调。
     /// @param[in] state 新状态。
-    void onClientStateChanged(ReconnectClient::State state)
-    {
+    void onClientStateChanged(ReconnectClient::State state) {
         const char* name = "Unknown";
-        switch (state)
-        {
+        switch (state) {
         case ReconnectClient::State::kDisconnected:
             name = "Disconnected";
             break;
@@ -145,23 +129,21 @@ private slots:
 
     /// @brief 客户端收到消息回调。
     /// @param[in] message 收到的消息。
-    void onMessageReceived(const QString& message)
-    {
+    void onMessageReceived(const QString& message) {
         ++m_messageIndex;
         qDebug("  [Client] received echo #%d: %s", m_messageIndex, qPrintable(message));
     }
 
-private:
-    EchoServer m_server;               ///< Echo 服务器实例
-    ReconnectClient m_client;          ///< 重连客户端实例
-    int m_messageIndex;                ///< 收到的消息计数
-    bool m_reconnectObserved;          ///< 是否已观察过重连阶段
+  private:
+    EchoServer m_server;      ///< Echo 服务器实例
+    ReconnectClient m_client; ///< 重连客户端实例
+    int m_messageIndex;       ///< 收到的消息计数
+    bool m_reconnectObserved; ///< 是否已观察过重连阶段
 
-    static constexpr quint16 kServerPort = 12345;  ///< 服务器监听端口
+    static constexpr quint16 kServerPort = 12345; ///< 服务器监听端口
 };
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     DemoController controller;

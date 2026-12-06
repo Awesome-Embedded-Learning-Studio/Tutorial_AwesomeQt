@@ -12,20 +12,18 @@
 // ============================================================================
 // TabBarDemoWidget: QTabBar 综合演示窗口
 // ============================================================================
-class TabBarDemoWidget : public QWidget
-{
+class TabBarDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit TabBarDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit TabBarDemoWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 为指定文档名创建编辑器和预览页
-    void createDocumentContent(const QString &name,
-                               const QString &content);
+    void createDocumentContent(const QString& name, const QString& content);
 
     /// @brief 移除指定索引的文档（标签 + 编辑器 + 预览）
     void removeDocument(int index);
@@ -33,9 +31,9 @@ private:
     /// @brief 更新底部状态栏
     void updateStatus();
 
-private:
-    QTabBar *m_tabBar = nullptr;
-    QStackedWidget *m_editorStack = nullptr;
-    QStackedWidget *m_previewStack = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QTabBar* m_tabBar = nullptr;
+    QStackedWidget* m_editorStack = nullptr;
+    QStackedWidget* m_previewStack = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

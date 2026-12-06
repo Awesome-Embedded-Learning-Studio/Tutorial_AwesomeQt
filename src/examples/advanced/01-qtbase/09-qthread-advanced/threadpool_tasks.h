@@ -18,9 +18,8 @@
 ///
 /// setAutoDelete(true) 使得任务执行完毕后由线程池自动释放，
 /// 无需手动管理内存，适合大量一次性任务。
-class ComputeTask : public QRunnable
-{
-public:
+class ComputeTask : public QRunnable {
+  public:
     /// @brief 构造计算任务。
     /// @param[in] taskId     任务编号，用于日志追踪。
     /// @param[in] iterations 迭代次数，控制计算量。
@@ -28,18 +27,17 @@ public:
 
     void run() override;
 
-private:
-    int m_taskId;      ///< 任务编号
-    int m_iterations;  ///< 迭代次数
+  private:
+    int m_taskId;     ///< 任务编号
+    int m_iterations; ///< 迭代次数
 };
 
 /// @brief 数据处理任务，模拟 IO 或数据处理操作。
 ///
 /// 带有随机延迟以模拟真实场景中任务耗时的不确定性，
 /// 例如批量文件转换、数据库查询、网络请求处理等。
-class DataProcessingTask : public QRunnable
-{
-public:
+class DataProcessingTask : public QRunnable {
+  public:
     /// @brief 构造数据处理任务。
     /// @param[in] taskId   任务编号。
     /// @param[in] dataName 数据集名称。
@@ -47,9 +45,9 @@ public:
 
     void run() override;
 
-private:
-    int m_taskId;           ///< 任务编号
-    QString m_dataName;     ///< 数据集名称
+  private:
+    int m_taskId;       ///< 任务编号
+    QString m_dataName; ///< 数据集名称
 };
 
 /// @brief 演示 QThreadPool 基础用法：提交多个任务并等待完成。

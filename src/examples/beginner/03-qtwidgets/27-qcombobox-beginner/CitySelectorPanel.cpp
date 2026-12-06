@@ -18,26 +18,23 @@
 // ============================================================================
 // CitySelectorPanel: 城市信息选择器，覆盖 QComboBox 四种核心用法
 // ============================================================================
-CitySelectorPanel::CitySelectorPanel(QWidget *parent)
-    : QWidget(parent)
-{
+CitySelectorPanel::CitySelectorPanel(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QComboBox 综合演示 — 城市信息选择器");
     resize(600, 520);
     initUi();
 }
 
 /// @brief 初始化界面
-void CitySelectorPanel::initUi()
-{
-    auto *mainLayout = new QVBoxLayout(this);
+void CitySelectorPanel::initUi() {
+    auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(12);
     mainLayout->setContentsMargins(20, 20, 20, 20);
 
     // ================================================================
     // 区域 1: addItem + userData — 只读城市选择
     // ================================================================
-    auto *group1 = new QGroupBox("只读下拉 (addItem + userData)");
-    auto *layout1 = new QHBoxLayout(group1);
+    auto* group1 = new QGroupBox("只读下拉 (addItem + userData)");
+    auto* layout1 = new QHBoxLayout(group1);
 
     m_readonlyCombo = new QComboBox();
     m_readonlyCombo->addItem("北京", "BJ");
@@ -57,20 +54,19 @@ void CitySelectorPanel::initUi()
     layout1->addWidget(m_readonlyCombo, 1);
     layout1->addWidget(m_readonlyLabel, 1);
 
-    connect(m_readonlyCombo, &QComboBox::currentIndexChanged,
-            this, &CitySelectorPanel::onReadonlyComboChanged);
+    connect(m_readonlyCombo, &QComboBox::currentIndexChanged, this,
+            &CitySelectorPanel::onReadonlyComboChanged);
 
     mainLayout->addWidget(group1);
 
     // ================================================================
     // 区域 2: addItems + setEditable — 可编辑城市选择
     // ================================================================
-    auto *group2 = new QGroupBox("可编辑下拉 (addItems + setEditable)");
-    auto *layout2 = new QHBoxLayout(group2);
+    auto* group2 = new QGroupBox("可编辑下拉 (addItems + setEditable)");
+    auto* layout2 = new QHBoxLayout(group2);
 
     m_editableCombo = new QComboBox();
-    m_editableCombo->addItems(
-        QStringList{"北京", "上海", "广州", "深圳", "杭州", "成都"});
+    m_editableCombo->addItems(QStringList{"北京", "上海", "广州", "深圳", "杭州", "成都"});
     m_editableCombo->setEditable(true);
     m_editableCombo->setInsertPolicy(QComboBox::NoInsert);
     m_editableCombo->lineEdit()->setPlaceholderText("输入或选择城市...");
@@ -81,16 +77,16 @@ void CitySelectorPanel::initUi()
     layout2->addWidget(m_editableCombo, 1);
     layout2->addWidget(m_editableLabel, 1);
 
-    connect(m_editableCombo, &QComboBox::currentTextChanged,
-            this, &CitySelectorPanel::onEditableComboTextChanged);
+    connect(m_editableCombo, &QComboBox::currentTextChanged, this,
+            &CitySelectorPanel::onEditableComboTextChanged);
 
     mainLayout->addWidget(group2);
 
     // ================================================================
     // 区域 3: QStandardItemModel — 多角色数据
     // ================================================================
-    auto *group3 = new QGroupBox("自定义 Model (QStandardItemModel)");
-    auto *layout3 = new QHBoxLayout(group3);
+    auto* group3 = new QGroupBox("自定义 Model (QStandardItemModel)");
+    auto* layout3 = new QHBoxLayout(group3);
 
     m_modelCombo = new QComboBox();
     setupCustomModel();
@@ -101,16 +97,16 @@ void CitySelectorPanel::initUi()
     layout3->addWidget(m_modelCombo, 1);
     layout3->addWidget(m_modelLabel, 1);
 
-    connect(m_modelCombo, &QComboBox::currentIndexChanged,
-            this, &CitySelectorPanel::onModelComboChanged);
+    connect(m_modelCombo, &QComboBox::currentIndexChanged, this,
+            &CitySelectorPanel::onModelComboChanged);
 
     mainLayout->addWidget(group3);
 
     // ================================================================
     // 区域 4: 操作日志
     // ================================================================
-    auto *logGroup = new QGroupBox("操作日志");
-    auto *logLayout = new QVBoxLayout(logGroup);
+    auto* logGroup = new QGroupBox("操作日志");
+    auto* logLayout = new QVBoxLayout(logGroup);
 
     m_logEdit = new QPlainTextEdit();
     m_logEdit->setReadOnly(true);
@@ -122,28 +118,22 @@ void CitySelectorPanel::initUi()
 }
 
 /// @brief 为第三个 ComboBox 构建 QStandardItemModel
-void CitySelectorPanel::setupCustomModel()
-{
-    auto *model = new QStandardItemModel(this);
+void CitySelectorPanel::setupCustomModel() {
+    auto* model = new QStandardItemModel(this);
 
-    struct CityInfo
-    {
+    struct CityInfo {
         QString name;
         QString code;
         QString region;
     };
 
     QList<CityInfo> cities = {
-        {"北京", "BJ", "华北"},
-        {"上海", "SH", "华东"},
-        {"广州", "GZ", "华南"},
-        {"深圳", "SZ", "华南"},
-        {"杭州", "HZ", "华东"},
-        {"成都", "CD", "西南"},
+        {"北京", "BJ", "华北"}, {"上海", "SH", "华东"}, {"广州", "GZ", "华南"},
+        {"深圳", "SZ", "华南"}, {"杭州", "HZ", "华东"}, {"成都", "CD", "西南"},
     };
 
-    for (const auto &city : cities) {
-        auto *item = new QStandardItem(city.name);
+    for (const auto& city : cities) {
+        auto* item = new QStandardItem(city.name);
         item->setData(city.code, Qt::UserRole);       // 城市编码
         item->setData(city.region, Qt::UserRole + 1); // 所在地区
         model->appendRow(item);
@@ -153,9 +143,9 @@ void CitySelectorPanel::setupCustomModel()
 }
 
 /// @brief 只读下拉选项变化
-void CitySelectorPanel::onReadonlyComboChanged(int index)
-{
-    if (index < 0) return;
+void CitySelectorPanel::onReadonlyComboChanged(int index) {
+    if (index < 0)
+        return;
 
     QString code = m_readonlyCombo->currentData().toString();
     QString name = m_readonlyCombo->currentText();
@@ -165,8 +155,7 @@ void CitySelectorPanel::onReadonlyComboChanged(int index)
 }
 
 /// @brief 可编辑下拉文本变化
-void CitySelectorPanel::onEditableComboTextChanged(const QString &text)
-{
+void CitySelectorPanel::onEditableComboTextChanged(const QString& text) {
     int idx = m_editableCombo->findText(text);
     if (idx >= 0) {
         m_editableLabel->setText("当前输入: " + text);
@@ -180,25 +169,21 @@ void CitySelectorPanel::onEditableComboTextChanged(const QString &text)
 }
 
 /// @brief 自定义 Model 下拉选项变化
-void CitySelectorPanel::onModelComboChanged(int index)
-{
-    if (index < 0) return;
+void CitySelectorPanel::onModelComboChanged(int index) {
+    if (index < 0)
+        return;
 
     QString code = m_modelCombo->currentData(Qt::UserRole).toString();
     QString region = m_modelCombo->currentData(Qt::UserRole + 1).toString();
     QString name = m_modelCombo->currentText();
 
-    m_modelLabel->setText(
-        "编码: " + code + "  |  地区: " + region);
+    m_modelLabel->setText("编码: " + code + "  |  地区: " + region);
 
-    appendLog("Model 选择框 → " + name
-              + " (编码: " + code + ", 地区: " + region + ")");
+    appendLog("Model 选择框 → " + name + " (编码: " + code + ", 地区: " + region + ")");
 }
 
 /// @brief 追加一条操作日志
-void CitySelectorPanel::appendLog(const QString &message)
-{
+void CitySelectorPanel::appendLog(const QString& message) {
     QString timestamp = QTime::currentTime().toString("HH:mm:ss");
-    m_logEdit->appendPlainText(
-        "[" + timestamp + "] " + message);
+    m_logEdit->appendPlainText("[" + timestamp + "] " + message);
 }

@@ -12,14 +12,13 @@
 // ============================================================================
 // CalendarDemoWidget: QCalendarWidget 综合演示窗口
 // ============================================================================
-class CalendarDemoWidget : public QWidget
-{
+class CalendarDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit CalendarDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit CalendarDemoWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -29,11 +28,11 @@ private:
     /// @brief 高亮指定月份的所有周末
     void highlightWeekends(int year, int month);
 
-private:
-    QCalendarWidget *m_calendar = nullptr;
-    QLabel *m_selectedLabel = nullptr;
-    QDateEdit *m_dateEdit = nullptr;
-    QDateEdit *m_minDateEdit = nullptr;
-    QDateEdit *m_maxDateEdit = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QCalendarWidget* m_calendar = nullptr;
+    QLabel* m_selectedLabel = nullptr;
+    QDateEdit* m_dateEdit = nullptr;
+    QDateEdit* m_minDateEdit = nullptr;
+    QDateEdit* m_maxDateEdit = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

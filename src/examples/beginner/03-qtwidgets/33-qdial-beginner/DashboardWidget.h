@@ -16,31 +16,29 @@
 // ============================================================================
 // DashboardWidget: 模拟汽车仪表盘面板
 // ============================================================================
-class DashboardWidget : public QWidget
-{
+class DashboardWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit DashboardWidget(QWidget *parent = nullptr);
+  public:
+    explicit DashboardWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 创建通用仪表旋钮组
-    QGroupBox *createGauge(const QString &name, const QString &unit,
-                           int minVal, int maxVal, int step,
-                           bool wrapping, const QColor &color);
+    QGroupBox* createGauge(const QString& name, const QString& unit, int minVal, int maxVal,
+                           int step, bool wrapping, const QColor& color);
 
     /// @brief 创建温度仪表旋钮组（带颜色变化）
-    QGroupBox *createTempGauge();
+    QGroupBox* createTempGauge();
 
     /// @brief 根据温度值更新标签颜色
     void updateTempColor(int temp);
 
-private:
-    QLabel *m_tempLabel = nullptr;
-    QLabel *m_statusLabel = nullptr;
-    QLabel *m_angleLabel = nullptr;
-    QDial *m_angleDial = nullptr;
+  private:
+    QLabel* m_tempLabel = nullptr;
+    QLabel* m_statusLabel = nullptr;
+    QLabel* m_angleLabel = nullptr;
+    QDial* m_angleDial = nullptr;
 };

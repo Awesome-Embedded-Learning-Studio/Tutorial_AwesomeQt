@@ -8,16 +8,13 @@
 #include <QSslError>
 #include <QSslSocket>
 
-void probeTlsInfo(const QString &hostname, quint16 port)
-{
-    qDebug() << "\n=== Demo 2: TLS Probe for"
-             << hostname << "===";
+void probeTlsInfo(const QString& hostname, quint16 port) {
+    qDebug() << "\n=== Demo 2: TLS Probe for" << hostname << "===";
 
-    QSslSocket *socket = new QSslSocket();
+    QSslSocket* socket = new QSslSocket();
 
     // 配置 SSL 参数：要求 TLS 1.2 或更高版本
-    QSslConfiguration sslConfig =
-        QSslConfiguration::defaultConfiguration();
+    QSslConfiguration sslConfig = QSslConfiguration::defaultConfiguration();
     sslConfig.setProtocol(QSsl::TlsV1_2OrLater);
     socket->setSslConfiguration(sslConfig);
 
@@ -27,32 +24,23 @@ void probeTlsInfo(const QString &hostname, quint16 port)
     // TLS 加密连接成功
     QObject::connect(socket, &QSslSocket::encrypted, [=, &timer]() {
         qint64 elapsed = timer.elapsed();
-        qDebug() << "  [OK] Encrypted connection established in"
-                 << elapsed << "ms";
+        qDebug() << "  [OK] Encrypted connection established in" << elapsed << "ms";
 
         // 获取 TLS 会话信息
-        qDebug() << "  Protocol:"
-                 << socket->sessionProtocol();
+        qDebug() << "  Protocol:" << socket->sessionProtocol();
         QSslCipher cipher = socket->sessionCipher();
-        qDebug() << "  Cipher:" << cipher.name()
-                 << "(bits:" << cipher.usedBits() << ")";
+        qDebug() << "  Cipher:" << cipher.name() << "(bits:" << cipher.usedBits() << ")";
 
         // 获取服务端证书信息
         QSslCertificate cert = socket->peerCertificate();
         if (!cert.isNull()) {
             qDebug() << "\n  --- Server Certificate ---";
-            qDebug() << "  Subject CN:"
-                     << cert.subjectInfo(QSslCertificate::CommonName);
-            qDebug() << "  Subject O:"
-                     << cert.subjectInfo(QSslCertificate::Organization);
-            qDebug() << "  Issuer CN:"
-                     << cert.issuerInfo(QSslCertificate::CommonName);
-            qDebug() << "  Valid from:"
-                     << cert.effectiveDate().toString(Qt::ISODate);
-            qDebug() << "  Valid until:"
-                     << cert.expiryDate().toString(Qt::ISODate);
-            qDebug() << "  Serial number:"
-                     << cert.serialNumber();
+            qDebug() << "  Subject CN:" << cert.subjectInfo(QSslCertificate::CommonName);
+            qDebug() << "  Subject O:" << cert.subjectInfo(QSslCertificate::Organization);
+            qDebug() << "  Issuer CN:" << cert.issuerInfo(QSslCertificate::CommonName);
+            qDebug() << "  Valid from:" << cert.effectiveDate().toString(Qt::ISODate);
+            qDebug() << "  Valid until:" << cert.expiryDate().toString(Qt::ISODate);
+            qDebug() << "  Serial number:" << cert.serialNumber();
 
             // 检查证书是否过期
             if (cert.expiryDate() < QDateTime::currentDateTime()) {
@@ -60,11 +48,9 @@ void probeTlsInfo(const QString &hostname, quint16 port)
             }
 
             // 检查证书是否即将过期（30 天内）
-            qint64 daysToExpiry =
-                QDateTime::currentDateTime().daysTo(cert.expiryDate());
+            qint64 daysToExpiry = QDateTime::currentDateTime().daysTo(cert.expiryDate());
             if (daysToExpiry >= 0 && daysToExpiry <= 30) {
-                qDebug() << "  WARNING: Certificate expires in"
-                         << daysToExpiry << "days!";
+                qDebug() << "  WARNING: Certificate expires in" << daysToExpiry << "days!";
             }
         }
 
@@ -73,11 +59,9 @@ void probeTlsInfo(const QString &hostname, quint16 port)
     });
 
     // SSL 错误处理
-    QObject::connect(socket, &QSslSocket::sslErrors,
-            [=](const QList<QSslError> &errors) {
-        qDebug() << "  [SSL Errors]:" << errors.size()
-                 << "error(s) occurred:";
-        for (const QSslError &error : errors) {
+    QObject::connect(socket, &QSslSocket::sslErrors, [=](const QList<QSslError>& errors) {
+        qDebug() << "  [SSL Errors]:" << errors.size() << "error(s) occurred:";
+        for (const QSslError& error : errors) {
             qDebug() << "   -" << error.errorString();
         }
 
@@ -89,11 +73,10 @@ void probeTlsInfo(const QString &hostname, quint16 port)
 
     // 连接错误
     QObject::connect(socket, &QAbstractSocket::errorOccurred,
-            [=](QAbstractSocket::SocketError error) {
-        qDebug() << "  [Socket Error]:" << error
-                 << socket->errorString();
-        socket->deleteLater();
-    });
+                     [=](QAbstractSocket::SocketError error) {
+                         qDebug() << "  [Socket Error]:" << error << socket->errorString();
+                         socket->deleteLater();
+                     });
 
     // 发起加密连接
     qDebug() << "  Connecting to" << hostname << ":" << port << "...";

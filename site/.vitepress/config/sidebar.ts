@@ -88,6 +88,19 @@ function hasContent(dir: string): boolean {
 export function buildSidebar(): DefaultTheme.Sidebar {
   const sidebar: DefaultTheme.Sidebar = {}
 
+  // 新结构（issue #35）：入门（旧入门+进阶合并，scripts/merge_legacy.py 生成）、Qt 源码分析（旧专家）
+  const beginnerNew = join(DOCS_ROOT, 'beginner')
+  if (hasContent(beginnerNew)) {
+    sidebar['/beginner/'] = scanDir(beginnerNew, '/beginner')
+  }
+  const expertNew = join(DOCS_ROOT, 'expert')
+  if (hasContent(expertNew)) {
+    const items = scanDir(expertNew, '/expert')
+    if (items.length > 0) {
+      sidebar['/expert/'] = items
+    }
+  }
+
   // 旧版教程归档在 tutorial/legacy/ 下（issue #35），侧栏与网址统一带 legacy 前缀
   const legacyRoot = join(DOCS_ROOT, 'legacy')
 

@@ -13,13 +13,12 @@
 #include <QXmlStreamWriter>
 
 /// @brief XML 流式演示类，展示 QXmlStreamWriter 写入、QXmlStreamReader 解析及错误处理。
-class XmlStreamDemo
-{
-public:
+class XmlStreamDemo {
+  public:
     /// @brief 执行全部 XML 演示：写入、解析、错误处理。
     static void runAll();
 
-private:
+  private:
     /// @brief 使用 QXmlStreamWriter 生成带命名空间的格式化 XML 文档。
     /// @return 生成的 XML 二进制数据。
     static QByteArray demoXmlWriting();

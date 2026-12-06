@@ -16,14 +16,9 @@
 // In a production build with a real device, these types would be used directly.
 #include <QModbusDataUnit>
 
-ModbusManager::ModbusManager(QObject* parent)
-    : QObject(parent)
-    , m_simulatedServerId(1)
-{
-}
+ModbusManager::ModbusManager(QObject* parent) : QObject(parent), m_simulatedServerId(1) {}
 
-void ModbusManager::simulateDevice()
-{
+void ModbusManager::simulateDevice() {
     // Simulated process values representing a healthy running system:
     //   Temperature: 25.30 C  (room temperature fluid)
     //   Pressure:    4.50 bar (moderate pipeline pressure)
@@ -59,19 +54,15 @@ void ModbusManager::simulateDevice()
 
     // Show how QModbusDataUnit would be constructed for a real read request.
     // This code demonstrates the API without actually sending network traffic.
-    const QModbusDataUnit exampleUnit(
-        QModbusDataUnit::HoldingRegisters,
-        static_cast<quint16>(RegisterMap::addressToOffset(40001)),
-        6
-    );
+    const QModbusDataUnit exampleUnit(QModbusDataUnit::HoldingRegisters,
+                                      static_cast<quint16>(RegisterMap::addressToOffset(40001)), 6);
     out << "  [API Demo] QModbusDataUnit for full register range:\n";
     out << "    Type:     HoldingRegisters\n";
     out << "    Start:    " << exampleUnit.startAddress() << "\n";
     out << "    Count:    " << exampleUnit.valueCount() << "\n\n";
 }
 
-QVector<quint16> ModbusManager::readRegisters(int serverId, int startAddress, int count)
-{
+QVector<quint16> ModbusManager::readRegisters(int serverId, int startAddress, int count) {
     Q_UNUSED(serverId)
 
     const int offset = RegisterMap::addressToOffset(startAddress);
@@ -96,12 +87,11 @@ QVector<quint16> ModbusManager::readRegisters(int serverId, int startAddress, in
     }
 
     QTextStream out(stdout);
-    out << "[READ] Server " << serverId
-        << " | Address " << startAddress
-        << " | Count " << count
+    out << "[READ] Server " << serverId << " | Address " << startAddress << " | Count " << count
         << " -> [";
     for (int i = 0; i < result.size(); ++i) {
-        if (i > 0) out << ", ";
+        if (i > 0)
+            out << ", ";
         out << "0x" << QString("%1").arg(result[i], 4, 16, QChar('0')).toUpper();
     }
     out << "]\n";
@@ -109,8 +99,7 @@ QVector<quint16> ModbusManager::readRegisters(int serverId, int startAddress, in
     return result;
 }
 
-bool ModbusManager::writeRegister(int serverId, int address, quint16 value)
-{
+bool ModbusManager::writeRegister(int serverId, int address, quint16 value) {
     Q_UNUSED(serverId)
 
     const int offset = RegisterMap::addressToOffset(address);
@@ -131,28 +120,22 @@ bool ModbusManager::writeRegister(int serverId, int address, quint16 value)
     m_registerStore[offset] = value;
 
     QTextStream out(stdout);
-    out << "[WRITE] Server " << serverId
-        << " | Address " << address
-        << " | Value 0x" << QString("%1").arg(value, 4, 16, QChar('0')).toUpper()
-        << " (" << value << ")"
+    out << "[WRITE] Server " << serverId << " | Address " << address << " | Value 0x"
+        << QString("%1").arg(value, 4, 16, QChar('0')).toUpper() << " (" << value << ")"
         << " -> OK\n";
 
     return true;
 }
 
-void ModbusManager::printRegisterReport() const
-{
+void ModbusManager::printRegisterReport() const {
     QTextStream out(stdout);
 
     out << "=== Modbus Register Report (Live Values) ===\n";
     out << QString(72, '-') << "\n";
     // QTextStream supports setFieldWidth/setPadChar for columnar output
     out.setFieldAlignment(QTextStream::AlignLeft);
-    out << qSetFieldWidth(8)  << "Addr"
-        << qSetFieldWidth(16) << "Name"
-        << qSetFieldWidth(10) << "Type"
-        << qSetFieldWidth(20) << "Value"
-        << qSetFieldWidth(0)  << "Description" << "\n";
+    out << qSetFieldWidth(8) << "Addr" << qSetFieldWidth(16) << "Name" << qSetFieldWidth(10)
+        << "Type" << qSetFieldWidth(20) << "Value" << qSetFieldWidth(0) << "Description" << "\n";
     out << QString(72, '-') << "\n";
 
     for (const RegisterEntry& entry : m_registerMap.allEntries()) {
@@ -165,50 +148,40 @@ void ModbusManager::printRegisterReport() const
 
         const QString formatted = m_registerMap.formatValue(entry.startAddress, raw);
 
-        out << qSetFieldWidth(8)  << QString::number(entry.startAddress)
-            << qSetFieldWidth(16) << entry.name
-            << qSetFieldWidth(10) << entry.dataType
-            << qSetFieldWidth(20) << formatted
-            << qSetFieldWidth(0)  << entry.description << "\n";
+        out << qSetFieldWidth(8) << QString::number(entry.startAddress) << qSetFieldWidth(16)
+            << entry.name << qSetFieldWidth(10) << entry.dataType << qSetFieldWidth(20) << formatted
+            << qSetFieldWidth(0) << entry.description << "\n";
     }
 
     out << QString(72, '-') << "\n\n";
 }
 
-void ModbusManager::printRegisterMap() const
-{
+void ModbusManager::printRegisterMap() const {
     QTextStream out(stdout);
 
     out << "=== Register Map Layout ===\n";
     out << QString(78, '-') << "\n";
     out.setFieldAlignment(QTextStream::AlignLeft);
-    out << qSetFieldWidth(8)  << "Addr"
-        << qSetFieldWidth(6)  << "Qty"
-        << qSetFieldWidth(16) << "Name"
-        << qSetFieldWidth(10) << "Type"
-        << qSetFieldWidth(8)  << "Unit"
-        << qSetFieldWidth(0)  << "Description" << "\n";
+    out << qSetFieldWidth(8) << "Addr" << qSetFieldWidth(6) << "Qty" << qSetFieldWidth(16) << "Name"
+        << qSetFieldWidth(10) << "Type" << qSetFieldWidth(8) << "Unit" << qSetFieldWidth(0)
+        << "Description" << "\n";
     out << QString(78, '-') << "\n";
 
     for (const RegisterEntry& entry : m_registerMap.allEntries()) {
-        out << qSetFieldWidth(8)  << QString::number(entry.startAddress)
-            << qSetFieldWidth(6)  << QString::number(entry.quantity)
-            << qSetFieldWidth(16) << entry.name
-            << qSetFieldWidth(10) << entry.dataType
-            << qSetFieldWidth(8)  << entry.unit
-            << qSetFieldWidth(0)  << entry.description << "\n";
+        out << qSetFieldWidth(8) << QString::number(entry.startAddress) << qSetFieldWidth(6)
+            << QString::number(entry.quantity) << qSetFieldWidth(16) << entry.name
+            << qSetFieldWidth(10) << entry.dataType << qSetFieldWidth(8) << entry.unit
+            << qSetFieldWidth(0) << entry.description << "\n";
     }
 
     out << QString(78, '-') << "\n\n";
 }
 
-const RegisterMap& ModbusManager::registerMap() const
-{
+const RegisterMap& ModbusManager::registerMap() const {
     return m_registerMap;
 }
 
-void ModbusManager::floatToRegisters(float value, quint16& highWord, quint16& lowWord)
-{
+void ModbusManager::floatToRegisters(float value, quint16& highWord, quint16& lowWord) {
     QByteArray raw;
     QDataStream stream(&raw, QIODevice::WriteOnly);
     stream.setByteOrder(QDataStream::BigEndian);

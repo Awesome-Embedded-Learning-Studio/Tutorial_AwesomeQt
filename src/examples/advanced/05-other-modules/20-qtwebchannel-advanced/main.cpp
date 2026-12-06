@@ -18,8 +18,7 @@
 #include <QDebug>
 #include <QUrl>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // Start the WebChannel server on the designated port.

@@ -23,8 +23,7 @@
 QJsonArray kItems = {};
 
 /// @brief 初始化演示数据
-void initSampleData()
-{
+void initSampleData() {
     QJsonObject item1;
     item1[QStringLiteral("id")] = 1;
     item1[QStringLiteral("name")] = QStringLiteral("QtQuick3D");
@@ -45,9 +44,7 @@ void initSampleData()
 }
 
 /// @brief 构造带时间戳的 JSON 响应
-QHttpServerResponse makeJsonResponse(
-    const QJsonObject &data,
-    QHttpServerResponse::StatusCode code)
-{
+QHttpServerResponse makeJsonResponse(const QJsonObject& data,
+                                     QHttpServerResponse::StatusCode code) {
     return QHttpServerResponse(data, code);
 }

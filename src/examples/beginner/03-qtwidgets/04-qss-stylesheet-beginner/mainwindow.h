@@ -8,18 +8,17 @@ class QLabel;
 // ============================================================================
 // 主窗口
 // ============================================================================
-class MainWindow : public QWidget
-{
+class MainWindow : public QWidget {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     void toggleTheme();
     void applyTheme(bool dark);
 
     bool m_isDark = false;
-    QPushButton *m_themeButton = nullptr;
-    QLabel *m_statusLabel = nullptr;
+    QPushButton* m_themeButton = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

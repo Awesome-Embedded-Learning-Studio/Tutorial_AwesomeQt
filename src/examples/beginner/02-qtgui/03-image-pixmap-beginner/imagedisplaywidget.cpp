@@ -5,29 +5,25 @@
 #include <QResizeEvent>
 #include <QLinearGradient>
 
-ImageDisplayWidget::ImageDisplayWidget(QWidget *parent) : QWidget(parent)
-{
+ImageDisplayWidget::ImageDisplayWidget(QWidget* parent) : QWidget(parent) {
     setMinimumSize(200, 150);
     // 默认生成一张演示图片，不至于打开就是空白
     generateDefaultImage();
 }
 
-void ImageDisplayWidget::setPixmap(const QPixmap &pixmap)
-{
+void ImageDisplayWidget::setPixmap(const QPixmap& pixmap) {
     m_original = pixmap;
     updateScaledCache();
     update();
 }
 
-void ImageDisplayWidget::setFitMode(bool fit)
-{
+void ImageDisplayWidget::setFitMode(bool fit) {
     m_fitMode = fit;
     updateScaledCache();
     update();
 }
 
-void ImageDisplayWidget::paintEvent(QPaintEvent *)
-{
+void ImageDisplayWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
@@ -57,14 +53,12 @@ void ImageDisplayWidget::paintEvent(QPaintEvent *)
     }
 }
 
-void ImageDisplayWidget::resizeEvent(QResizeEvent *event)
-{
+void ImageDisplayWidget::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
     updateScaledCache();
 }
 
-void ImageDisplayWidget::generateDefaultImage()
-{
+void ImageDisplayWidget::generateDefaultImage() {
     const int size = 300;
     QImage img(size, size, QImage::Format_RGB32);
 
@@ -95,20 +89,17 @@ void ImageDisplayWidget::generateDefaultImage()
     cp.drawImage(0, 0, overlay);
     cp.setPen(Qt::white);
     cp.setFont(QFont("Sans", 16, QFont::Bold));
-    cp.drawText(QRect(0, 0, size, size), Qt::AlignCenter,
-                 "AwesomeQt\n图片查看器演示");
+    cp.drawText(QRect(0, 0, size, size), Qt::AlignCenter, "AwesomeQt\n图片查看器演示");
 
     m_original = QPixmap::fromImage(img);
     updateScaledCache();
 }
 
-void ImageDisplayWidget::updateScaledCache()
-{
+void ImageDisplayWidget::updateScaledCache() {
     if (m_original.isNull()) {
         m_scaled = QPixmap();
         return;
     }
-    m_scaled = m_original.scaled(width() - 20, height() - 20,
-                                  Qt::KeepAspectRatio,
-                                  Qt::SmoothTransformation);
+    m_scaled = m_original.scaled(width() - 20, height() - 20, Qt::KeepAspectRatio,
+                                 Qt::SmoothTransformation);
 }

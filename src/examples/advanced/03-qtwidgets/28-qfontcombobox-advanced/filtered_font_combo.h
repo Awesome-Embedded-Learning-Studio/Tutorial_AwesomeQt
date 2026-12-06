@@ -18,16 +18,15 @@ class QLabel;
 /// QFontComboBox 安装了 FontPreviewDelegate，在下拉列表中
 /// 用每个字体自身渲染名称 + 预览文本。
 /// 下方 QLabel 实时显示当前选中字体的预览。
-class FilteredFontCombo : public QWidget
-{
+class FilteredFontCombo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面布局与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit FilteredFontCombo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 填充书写系统下拉框，从 QFontDatabase::writingSystems() 获取。
     void populateWritingSystems();
 
@@ -42,8 +41,8 @@ private:
     QString sampleTextForCurrentWritingSystem() const;
 
     // --- UI 成员 ---
-    QComboBox* m_writingSystemCombo;     // 书写系统选择下拉框
-    QFontComboBox* m_fontCombo;          // 字体选择下拉框（带自定义 delegate）
-    QLabel* m_previewLabel;              // 底部字体预览标签
-    QLabel* m_infoLabel;                 // 显示当前字体信息的标签
+    QComboBox* m_writingSystemCombo; // 书写系统选择下拉框
+    QFontComboBox* m_fontCombo;      // 字体选择下拉框（带自定义 delegate）
+    QLabel* m_previewLabel;          // 底部字体预览标签
+    QLabel* m_infoLabel;             // 显示当前字体信息的标签
 };

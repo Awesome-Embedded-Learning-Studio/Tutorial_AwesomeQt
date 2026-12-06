@@ -16,12 +16,10 @@ static constexpr int kBytesPerMB = 1024 * 1024;
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-UnitSpinBox::UnitSpinBox(QWidget* parent)
-    : QSpinBox(parent)
-{
+UnitSpinBox::UnitSpinBox(QWidget* parent) : QSpinBox(parent) {
     // 不使用 prefix/suffix——所有格式化逻辑在 textFromValue/valueFromText 中完成
-    setRange(0, 100 * kBytesPerMB);  // 上限 100 MB
-    setSingleStep(kBytesPerKB);      // 默认步进 1 KB
+    setRange(0, 100 * kBytesPerMB); // 上限 100 MB
+    setSingleStep(kBytesPerKB);     // 默认步进 1 KB
     setWrapping(false);
 }
 
@@ -29,8 +27,7 @@ UnitSpinBox::UnitSpinBox(QWidget* parent)
 // textFromValue —— 内部值 → 显示文本
 // ─────────────────────────────────────────────────────────────────────────────
 
-QString UnitSpinBox::textFromValue(int value) const
-{
+QString UnitSpinBox::textFromValue(int value) const {
     if (value >= kBytesPerMB) {
         // 显示为 MB，保留 1 位小数
         const double mb = static_cast<double>(value) / kBytesPerMB;
@@ -49,8 +46,7 @@ QString UnitSpinBox::textFromValue(int value) const
 // valueFromText —— 显示文本 → 内部值
 // ─────────────────────────────────────────────────────────────────────────────
 
-int UnitSpinBox::valueFromText(const QString& text) const
-{
+int UnitSpinBox::valueFromText(const QString& text) const {
     // 去掉 prefix/suffix（虽然我们没有设置，但防御性编程）
     QString cleaned = text.trimmed();
     if (!prefix().isEmpty() && cleaned.startsWith(prefix())) {
@@ -104,8 +100,7 @@ int UnitSpinBox::valueFromText(const QString& text) const
 // validate —— 输入验证
 // ─────────────────────────────────────────────────────────────────────────────
 
-QValidator::State UnitSpinBox::validate(QString& text, int& pos) const
-{
+QValidator::State UnitSpinBox::validate(QString& text, int& pos) const {
     Q_UNUSED(pos)
 
     // 匹配格式：<数字> [空白] <可选单位 B/KB/MB>
@@ -116,9 +111,8 @@ QValidator::State UnitSpinBox::validate(QString& text, int& pos) const
     const auto match = kPattern.match(text);
     if (!match.hasMatch()) {
         // 完全不匹配格式，检查是否是正在输入的中间态
-        static const QRegularExpression kPartialPattern(
-            QStringLiteral("^\\s*\\d+\\.?\\d*$"),
-            QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression kPartialPattern(QStringLiteral("^\\s*\\d+\\.?\\d*$"),
+                                                        QRegularExpression::CaseInsensitiveOption);
         if (kPartialPattern.match(text).hasMatch()) {
             return QValidator::Intermediate;
         }

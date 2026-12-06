@@ -19,8 +19,7 @@
 /// @param[in] argc 命令行参数计数。
 /// @param[in] argv 命令行参数数组。
 /// @return 应用程序退出码。
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("10-qtbluetooth-advanced"));
 
@@ -43,15 +42,13 @@ int main(int argc, char* argv[])
     qDebug() << "      In WSL2 or VM environments, no devices may be found.";
     qDebug() << "";
 
-    auto* scanner = new BleScanner(&app);  // 由 app 对象树管理生命周期
+    auto* scanner = new BleScanner(&app); // 由 app 对象树管理生命周期
 
     // 扫描完成后，打印总结并安排退出
-    QObject::connect(scanner, &BleScanner::scanFinished, &app,
-                     [](int count) {
-                         qDebug() << "";
-                         qDebug() << "Scan complete." << count
-                                  << "BLE device(s) discovered.";
-                     });
+    QObject::connect(scanner, &BleScanner::scanFinished, &app, [](int count) {
+        qDebug() << "";
+        qDebug() << "Scan complete." << count << "BLE device(s) discovered.";
+    });
 
     // 安全超时：5 秒后无论扫描状态如何，强制退出应用
     // @note 在 WSL2/无蓝牙适配器环境中，discoveryAgent 可能不会

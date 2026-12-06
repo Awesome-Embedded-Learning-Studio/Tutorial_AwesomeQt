@@ -11,35 +11,32 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setStyleSheet(
-        "QGroupBox {"
-        "  font-weight: bold;"
-        "  border: 1px solid #DDD;"
-        "  border-radius: 4px;"
-        "  margin-top: 8px;"
-        "  padding-top: 16px;"
-        "}"
-        "QGroupBox::title {"
-        "  subcontrol-origin: margin;"
-        "  left: 12px;"
-        "  padding: 0 4px;"
-        "}"
-        "QProgressBar {"
-        "  border: 1px solid #E0E0E0;"
-        "  border-radius: 4px;"
-        "  background-color: #F5F5F5;"
-        "  text-align: center;"
-        "  color: #333;"
-        "}"
-        "QProgressBar::chunk {"
-        "  background-color: #1976D2;"
-        "  border-radius: 3px;"
-        "}"
-    );
+    app.setStyleSheet("QGroupBox {"
+                      "  font-weight: bold;"
+                      "  border: 1px solid #DDD;"
+                      "  border-radius: 4px;"
+                      "  margin-top: 8px;"
+                      "  padding-top: 16px;"
+                      "}"
+                      "QGroupBox::title {"
+                      "  subcontrol-origin: margin;"
+                      "  left: 12px;"
+                      "  padding: 0 4px;"
+                      "}"
+                      "QProgressBar {"
+                      "  border: 1px solid #E0E0E0;"
+                      "  border-radius: 4px;"
+                      "  background-color: #F5F5F5;"
+                      "  text-align: center;"
+                      "  color: #333;"
+                      "}"
+                      "QProgressBar::chunk {"
+                      "  background-color: #1976D2;"
+                      "  border-radius: 3px;"
+                      "}");
 
     ProgressDemoWidget demo;
     demo.show();

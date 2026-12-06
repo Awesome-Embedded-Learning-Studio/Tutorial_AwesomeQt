@@ -22,13 +22,12 @@
 
 // 自定义事件类型，用于演示
 class CustomEvent : public QEvent {
-public:
-    CustomEvent(const QString &message)
-        : QEvent(QEvent::User), m_message(message) {}
+  public:
+    CustomEvent(const QString& message) : QEvent(QEvent::User), m_message(message) {}
 
     QString message() const { return m_message; }
 
-private:
+  private:
     QString m_message;
 };
 
@@ -98,8 +97,8 @@ void demoPostVsSendEvent() {
     EventReceiver receiver;
     receiver.setObjectName("AsyncReceiver");
 
-    std::cout << "当前时间: "
-             << QDateTime::currentDateTime().toString("hh:mm:ss.zzz").toStdString() << std::endl;
+    std::cout << "当前时间: " << QDateTime::currentDateTime().toString("hh:mm:ss.zzz").toStdString()
+              << std::endl;
 
     // sendEvent() - 同步，立即处理
     std::cout << "\n[sendEvent] 同步发送事件" << std::endl;
@@ -110,7 +109,7 @@ void demoPostVsSendEvent() {
     // postEvent() - 异步，加入队列
     std::cout << "\n[postEvent] 异步发送事件" << std::endl;
     // 注意：postEvent 只接受堆上分配的事件，Qt 会自动删除
-    CustomEvent *asyncEvent = new CustomEvent("异步事件");
+    CustomEvent* asyncEvent = new CustomEvent("异步事件");
     QCoreApplication::postEvent(&receiver, asyncEvent);
     std::cout << "[postEvent] 返回，事件已加入队列，稍后处理" << std::endl;
 
@@ -125,7 +124,7 @@ void demoPostVsSendEvent() {
 // 主函数
 // ============================================================================
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 运行各个示例

@@ -18,13 +18,9 @@
 #include <QDebug>
 #include <QStringList>
 
-Demo::Demo(QObject *parent)
-    : QObject(parent)
-{
-}
+Demo::Demo(QObject* parent) : QObject(parent) {}
 
-void Demo::run()
-{
+void Demo::run() {
     qDebug() << "========================================";
     qDebug() << "QtSql 数据库连接与查询基础示例";
     qDebug() << "========================================";
@@ -54,8 +50,7 @@ void Demo::run()
 // ============================================================================
 // 第一部分：数据库连接与建表
 // ============================================================================
-void Demo::demonstrateConnectionAndSchema()
-{
+void Demo::demonstrateConnectionAndSchema() {
     qDebug() << "\n=== 1. 数据库连接与建表 ===";
 
     // 添加 SQLite 数据库连接（使用默认连接名）
@@ -74,15 +69,13 @@ void Demo::demonstrateConnectionAndSchema()
 
     // 建表
     QSqlQuery query;
-    bool ok = query.exec(
-        "CREATE TABLE IF NOT EXISTS employees ("
-        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
-        "  name TEXT NOT NULL,"
-        "  department TEXT,"
-        "  salary REAL,"
-        "  hire_date TEXT"
-        ")"
-    );
+    bool ok = query.exec("CREATE TABLE IF NOT EXISTS employees ("
+                         "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                         "  name TEXT NOT NULL,"
+                         "  department TEXT,"
+                         "  salary REAL,"
+                         "  hire_date TEXT"
+                         ")");
 
     if (!ok) {
         qWarning() << "建表失败:" << query.lastError().text();
@@ -97,8 +90,7 @@ void Demo::demonstrateConnectionAndSchema()
 // ============================================================================
 // 第二部分：直接执行 SQL（基础 INSERT / SELECT）
 // ============================================================================
-void Demo::demonstrateBasicQueries()
-{
+void Demo::demonstrateBasicQueries() {
     qDebug() << "\n=== 2. 基础 SQL 操作 ===";
 
     QSqlQuery query;
@@ -137,20 +129,17 @@ void Demo::demonstrateBasicQueries()
 // ============================================================================
 // 第三部分：预编译与参数绑定
 // ============================================================================
-void Demo::demonstratePreparedStatements()
-{
+void Demo::demonstratePreparedStatements() {
     qDebug() << "\n=== 3. 预编译与参数绑定 ===";
 
     QSqlQuery query;
 
     // 命名占位符方式
-    query.prepare(
-        "INSERT INTO employees (name, department, salary, hire_date) "
-        "VALUES (:name, :dept, :salary, :hire_date)"
-    );
+    query.prepare("INSERT INTO employees (name, department, salary, hire_date) "
+                  "VALUES (:name, :dept, :salary, :hire_date)");
 
     // 绑定参数并执行（安全：自动处理转义，防止 SQL 注入）
-    query.bindValue(":name", "O'Brien");   // 含单引号，bindValue 安全处理
+    query.bindValue(":name", "O'Brien"); // 含单引号，bindValue 安全处理
     query.bindValue(":dept", "Engineering");
     query.bindValue(":salary", 78000.0);
     query.bindValue(":hire_date", "2024-08-10");
@@ -162,10 +151,8 @@ void Demo::demonstratePreparedStatements()
     }
 
     // 位置占位符方式
-    query.prepare(
-        "INSERT INTO employees (name, department, salary, hire_date) "
-        "VALUES (?, ?, ?, ?)"
-    );
+    query.prepare("INSERT INTO employees (name, department, salary, hire_date) "
+                  "VALUES (?, ?, ?, ?)");
 
     query.addBindValue("Diana");
     query.addBindValue("Marketing");
@@ -179,7 +166,8 @@ void Demo::demonstratePreparedStatements()
     }
 
     // 预编译查询
-    query.prepare("SELECT name, salary FROM employees WHERE department = :dept AND salary > :min_salary");
+    query.prepare(
+        "SELECT name, salary FROM employees WHERE department = :dept AND salary > :min_salary");
     query.bindValue(":dept", "Engineering");
     query.bindValue(":min_salary", 75000.0);
 
@@ -195,8 +183,7 @@ void Demo::demonstratePreparedStatements()
 // ============================================================================
 // 第四部分：错误处理
 // ============================================================================
-void Demo::demonstrateErrorHandling()
-{
+void Demo::demonstrateErrorHandling() {
     qDebug() << "\n=== 4. 错误处理 ===";
 
     QSqlQuery query;
@@ -205,7 +192,7 @@ void Demo::demonstrateErrorHandling()
     if (!query.exec("SELECT * FROM nonexistent_table")) {
         QSqlError error = query.lastError();
 
-        qDebug() << "错误类型:" << error.type();           // StatementError
+        qDebug() << "错误类型:" << error.type(); // StatementError
         qDebug() << "错误编号:" << error.nativeErrorCode();
         qDebug() << "错误描述:" << error.text();
     }
@@ -219,8 +206,7 @@ void Demo::demonstrateErrorHandling()
 // ============================================================================
 // 第五部分：事务管理
 // ============================================================================
-void Demo::demonstrateTransaction()
-{
+void Demo::demonstrateTransaction() {
     qDebug() << "\n=== 5. 事务管理（批量插入） ===";
 
     QSqlDatabase db = QSqlDatabase::database();
@@ -263,8 +249,7 @@ void Demo::demonstrateTransaction()
 // ============================================================================
 // 第六部分：综合查询演示
 // ============================================================================
-void Demo::demonstrateSummary()
-{
+void Demo::demonstrateSummary() {
     qDebug() << "\n=== 6. 综合查询 ===";
 
     QSqlQuery query;

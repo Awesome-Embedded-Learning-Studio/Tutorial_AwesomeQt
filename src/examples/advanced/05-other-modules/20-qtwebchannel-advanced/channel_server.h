@@ -26,11 +26,10 @@ class ChatBackend;
 /// Incoming WebSocket text frames are parsed as JSON and emitted via the
 /// messageReceived signal; outgoing QJsonObject messages are serialized and
 /// sent as text frames.
-class WebSocketTransport : public QWebChannelAbstractTransport
-{
+class WebSocketTransport : public QWebChannelAbstractTransport {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Wraps a connected WebSocket as a WebChannel transport.
     /// @param[in] socket  A live QWebSocket; becomes the transport's parent.
     /// @note The socket is parented to this transport and will be deleted
@@ -44,13 +43,13 @@ public:
     /// @param[in] message  The QJsonObject to send to the remote client.
     void sendMessage(const QJsonObject& message) override;
 
-private slots:
+  private slots:
     /// @brief Parses an incoming text frame and emits messageReceived.
     /// @param[in] messageData  Raw JSON text from the WebSocket.
     void onTextMessageReceived(const QString& messageData);
 
-private:
-    QWebSocket* m_socket;  ///< The wrapped WebSocket connection (owned via parentship).
+  private:
+    QWebSocket* m_socket; ///< The wrapped WebSocket connection (owned via parentship).
 };
 
 // ---------------------------------------------------------------------------
@@ -60,11 +59,10 @@ private:
 /// Owns the QWebSocketServer, QWebChannel, and ChatBackend. Each incoming
 /// WebSocket connection is wrapped in a WebSocketTransport and registered
 /// with the QWebChannel so the client can access the published backend.
-class ChannelServer : public QObject
-{
+class ChannelServer : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the server with all internal objects wired up.
     /// @param[in] parent  Parent QObject for lifecycle management.
     explicit ChannelServer(QObject* parent = nullptr);
@@ -81,15 +79,15 @@ public:
     /// @brief Returns the ChatBackend pointer for direct C++ interaction.
     ChatBackend* backend() const;
 
-signals:
+  signals:
     /// @brief Emitted when a new client connects via WebSocket.
     void clientConnected();
 
     /// @brief Emitted when a client disconnects.
     void clientDisconnected();
 
-private:
-    QWebSocketServer* m_server;    ///< WebSocket server (owned).
-    QWebChannel* m_channel;        ///< WebChannel bridge (owned).
-    ChatBackend* m_backend;        ///< Published backend object (owned by channel).
+  private:
+    QWebSocketServer* m_server; ///< WebSocket server (owned).
+    QWebChannel* m_channel;     ///< WebChannel bridge (owned).
+    ChatBackend* m_backend;     ///< Published backend object (owned by channel).
 };

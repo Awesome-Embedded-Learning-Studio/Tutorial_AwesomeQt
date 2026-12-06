@@ -19,10 +19,10 @@
 
 /// @brief Represents a single data row in the report table.
 struct ReportRow {
-    QString name;    ///< Person or item name
-    QString date;    ///< Date string (YYYY-MM-DD)
-    double amount;   ///< Monetary amount
-    QString status;  ///< Status label (e.g. "Paid", "Pending")
+    QString name;   ///< Person or item name
+    QString date;   ///< Date string (YYYY-MM-DD)
+    double amount;  ///< Monetary amount
+    QString status; ///< Status label (e.g. "Paid", "Pending")
 };
 
 /// @brief Generates a paginated PDF report with header, footer, and table.
@@ -33,7 +33,7 @@ struct ReportRow {
 class ReportGenerator : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the generator with optional parent for Qt ownership.
     /// @param[in] parent Parent QObject for lifetime management.
     explicit ReportGenerator(QObject* parent = nullptr);
@@ -65,7 +65,7 @@ public:
     ///       the auto-pagination logic with a typical font/table size.
     static QVector<ReportRow> createSampleData();
 
-private:
+  private:
     /// @brief Draws the page header: title, date, and a separator line.
     /// @param[in,out] painter The active QPainter on the current page.
     /// @param[in] pageRect The printable rectangle of the page.
@@ -91,8 +91,8 @@ private:
     /// @param[in,out] y Current Y position; updated to below the header row.
     /// @param[in] colWidths Width of each column.
     /// @param[in] rowHeight Height of a single table row.
-    void drawTableHeader(QPainter& painter, qreal x, qreal& y,
-                         const QVector<qreal>& colWidths, qreal rowHeight);
+    void drawTableHeader(QPainter& painter, qreal x, qreal& y, const QVector<qreal>& colWidths,
+                         qreal rowHeight);
 
     /// @brief Draws a single data row into the table.
     /// @param[in,out] painter The active QPainter.
@@ -102,16 +102,15 @@ private:
     /// @param[in,out] y Current Y position; updated to below this row.
     /// @param[in] colWidths Width of each column.
     /// @param[in] rowHeight Height of a single table row.
-    void drawTableRow(QPainter& painter, const ReportRow& row, int rowIndex,
-                      qreal x, qreal& y, const QVector<qreal>& colWidths,
-                      qreal rowHeight);
+    void drawTableRow(QPainter& painter, const ReportRow& row, int rowIndex, qreal x, qreal& y,
+                      const QVector<qreal>& colWidths, qreal rowHeight);
 
     /// @brief Computes proportional column widths based on page width.
     /// @param[in] tableWidth Total available width for the table.
     /// @return A vector of 4 column widths (name, date, amount, status).
     static QVector<qreal> computeColumnWidths(qreal tableWidth);
 
-    QVector<ReportRow> m_rows;       ///< Data rows to render
-    QString m_title;                  ///< Report title for header
-    int m_totalPages = 0;            ///< Pages rendered in last generate()
+    QVector<ReportRow> m_rows; ///< Data rows to render
+    QString m_title;           ///< Report title for header
+    int m_totalPages = 0;      ///< Pages rendered in last generate()
 };

@@ -11,8 +11,7 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     app.setStyleSheet(
@@ -69,8 +68,7 @@ int main(int argc, char *argv[])
         "}"
         "QPushButton:pressed {"
         "  background-color: #D0D0D0;"
-        "}"
-    );
+        "}");
 
     MainWindow window;
     window.show();

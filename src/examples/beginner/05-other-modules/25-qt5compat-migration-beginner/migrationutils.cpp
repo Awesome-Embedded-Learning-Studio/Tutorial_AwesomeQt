@@ -16,13 +16,11 @@
 #include <QRegularExpression>
 #include <QStringConverter>
 
-void demoRegexMigration()
-{
+void demoRegexMigration() {
     qDebug() << "=== 正则表达式迁移对照 ===";
     qDebug() << "";
 
-    QString input
-        = QStringLiteral("Qt version 6.9.1 released on 2025-04-22");
+    QString input = QStringLiteral("Qt version 6.9.1 released on 2025-04-22");
 
     // --- 旧写法：QRegExp ---
     qDebug() << "[旧 API] QRegExp:";
@@ -52,8 +50,7 @@ void demoRegexMigration()
     qDebug() << "";
 }
 
-void demoRegexGlobalMatchMigration()
-{
+void demoRegexGlobalMatchMigration() {
     qDebug() << "=== 全局匹配迁移对照 ===";
     qDebug() << "";
 
@@ -86,8 +83,7 @@ void demoRegexGlobalMatchMigration()
     qDebug() << "";
 }
 
-void demoCodecMigration()
-{
+void demoCodecMigration() {
     qDebug() << "=== 编码转换迁移对照 ===";
     qDebug() << "";
 
@@ -142,8 +138,7 @@ void demoCodecMigration()
     qDebug() << "";
 }
 
-void demoMigrationStrategy()
-{
+void demoMigrationStrategy() {
     qDebug() << "=== 渐进式迁移策略 ===";
     qDebug() << "";
     qDebug() << "阶段 1：引入 Core5Compat，让 Qt 5 代码在 Qt 6 下编译通过";

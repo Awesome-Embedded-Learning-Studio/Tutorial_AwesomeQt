@@ -18,28 +18,19 @@
 // ─── 构造与析构 ────────────────────────────────────────────────────────────────
 
 MqttClientDemo::MqttClientDemo(QObject* parent)
-    : QObject(parent)
-    , m_client(nullptr)
-    , m_messageCount(0)
-{
+    : QObject(parent), m_client(nullptr), m_messageCount(0) {
     // QMqttClient 默认使用 TCP 传输，构造时无需额外参数
     m_client = new QMqttClient(this);
 
     // 连接核心信号 —— 必须在 connectToHost() 之前完成，否则可能丢失首帧事件
-    QObject::connect(m_client, &QMqttClient::connected,
-                     this, &MqttClientDemo::onConnected);
-    QObject::connect(m_client, &QMqttClient::disconnected,
-                     this, &MqttClientDemo::onDisconnected);
-    QObject::connect(m_client, &QMqttClient::stateChanged,
-                     this, &MqttClientDemo::onStateChanged);
-    QObject::connect(m_client, &QMqttClient::messageReceived,
-                     this, &MqttClientDemo::onMessageReceived);
-    QObject::connect(m_client, &QMqttClient::messageSent,
-                     this, &MqttClientDemo::onMessageSent);
-    QObject::connect(m_client, &QMqttClient::pingResponseReceived,
-                     this, []() {
-        qDebug() << "  [Ping] 收到 Broker 心跳响应，连接仍然活跃";
-    });
+    QObject::connect(m_client, &QMqttClient::connected, this, &MqttClientDemo::onConnected);
+    QObject::connect(m_client, &QMqttClient::disconnected, this, &MqttClientDemo::onDisconnected);
+    QObject::connect(m_client, &QMqttClient::stateChanged, this, &MqttClientDemo::onStateChanged);
+    QObject::connect(m_client, &QMqttClient::messageReceived, this,
+                     &MqttClientDemo::onMessageReceived);
+    QObject::connect(m_client, &QMqttClient::messageSent, this, &MqttClientDemo::onMessageSent);
+    QObject::connect(m_client, &QMqttClient::pingResponseReceived, this,
+                     []() { qDebug() << "  [Ping] 收到 Broker 心跳响应，连接仍然活跃"; });
 
     qDebug() << "[MqttClientDemo] 客户端对象已创建，等待配置...";
 }
@@ -48,8 +39,7 @@ MqttClientDemo::~MqttClientDemo() = default;
 
 // ─── 公有方法 ──────────────────────────────────────────────────────────────────
 
-void MqttClientDemo::setupClient()
-{
+void MqttClientDemo::setupClient() {
     printSection(QStringLiteral("Demo 1: 客户端配置"));
 
     // 基础连接参数 —— hostname 和 port 是连接 Broker 的最小必要信息
@@ -82,14 +72,13 @@ void MqttClientDemo::setupClient()
     qDebug() << "";
 }
 
-void MqttClientDemo::setupWill()
-{
+void MqttClientDemo::setupWill() {
     printSection(QStringLiteral("Demo 2: Last Will and Testament (LWT)"));
 
-    const QString willTopic   = QStringLiteral("device/status");
+    const QString willTopic = QStringLiteral("device/status");
     const QString willMessage = QStringLiteral("offline");
-    const quint8  willQos     = 1;
-    const bool    willRetain  = true;
+    const quint8 willQos = 1;
+    const bool willRetain = true;
 
     // LWT 配置 —— 必须在 connectToHost() 之前调用，因为 LWT 是 CONNECT 报文的一部分
     m_client->setWillTopic(willTopic);
@@ -100,8 +89,7 @@ void MqttClientDemo::setupWill()
     qDebug() << "  Will Topic:      " << willTopic;
     qDebug() << "  Will Message:    " << willMessage;
     qDebug() << "  Will QoS:        " << willQos;
-    qDebug() << "  Will Retain:     "
-             << (willRetain ? "true (Broker 保存最后一条)" : "false");
+    qDebug() << "  Will Retain:     " << (willRetain ? "true (Broker 保存最后一条)" : "false");
     qDebug() << "";
     qDebug() << "  [说明] 当客户端异常断开时，Broker 将自动向";
     qDebug() << "         \"" << willTopic << "\" 发布 \"" << willMessage << "\"";
@@ -109,30 +97,27 @@ void MqttClientDemo::setupWill()
     qDebug() << "";
 }
 
-void MqttClientDemo::demonstrateSubscription()
-{
+void MqttClientDemo::demonstrateSubscription() {
     printSection(QStringLiteral("Demo 3: 订阅操作（QoS 0 / 1 / 2）"));
 
     // 定义三组订阅主题及其 QoS 级别，展示不同保证语义
     // subscribe() 使用 QMqttTopicFilter（支持通配符 + 和 #）
     struct SubscriptionInfo {
         QString filter;
-        quint8  qos;
+        quint8 qos;
         QString description;
     };
 
     const SubscriptionInfo subscriptions[] = {
         {QStringLiteral("sensor/temperature"), 0,
          QStringLiteral("QoS 0 -- 最多一次，允许丢失（如高频遥测数据）")},
-        {QStringLiteral("device/command"),     1,
+        {QStringLiteral("device/command"), 1,
          QStringLiteral("QoS 1 -- 至少一次，不丢但可能重复（如控制指令）")},
-        {QStringLiteral("system/critical"),    2,
-         QStringLiteral("QoS 2 -- 恰好一次，既不丢也不重复（如固件升级通知）")}
-    };
+        {QStringLiteral("system/critical"), 2,
+         QStringLiteral("QoS 2 -- 恰好一次，既不丢也不重复（如固件升级通知）")}};
 
     for (const auto& sub : subscriptions) {
-        qDebug() << "  [SUB] Filter:" << sub.filter
-                 << " | QoS:" << sub.qos;
+        qDebug() << "  [SUB] Filter:" << sub.filter << " | QoS:" << sub.qos;
         qDebug() << "        " << sub.description;
     }
 
@@ -151,39 +136,31 @@ void MqttClientDemo::demonstrateSubscription()
     qDebug() << "";
 }
 
-void MqttClientDemo::demonstratePublish()
-{
+void MqttClientDemo::demonstratePublish() {
     printSection(QStringLiteral("Demo 4: 发布操作（QoS 0 / 1 / 2）"));
 
     struct PublishInfo {
         QString topic;
         QString payload;
-        quint8  qos;
-        bool    retain;
+        quint8 qos;
+        bool retain;
         QString note;
     };
 
     const PublishInfo messages[] = {
-        {QStringLiteral("sensor/temperature"),
-         QStringLiteral("{\"temp\":23.5,\"unit\":\"C\"}"),
-         0, false,
-         QStringLiteral("QoS 0 火后不管，适合高频推送")},
-        {QStringLiteral("device/command"),
-         QStringLiteral("{\"action\":\"reboot\",\"delay\":5}"),
-         1, false,
-         QStringLiteral("QoS 1 确保送达，适合控制命令")},
+        {QStringLiteral("sensor/temperature"), QStringLiteral("{\"temp\":23.5,\"unit\":\"C\"}"), 0,
+         false, QStringLiteral("QoS 0 火后不管，适合高频推送")},
+        {QStringLiteral("device/command"), QStringLiteral("{\"action\":\"reboot\",\"delay\":5}"), 1,
+         false, QStringLiteral("QoS 1 确保送达，适合控制命令")},
         {QStringLiteral("system/critical"),
-         QStringLiteral("{\"event\":\"firmware_update\",\"ver\":\"2.1.0\"}"),
-         2, true,
-         QStringLiteral("QoS 2 恰好一次 + Retain，新订阅者也会收到")}
-    };
+         QStringLiteral("{\"event\":\"firmware_update\",\"ver\":\"2.1.0\"}"), 2, true,
+         QStringLiteral("QoS 2 恰好一次 + Retain，新订阅者也会收到")}};
 
     for (const auto& msg : messages) {
         ++m_messageCount;
 
         qDebug() << "  [PUB #" << m_messageCount << "]"
-                 << " Topic:" << msg.topic
-                 << " | QoS:" << msg.qos
+                 << " Topic:" << msg.topic << " | QoS:" << msg.qos
                  << " | Retain:" << (msg.retain ? "true" : "false");
         qDebug() << "           Payload:" << msg.payload;
         qDebug() << "           " << msg.note;
@@ -207,8 +184,7 @@ void MqttClientDemo::demonstratePublish()
     qDebug() << "";
 }
 
-void MqttClientDemo::demonstrateTlsSetup()
-{
+void MqttClientDemo::demonstrateTlsSetup() {
     printSection(QStringLiteral("Demo 5: TLS/SSL 安全连接"));
 
     // 默认 MQTT 端口 1883 为明文，TLS 加密使用 8883 端口
@@ -254,8 +230,7 @@ void MqttClientDemo::demonstrateTlsSetup()
     Q_UNUSED(sslConfig)
 }
 
-void MqttClientDemo::printStatus() const
-{
+void MqttClientDemo::printStatus() const {
     printSection(QStringLiteral("客户端状态汇总"));
 
     const auto stateToString = [](QMqttClient::ClientState s) -> QString {
@@ -305,51 +280,48 @@ void MqttClientDemo::printStatus() const
 
 // ─── 私有槽函数 ────────────────────────────────────────────────────────────────
 
-void MqttClientDemo::onConnected()
-{
+void MqttClientDemo::onConnected() {
     qDebug() << "  [Signal] connected -- 已成功连接到 Broker";
     qDebug() << "  此处通常执行：订阅主题、发布上线状态消息";
 }
 
-void MqttClientDemo::onDisconnected()
-{
+void MqttClientDemo::onDisconnected() {
     qDebug() << "  [Signal] disconnected -- 已与 Broker 断开连接";
     qDebug() << "  此处通常执行：清理资源、启动重连定时器";
 }
 
-void MqttClientDemo::onStateChanged(QMqttClient::ClientState state)
-{
+void MqttClientDemo::onStateChanged(QMqttClient::ClientState state) {
     // 状态转换日志有助于排查连接问题
     const char* stateName = "Unknown";
     switch (state) {
-    case QMqttClient::Disconnected: stateName = "Disconnected"; break;
-    case QMqttClient::Connecting:   stateName = "Connecting";   break;
-    case QMqttClient::Connected:    stateName = "Connected";    break;
+    case QMqttClient::Disconnected:
+        stateName = "Disconnected";
+        break;
+    case QMqttClient::Connecting:
+        stateName = "Connecting";
+        break;
+    case QMqttClient::Connected:
+        stateName = "Connected";
+        break;
     }
     qDebug() << "  [Signal] stateChanged -- 新状态:" << stateName;
 }
 
-void MqttClientDemo::onMessageReceived(const QByteArray& message,
-                                        const QMqttTopicName& topic)
-{
+void MqttClientDemo::onMessageReceived(const QByteArray& message, const QMqttTopicName& topic) {
     qDebug() << "  [Signal] messageReceived"
-             << " | Topic:" << topic.name()
-             << " | Payload:" << message;
+             << " | Topic:" << topic.name() << " | Payload:" << message;
 }
 
-void MqttClientDemo::onMessageSent(qint32 id)
-{
+void MqttClientDemo::onMessageSent(qint32 id) {
     // messageSent 信号：Broker 确认已收到该消息（QoS 1 PUBACK / QoS 2 PUBCOMP）
     const QString topic = m_pendingMessages.value(id, QStringLiteral("<unknown>"));
     m_pendingMessages.remove(id);
-    qDebug() << "  [Signal] messageSent -- msgId:" << id
-             << " | topic:" << topic << " 已确认送达";
+    qDebug() << "  [Signal] messageSent -- msgId:" << id << " | topic:" << topic << " 已确认送达";
 }
 
 // ─── 私有辅助 ──────────────────────────────────────────────────────────────────
 
-void MqttClientDemo::printSection(const QString& title)
-{
+void MqttClientDemo::printSection(const QString& title) {
     qDebug() << "";
     qDebug() << "=======================================================";
     qDebug() << " " << title;

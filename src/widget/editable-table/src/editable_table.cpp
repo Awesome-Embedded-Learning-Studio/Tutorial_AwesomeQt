@@ -47,34 +47,34 @@ QWidget* ValidatorDelegate::createEditor(QWidget* parent, const QStyleOptionView
     }
 
     switch (type) {
-        case static_cast<int>(EditableTable::ColumnType::kInt): {
-            auto* box = new QSpinBox(parent);
-            // 用 double 存范围，整型列截断为 int
-            box->setRange(static_cast<int>(min), static_cast<int>(max));
-            return box;
-        }
-        case static_cast<int>(EditableTable::ColumnType::kDouble): {
-            auto* box = new QDoubleSpinBox(parent);
-            box->setRange(min, max);
-            box->setDecimals(3);
-            // 步长随量程（下限 0.1）：默认步长 1.0，在 [0,1] 这种小量程上上下键一次就
-            // 到顶、根本调不到小数；typing 仍可输任意 3 位小数。
-            box->setSingleStep(std::max(0.1, (max - min) / 10.0));
-            return box;
-        }
-        case static_cast<int>(EditableTable::ColumnType::kCombo): {
-            auto* combo_box = new QComboBox(parent);
-            combo_box->addItems(combo);
-            return combo_box;
-        }
-        case static_cast<int>(EditableTable::ColumnType::kCheck):
-            // 勾选列由 setCellWidget(flags) 处理，不弹编辑器
-            return nullptr;
-        case static_cast<int>(EditableTable::ColumnType::kText):
-        default: {
-            auto* edit = new QLineEdit(parent);
-            return edit;
-        }
+    case static_cast<int>(EditableTable::ColumnType::kInt): {
+        auto* box = new QSpinBox(parent);
+        // 用 double 存范围，整型列截断为 int
+        box->setRange(static_cast<int>(min), static_cast<int>(max));
+        return box;
+    }
+    case static_cast<int>(EditableTable::ColumnType::kDouble): {
+        auto* box = new QDoubleSpinBox(parent);
+        box->setRange(min, max);
+        box->setDecimals(3);
+        // 步长随量程（下限 0.1）：默认步长 1.0，在 [0,1] 这种小量程上上下键一次就
+        // 到顶、根本调不到小数；typing 仍可输任意 3 位小数。
+        box->setSingleStep(std::max(0.1, (max - min) / 10.0));
+        return box;
+    }
+    case static_cast<int>(EditableTable::ColumnType::kCombo): {
+        auto* combo_box = new QComboBox(parent);
+        combo_box->addItems(combo);
+        return combo_box;
+    }
+    case static_cast<int>(EditableTable::ColumnType::kCheck):
+        // 勾选列由 setCellWidget(flags) 处理，不弹编辑器
+        return nullptr;
+    case static_cast<int>(EditableTable::ColumnType::kText):
+    default: {
+        auto* edit = new QLineEdit(parent);
+        return edit;
+    }
     }
 }
 
@@ -220,27 +220,27 @@ void EditableTable::addRow() {
     for (int col = 0; col < columns_.size(); ++col) {
         const auto& spec = columns_.at(col);
         switch (spec.type) {
-            case ColumnType::kCheck:
-                applyCheckState(row, col, Qt::Unchecked);
-                break;
-            case ColumnType::kCombo:
-                if (!spec.combo.isEmpty()) {
-                    auto* item = new QTableWidgetItem(spec.combo.first());
-                    table_->setItem(row, col, item);
-                }
-                break;
-            case ColumnType::kInt:
-            case ColumnType::kDouble: {
-                // 默认值取范围下界，保证一建行就合法
-                const double default_val = (spec.min <= spec.max) ? spec.min : 0.0;
-                auto* item = new QTableWidgetItem(QString::number(default_val, 'f', 3));
+        case ColumnType::kCheck:
+            applyCheckState(row, col, Qt::Unchecked);
+            break;
+        case ColumnType::kCombo:
+            if (!spec.combo.isEmpty()) {
+                auto* item = new QTableWidgetItem(spec.combo.first());
                 table_->setItem(row, col, item);
-                break;
             }
-            case ColumnType::kText:
-            default:
-                table_->setItem(row, col, new QTableWidgetItem(QString()));
-                break;
+            break;
+        case ColumnType::kInt:
+        case ColumnType::kDouble: {
+            // 默认值取范围下界，保证一建行就合法
+            const double default_val = (spec.min <= spec.max) ? spec.min : 0.0;
+            auto* item = new QTableWidgetItem(QString::number(default_val, 'f', 3));
+            table_->setItem(row, col, item);
+            break;
+        }
+        case ColumnType::kText:
+        default:
+            table_->setItem(row, col, new QTableWidgetItem(QString()));
+            break;
         }
     }
     suppress_signal_ = false;
@@ -274,49 +274,49 @@ void EditableTable::setData(const QVector<QVector<QVariant>>& rows) {
             const QVariant& v = row_data.at(c);
 
             switch (spec.type) {
-                case ColumnType::kCheck: {
-                    const bool checked =
-                        (v.typeId() == QMetaType::Bool) ? v.toBool() : (v.toInt() != 0);
-                    applyCheckState(r, c, checked ? Qt::Checked : Qt::Unchecked);
-                    break;
+            case ColumnType::kCheck: {
+                const bool checked =
+                    (v.typeId() == QMetaType::Bool) ? v.toBool() : (v.toInt() != 0);
+                applyCheckState(r, c, checked ? Qt::Checked : Qt::Unchecked);
+                break;
+            }
+            case ColumnType::kCombo: {
+                // 不在下拉项里则取首项兜底
+                QString text = v.toString();
+                if (!spec.combo.contains(text) && !spec.combo.isEmpty()) {
+                    text = spec.combo.first();
                 }
-                case ColumnType::kCombo: {
-                    // 不在下拉项里则取首项兜底
-                    QString text = v.toString();
-                    if (!spec.combo.contains(text) && !spec.combo.isEmpty()) {
-                        text = spec.combo.first();
-                    }
-                    table_->setItem(r, c, new QTableWidgetItem(text));
-                    break;
+                table_->setItem(r, c, new QTableWidgetItem(text));
+                break;
+            }
+            case ColumnType::kInt: {
+                bool ok = false;
+                int parsed = v.toInt(&ok);
+                if (!ok) {
+                    parsed = static_cast<int>(spec.min);
                 }
-                case ColumnType::kInt: {
-                    bool ok = false;
-                    int parsed = v.toInt(&ok);
-                    if (!ok) {
-                        parsed = static_cast<int>(spec.min);
-                    }
-                    const int lo = static_cast<int>(spec.min);
-                    const int hi = static_cast<int>(spec.max);
-                    parsed = std::clamp(parsed, lo, hi); // 越界夹值
-                    table_->setItem(r, c, new QTableWidgetItem(QString::number(parsed)));
-                    break;
+                const int lo = static_cast<int>(spec.min);
+                const int hi = static_cast<int>(spec.max);
+                parsed = std::clamp(parsed, lo, hi); // 越界夹值
+                table_->setItem(r, c, new QTableWidgetItem(QString::number(parsed)));
+                break;
+            }
+            case ColumnType::kDouble: {
+                bool ok = false;
+                double parsed = v.toDouble(&ok);
+                if (!ok) {
+                    parsed = spec.min;
                 }
-                case ColumnType::kDouble: {
-                    bool ok = false;
-                    double parsed = v.toDouble(&ok);
-                    if (!ok) {
-                        parsed = spec.min;
-                    }
-                    const double lo = std::min(spec.min, spec.max);
-                    const double hi = std::max(spec.min, spec.max);
-                    parsed = std::clamp(parsed, lo, hi);
-                    table_->setItem(r, c, new QTableWidgetItem(QString::number(parsed, 'f', 3)));
-                    break;
-                }
-                case ColumnType::kText:
-                default:
-                    table_->setItem(r, c, new QTableWidgetItem(v.toString()));
-                    break;
+                const double lo = std::min(spec.min, spec.max);
+                const double hi = std::max(spec.min, spec.max);
+                parsed = std::clamp(parsed, lo, hi);
+                table_->setItem(r, c, new QTableWidgetItem(QString::number(parsed, 'f', 3)));
+                break;
+            }
+            case ColumnType::kText:
+            default:
+                table_->setItem(r, c, new QTableWidgetItem(v.toString()));
+                break;
             }
         }
         // 该行某列没给数据（row_data 比 col_count 短）——填占位项，避免 item==null
@@ -351,23 +351,23 @@ QVector<QVector<QVariant>> EditableTable::data() const {
             // 其余类型按 EditRole 文本还原
             const QString text = item ? item->text() : QString();
             switch (spec.type) {
-                case ColumnType::kInt: {
-                    bool ok = false;
-                    const int parsed = text.toInt(&ok);
-                    row.append(ok ? QVariant(parsed) : QVariant());
-                    break;
-                }
-                case ColumnType::kDouble: {
-                    bool ok = false;
-                    const double parsed = text.toDouble(&ok);
-                    row.append(ok ? QVariant(parsed) : QVariant());
-                    break;
-                }
-                case ColumnType::kCombo:
-                case ColumnType::kText:
-                default:
-                    row.append(text);
-                    break;
+            case ColumnType::kInt: {
+                bool ok = false;
+                const int parsed = text.toInt(&ok);
+                row.append(ok ? QVariant(parsed) : QVariant());
+                break;
+            }
+            case ColumnType::kDouble: {
+                bool ok = false;
+                const double parsed = text.toDouble(&ok);
+                row.append(ok ? QVariant(parsed) : QVariant());
+                break;
+            }
+            case ColumnType::kCombo:
+            case ColumnType::kText:
+            default:
+                row.append(text);
+                break;
             }
         }
         result.append(row);

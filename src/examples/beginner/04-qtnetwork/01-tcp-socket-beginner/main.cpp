@@ -24,8 +24,7 @@
 // 主函数：演示服务端 + 客户端通信
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "=== Qt TCP Socket Basic Example ===\n";
@@ -39,14 +38,10 @@ int main(int argc, char *argv[])
 
     // 第三步：模拟多轮通信
     // 延迟 500ms 后发送第二条消息（等连接建立完成）
-    QTimer::singleShot(500, [&client]() {
-        client.sendMessage("This is the second message.");
-    });
+    QTimer::singleShot(500, [&client]() { client.sendMessage("This is the second message."); });
 
     // 延迟 1000ms 后发送第三条消息
-    QTimer::singleShot(1000, [&client]() {
-        client.sendMessage("Third message coming through.");
-    });
+    QTimer::singleShot(1000, [&client]() { client.sendMessage("Third message coming through."); });
 
     // 延迟 2000ms 后客户端主动断开
     QTimer::singleShot(2000, [&client]() {
@@ -57,8 +52,7 @@ int main(int argc, char *argv[])
     // 延迟 3000ms 后退出事件循环
     QTimer::singleShot(3000, [&app, &server]() {
         qDebug() << "\n=== Summary ===";
-        qDebug() << "Server handled connections:"
-                 << server.clientCount() << "active";
+        qDebug() << "Server handled connections:" << server.clientCount() << "active";
         qDebug() << "Demo finished.";
         QCoreApplication::quit();
     });

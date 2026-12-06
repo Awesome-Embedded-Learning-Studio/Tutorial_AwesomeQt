@@ -5,12 +5,10 @@
 #include <QSslCipher>
 #include <QSslConfiguration>
 
-void demoSslConfiguration()
-{
+void demoSslConfiguration() {
     qDebug() << "\n=== Demo 4: SSL Configuration ===";
 
-    QSslConfiguration defaultConfig =
-        QSslConfiguration::defaultConfiguration();
+    QSslConfiguration defaultConfig = QSslConfiguration::defaultConfiguration();
 
     qDebug() << "  Default protocol:" << defaultConfig.protocol();
 
@@ -22,16 +20,15 @@ void demoSslConfiguration()
     QList<QSslCipher> ciphers = defaultConfig.ciphers();
     qDebug() << "  Supported ciphers:" << ciphers.size();
     if (!ciphers.isEmpty()) {
-        qDebug() << "  First cipher:" << ciphers.first().name()
-                 << "(" << ciphers.first().usedBits() << "bits)";
-        qDebug() << "  Last cipher:" << ciphers.last().name()
-                 << "(" << ciphers.last().usedBits() << "bits)";
+        qDebug() << "  First cipher:" << ciphers.first().name() << "(" << ciphers.first().usedBits()
+                 << "bits)";
+        qDebug() << "  Last cipher:" << ciphers.last().name() << "(" << ciphers.last().usedBits()
+                 << "bits)";
     }
 
     // 自定义配置示例
     QSslConfiguration customConfig = defaultConfig;
     customConfig.setProtocol(QSsl::TlsV1_2OrLater);
 
-    qDebug() << "\n  Custom config protocol:"
-             << customConfig.protocol();
+    qDebug() << "\n  Custom config protocol:" << customConfig.protocol();
 }

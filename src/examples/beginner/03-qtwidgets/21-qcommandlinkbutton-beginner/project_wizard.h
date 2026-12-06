@@ -14,24 +14,23 @@ class QLabel;
 // ============================================================================
 // ProjectWizard: 模拟项目创建向导的选择页面
 // ============================================================================
-class ProjectWizard : public QWidget
-{
+class ProjectWizard : public QWidget {
     Q_OBJECT
 
-public:
-    explicit ProjectWizard(QWidget *parent = nullptr);
+  public:
+    explicit ProjectWizard(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 处理选项按钮点击
-    void onOptionSelected(const QString &projectType);
+    void onOptionSelected(const QString& projectType);
 
-private:
-    QCommandLinkButton *m_emptyBtn = nullptr;
-    QCommandLinkButton *m_widgetsBtn = nullptr;
-    QCommandLinkButton *m_quickBtn = nullptr;
-    QLabel *m_resultLabel = nullptr;
-    QLabel *m_statusLabel = nullptr;
+  private:
+    QCommandLinkButton* m_emptyBtn = nullptr;
+    QCommandLinkButton* m_widgetsBtn = nullptr;
+    QCommandLinkButton* m_quickBtn = nullptr;
+    QLabel* m_resultLabel = nullptr;
+    QLabel* m_statusLabel = nullptr;
 };

@@ -114,14 +114,13 @@ function runDemo() {
 /// @brief 简单的内嵌浏览器窗口
 /// 演示 QWebEngineView 加载 URL、runJavaScript 注入 JS、
 /// QWebEngineProfile 管理 Cookie/缓存
-class BrowserWindow : public QMainWindow
-{
+class BrowserWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit BrowserWindow(QWidget *parent = nullptr);
+  public:
+    explicit BrowserWindow(QWidget* parent = nullptr);
 
-public slots:
+  public slots:
     /// @brief 加载地址栏中的 URL
     void loadUrl();
 
@@ -132,9 +131,9 @@ public slots:
     void extractPageInfo();
 
     /// @brief Cookie 添加回调
-    void on_cookie_added(const QNetworkCookie &cookie);
+    void on_cookie_added(const QNetworkCookie& cookie);
 
-private:
+  private:
     QWebEngineView* m_view;
     QLineEdit* m_urlEdit;
     QProgressBar* m_progressBar;

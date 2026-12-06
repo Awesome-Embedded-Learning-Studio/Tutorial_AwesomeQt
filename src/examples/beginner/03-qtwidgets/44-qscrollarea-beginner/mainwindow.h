@@ -15,14 +15,13 @@ class QLabel;
 // ============================================================================
 // MainWindow: QScrollArea 综合演示主窗口（消息日志查看器）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -33,10 +32,10 @@ private:
     void onAddBatch();
 
     /// @brief 追加一条用户消息
-    void appendUserMessage(const QString &text);
+    void appendUserMessage(const QString& text);
 
     /// @brief 追加一条系统消息
-    void appendSystemMessage(const QString &text);
+    void appendSystemMessage(const QString& text);
 
     /// @brief 清空所有消息标签
     void onClearMessages();
@@ -47,12 +46,12 @@ private:
     /// @brief 更新消息计数标签
     void updateCountLabel();
 
-private:
-    QScrollArea *m_scrollArea = nullptr;
-    QWidget *m_contentWidget = nullptr;
-    QVBoxLayout *m_contentLayout = nullptr;
-    QWidget *m_anchor = nullptr;
-    QLineEdit *m_inputEdit = nullptr;
-    QLabel *m_countLabel = nullptr;
+  private:
+    QScrollArea* m_scrollArea = nullptr;
+    QWidget* m_contentWidget = nullptr;
+    QVBoxLayout* m_contentLayout = nullptr;
+    QWidget* m_anchor = nullptr;
+    QLineEdit* m_inputEdit = nullptr;
+    QLabel* m_countLabel = nullptr;
     int m_messageCount = 0;
 };

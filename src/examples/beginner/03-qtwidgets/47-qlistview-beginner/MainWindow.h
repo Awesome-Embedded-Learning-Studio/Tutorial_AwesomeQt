@@ -15,14 +15,13 @@
 // ============================================================================
 // MainWindow: QListView 综合演示
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -30,16 +29,16 @@ private:
     void onAddColor();
 
     /// @brief 选中变化时更新颜色预览
-    void onSelectionChanged(const QModelIndex &current);
+    void onSelectionChanged(const QModelIndex& current);
 
     /// @brief 更新信息标签
     void updateInfoLabel();
 
-private:
-    QListView *m_listView = nullptr;
-    QStringListModel *m_model = nullptr;
-    ColorItemDelegate *m_delegate = nullptr;
-    QLineEdit *m_colorInput = nullptr;
-    QLabel *m_previewLabel = nullptr;
-    QLabel *m_infoLabel = nullptr;
+  private:
+    QListView* m_listView = nullptr;
+    QStringListModel* m_model = nullptr;
+    ColorItemDelegate* m_delegate = nullptr;
+    QLineEdit* m_colorInput = nullptr;
+    QLabel* m_previewLabel = nullptr;
+    QLabel* m_infoLabel = nullptr;
 };

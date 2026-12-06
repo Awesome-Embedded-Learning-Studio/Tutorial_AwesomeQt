@@ -11,27 +11,25 @@
 // ============================================================================
 // 主函数
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 全局 QSS：统一输入框和标签的基础外观
-    app.setStyleSheet(
-        "QLineEdit {"
-        "  padding: 4px 8px;"
-        "  border: 1px solid #CCC;"
-        "  border-radius: 3px;"
-        "}"
-        "QLineEdit:focus {"
-        "  border-color: #4A90D9;"
-        "}"
-        "QToolBar {"
-        "  spacing: 4px;"
-        "  padding: 2px;"
-        "}"
-        "QToolBar QToolButton {"
-        "  padding: 4px 8px;"
-        "}");
+    app.setStyleSheet("QLineEdit {"
+                      "  padding: 4px 8px;"
+                      "  border: 1px solid #CCC;"
+                      "  border-radius: 3px;"
+                      "}"
+                      "QLineEdit:focus {"
+                      "  border-color: #4A90D9;"
+                      "}"
+                      "QToolBar {"
+                      "  spacing: 4px;"
+                      "  padding: 2px;"
+                      "}"
+                      "QToolBar QToolButton {"
+                      "  padding: 4px 8px;"
+                      "}");
 
     MainWindow window;
     window.show();

@@ -21,63 +21,55 @@
 #include <QTextEdit>
 #include <QVBoxLayout>
 
-DemoWindow::DemoWindow(QWidget *parent)
-    : QWidget(parent)
-{
+DemoWindow::DemoWindow(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QAbstractItemView 视图基类演示");
     resize(860, 600);
     initModel();
     initUi();
 }
 
-void DemoWindow::initModel()
-{
+void DemoWindow::initModel() {
     m_model = new QStandardItemModel(this);
     m_model->setHorizontalHeaderLabels({"姓名", "年龄", "城市", "入职日期"});
 
     struct Employee {
-        const char *name;
+        const char* name;
         int age;
-        const char *city;
-        const char *date;
+        const char* city;
+        const char* date;
     };
 
     Employee employees[] = {
-        {"张三", 25, "北京", "2023-03-15"},
-        {"李四", 30, "上海", "2021-07-01"},
-        {"王五", 28, "深圳", "2022-11-20"},
-        {"赵六", 35, "杭州", "2020-01-10"},
-        {"孙七", 26, "广州", "2023-08-05"},
-        {"周八", 32, "成都", "2019-06-18"},
-        {"吴九", 29, "南京", "2022-04-22"},
-        {"郑十", 27, "武汉", "2024-02-14"},
+        {"张三", 25, "北京", "2023-03-15"}, {"李四", 30, "上海", "2021-07-01"},
+        {"王五", 28, "深圳", "2022-11-20"}, {"赵六", 35, "杭州", "2020-01-10"},
+        {"孙七", 26, "广州", "2023-08-05"}, {"周八", 32, "成都", "2019-06-18"},
+        {"吴九", 29, "南京", "2022-04-22"}, {"郑十", 27, "武汉", "2024-02-14"},
     };
 
-    for (const auto &emp : employees) {
-        auto *nameItem = new QStandardItem(emp.name);
-        auto *ageItem = new QStandardItem(QString::number(emp.age));
-        auto *cityItem = new QStandardItem(emp.city);
-        auto *dateItem = new QStandardItem(
-            QDate::fromString(emp.date, "yyyy-MM-dd").toString("yyyy-MM-dd"));
+    for (const auto& emp : employees) {
+        auto* nameItem = new QStandardItem(emp.name);
+        auto* ageItem = new QStandardItem(QString::number(emp.age));
+        auto* cityItem = new QStandardItem(emp.city);
+        auto* dateItem =
+            new QStandardItem(QDate::fromString(emp.date, "yyyy-MM-dd").toString("yyyy-MM-dd"));
         // 存储实际日期对象以供委托使用
         dateItem->setData(QDate::fromString(emp.date, "yyyy-MM-dd"), Qt::EditRole);
         m_model->appendRow({nameItem, ageItem, cityItem, dateItem});
     }
 }
 
-void DemoWindow::initUi()
-{
-    auto *mainLayout = new QVBoxLayout(this);
+void DemoWindow::initUi() {
+    auto* mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(10);
     mainLayout->setContentsMargins(16, 16, 16, 16);
 
     // ---- 标题 ----
-    auto *titleLabel = new QLabel("QAbstractItemView 视图基类综合演示");
+    auto* titleLabel = new QLabel("QAbstractItemView 视图基类综合演示");
     titleLabel->setFont(QFont("Arial", 14, QFont::Bold));
     mainLayout->addWidget(titleLabel);
 
     // ---- 表格 + 列表 分割器 ----
-    auto *splitter = new QSplitter(Qt::Horizontal);
+    auto* splitter = new QSplitter(Qt::Horizontal);
 
     // 表格视图
     m_tableView = new QTableView();
@@ -107,24 +99,23 @@ void DemoWindow::initUi()
     mainLayout->addWidget(m_currentLabel);
 
     // 监听焦点项变化
-    connect(m_tableView->selectionModel(), &QItemSelectionModel::currentChanged,
-        this, [this](const QModelIndex &current, const QModelIndex &) {
-            if (current.isValid()) {
-                QString name = m_model->index(current.row(), 0).data().toString();
-                QString city = m_model->index(current.row(), 2).data().toString();
-                m_currentLabel->setText(
-                    QString("焦点项: 第 %1 行 — %2 (%3)").arg(current.row()).arg(name, city));
-            }
-        }
-    );
+    connect(m_tableView->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            [this](const QModelIndex& current, const QModelIndex&) {
+                if (current.isValid()) {
+                    QString name = m_model->index(current.row(), 0).data().toString();
+                    QString city = m_model->index(current.row(), 2).data().toString();
+                    m_currentLabel->setText(
+                        QString("焦点项: 第 %1 行 — %2 (%3)").arg(current.row()).arg(name, city));
+                }
+            });
 
     // ---- 控制面板 ----
-    auto *controlGroup = new QGroupBox("控制面板");
-    auto *controlLayout = new QHBoxLayout(controlGroup);
+    auto* controlGroup = new QGroupBox("控制面板");
+    auto* controlLayout = new QHBoxLayout(controlGroup);
 
     // 选择模式按钮组
-    auto *modeLayout = new QVBoxLayout();
-    auto *modeLabel = new QLabel("选择模式:");
+    auto* modeLayout = new QVBoxLayout();
+    auto* modeLabel = new QLabel("选择模式:");
     modeLabel->setStyleSheet("font-weight: bold; font-size: 12px;");
     modeLayout->addWidget(modeLabel);
 
@@ -132,9 +123,9 @@ void DemoWindow::initUi()
     m_modeInfoLabel->setStyleSheet("color: #1565C0; font-size: 11px;");
     modeLayout->addWidget(m_modeInfoLabel);
 
-    auto *singleBtn = new QPushButton("SingleSelection");
-    auto *multiBtn = new QPushButton("MultiSelection");
-    auto *extendedBtn = new QPushButton("ExtendedSelection");
+    auto* singleBtn = new QPushButton("SingleSelection");
+    auto* multiBtn = new QPushButton("MultiSelection");
+    auto* extendedBtn = new QPushButton("ExtendedSelection");
 
     connect(singleBtn, &QPushButton::clicked, this, [this]() {
         setSelectionModeForViews(QAbstractItemView::SingleSelection);
@@ -156,12 +147,12 @@ void DemoWindow::initUi()
     controlLayout->addLayout(modeLayout);
 
     // 选中项展示区域
-    auto *displayLayout = new QVBoxLayout();
-    auto *displayLabel = new QLabel("选中项信息:");
+    auto* displayLayout = new QVBoxLayout();
+    auto* displayLabel = new QLabel("选中项信息:");
     displayLabel->setStyleSheet("font-weight: bold; font-size: 12px;");
     displayLayout->addWidget(displayLabel);
 
-    auto *showBtn = new QPushButton("显示选中项");
+    auto* showBtn = new QPushButton("显示选中项");
     displayLayout->addWidget(showBtn);
 
     m_selectedInfo = new QTextEdit();
@@ -178,27 +169,25 @@ void DemoWindow::initUi()
             m_selectedInfo->setText("没有选中任何行");
             return;
         }
-        for (const auto &index : rows) {
+        for (const auto& index : rows) {
             QString name = index.siblingAtColumn(0).data().toString();
             QString age = index.siblingAtColumn(1).data().toString();
             QString city = index.siblingAtColumn(2).data().toString();
             QString date = index.siblingAtColumn(3).data().toString();
-            m_selectedInfo->append(
-                QString("行 %0: %1 | %2岁 | %3 | 入职 %4")
-                    .arg(index.row())
-                    .arg(name, age, city, date));
+            m_selectedInfo->append(QString("行 %0: %1 | %2岁 | %3 | 入职 %4")
+                                       .arg(index.row())
+                                       .arg(name, age, city, date));
         }
-        m_selectedInfo->append(
-            QString("\n共选中 %1 行").arg(rows.size()));
+        m_selectedInfo->append(QString("\n共选中 %1 行").arg(rows.size()));
     });
 
     // 共享选择复选框
-    auto *optionLayout = new QVBoxLayout();
-    auto *optionLabel = new QLabel("选项:");
+    auto* optionLayout = new QVBoxLayout();
+    auto* optionLabel = new QLabel("选项:");
     optionLabel->setStyleSheet("font-weight: bold; font-size: 12px;");
     optionLayout->addWidget(optionLabel);
 
-    auto *sharedCheck = new QCheckBox("共享选择模型\n(显示同步列表)");
+    auto* sharedCheck = new QCheckBox("共享选择模型\n(显示同步列表)");
     optionLayout->addWidget(sharedCheck);
     optionLayout->addStretch();
 
@@ -217,15 +206,13 @@ void DemoWindow::initUi()
     mainLayout->addWidget(controlGroup);
 
     // ---- 底部提示 ----
-    auto *hint = new QLabel(
-        "提示: 双击「入职日期」列弹出日历选择器 | "
-        "勾选共享后表格和列表同步选择");
+    auto* hint = new QLabel("提示: 双击「入职日期」列弹出日历选择器 | "
+                            "勾选共享后表格和列表同步选择");
     hint->setStyleSheet("color: #999; font-size: 11px;");
     mainLayout->addWidget(hint);
 }
 
-void DemoWindow::setSelectionModeForViews(QAbstractItemView::SelectionMode mode)
-{
+void DemoWindow::setSelectionModeForViews(QAbstractItemView::SelectionMode mode) {
     m_tableView->setSelectionMode(mode);
     m_listView->setSelectionMode(mode);
 }

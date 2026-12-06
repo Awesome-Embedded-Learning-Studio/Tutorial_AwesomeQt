@@ -16,22 +16,21 @@ class QPushButton;
 /// 同时主窗口旁边有一个独立的工具窗口（无父子关系）。
 /// WindowModal 只阻塞父窗口，工具窗口仍可操作；
 /// ApplicationModal 则阻塞所有窗口。
-class ModalStrategyDemo : public QWidget
-{
+class ModalStrategyDemo : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建主界面和独立工具窗口。
     /// @param[in] parent 父控件指针。
     explicit ModalStrategyDemo(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 弹出 WindowModal 对话框——只阻塞父窗口。
     void showWindowModal();
 
     /// @brief 弹出 ApplicationModal 对话框——阻塞所有窗口。
     void showApplicationModal();
 
-    QWidget* m_toolWindow;  // 独立工具窗口（与主窗口无父子关系）
-    QLabel* m_statusLabel;  // 状态提示标签
+    QWidget* m_toolWindow; // 独立工具窗口（与主窗口无父子关系）
+    QLabel* m_statusLabel; // 状态提示标签
 };

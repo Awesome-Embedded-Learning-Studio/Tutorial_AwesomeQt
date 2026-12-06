@@ -11,18 +11,14 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-FontPreviewDelegate::FontPreviewDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
-{
-}
+FontPreviewDelegate::FontPreviewDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // paint——左侧字体名称 + 右侧预览文本
 // ─────────────────────────────────────────────────────────────────────────────
 
 void FontPreviewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option,
-                                const QModelIndex& index) const
-{
+                                const QModelIndex& index) const {
     QStyleOptionViewItem opt = option;
     initStyleOption(&opt, index);
 
@@ -55,8 +51,7 @@ void FontPreviewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
     painter->setFont(sampleFont);
     // 使用较浅的颜色区分预览文本和名称文本
     painter->setPen(opt.palette.color(QPalette::PlaceholderText));
-    painter->drawText(previewRect, Qt::AlignVCenter | Qt::AlignRight,
-                      QLatin1String(kPreviewText));
+    painter->drawText(previewRect, Qt::AlignVCenter | Qt::AlignRight, QLatin1String(kPreviewText));
 
     painter->restore();
 }
@@ -66,8 +61,7 @@ void FontPreviewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
 // ─────────────────────────────────────────────────────────────────────────────
 
 QSize FontPreviewDelegate::sizeHint(const QStyleOptionViewItem& option,
-                                    const QModelIndex& index) const
-{
+                                    const QModelIndex& index) const {
     QSize hint = QStyledItemDelegate::sizeHint(option, index);
     hint.setHeight(qMax(hint.height(), 30));
     return hint;

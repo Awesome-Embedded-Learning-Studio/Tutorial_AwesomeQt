@@ -18,11 +18,10 @@
 
 /// @brief Manages a 3D spatial audio scene with multiple sound sources,
 ///        a listener, and an acoustic room.
-class AudioScene : public QObject
-{
+class AudioScene : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Construct the scene with a parent for Qt object tree ownership.
     /// @param[in] parent Parent QObject for lifecycle management.
     explicit AudioScene(QObject* parent = nullptr);
@@ -67,7 +66,7 @@ public:
     /// @return Number of configured sources.
     int sourceCount() const;
 
-private:
+  private:
     /// @brief Create and configure the audio engine with output mode and distance scale.
     void createEngine();
 
@@ -82,13 +81,13 @@ private:
     void createSources();
 
     // Owned via Qt parent-child tree (m_engine owns all children)
-    QAudioEngine* m_engine{nullptr};                       ///< Central 3D audio engine
-    QAudioRoom* m_room{nullptr};                           ///< Acoustic room
-    QAudioListener* m_listener{nullptr};                   ///< Listener (single per engine)
-    std::vector<QSpatialSound*> m_sources;                 ///< Spatial sound sources
+    QAudioEngine* m_engine{nullptr};       ///< Central 3D audio engine
+    QAudioRoom* m_room{nullptr};           ///< Acoustic room
+    QAudioListener* m_listener{nullptr};   ///< Listener (single per engine)
+    std::vector<QSpatialSound*> m_sources; ///< Spatial sound sources
 
-    static constexpr float kDistanceScaleCm{1.0f};         ///< Default: 1 unit = 1 cm
-    static constexpr float kRoomWidth{1000.0f};            ///< Room width  (x) in cm (10 m)
-    static constexpr float kRoomHeight{400.0f};            ///< Room height (y) in cm (4 m)
-    static constexpr float kRoomDepth{1000.0f};            ///< Room depth  (z) in cm (10 m)
+    static constexpr float kDistanceScaleCm{1.0f}; ///< Default: 1 unit = 1 cm
+    static constexpr float kRoomWidth{1000.0f};    ///< Room width  (x) in cm (10 m)
+    static constexpr float kRoomHeight{400.0f};    ///< Room height (y) in cm (4 m)
+    static constexpr float kRoomDepth{1000.0f};    ///< Room depth  (z) in cm (10 m)
 };

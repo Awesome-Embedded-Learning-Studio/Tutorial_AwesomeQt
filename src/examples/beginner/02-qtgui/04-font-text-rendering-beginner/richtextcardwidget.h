@@ -4,18 +4,17 @@
 
 class QTextDocument;
 
-class RichTextCardWidget : public QWidget
-{
+class RichTextCardWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit RichTextCardWidget(QWidget *parent = nullptr);
+  public:
+    explicit RichTextCardWidget(QWidget* parent = nullptr);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
 
-private:
+  private:
     void updateCardContent();
 
-    QTextDocument *m_doc = nullptr;
+    QTextDocument* m_doc = nullptr;
 };

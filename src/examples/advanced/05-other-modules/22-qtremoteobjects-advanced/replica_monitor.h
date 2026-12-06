@@ -15,11 +15,10 @@
 
 /// @brief Connects to a SensorSource via Qt Remote Objects and prints
 ///        every property update received from the source node.
-class ReplicaMonitor : public QObject
-{
+class ReplicaMonitor : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the monitor with a parent for ownership.
     /// @param[in] parent Parent QObject for Qt object-tree lifecycle.
     explicit ReplicaMonitor(QObject* parent = nullptr);
@@ -29,11 +28,11 @@ public:
     ///        for in-process demos and unit tests.
     void connectToLocal();
 
-signals:
+  signals:
     /// @brief Emitted once the replica is fully initialized and synchronized.
     void replicaInitialized();
 
-private:
+  private:
     /// @brief Callback wired to the replica's temperatureChanged signal.
     /// @param[in] value The updated temperature reading.
     void onTemperatureChanged(double value);
@@ -46,6 +45,6 @@ private:
     /// @param[in] value The updated status string.
     void onStatusChanged(const QString& value);
 
-    QRemoteObjectNode m_node;              ///< Replica-side node for receiving.
-    SensorSourceReplica* m_replica;        ///< Pointer held for signal wiring.
+    QRemoteObjectNode m_node;       ///< Replica-side node for receiving.
+    SensorSourceReplica* m_replica; ///< Pointer held for signal wiring.
 };

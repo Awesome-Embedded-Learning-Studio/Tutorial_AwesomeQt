@@ -16,11 +16,10 @@
 #include <QIODevice>
 #include <QMimeData>
 
-static const char* kCustomMimeType = "application/x-custom-item"; ///< 与 DragListWidget 一致的 MIME 类型
+static const char* kCustomMimeType =
+    "application/x-custom-item"; ///< 与 DragListWidget 一致的 MIME 类型
 
-DropListWidget::DropListWidget(QWidget* parent)
-    : QListWidget(parent)
-{
+DropListWidget::DropListWidget(QWidget* parent) : QListWidget(parent) {
     // 接受放下操作
     setAcceptDrops(true);
 
@@ -31,8 +30,7 @@ DropListWidget::DropListWidget(QWidget* parent)
     addItem(QStringLiteral("将左侧项目拖放到此处..."));
 }
 
-void DropListWidget::dragEnterEvent(QDragEnterEvent* event)
-{
+void DropListWidget::dragEnterEvent(QDragEnterEvent* event) {
     // 检查拖入的数据是否包含我们的自定义 MIME 类型
     if (event->mimeData()->hasFormat(QLatin1String(kCustomMimeType))) {
         event->acceptProposedAction();
@@ -40,8 +38,7 @@ void DropListWidget::dragEnterEvent(QDragEnterEvent* event)
     // 不匹配则忽略 — Qt 会自动显示"禁止放下"的光标
 }
 
-void DropListWidget::dragMoveEvent(QDragMoveEvent* event)
-{
+void DropListWidget::dragMoveEvent(QDragMoveEvent* event) {
     // @note 必须持续 acceptProposedAction，否则拖拽过程中
     // 控件会反复切换接受/拒绝状态，导致光标闪烁
     if (event->mimeData()->hasFormat(QLatin1String(kCustomMimeType))) {
@@ -49,8 +46,7 @@ void DropListWidget::dragMoveEvent(QDragMoveEvent* event)
     }
 }
 
-void DropListWidget::dropEvent(QDropEvent* event)
-{
+void DropListWidget::dropEvent(QDropEvent* event) {
     const QMimeData* mime = event->mimeData();
     if (!mime->hasFormat(QLatin1String(kCustomMimeType))) {
         return;
@@ -62,13 +58,11 @@ void DropListWidget::dropEvent(QDropEvent* event)
 
     // 按写入顺序反序列化：先 QString 再 int
     QString itemText;
-    int     rowIndex = 0;
+    int rowIndex = 0;
     stream >> itemText >> rowIndex;
 
     // 将解码后的数据显示到列表，附带原始行号信息
-    QString displayText = QStringLiteral("[来源行 %1] %2")
-                              .arg(rowIndex)
-                              .arg(itemText);
+    QString displayText = QStringLiteral("[来源行 %1] %2").arg(rowIndex).arg(itemText);
     addItem(displayText);
 
     event->acceptProposedAction();

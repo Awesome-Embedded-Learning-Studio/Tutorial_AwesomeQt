@@ -10,32 +10,26 @@
 // ---------------------------------------------------------------------------
 
 TreeNode::TreeNode(const QString& name, const QString& value, TreeNode* parent)
-    : m_name(name), m_value(value), m_parent(parent)
-{
-}
+    : m_name(name), m_value(value), m_parent(parent) {}
 
 TreeNode::~TreeNode() = default;
 
-void TreeNode::appendChild(std::unique_ptr<TreeNode> child)
-{
+void TreeNode::appendChild(std::unique_ptr<TreeNode> child) {
     m_children.push_back(std::move(child));
 }
 
-TreeNode* TreeNode::child(int index) const
-{
+TreeNode* TreeNode::child(int index) const {
     if (index < 0 || index >= static_cast<int>(m_children.size())) {
         return nullptr;
     }
     return m_children.at(static_cast<std::size_t>(index)).get();
 }
 
-int TreeNode::childCount() const
-{
+int TreeNode::childCount() const {
     return static_cast<int>(m_children.size());
 }
 
-int TreeNode::row() const
-{
+int TreeNode::row() const {
     // @note 顶层节点的 m_parent 为 nullptr，默认返回 0
     if (m_parent) {
         for (int i = 0; i < m_parent->childCount(); ++i) {
@@ -47,13 +41,11 @@ int TreeNode::row() const
     return 0;
 }
 
-TreeNode* TreeNode::parent() const
-{
+TreeNode* TreeNode::parent() const {
     return m_parent;
 }
 
-QVariant TreeNode::data(int column) const
-{
+QVariant TreeNode::data(int column) const {
     if (column == 0) {
         return m_name;
     }
@@ -63,8 +55,7 @@ QVariant TreeNode::data(int column) const
     return QVariant();
 }
 
-int TreeNode::columnCount() const
-{
+int TreeNode::columnCount() const {
     return 2;
 }
 
@@ -73,15 +64,13 @@ int TreeNode::columnCount() const
 // ---------------------------------------------------------------------------
 
 TreeModel::TreeModel(QObject* parent)
-    : QAbstractItemModel(parent), m_rootNode(std::make_unique<TreeNode>("Root"))
-{
+    : QAbstractItemModel(parent), m_rootNode(std::make_unique<TreeNode>("Root")) {
     setupSampleData();
 }
 
 TreeModel::~TreeModel() = default;
 
-int TreeModel::rowCount(const QModelIndex& parent) const
-{
+int TreeModel::rowCount(const QModelIndex& parent) const {
     TreeNode* parentNode = nullptr;
     if (!parent.isValid()) {
         parentNode = m_rootNode.get();
@@ -91,14 +80,12 @@ int TreeModel::rowCount(const QModelIndex& parent) const
     return parentNode ? parentNode->childCount() : 0;
 }
 
-int TreeModel::columnCount(const QModelIndex& /*parent*/) const
-{
+int TreeModel::columnCount(const QModelIndex& /*parent*/) const {
     // @note 所有节点列数固定为 2
     return 2;
 }
 
-QVariant TreeModel::data(const QModelIndex& index, int role) const
-{
+QVariant TreeModel::data(const QModelIndex& index, int role) const {
     if (!index.isValid()) {
         return QVariant();
     }
@@ -111,9 +98,7 @@ QVariant TreeModel::data(const QModelIndex& index, int role) const
     return node ? node->data(index.column()) : QVariant();
 }
 
-QVariant TreeModel::headerData(int section, Qt::Orientation orientation,
-                               int role) const
-{
+QVariant TreeModel::headerData(int section, Qt::Orientation orientation, int role) const {
     if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
         return QVariant();
     }
@@ -128,9 +113,7 @@ QVariant TreeModel::headerData(int section, Qt::Orientation orientation,
     return QVariant();
 }
 
-QModelIndex TreeModel::index(int row, int column,
-                             const QModelIndex& parent) const
-{
+QModelIndex TreeModel::index(int row, int column, const QModelIndex& parent) const {
     if (!hasIndex(row, column, parent)) {
         return QModelIndex();
     }
@@ -151,8 +134,7 @@ QModelIndex TreeModel::index(int row, int column,
     return QModelIndex();
 }
 
-QModelIndex TreeModel::parent(const QModelIndex& child) const
-{
+QModelIndex TreeModel::parent(const QModelIndex& child) const {
     if (!child.isValid()) {
         return QModelIndex();
     }
@@ -168,16 +150,14 @@ QModelIndex TreeModel::parent(const QModelIndex& child) const
     return createIndex(parentNode->row(), 0, parentNode);
 }
 
-QModelIndex TreeModel::getIndex(TreeNode* node) const
-{
+QModelIndex TreeModel::getIndex(TreeNode* node) const {
     if (!node || node == m_rootNode.get()) {
         return QModelIndex();
     }
     return createIndex(node->row(), 0, node);
 }
 
-void TreeModel::setupSampleData()
-{
+void TreeModel::setupSampleData() {
     // -- 构建三层示例数据 --
 
     // 第一层：主分类

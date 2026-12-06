@@ -11,19 +11,18 @@
 // ============================================================================
 // CircleButton: 继承 QAbstractButton 的自定义圆形按钮
 // ============================================================================
-class CircleButton : public QAbstractButton
-{
+class CircleButton : public QAbstractButton {
     Q_OBJECT
 
-public:
-    explicit CircleButton(const QString &text, QWidget *parent = nullptr);
+  public:
+    explicit CircleButton(const QString& text, QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 必须重写：绘制圆形按钮外观
-    void paintEvent(QPaintEvent *event) override;
+    void paintEvent(QPaintEvent* event) override;
 
     /// @brief 精确判断点击是否在圆形区域内
-    bool hitButton(const QPoint &pos) const override;
+    bool hitButton(const QPoint& pos) const override;
 
     /// @brief 告诉布局管理器按钮的期望大小
     QSize sizeHint() const override;

@@ -18,12 +18,12 @@
 /// @note 返回 true 表示事件已处理（不再传递），返回 false 表示继续传递。
 class GlobalEventFilter : public QObject {
     Q_OBJECT
-public:
+  public:
     /// @brief 构造全局事件过滤器。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit GlobalEventFilter(QObject* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 重写 eventFilter，在事件到达目标对象之前拦截。
     /// @param[in] watched 被监视的对象指针。
     /// @param[in] event   待拦截的事件指针。
@@ -37,13 +37,13 @@ protected:
 /// @brief 在自身上安装事件过滤器的对象，演示自我过滤和 event() 重写。
 class FilteredObject : public QObject {
     Q_OBJECT
-public:
+  public:
     /// @brief 构造过滤对象，并在构造函数中为自身安装事件过滤器。
     /// @param[in] parent 父对象指针。
     /// @note installEventFilter(this) 使自身既是监视者也是被监视者。
     explicit FilteredObject(QObject* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 重写 event()，在事件分发的统一入口处理键盘事件。
     /// @param[in] event 待处理的事件指针。
     /// @return true 表示事件已被处理。

@@ -13,9 +13,7 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-HexSpinBox::HexSpinBox(QWidget* parent)
-    : QAbstractSpinBox(parent)
-{
+HexSpinBox::HexSpinBox(QWidget* parent) : QAbstractSpinBox(parent) {
     // 不使用 wrapping，靠 stepEnabled 控制箭头状态
     setWrapping(false);
 
@@ -37,13 +35,11 @@ HexSpinBox::HexSpinBox(QWidget* parent)
 // 公共接口
 // ─────────────────────────────────────────────────────────────────────────────
 
-quintptr HexSpinBox::hexValue() const
-{
+quintptr HexSpinBox::hexValue() const {
     return m_value;
 }
 
-void HexSpinBox::setHexValue(quintptr value)
-{
+void HexSpinBox::setHexValue(quintptr value) {
     const quintptr clamped = qBound(m_min, value, m_max);
     if (clamped != m_value) {
         m_value = clamped;
@@ -52,8 +48,7 @@ void HexSpinBox::setHexValue(quintptr value)
     }
 }
 
-void HexSpinBox::setMinimum(quintptr min)
-{
+void HexSpinBox::setMinimum(quintptr min) {
     m_min = min;
     // 当前值可能需要钳位
     if (m_value < m_min) {
@@ -62,8 +57,7 @@ void HexSpinBox::setMinimum(quintptr min)
     }
 }
 
-void HexSpinBox::setMaximum(quintptr max)
-{
+void HexSpinBox::setMaximum(quintptr max) {
     m_max = max;
     if (m_value > m_max) {
         m_value = m_max;
@@ -71,8 +65,7 @@ void HexSpinBox::setMaximum(quintptr max)
     }
 }
 
-void HexSpinBox::setRange(quintptr min, quintptr max)
-{
+void HexSpinBox::setRange(quintptr min, quintptr max) {
     m_min = min;
     m_max = max;
     // 钳位当前值到新范围
@@ -87,8 +80,7 @@ void HexSpinBox::setRange(quintptr min, quintptr max)
 // validate + fixup —— 输入验证闭环
 // ─────────────────────────────────────────────────────────────────────────────
 
-QValidator::State HexSpinBox::validate(QString& text, int& pos) const
-{
+QValidator::State HexSpinBox::validate(QString& text, int& pos) const {
     Q_UNUSED(pos)
 
     QString cleaned = text;
@@ -125,8 +117,7 @@ QValidator::State HexSpinBox::validate(QString& text, int& pos) const
     return QValidator::Intermediate;
 }
 
-void HexSpinBox::fixup(QString& text) const
-{
+void HexSpinBox::fixup(QString& text) const {
     QString cleaned = text;
     if (cleaned.startsWith(QStringLiteral("0x"), Qt::CaseInsensitive)) {
         cleaned = cleaned.mid(2);
@@ -158,8 +149,7 @@ void HexSpinBox::fixup(QString& text) const
 // stepBy —— 基于光标位置的自定义步进
 // ─────────────────────────────────────────────────────────────────────────────
 
-void HexSpinBox::stepBy(int steps)
-{
+void HexSpinBox::stepBy(int steps) {
     // 步进单位取决于光标所在的十六进制数位
     const quintptr unit = stepUnitFromCursor();
 
@@ -191,8 +181,7 @@ void HexSpinBox::stepBy(int steps)
     }
 }
 
-QAbstractSpinBox::StepEnabled HexSpinBox::stepEnabled() const
-{
+QAbstractSpinBox::StepEnabled HexSpinBox::stepEnabled() const {
     StepEnabled flags;
     if (m_value > m_min) {
         flags |= StepDownEnabled;
@@ -207,8 +196,7 @@ QAbstractSpinBox::StepEnabled HexSpinBox::stepEnabled() const
 // 私有辅助
 // ─────────────────────────────────────────────────────────────────────────────
 
-quintptr HexSpinBox::textToValue(const QString& text) const
-{
+quintptr HexSpinBox::textToValue(const QString& text) const {
     QString cleaned = text;
     if (cleaned.startsWith(QStringLiteral("0x"), Qt::CaseInsensitive)) {
         cleaned = cleaned.mid(2);
@@ -216,28 +204,28 @@ quintptr HexSpinBox::textToValue(const QString& text) const
     bool ok = false;
     quintptr val = cleaned.toULongLong(&ok, 16);
     if (!ok) {
-        return m_value;  // 解析失败保持原值
+        return m_value; // 解析失败保持原值
     }
     return qBound(m_min, val, m_max);
 }
 
-QString HexSpinBox::valueToText(quintptr value) const
-{
+QString HexSpinBox::valueToText(quintptr value) const {
     // 使用 "0x" 前缀 + 大写十六进制，宽度根据最大值动态决定
-    const int digits = (m_max > 0)
-        ? qMax(1, static_cast<int>((sizeof(quintptr) * 8 - qCountLeadingZeroBits(m_max) + 3) / 4))
-        : 1;
+    const int digits =
+        (m_max > 0)
+            ? qMax(1,
+                   static_cast<int>((sizeof(quintptr) * 8 - qCountLeadingZeroBits(m_max) + 3) / 4))
+            : 1;
     return QStringLiteral("0x%1").arg(value, digits, 16, QLatin1Char('0')).toUpper();
 }
 
-quintptr HexSpinBox::stepUnitFromCursor() const
-{
+quintptr HexSpinBox::stepUnitFromCursor() const {
     // 计算光标位置对应的十六进制数位
     const QString text = lineEdit()->text();
     int cursorPos = lineEdit()->cursorPosition();
 
     // 去掉 "0x" 前缀的偏移量
-    const int prefixLen = 2;  // "0x"
+    const int prefixLen = 2; // "0x"
     if (cursorPos <= prefixLen) {
         // 光标在 "0x" 上，默认步进最高位
         const int hexDigits = text.length() - prefixLen;
@@ -245,10 +233,11 @@ quintptr HexSpinBox::stepUnitFromCursor() const
     }
 
     // 光标在十六进制数位上，从右往左计算权重
-    const int hexPos = cursorPos - prefixLen;  // 光标右边的十六进制位数
+    const int hexPos = cursorPos - prefixLen; // 光标右边的十六进制位数
     const int hexDigits = text.length() - prefixLen;
-    const int digitIndex = hexDigits - hexPos;  // 从右往左第几位（0-indexed）
+    const int digitIndex = hexDigits - hexPos; // 从右往左第几位（0-indexed）
 
     // digitIndex=0 时在最右边，步进单位=1（0x1）
-    return static_cast<quintptr>(1) << (4 * qBound(0, digitIndex, static_cast<int>(sizeof(quintptr) * 2 - 1)));
+    return static_cast<quintptr>(1)
+           << (4 * qBound(0, digitIndex, static_cast<int>(sizeof(quintptr) * 2 - 1)));
 }

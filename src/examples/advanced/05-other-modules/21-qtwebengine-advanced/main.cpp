@@ -19,18 +19,16 @@
 #include <QWebEngineUrlScheme>
 #include <QWebEngineView>
 
-namespace
-{
-    /// Initial URL to load after startup.
-    const QString kStartUrl = QStringLiteral("demo://hello");
+namespace {
+/// Initial URL to load after startup.
+const QString kStartUrl = QStringLiteral("demo://hello");
 
-    /// Default window dimensions.
-    const int kWindowWidth  = 800;
-    const int kWindowHeight = 600;
+/// Default window dimensions.
+const int kWindowWidth = 800;
+const int kWindowHeight = 600;
 } // namespace
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("QtWebEngine Advanced Demo"));
 
@@ -39,9 +37,8 @@ int main(int argc, char* argv[])
     // Chromium's internal URL parser knows about the custom scheme.
     {
         QWebEngineUrlScheme demoScheme("demo");
-        demoScheme.setFlags(QWebEngineUrlScheme::SecureScheme
-                            | QWebEngineUrlScheme::LocalScheme
-                            | QWebEngineUrlScheme::LocalAccessAllowed);
+        demoScheme.setFlags(QWebEngineUrlScheme::SecureScheme | QWebEngineUrlScheme::LocalScheme |
+                            QWebEngineUrlScheme::LocalAccessAllowed);
         QWebEngineUrlScheme::registerScheme(demoScheme);
     }
 
@@ -67,10 +64,9 @@ int main(int argc, char* argv[])
     view->setPage(&page);
 
     // Show the current URL in the status bar whenever it changes
-    QObject::connect(view, &QWebEngineView::urlChanged, &mainWindow,
-                     [&mainWindow](const QUrl& url) {
-                         mainWindow.statusBar()->showMessage(url.toString());
-                     });
+    QObject::connect(
+        view, &QWebEngineView::urlChanged, &mainWindow,
+        [&mainWindow](const QUrl& url) { mainWindow.statusBar()->showMessage(url.toString()); });
 
     // Also show the initial URL immediately
     mainWindow.statusBar()->showMessage(kStartUrl);

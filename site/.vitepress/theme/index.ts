@@ -17,6 +17,7 @@ import ReadingProgress from './components/ReadingProgress.vue'
 import ModuleCard from './components/ModuleCard.vue'
 import ChapterHero from './components/ChapterHero.vue'
 import MermaidLightbox from './components/MermaidLightbox.vue'
+import SignalFlow from './components/SignalFlow.vue'
 import { setupMermaid } from './mermaid-client'
 import './custom.css'
 import './article-code.css'
@@ -56,5 +57,7 @@ export default {
     app.component('CardLink', CardLink)
     app.component('ModuleCard', ModuleCard)
     app.component('ChapterHero', ChapterHero)
+    // 文章内嵌交互图例：信号投递路径演示（beginner/01-qtbase/02-signal-slot 首用）
+    app.component('SignalFlow', SignalFlow)
   },
 } satisfies Theme

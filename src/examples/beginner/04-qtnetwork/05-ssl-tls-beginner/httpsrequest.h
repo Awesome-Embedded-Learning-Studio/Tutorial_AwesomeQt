@@ -3,4 +3,4 @@
 
 #include <QString>
 
-void demoHttpsRequest(const QString &hostname, const QString &path = "/");
+void demoHttpsRequest(const QString& hostname, const QString& path = "/");

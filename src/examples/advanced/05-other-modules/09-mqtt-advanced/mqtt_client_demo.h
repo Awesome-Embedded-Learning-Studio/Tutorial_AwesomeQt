@@ -18,11 +18,10 @@
 /// 涵盖：客户端配置、Last Will and Testament (LWT)、
 /// 三级 QoS 订阅/发布、TLS/SSL 连接设置。
 /// 由于教学环境无 Broker，所有操作通过控制台输出展示 API 调用方式与参数含义。
-class MqttClientDemo : public QObject
-{
+class MqttClientDemo : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建并初始化 QMqttClient 实例。
     /// @param[in] parent 父对象指针，Qt 对象树管理生命周期。
     explicit MqttClientDemo(QObject* parent = nullptr);
@@ -69,7 +68,7 @@ public:
     /// @brief 打印当前客户端状态汇总。
     void printStatus() const;
 
-private slots:
+  private slots:
     /// @brief 处理 Broker 连接成功信号。
     void onConnected();
 
@@ -83,19 +82,18 @@ private slots:
     /// @brief 处理收到的 MQTT 消息。
     /// @param[in] message 消息载荷。
     /// @param[in] topic   消息主题。
-    void onMessageReceived(const QByteArray& message,
-                           const QMqttTopicName& topic);
+    void onMessageReceived(const QByteArray& message, const QMqttTopicName& topic);
 
     /// @brief 处理消息发送确认信号（Broker 已接收）。
     /// @param[in] id 已确认的消息 ID。
     void onMessageSent(qint32 id);
 
-private:
+  private:
     /// @brief 打印分隔线，美化控制台输出。
     /// @param[in] title 分隔线标题文本。
     static void printSection(const QString& title);
 
-    QMqttClient* m_client;                     ///< MQTT 客户端实例
-    QMap<qint32, QString> m_pendingMessages;   ///< 等待确认的消息（msgId -> topic）
-    int m_messageCount;                        ///< 已发布消息计数
+    QMqttClient* m_client;                   ///< MQTT 客户端实例
+    QMap<qint32, QString> m_pendingMessages; ///< 等待确认的消息（msgId -> topic）
+    int m_messageCount;                      ///< 已发布消息计数
 };

@@ -16,11 +16,10 @@
 #include <QTimer>
 
 /// @brief Multi-client TCP server with length-prefixed protocol and heartbeat.
-class TcpServer : public QObject
-{
+class TcpServer : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Construct the server (does not start listening yet).
     /// @param[in] parent Owner QObject.
     explicit TcpServer(QObject* parent = nullptr);
@@ -44,7 +43,7 @@ public:
     /// @return Client count.
     int clientCount() const;
 
-signals:
+  signals:
     /// @brief Emitted when a new client connects.
     /// @param[in] id Server-assigned ID for the new client.
     void clientConnected(int id);
@@ -58,7 +57,7 @@ signals:
     /// @param[in] payload Decoded application payload.
     void frameReceived(int id, const QByteArray& payload);
 
-private slots:
+  private slots:
     /// @brief Handle a new incoming connection.
     void onNewConnection();
 
@@ -71,7 +70,7 @@ private slots:
     /// @brief Periodic heartbeat: send ping, check timeouts.
     void onHeartbeatTick();
 
-private:
+  private:
     /// @brief Assign metadata for a newly connected socket.
     /// @param[in] socket The raw socket (TcpServer does NOT take ownership via
     ///                   QObject parent; we connect disconnected() to clean up).
@@ -86,22 +85,21 @@ private:
     /// @return Client ID or -1 if not found.
     int idForSocket(QTcpSocket* socket) const;
 
-    QTcpServer* m_server{nullptr};  ///< TCP listener (child of this)
+    QTcpServer* m_server{nullptr}; ///< TCP listener (child of this)
 
-    int m_nextId{1};  ///< Monotonically increasing client ID counter
+    int m_nextId{1}; ///< Monotonically increasing client ID counter
 
     /// @brief Per-client bookkeeping stored in a QMap keyed by client ID.
-    struct ClientInfo
-    {
-        QTcpSocket* socket;       ///< Raw socket (not owned by QObject tree)
-        FrameParser* parser;      ///< Per-client frame parser (child of TcpServer)
-        qint64 lastSeenEpoch;     ///< Timestamp (msec since epoch) of last activity
+    struct ClientInfo {
+        QTcpSocket* socket;   ///< Raw socket (not owned by QObject tree)
+        FrameParser* parser;  ///< Per-client frame parser (child of TcpServer)
+        qint64 lastSeenEpoch; ///< Timestamp (msec since epoch) of last activity
     };
 
-    QMap<int, ClientInfo> m_clients;  ///< Connected clients indexed by ID
+    QMap<int, ClientInfo> m_clients; ///< Connected clients indexed by ID
 
-    QTimer* m_heartbeatTimer{nullptr};  ///< Periodic heartbeat / timeout timer
+    QTimer* m_heartbeatTimer{nullptr}; ///< Periodic heartbeat / timeout timer
 
-    static constexpr int kHeartbeatIntervalMs = 5000;   ///< Send heartbeat every 5 s
-    static constexpr int kTimeoutMs = 15000;            ///< Disconnect after 15 s silence
+    static constexpr int kHeartbeatIntervalMs = 5000; ///< Send heartbeat every 5 s
+    static constexpr int kTimeoutMs = 15000;          ///< Disconnect after 15 s silence
 };

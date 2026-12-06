@@ -14,28 +14,21 @@
 // ============================================================================
 // Worker: 模拟耗时操作的工作类，在工作线程中运行
 // ============================================================================
-class Worker : public QObject
-{
+class Worker : public QObject {
     Q_OBJECT
 
-public:
-    explicit Worker(int totalCount, QObject *parent = nullptr)
-        : QObject(parent)
-        , m_totalCount(totalCount)
-    {
-    }
+  public:
+    explicit Worker(int totalCount, QObject* parent = nullptr)
+        : QObject(parent), m_totalCount(totalCount) {}
 
     /// @brief 请求取消操作
-    void requestCancel()
-    {
-        m_cancelRequested.store(true);
-    }
+    void requestCancel() { m_cancelRequested.store(true); }
 
-public slots:
+  public slots:
     /// @brief 执行耗时操作（在 QThread 中运行）
     void doWork();
 
-signals:
+  signals:
     /// @brief 进度百分比变化
     void progressChanged(int percent);
 
@@ -48,7 +41,7 @@ signals:
     /// @brief 操作被取消
     void canceled(int atPosition);
 
-private:
+  private:
     int m_totalCount = 100;
     std::atomic<bool> m_cancelRequested{false};
 };

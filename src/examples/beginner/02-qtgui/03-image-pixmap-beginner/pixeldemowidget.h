@@ -3,17 +3,16 @@
 
 #include <QWidget>
 
-class PixelDemoWidget : public QWidget
-{
+class PixelDemoWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit PixelDemoWidget(QWidget *parent = nullptr);
+  public:
+    explicit PixelDemoWidget(QWidget* parent = nullptr);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
 
-private:
+  private:
     /// @brief 生成演示用的 QImage，做像素级操作后转为 QPixmap 显示
     void generateDemoImage();
 

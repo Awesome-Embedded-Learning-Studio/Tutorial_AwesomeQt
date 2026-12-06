@@ -5,15 +5,13 @@
 
 #include <cmath>
 
-PixelDemoWidget::PixelDemoWidget(QWidget *parent) : QWidget(parent)
-{
+PixelDemoWidget::PixelDemoWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QImage 像素操作演示");
     resize(500, 300);
     generateDemoImage();
 }
 
-void PixelDemoWidget::paintEvent(QPaintEvent *)
-{
+void PixelDemoWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
@@ -31,13 +29,11 @@ void PixelDemoWidget::paintEvent(QPaintEvent *)
     // 在下方标注说明
     painter.setPen(Qt::darkGray);
     painter.setFont(QFont("Sans", 10));
-    painter.drawText(QRect(0, height() - 30, width(), 25),
-                     Qt::AlignCenter,
+    painter.drawText(QRect(0, height() - 30, width(), 25), Qt::AlignCenter,
                      "左: 原始渐变 | 中: 灰度转换 | 右: 像素替换");
 }
 
-void PixelDemoWidget::generateDemoImage()
-{
+void PixelDemoWidget::generateDemoImage() {
     const int imgW = 150;
     const int imgH = 150;
 

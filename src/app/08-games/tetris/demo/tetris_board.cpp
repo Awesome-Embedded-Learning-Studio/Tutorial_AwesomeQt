@@ -375,34 +375,34 @@ void TetrisBoard::keyPressEvent(QKeyEvent* event) {
         return;
     }
     switch (event->key()) {
-        case Qt::Key_Left:
-            if (!paused_)
-                tryMove(0, -1);
-            return;
-        case Qt::Key_Right:
-            if (!paused_)
-                tryMove(0, +1);
-            return;
-        case Qt::Key_Up:
-            if (!paused_)
-                rotateCurrent();
-            return;
-        case Qt::Key_Down:
-            if (!paused_)
-                softDrop();
-            return;
-        case Qt::Key_Space:
-            if (!paused_)
-                hardDrop();
-            return;
-        // Key_P 在此保留（不交 QAction 独占）：真实 UI 经事件派发链时，QAction 的
-        // WindowShortcut 会先 accept、棋盘收不到（单触发、不冲突）；但自动化/offscreen 直接
-        // 给棋盘投递按键时走这里。Key_R 仍交 QAction（R 不需 offscreen 测）。
-        case Qt::Key_P:
-            setPaused(!paused_);
-            return;
-        default:
-            break;
+    case Qt::Key_Left:
+        if (!paused_)
+            tryMove(0, -1);
+        return;
+    case Qt::Key_Right:
+        if (!paused_)
+            tryMove(0, +1);
+        return;
+    case Qt::Key_Up:
+        if (!paused_)
+            rotateCurrent();
+        return;
+    case Qt::Key_Down:
+        if (!paused_)
+            softDrop();
+        return;
+    case Qt::Key_Space:
+        if (!paused_)
+            hardDrop();
+        return;
+    // Key_P 在此保留（不交 QAction 独占）：真实 UI 经事件派发链时，QAction 的
+    // WindowShortcut 会先 accept、棋盘收不到（单触发、不冲突）；但自动化/offscreen 直接
+    // 给棋盘投递按键时走这里。Key_R 仍交 QAction（R 不需 offscreen 测）。
+    case Qt::Key_P:
+        setPaused(!paused_);
+        return;
+    default:
+        break;
     }
     QWidget::keyPressEvent(event);
 }

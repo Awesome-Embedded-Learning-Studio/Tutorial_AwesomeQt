@@ -93,29 +93,29 @@ void Toast::fadeOut() {
 
 QColor Toast::baseColor() const {
     switch (type_) {
-        case ToastType::kSuccess:
-            return QColor(46, 125, 50); // 绿
-        case ToastType::kWarning:
-            return QColor(245, 124, 0); // 琥珀
-        case ToastType::kError:
-            return QColor(198, 40, 40); // 红
-        case ToastType::kInfo:
-        default:
-            return QColor(55, 58, 64); // 深灰
+    case ToastType::kSuccess:
+        return QColor(46, 125, 50); // 绿
+    case ToastType::kWarning:
+        return QColor(245, 124, 0); // 琥珀
+    case ToastType::kError:
+        return QColor(198, 40, 40); // 红
+    case ToastType::kInfo:
+    default:
+        return QColor(55, 58, 64); // 深灰
     }
 }
 
 QColor Toast::accentColor() const {
     switch (type_) {
-        case ToastType::kSuccess:
-            return QColor(129, 199, 132);
-        case ToastType::kWarning:
-            return QColor(255, 183, 77);
-        case ToastType::kError:
-            return QColor(229, 115, 115);
-        case ToastType::kInfo:
-        default:
-            return QColor(200, 203, 208);
+    case ToastType::kSuccess:
+        return QColor(129, 199, 132);
+    case ToastType::kWarning:
+        return QColor(255, 183, 77);
+    case ToastType::kError:
+        return QColor(229, 115, 115);
+    case ToastType::kInfo:
+    default:
+        return QColor(200, 203, 208);
     }
 }
 
@@ -193,22 +193,22 @@ void ToastManager::placeToast(Toast* toast, ToastCorner corner, const QRect& ava
     int x = 0;
     int y = 0;
     switch (corner) {
-        case ToastCorner::kBottomRight:
-            x = available.right() - w - margin_;
-            y = available.bottom() - h - margin_;
-            break;
-        case ToastCorner::kBottomLeft:
-            x = available.left() + margin_;
-            y = available.bottom() - h - margin_;
-            break;
-        case ToastCorner::kTopRight:
-            x = available.right() - w - margin_;
-            y = available.top() + margin_;
-            break;
-        case ToastCorner::kTopLeft:
-            x = available.left() + margin_;
-            y = available.top() + margin_;
-            break;
+    case ToastCorner::kBottomRight:
+        x = available.right() - w - margin_;
+        y = available.bottom() - h - margin_;
+        break;
+    case ToastCorner::kBottomLeft:
+        x = available.left() + margin_;
+        y = available.bottom() - h - margin_;
+        break;
+    case ToastCorner::kTopRight:
+        x = available.right() - w - margin_;
+        y = available.top() + margin_;
+        break;
+    case ToastCorner::kTopLeft:
+        x = available.left() + margin_;
+        y = available.top() + margin_;
+        break;
     }
 
     // 堆叠：在队列里位于本 toast 之前的同角落 toast，累计占用的 y 偏移
@@ -226,14 +226,14 @@ void ToastManager::placeToast(Toast* toast, ToastCorner corner, const QRect& ava
     }
 
     switch (corner) {
-        case ToastCorner::kBottomRight:
-        case ToastCorner::kBottomLeft:
-            y -= offset; // 向上堆叠
-            break;
-        case ToastCorner::kTopRight:
-        case ToastCorner::kTopLeft:
-            y += offset; // 向下堆叠
-            break;
+    case ToastCorner::kBottomRight:
+    case ToastCorner::kBottomLeft:
+        y -= offset; // 向上堆叠
+        break;
+    case ToastCorner::kTopRight:
+    case ToastCorner::kTopLeft:
+        y += offset; // 向下堆叠
+        break;
     }
 
     toast->move(x, y);
@@ -259,22 +259,22 @@ void ToastManager::relayout(ToastCorner corner, const QRect& available) const {
         int x = 0;
         int y = 0;
         switch (corner) {
-            case ToastCorner::kBottomRight:
-                x = available.right() - w - margin_;
-                y = available.bottom() - h - margin_ - offset;
-                break;
-            case ToastCorner::kBottomLeft:
-                x = available.left() + margin_;
-                y = available.bottom() - h - margin_ - offset;
-                break;
-            case ToastCorner::kTopRight:
-                x = available.right() - w - margin_;
-                y = available.top() + margin_ + offset;
-                break;
-            case ToastCorner::kTopLeft:
-                x = available.left() + margin_;
-                y = available.top() + margin_ + offset;
-                break;
+        case ToastCorner::kBottomRight:
+            x = available.right() - w - margin_;
+            y = available.bottom() - h - margin_ - offset;
+            break;
+        case ToastCorner::kBottomLeft:
+            x = available.left() + margin_;
+            y = available.bottom() - h - margin_ - offset;
+            break;
+        case ToastCorner::kTopRight:
+            x = available.right() - w - margin_;
+            y = available.top() + margin_ + offset;
+            break;
+        case ToastCorner::kTopLeft:
+            x = available.left() + margin_;
+            y = available.top() + margin_ + offset;
+            break;
         }
         t->move(x, y);
         offset += h + spacing_;

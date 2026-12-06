@@ -24,14 +24,14 @@ Q_DECLARE_LOGGING_CATEGORY(perfLog)
 class NetworkManager : public QObject {
     Q_OBJECT
 
-public:
-    NetworkManager(QObject *parent = nullptr) : QObject(parent), m_retryCount(0) {}
+  public:
+    NetworkManager(QObject* parent = nullptr) : QObject(parent), m_retryCount(0) {}
 
     /**
      * 模拟连接服务器
      * @param url 服务器地址
      */
-    void connectToServer(const QString &url) {
+    void connectToServer(const QString& url) {
         qCDebug(networkLog) << "开始连接服务器:" << url;
 
         // 模拟连接过程
@@ -66,13 +66,11 @@ public:
         qCInfo(networkLog) << "下载完成，耗时:" << elapsed << "毫秒";
 
         // 性能日志：记录下载速度
-        qCDebug(perfLog) << "下载速度:"
-                         << (dataSize / 1024.0 / (elapsed / 1000.0))
-                         << "KB/s";
+        qCDebug(perfLog) << "下载速度:" << (dataSize / 1024.0 / (elapsed / 1000.0)) << "KB/s";
     }
 
-private:
-    bool doConnect(const QString &url) {
+  private:
+    bool doConnect(const QString& url) {
         Q_UNUSED(url)
         // 模拟连接失败（前两次失败，第三次成功）
         return m_retryCount >= 2;

@@ -17,14 +17,13 @@
 // SchedulePanel: 日程安排面板
 // 覆盖 QDateEdit / QTimeEdit / QDateTimeEdit 的核心用法
 // ============================================================================
-class SchedulePanel : public QWidget
-{
+class SchedulePanel : public QWidget {
     Q_OBJECT
 
-public:
-    explicit SchedulePanel(QWidget *parent = nullptr);
+  public:
+    explicit SchedulePanel(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
     /// @brief 更新时长摘要
@@ -32,11 +31,11 @@ private:
     /// @brief 添加日程到列表
     void onAddSchedule();
 
-private:
-    QLineEdit *m_titleEdit = nullptr;
-    QDateEdit *m_startDateEdit = nullptr;
-    QTimeEdit *m_startTimeEdit = nullptr;
-    QDateTimeEdit *m_endDateTimeEdit = nullptr;
-    QLabel *m_summaryLabel = nullptr;
-    QListWidget *m_scheduleList = nullptr;
+  private:
+    QLineEdit* m_titleEdit = nullptr;
+    QDateEdit* m_startDateEdit = nullptr;
+    QTimeEdit* m_startTimeEdit = nullptr;
+    QDateTimeEdit* m_endDateTimeEdit = nullptr;
+    QLabel* m_summaryLabel = nullptr;
+    QListWidget* m_scheduleList = nullptr;
 };

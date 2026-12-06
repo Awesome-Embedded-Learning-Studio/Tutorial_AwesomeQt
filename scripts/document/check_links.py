@@ -11,6 +11,9 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 
+# tutorial/ 目录（脚本在 scripts/document/ 下，仓库根的上一级）
+TUTORIAL_ROOT = Path(__file__).resolve().parent.parent.parent / "tutorial"
+
 # Match markdown links: [text](url), skip images ![alt](url)
 LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)")
 
@@ -106,9 +109,27 @@ def check_relative_path(link_url: str, source_file: Path) -> tuple[bool, str]:
     """Check if a relative file path exists. Returns (ok, message)."""
     # Strip fragment
     target = link_url.split("#")[0]
+    if not target:
+        return True, "OK"
+    # 站点根开头的绝对路径（如 /expert/）：映射到 tutorial/ 下的页面或目录首页
+    if target.startswith("/"):
+        site_rel = target.lstrip("/")
+        candidates = [
+            TUTORIAL_ROOT / f"{site_rel}.md",
+            TUTORIAL_ROOT / site_rel / "index.md",
+        ]
+        for cand in candidates:
+            if cand.exists():
+                return True, "OK"
+        return False, f"site page not found: tutorial/{site_rel}"
     resolved = (source_file.parent / target).resolve()
     if resolved.exists():
         return True, "OK"
+    # 无后缀内链（VitePress 页面引用风格）：尝试补 .md 后缀
+    if not resolved.suffix:
+        with_md = (source_file.parent / f"{target}.md").resolve()
+        if with_md.exists():
+            return True, "OK"
     return False, f"file not found: {resolved}"
 
 

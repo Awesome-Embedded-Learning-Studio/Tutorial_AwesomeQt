@@ -101,8 +101,7 @@ const QString kLightThemeQss = QStringLiteral(
     "QLabel {"
     "   background-color: transparent;"
     "   border: none;"
-    "}"
-);
+    "}");
 
 /// @brief 暗色主题 QSS。
 /// @note 与亮色主题选择器结构完全相同，只替换颜色值，确保主题切换的一致性。
@@ -200,17 +199,15 @@ const QString kDarkThemeQss = QStringLiteral(
     "QLabel {"
     "   background-color: transparent;"
     "   border: none;"
-    "}"
-);
+    "}");
 
-}  // namespace
+} // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-ThemeSwitcher::ThemeSwitcher(QWidget* parent) : QWidget(parent), m_currentTheme("light")
-{
+ThemeSwitcher::ThemeSwitcher(QWidget* parent) : QWidget(parent), m_currentTheme("light") {
     auto* mainLayout = new QVBoxLayout(this);
 
     // 三个演示区域依次排列
@@ -230,14 +227,13 @@ ThemeSwitcher::ThemeSwitcher(QWidget* parent) : QWidget(parent), m_currentTheme(
 // 主题切换区域
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* ThemeSwitcher::createThemeSwitchSection()
-{
+QWidget* ThemeSwitcher::createThemeSwitchSection() {
     auto* group = new QGroupBox(QStringLiteral("1. 动态主题切换"));
     auto* layout = new QVBoxLayout(group);
 
-    auto* descLabel = new QLabel(
-        QStringLiteral("通过 QApplication::setStyleSheet() 全局切换亮色/暗色主题。\n"
-                       "所有样式集中在全局 QSS 中，不使用控件级别的 setStyleSheet()。"));
+    auto* descLabel =
+        new QLabel(QStringLiteral("通过 QApplication::setStyleSheet() 全局切换亮色/暗色主题。\n"
+                                  "所有样式集中在全局 QSS 中，不使用控件级别的 setStyleSheet()。"));
     descLabel->setWordWrap(true);
 
     // 主题选择行
@@ -281,8 +277,7 @@ QWidget* ThemeSwitcher::createThemeSwitchSection()
 // 选择器特异性对比
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* ThemeSwitcher::createSelectorSpecificitySection()
-{
+QWidget* ThemeSwitcher::createSelectorSpecificitySection() {
     auto* group = new QGroupBox(QStringLiteral("2. 选择器特异性（ID > 后代 > 类）"));
     auto* layout = new QVBoxLayout(group);
 
@@ -346,15 +341,14 @@ QWidget* ThemeSwitcher::createSelectorSpecificitySection()
 // 样式级联演示
 // ─────────────────────────────────────────────────────────────────────────────
 
-QWidget* ThemeSwitcher::createCascadeSection()
-{
+QWidget* ThemeSwitcher::createCascadeSection() {
     auto* group = new QGroupBox(QStringLiteral("3. 样式级联（父容器与子控件）"));
     auto* layout = new QVBoxLayout(group);
 
-    auto* descLabel = new QLabel(
-        QStringLiteral("父容器 #cascadeParent 有独立的背景色和边框。\n"
-                       "子控件默认继承父控件的 background-color，但 QPushButton 的 QSS 会覆盖继承。\n"
-                       "QLabel 的 background-color 设为 transparent 以透出父容器的背景色。"));
+    auto* descLabel = new QLabel(QStringLiteral(
+        "父容器 #cascadeParent 有独立的背景色和边框。\n"
+        "子控件默认继承父控件的 background-color，但 QPushButton 的 QSS 会覆盖继承。\n"
+        "QLabel 的 background-color 设为 transparent 以透出父容器的背景色。"));
     descLabel->setWordWrap(true);
 
     // 父容器
@@ -393,8 +387,7 @@ QWidget* ThemeSwitcher::createCascadeSection()
 // 应用主题
 // ─────────────────────────────────────────────────────────────────────────────
 
-void ThemeSwitcher::applyTheme(const QString& themeName)
-{
+void ThemeSwitcher::applyTheme(const QString& themeName) {
     m_currentTheme = themeName;
 
     // 全部通过 QApplication 全局样式表，不在 C++ 中单独 setStyleSheet
@@ -415,8 +408,7 @@ void ThemeSwitcher::applyTheme(const QString& themeName)
 // 更新特异性信息
 // ─────────────────────────────────────────────────────────────────────────────
 
-void ThemeSwitcher::updateSpecificityInfo()
-{
+void ThemeSwitcher::updateSpecificityInfo() {
     m_specificityInfo->setText(
         QStringLiteral("QSS 选择器特异性（从高到低）：\n"
                        "  1. ID 选择器  — QPushButton#deleteButton\n"

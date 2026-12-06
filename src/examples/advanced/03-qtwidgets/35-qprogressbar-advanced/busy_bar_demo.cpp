@@ -16,20 +16,14 @@
 
 // ── OverlayTextBar 实现 ──────────────────────────────────────────────────────
 
-OverlayTextBar::OverlayTextBar(QWidget* parent)
-    : QProgressBar(parent)
-    , m_overlayText()
-{
-}
+OverlayTextBar::OverlayTextBar(QWidget* parent) : QProgressBar(parent), m_overlayText() {}
 
-void OverlayTextBar::setOverlayText(const QString& text)
-{
+void OverlayTextBar::setOverlayText(const QString& text) {
     m_overlayText = text;
     update();
 }
 
-void OverlayTextBar::paintEvent(QPaintEvent* event)
-{
+void OverlayTextBar::paintEvent(QPaintEvent* event) {
     // 必须先让父类画好背景和填充色块——画家算法，后画的覆盖先画的
     QProgressBar::paintEvent(event);
 
@@ -44,10 +38,8 @@ void OverlayTextBar::paintEvent(QPaintEvent* event)
     const int maxVal = maximum();
     const int minVal = minimum();
     const int range = maxVal - minVal;
-    const double ratio =
-        (range > 0) ? static_cast<double>(value() - minVal) / range : 0.0;
-    const int fillWidth =
-        static_cast<int>(width() * ratio);
+    const double ratio = (range > 0) ? static_cast<double>(value() - minVal) / range : 0.0;
+    const int fillWidth = static_cast<int>(width() * ratio);
 
     painter.setPen(Qt::white);
     painter.setFont(font());
@@ -60,10 +52,7 @@ void OverlayTextBar::paintEvent(QPaintEvent* event)
 // ── BusyBarDemo 主窗口 ───────────────────────────────────────────────────────
 
 BusyBarDemo::BusyBarDemo(QWidget* parent)
-    : QWidget(parent)
-    , m_overlayBar(new OverlayTextBar(this))
-    , m_stepCount(0)
-{
+    : QWidget(parent), m_overlayBar(new OverlayTextBar(this)), m_stepCount(0) {
     setWindowTitle(QStringLiteral("QProgressBar Advanced Demo"));
     resize(520, 360);
 
@@ -75,13 +64,11 @@ BusyBarDemo::BusyBarDemo(QWidget* parent)
 
 // ── 分区 1：busy 模式动画驱动 ────────────────────────────────────────────────
 
-QWidget* BusyBarDemo::createBusySection(QWidget* parent)
-{
+QWidget* BusyBarDemo::createBusySection(QWidget* parent) {
     auto* box = new QWidget(parent);
     auto* layout = new QVBoxLayout(box);
 
-    auto* title = new QLabel(
-        QStringLiteral("1. Busy 模式（setRange(0,0) + QTimer 驱动动画）"));
+    auto* title = new QLabel(QStringLiteral("1. Busy 模式（setRange(0,0) + QTimer 驱动动画）"));
     title->setStyleSheet(QStringLiteral("font-weight: bold;"));
 
     // setRange(0, 0) 进入无限进度模式
@@ -92,25 +79,19 @@ QWidget* BusyBarDemo::createBusySection(QWidget* parent)
     // 有些 QStyle 的 busy 动画需要外部不断 setValue 才能滚动
     // 这里用 QTimer 以约 30ms 间隔强制刷新，保证跨 style 兼容
     auto* animDriver = new QTimer(box);
-    connect(animDriver, &QTimer::timeout, this, [busyBar]() {
-        busyBar->setValue(busyBar->value() + 1);
-    });
+    connect(animDriver, &QTimer::timeout, this,
+            [busyBar]() { busyBar->setValue(busyBar->value() + 1); });
     animDriver->start(30);
 
     auto* controlRow = new QHBoxLayout;
     auto* startBtn = new QPushButton(QStringLiteral("开始"));
     auto* stopBtn = new QPushButton(QStringLiteral("停止"));
 
-    connect(startBtn, &QPushButton::clicked, this, [animDriver]() {
-        animDriver->start(30);
-    });
-    connect(stopBtn, &QPushButton::clicked, this, [animDriver]() {
-        animDriver->stop();
-    });
+    connect(startBtn, &QPushButton::clicked, this, [animDriver]() { animDriver->start(30); });
+    connect(stopBtn, &QPushButton::clicked, this, [animDriver]() { animDriver->stop(); });
 
-    auto* hint = new QLabel(
-        QStringLiteral("某些 style 下关闭定时器后动画会停止——"
-                       "说明动画靠 setValue 驱动而非内部定时器"));
+    auto* hint = new QLabel(QStringLiteral("某些 style 下关闭定时器后动画会停止——"
+                                           "说明动画靠 setValue 驱动而非内部定时器"));
 
     layout->addWidget(title);
     layout->addWidget(busyBar);
@@ -124,13 +105,11 @@ QWidget* BusyBarDemo::createBusySection(QWidget* parent)
 
 // ── 分区 2：paintEvent 自定义文本覆盖 ────────────────────────────────────────
 
-QWidget* BusyBarDemo::createOverlaySection(QWidget* parent)
-{
+QWidget* BusyBarDemo::createOverlaySection(QWidget* parent) {
     auto* box = new QWidget(parent);
     auto* layout = new QVBoxLayout(box);
 
-    auto* title = new QLabel(
-        QStringLiteral("2. paintEvent 自定义文本（文字仅在填充区域内可见）"));
+    auto* title = new QLabel(QStringLiteral("2. paintEvent 自定义文本（文字仅在填充区域内可见）"));
     title->setStyleSheet(QStringLiteral("font-weight: bold;"));
 
     // 使用自定义的 OverlayTextBar
@@ -138,8 +117,7 @@ QWidget* BusyBarDemo::createOverlaySection(QWidget* parent)
     m_overlayBar->setValue(0);
     m_overlayBar->setTextVisible(false);
     m_overlayBar->setFixedHeight(32);
-    m_overlayBar->setOverlayText(
-        QStringLiteral("第 0 / 10 步"));
+    m_overlayBar->setOverlayText(QStringLiteral("第 0 / 10 步"));
 
     auto* controlRow = new QHBoxLayout;
     auto* nextBtn = new QPushButton(QStringLiteral("下一步"));
@@ -149,15 +127,13 @@ QWidget* BusyBarDemo::createOverlaySection(QWidget* parent)
         if (m_stepCount < 10) {
             ++m_stepCount;
             m_overlayBar->setValue(m_stepCount);
-            m_overlayBar->setOverlayText(
-                QStringLiteral("第 %1 / 10 步").arg(m_stepCount));
+            m_overlayBar->setOverlayText(QStringLiteral("第 %1 / 10 步").arg(m_stepCount));
         }
     });
     connect(resetBtn, &QPushButton::clicked, this, [this]() {
         m_stepCount = 0;
         m_overlayBar->setValue(0);
-        m_overlayBar->setOverlayText(
-            QStringLiteral("第 0 / 10 步"));
+        m_overlayBar->setOverlayText(QStringLiteral("第 0 / 10 步"));
     });
 
     layout->addWidget(title);

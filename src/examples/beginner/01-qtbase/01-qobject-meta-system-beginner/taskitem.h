@@ -7,21 +7,16 @@
 #include <QMetaProperty>
 #include <QDebug>
 
-class TaskItem : public QObject
-{
+class TaskItem : public QObject {
     Q_OBJECT
 
-public:
-    explicit TaskItem(const QString &title, int priority, QObject *parent = nullptr)
-        : QObject(parent), m_title(title), m_priority(priority), m_completed(false)
-    {
+  public:
+    explicit TaskItem(const QString& title, int priority, QObject* parent = nullptr)
+        : QObject(parent), m_title(title), m_priority(priority), m_completed(false) {
         qDebug() << "创建 TaskItem:" << m_title << "(优先级:" << m_priority << ")";
     }
 
-    ~TaskItem() override
-    {
-        qDebug() << "销毁 TaskItem:" << m_title;
-    }
+    ~TaskItem() override { qDebug() << "销毁 TaskItem:" << m_title; }
 
     // 声明多个属性，演示完整的属性系统
     Q_PROPERTY(QString title READ title WRITE setTitle NOTIFY titleChanged)
@@ -30,8 +25,7 @@ public:
 
     // Getter 和 Setter 函数
     QString title() const { return m_title; }
-    void setTitle(const QString &title)
-    {
+    void setTitle(const QString& title) {
         if (m_title != title) {
             m_title = title;
             emit titleChanged();
@@ -39,8 +33,7 @@ public:
     }
 
     int priority() const { return m_priority; }
-    void setPriority(int priority)
-    {
+    void setPriority(int priority) {
         if (m_priority != priority) {
             m_priority = priority;
             emit priorityChanged();
@@ -48,8 +41,7 @@ public:
     }
 
     bool completed() const { return m_completed; }
-    void setCompleted(bool completed)
-    {
+    void setCompleted(bool completed) {
         if (m_completed != completed) {
             m_completed = completed;
             emit completedChanged();
@@ -57,26 +49,25 @@ public:
     }
 
     // 演示如何通过元对象系统打印属性信息
-    void printProperties() const
-    {
-        const QMetaObject *meta = metaObject();  // 获取元对象
+    void printProperties() const {
+        const QMetaObject* meta = metaObject(); // 获取元对象
         qDebug() << "=== " << m_title << " 的属性 ===";
         // 遍历所有属性
         for (int i = 0; i < meta->propertyCount(); ++i) {
             QMetaProperty prop = meta->property(i);
-            if (prop.isReadable()) {  // 跳过不可读属性
+            if (prop.isReadable()) { // 跳过不可读属性
                 qDebug() << prop.name() << "=" << prop.read(this);
             }
         }
         qDebug() << "====================";
     }
 
-signals:
+  signals:
     void titleChanged();
     void priorityChanged();
     void completedChanged();
 
-private:
+  private:
     QString m_title;
     int m_priority;
     bool m_completed;

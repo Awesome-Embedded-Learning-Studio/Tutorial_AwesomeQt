@@ -11,31 +11,29 @@
 #include <QObject>
 
 /// 工作线程对象，doWork 槽函数打印调用线程 ID。
-class Worker : public QObject
-{
+class Worker : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit Worker(QObject* parent = nullptr);
 
-public slots:
+  public slots:
     /// @brief 工作槽：打印调用线程 ID，区分 DirectConnection vs QueuedConnection。
     void doWork();
 };
 
 /// 信号源辅助类，从主线程发射信号到工作线程。
-class SignalHost : public QObject
-{
+class SignalHost : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父对象指针。
     explicit SignalHost(QObject* parent = nullptr);
 
-signals:
+  signals:
     /// 主线程发射，Worker 在工作线程接收。
     void triggerWork();
 };

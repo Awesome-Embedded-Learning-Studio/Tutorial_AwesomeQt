@@ -6,21 +6,17 @@
 #include <QPainter>
 #include <QFont>
 
-ColorWidget::ColorWidget(const QColor &color, const QString &text,
-                         QWidget *parent)
-    : QWidget(parent)
-    , m_targetColor(color)
-    , m_bgColor(Qt::white)
-    , m_text(text)
-{
+ColorWidget::ColorWidget(const QColor& color, const QString& text, QWidget* parent)
+    : QWidget(parent), m_targetColor(color), m_bgColor(Qt::white), m_text(text) {
     setFixedSize(160, 100);
     setStyleSheet("border-radius: 8px;");
 }
 
-QColor ColorWidget::backgroundColor() const { return m_bgColor; }
+QColor ColorWidget::backgroundColor() const {
+    return m_bgColor;
+}
 
-void ColorWidget::setBackgroundColor(const QColor &color)
-{
+void ColorWidget::setBackgroundColor(const QColor& color) {
     if (m_bgColor != color) {
         m_bgColor = color;
         update();
@@ -28,14 +24,12 @@ void ColorWidget::setBackgroundColor(const QColor &color)
     }
 }
 
-void ColorWidget::reset()
-{
+void ColorWidget::reset() {
     m_bgColor = Qt::white;
     update();
 }
 
-void ColorWidget::paintEvent(QPaintEvent *event)
-{
+void ColorWidget::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event)
 
     QPainter painter(this);

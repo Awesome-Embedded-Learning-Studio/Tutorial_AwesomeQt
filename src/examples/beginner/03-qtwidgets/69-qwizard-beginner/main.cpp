@@ -16,8 +16,7 @@
 // ============================================================================
 // 主函数: 组装向导
 // ============================================================================
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     QWizard wizard;
@@ -31,28 +30,19 @@ int main(int argc, char *argv[])
     wizard.addPage(new ConfirmPage);
 
     // 自定义按钮文字
-    wizard.setButtonText(
-        QWizard::BackButton, "上一步");
-    wizard.setButtonText(
-        QWizard::NextButton, "下一步");
-    wizard.setButtonText(
-        QWizard::FinishButton, "完成注册");
-    wizard.setButtonText(
-        QWizard::CancelButton, "放弃");
+    wizard.setButtonText(QWizard::BackButton, "上一步");
+    wizard.setButtonText(QWizard::NextButton, "下一步");
+    wizard.setButtonText(QWizard::FinishButton, "完成注册");
+    wizard.setButtonText(QWizard::CancelButton, "放弃");
 
     // 启用帮助按钮
-    wizard.setOption(
-        QWizard::HaveHelpButton, true);
+    wizard.setOption(QWizard::HaveHelpButton, true);
 
     // 帮助按钮的简单演示: 连接到 qDebug
-    QObject::connect(
-        &wizard, &QWizard::helpRequested,
-        [&wizard]() {
-            const int currentId =
-                wizard.currentId();
-            qDebug() << "帮助请求: 当前页面 ID ="
-                     << currentId;
-        });
+    QObject::connect(&wizard, &QWizard::helpRequested, [&wizard]() {
+        const int currentId = wizard.currentId();
+        qDebug() << "帮助请求: 当前页面 ID =" << currentId;
+    });
 
     if (wizard.exec() == QWizard::Accepted) {
         qDebug() << "用户完成了注册向导";

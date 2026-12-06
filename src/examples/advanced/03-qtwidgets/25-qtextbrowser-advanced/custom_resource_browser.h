@@ -19,11 +19,10 @@ class QPushButton;
 /// - 覆写 loadResource() 处理 "myapp://" 自定义协议的资源请求
 /// - 安全的历史栈导航：backward/forward 配合 backwardHistoryCount 检查
 /// - anchorClicked 信号与 setOpenLinks(false) 的完全手动导航控制
-class CustomResourceBrowser : public QTextBrowser
-{
+class CustomResourceBrowser : public QTextBrowser {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化模拟数据库、界面与信号槽。
     /// @param[in] parent 父控件指针。
     explicit CustomResourceBrowser(QWidget* parent = nullptr);
@@ -33,7 +32,7 @@ public:
     /// @note 必须在构造后调用，返回的控件由调用者负责布局。
     QWidget* createNavigationToolBar();
 
-private:
+  private:
     /// @brief 初始化模拟图片数据库（QMap<QString, QImage>）。
     void initMockDatabase();
 
@@ -48,14 +47,14 @@ private:
     /// @brief 更新导航按钮的启用状态和历史信息标签。
     void updateNavigationState();
 
-protected:
+  protected:
     /// @brief 覆写 loadResource，拦截 "myapp://" 协议的图片请求。
     /// @param[in] type 资源类型（QTextDocument::ResourceType）。
     /// @param[in] name 资源 URL。
     /// @return 加载到的资源 QVariant，未命中则回退到基类实现。
     QVariant loadResource(int type, const QUrl& name) override;
 
-private slots:
+  private slots:
     /// @brief 安全后退：检查 backwardHistoryCount > 0 后调用 backward()。
     void safeBackward();
 
@@ -69,13 +68,13 @@ private slots:
     /// @param[in] url 被点击的链接 URL。
     void handleAnchorClicked(const QUrl& url);
 
-private:
+  private:
     // --- 模拟数据库 ---
-    QMap<QString, QImage> m_imageDatabase;  // 图片名 -> QImage 的模拟存储
+    QMap<QString, QImage> m_imageDatabase; // 图片名 -> QImage 的模拟存储
 
     // --- 导航控件 ---
-    QPushButton* m_btnBack;     // 后退按钮
-    QPushButton* m_btnForward;  // 前进按钮
-    QPushButton* m_btnHome;     // 首页按钮
-    QLabel*      m_historyLabel;// 历史栈状态标签
+    QPushButton* m_btnBack;    // 后退按钮
+    QPushButton* m_btnForward; // 前进按钮
+    QPushButton* m_btnHome;    // 首页按钮
+    QLabel* m_historyLabel;    // 历史栈状态标签
 };

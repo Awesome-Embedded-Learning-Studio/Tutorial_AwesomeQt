@@ -15,24 +15,22 @@
 // ============================================================================
 // 事件数据结构
 // ============================================================================
-struct TimelineEvent
-{
-    int dayOffset;         // 相对于起始日期的天数偏移
-    QString title;         // 事件标题
-    QColor color;          // 卡片颜色
-    int duration;          // 持续天数
+struct TimelineEvent {
+    int dayOffset; // 相对于起始日期的天数偏移
+    QString title; // 事件标题
+    QColor color;  // 卡片颜色
+    int duration;  // 持续天数
 };
 
 // ============================================================================
 // TimelineWidget: 自定义时间轴绘制控件
 // 由外部 QScrollBar 驱动水平偏移，内部管理垂直缩放
 // ============================================================================
-class TimelineWidget : public QWidget
-{
+class TimelineWidget : public QWidget {
     Q_OBJECT
 
-public:
-    explicit TimelineWidget(QWidget *parent = nullptr);
+  public:
+    explicit TimelineWidget(QWidget* parent = nullptr);
 
     /// @brief 设置水平偏移量（由外部 ScrollBar 驱动）
     void setHorizontalOffset(int offset);
@@ -46,13 +44,13 @@ public:
     /// @brief 设置缩放系数，由外部 ScrollBar 驱动
     void setZoomFactor(double factor);
 
-protected:
-    void paintEvent(QPaintEvent *) override;
+  protected:
+    void paintEvent(QPaintEvent*) override;
 
     /// @brief 滚轮事件转发给外部处理
-    void wheelEvent(QWheelEvent *event) override;
+    void wheelEvent(QWheelEvent* event) override;
 
-private:
+  private:
     /// @brief 初始化示例事件数据
     void initEvents();
 

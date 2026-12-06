@@ -24,8 +24,8 @@
 // ----- Constants -----
 
 /// Proportional weights for the four table columns (must sum to 1.0).
-static constexpr double kColWeightName   = 0.35;
-static constexpr double kColWeightDate   = 0.20;
+static constexpr double kColWeightName = 0.35;
+static constexpr double kColWeightDate = 0.20;
 static constexpr double kColWeightAmount = 0.20;
 static constexpr double kColWeightStatus = 0.25;
 
@@ -78,10 +78,10 @@ bool ReportGenerator::generate(const QString& filePath) {
     // Configure PDF writer for output
     QPdfWriter writer(filePath);
     writer.setPageSize(QPageSize(QPageSize::A4));
-    writer.setResolution(300);  // High-resolution like QPrinter::HighResolution
+    writer.setResolution(300); // High-resolution like QPrinter::HighResolution
 
     // Set margins so we have a well-defined printable area
-    QMarginsF margins(20.0, 20.0, 20.0, 20.0);  // in mm
+    QMarginsF margins(20.0, 20.0, 20.0, 20.0); // in mm
     writer.setPageMargins(margins, QPageLayout::Millimeter);
 
     QPainter painter;
@@ -97,7 +97,7 @@ bool ReportGenerator::generate(const QString& filePath) {
     // Proportional column widths
     qreal tableWidth = pageRect.width();
     QVector<qreal> colWidths = computeColumnWidths(tableWidth);
-    qreal x0 = 0.0;  // table starts at the left edge of pageRect
+    qreal x0 = 0.0; // table starts at the left edge of pageRect
 
     // Two-pass approach: first pass to count pages, second pass to draw.
     // This is necessary because the footer needs "Page X of Y" where Y
@@ -157,22 +157,19 @@ bool ReportGenerator::generate(const QString& filePath) {
 
 // ----- Header / Footer -----
 
-qreal ReportGenerator::drawHeader(QPainter& painter, const QRectF& pageRect,
-                                  int pageNumber) {
+qreal ReportGenerator::drawHeader(QPainter& painter, const QRectF& pageRect, int pageNumber) {
     Q_UNUSED(pageNumber)
 
     // Title: bold, 14pt
     QFont titleFont(QStringLiteral("Helvetica"), 14, QFont::Bold);
     painter.setFont(titleFont);
-    painter.drawText(QRectF(0, 0, pageRect.width(), 30), Qt::AlignLeft,
-                     m_title);
+    painter.drawText(QRectF(0, 0, pageRect.width(), 30), Qt::AlignLeft, m_title);
 
     // Date on the right side of the header
     QFont dateFont(QStringLiteral("Helvetica"), 10);
     painter.setFont(dateFont);
     QString dateStr = QDate::currentDate().toString(Qt::ISODate);
-    painter.drawText(QRectF(0, 0, pageRect.width(), 30), Qt::AlignRight,
-                     dateStr);
+    painter.drawText(QRectF(0, 0, pageRect.width(), 30), Qt::AlignRight, dateStr);
 
     // Separator line below the header
     QPen separatorPen(Qt::gray, 1.0);
@@ -186,14 +183,11 @@ qreal ReportGenerator::drawHeader(QPainter& painter, const QRectF& pageRect,
     return kHeaderHeight;
 }
 
-void ReportGenerator::drawFooter(QPainter& painter, const QRectF& pageRect,
-                                 int pageNumber) {
+void ReportGenerator::drawFooter(QPainter& painter, const QRectF& pageRect, int pageNumber) {
     QFont footerFont(QStringLiteral("Helvetica"), 9);
     painter.setFont(footerFont);
 
-    QString footerText = QStringLiteral("Page %1 of %2")
-                             .arg(pageNumber)
-                             .arg(m_totalPages);
+    QString footerText = QStringLiteral("Page %1 of %2").arg(pageNumber).arg(m_totalPages);
 
     qreal footerY = pageRect.height() - kFooterHeight + 10.0;
     QRectF footerRect(0, footerY, pageRect.width(), 20.0);
@@ -203,8 +197,7 @@ void ReportGenerator::drawFooter(QPainter& painter, const QRectF& pageRect,
 // ----- Table Drawing -----
 
 void ReportGenerator::drawTableHeader(QPainter& painter, qreal x, qreal& y,
-                                      const QVector<qreal>& colWidths,
-                                      qreal rowHeight) {
+                                      const QVector<qreal>& colWidths, qreal rowHeight) {
     static const QStringList kHeaders = {
         QStringLiteral("Name"),
         QStringLiteral("Date"),
@@ -226,10 +219,8 @@ void ReportGenerator::drawTableHeader(QPainter& painter, qreal x, qreal& y,
 
     qreal colX = x;
     for (int col = 0; col < kHeaders.size(); ++col) {
-        QRectF cellRect(colX + kCellPadding, y, colWidths[col] - 2 * kCellPadding,
-                        rowHeight);
-        painter.drawText(cellRect, Qt::AlignVCenter | Qt::AlignLeft,
-                         kHeaders[col]);
+        QRectF cellRect(colX + kCellPadding, y, colWidths[col] - 2 * kCellPadding, rowHeight);
+        painter.drawText(cellRect, Qt::AlignVCenter | Qt::AlignLeft, kHeaders[col]);
         colX += colWidths[col];
     }
 
@@ -243,10 +234,8 @@ void ReportGenerator::drawTableHeader(QPainter& painter, qreal x, qreal& y,
     y += rowHeight;
 }
 
-void ReportGenerator::drawTableRow(QPainter& painter, const ReportRow& row,
-                                   int rowIndex, qreal x, qreal& y,
-                                   const QVector<qreal>& colWidths,
-                                   qreal rowHeight) {
+void ReportGenerator::drawTableRow(QPainter& painter, const ReportRow& row, int rowIndex, qreal x,
+                                   qreal& y, const QVector<qreal>& colWidths, qreal rowHeight) {
     // Alternating row background
     bool isEven = (rowIndex % 2 == 0);
     QColor bgColor = isEven ? QColor(245, 245, 245) : QColor(255, 255, 255);
@@ -264,25 +253,20 @@ void ReportGenerator::drawTableRow(QPainter& painter, const ReportRow& row,
 
     // Prepare cell text values
     QStringList cellTexts;
-    cellTexts << row.name
-              << row.date
-              << QLocale().toCurrencyString(row.amount)
-              << row.status;
+    cellTexts << row.name << row.date << QLocale().toCurrencyString(row.amount) << row.status;
 
     qreal colX = x;
     for (int col = 0; col < cellTexts.size(); ++col) {
-        QRectF cellRect(colX + kCellPadding, y,
-                        colWidths[col] - 2 * kCellPadding, rowHeight);
+        QRectF cellRect(colX + kCellPadding, y, colWidths[col] - 2 * kCellPadding, rowHeight);
 
         // Right-align the amount column for financial convention
         Qt::Alignment align =
-            (col == 2) ? Qt::AlignVCenter | Qt::AlignRight
-                       : Qt::AlignVCenter | Qt::AlignLeft;
+            (col == 2) ? Qt::AlignVCenter | Qt::AlignRight : Qt::AlignVCenter | Qt::AlignLeft;
 
         // Use elided text if the cell is too narrow
         QFontMetrics fm(bodyFont);
-        QString text = fm.elidedText(cellTexts[col], Qt::ElideRight,
-                                     static_cast<int>(cellRect.width()));
+        QString text =
+            fm.elidedText(cellTexts[col], Qt::ElideRight, static_cast<int>(cellRect.width()));
 
         painter.drawText(cellRect, align, text);
         colX += colWidths[col];
@@ -290,8 +274,7 @@ void ReportGenerator::drawTableRow(QPainter& painter, const ReportRow& row,
 
     // Cell border lines
     painter.setPen(QPen(Qt::lightGray, 0.5));
-    painter.drawLine(QPointF(x, y + rowHeight),
-                     QPointF(x + rowRect.width(), y + rowHeight));
+    painter.drawLine(QPointF(x, y + rowHeight), QPointF(x + rowRect.width(), y + rowHeight));
 
     // Vertical separators between columns
     colX = x;
@@ -315,9 +298,9 @@ void ReportGenerator::drawTableRow(QPainter& painter, const ReportRow& row,
 QVector<qreal> ReportGenerator::computeColumnWidths(qreal tableWidth) {
     QVector<qreal> widths;
     widths.reserve(4);
-    widths << tableWidth * kColWeightName   // Name: 35%
-           << tableWidth * kColWeightDate   // Date: 20%
-           << tableWidth * kColWeightAmount // Amount: 20%
+    widths << tableWidth * kColWeightName    // Name: 35%
+           << tableWidth * kColWeightDate    // Date: 20%
+           << tableWidth * kColWeightAmount  // Amount: 20%
            << tableWidth * kColWeightStatus; // Status: 25%
     return widths;
 }

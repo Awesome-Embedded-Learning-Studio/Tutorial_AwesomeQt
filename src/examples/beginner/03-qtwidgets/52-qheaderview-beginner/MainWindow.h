@@ -10,14 +10,13 @@ class QTableView;
 // ============================================================================
 // MainWindow: QHeaderView 综合演示（商品清单）
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -27,8 +26,8 @@ private:
     /// @brief 应用统一的列宽策略到所有列
     void applyResizeMode(QHeaderView::ResizeMode mode);
 
-private:
-    QStandardItemModel *m_model = nullptr;
-    QSortFilterProxyModel *m_proxyModel = nullptr;
-    QTableView *m_tableView = nullptr;
+  private:
+    QStandardItemModel* m_model = nullptr;
+    QSortFilterProxyModel* m_proxyModel = nullptr;
+    QTableView* m_tableView = nullptr;
 };

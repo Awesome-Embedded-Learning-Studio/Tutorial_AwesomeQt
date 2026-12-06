@@ -14,19 +14,17 @@
 // ============================================================================
 // TextEditor: 带完整菜单系统和右键菜单的文本编辑器
 // ============================================================================
-class TextEditor : public QMainWindow
-{
+class TextEditor : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit TextEditor(QWidget *parent = nullptr);
+  public:
+    explicit TextEditor(QWidget* parent = nullptr);
 
-protected:
+  protected:
     /// @brief 右键上下文菜单
-    void contextMenuEvent(
-        QContextMenuEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent* event) override;
 
-private:
+  private:
     /// @brief 初始化中央控件
     void initCentralWidget();
 
@@ -43,35 +41,35 @@ private:
     void connectEditorSignals();
 
     /// @brief 字体大小变更
-    void onFontSizeChanged(QAction *action);
+    void onFontSizeChanged(QAction* action);
 
     /// @brief 切换自动换行
     void toggleWordWrap(bool enabled);
 
-private:
-    QPlainTextEdit *m_editor = nullptr;
+  private:
+    QPlainTextEdit* m_editor = nullptr;
 
     // 文件 Action
-    QAction *m_newAction = nullptr;
-    QAction *m_openAction = nullptr;
-    QAction *m_saveAction = nullptr;
-    QAction *m_quitAction = nullptr;
+    QAction* m_newAction = nullptr;
+    QAction* m_openAction = nullptr;
+    QAction* m_saveAction = nullptr;
+    QAction* m_quitAction = nullptr;
 
     // 编辑 Action
-    QAction *m_undoAction = nullptr;
-    QAction *m_redoAction = nullptr;
-    QAction *m_cutAction = nullptr;
-    QAction *m_copyAction = nullptr;
-    QAction *m_pasteAction = nullptr;
-    QAction *m_selectAllAction = nullptr;
+    QAction* m_undoAction = nullptr;
+    QAction* m_redoAction = nullptr;
+    QAction* m_cutAction = nullptr;
+    QAction* m_copyAction = nullptr;
+    QAction* m_pasteAction = nullptr;
+    QAction* m_selectAllAction = nullptr;
 
     // 格式 Action
-    QAction *m_smallFontAction = nullptr;
-    QAction *m_mediumFontAction = nullptr;
-    QAction *m_largeFontAction = nullptr;
-    QAction *m_wordWrapAction = nullptr;
-    QAction *m_showLineNumbersAction = nullptr;
+    QAction* m_smallFontAction = nullptr;
+    QAction* m_mediumFontAction = nullptr;
+    QAction* m_largeFontAction = nullptr;
+    QAction* m_wordWrapAction = nullptr;
+    QAction* m_showLineNumbersAction = nullptr;
 
     // 帮助 Action
-    QAction *m_aboutAction = nullptr;
+    QAction* m_aboutAction = nullptr;
 };

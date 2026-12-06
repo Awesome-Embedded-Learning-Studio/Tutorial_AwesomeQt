@@ -21,11 +21,7 @@ static constexpr qreal kPadding = 3.0;
 // ─────────────────────────────────────────────────────────────────────────────
 
 CustomShapeItem::CustomShapeItem(ShapeKind kind, qreal size, QGraphicsItem* parent)
-    : QGraphicsItem(parent)
-    , m_kind(kind)
-    , m_size(size)
-    , m_colliding(false)
-{
+    : QGraphicsItem(parent), m_kind(kind), m_size(size), m_colliding(false) {
     // 启用鼠标悬停检测，用于高亮反馈
     setAcceptHoverEvents(true);
     // 允许选中
@@ -40,8 +36,7 @@ CustomShapeItem::CustomShapeItem(ShapeKind kind, qreal size, QGraphicsItem* pare
 // type()——运行时类型识别
 // ─────────────────────────────────────────────────────────────────────────────
 
-int CustomShapeItem::type() const
-{
+int CustomShapeItem::type() const {
     // 自定义类型 ID，必须大于 UserType
     return UserType + 1;
 }
@@ -50,8 +45,7 @@ int CustomShapeItem::type() const
 // boundingRect——包围矩形
 // ─────────────────────────────────────────────────────────────────────────────
 
-QRectF CustomShapeItem::boundingRect() const
-{
+QRectF CustomShapeItem::boundingRect() const {
     // 向外扩展 pen 半宽 + 额外余量，防止旋转或选中虚线框被裁剪
     const qreal pad = kPenWidth / 2.0 + kPadding;
 
@@ -77,8 +71,7 @@ QRectF CustomShapeItem::boundingRect() const
 // ─────────────────────────────────────────────────────────────────────────────
 
 void CustomShapeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
-                            QWidget* /*widget*/)
-{
+                            QWidget* /*widget*/) {
     // 去掉默认选中虚线框，我们用自己的视觉反馈
     QStyleOptionGraphicsItem opt(*option);
     opt.state &= ~QStyle::State_Selected;
@@ -86,8 +79,7 @@ void CustomShapeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* o
     // 碰撞时红色边框，正常时深灰色边框
     const QColor borderColor = m_colliding ? QColor(220, 50, 50) : QColor(60, 60, 60);
     // 碰撞时浅红填充，正常时浅蓝填充
-    const QColor fillColor = m_colliding ? QColor(255, 200, 200, 180)
-                                         : QColor(180, 210, 240, 180);
+    const QColor fillColor = m_colliding ? QColor(255, 200, 200, 180) : QColor(180, 210, 240, 180);
 
     painter->setPen(QPen(borderColor, kPenWidth));
     painter->setBrush(QBrush(fillColor));
@@ -113,12 +105,10 @@ void CustomShapeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* o
         for (int i = 0; i < 5; ++i) {
             // 外顶点
             const qreal outerAngle = (i * 72.0 - 90.0) * M_PI / 180.0;
-            star << QPointF(cx + outerR * std::cos(outerAngle),
-                            cy + outerR * std::sin(outerAngle));
+            star << QPointF(cx + outerR * std::cos(outerAngle), cy + outerR * std::sin(outerAngle));
             // 内顶点
             const qreal innerAngle = ((i * 72.0 + 36.0) - 90.0) * M_PI / 180.0;
-            star << QPointF(cx + innerR * std::cos(innerAngle),
-                            cy + innerR * std::sin(innerAngle));
+            star << QPointF(cx + innerR * std::cos(innerAngle), cy + innerR * std::sin(innerAngle));
         }
         painter->drawPolygon(star);
         break;
@@ -133,9 +123,15 @@ void CustomShapeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* o
 
     QString label;
     switch (m_kind) {
-    case ShapeKind::kCircle:    label = QStringLiteral("Circle"); break;
-    case ShapeKind::kRectangle: label = QStringLiteral("Rect"); break;
-    case ShapeKind::kPolygon:   label = QStringLiteral("Star"); break;
+    case ShapeKind::kCircle:
+        label = QStringLiteral("Circle");
+        break;
+    case ShapeKind::kRectangle:
+        label = QStringLiteral("Rect");
+        break;
+    case ShapeKind::kPolygon:
+        label = QStringLiteral("Star");
+        break;
     }
 
     // 标签居中
@@ -147,8 +143,7 @@ void CustomShapeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* o
 // shape()——精确碰撞轮廓
 // ─────────────────────────────────────────────────────────────────────────────
 
-QPainterPath CustomShapeItem::shape() const
-{
+QPainterPath CustomShapeItem::shape() const {
     return buildShapePath();
 }
 
@@ -156,8 +151,7 @@ QPainterPath CustomShapeItem::shape() const
 // setColliding——碰撞状态更新
 // ─────────────────────────────────────────────────────────────────────────────
 
-void CustomShapeItem::setColliding(bool colliding)
-{
+void CustomShapeItem::setColliding(bool colliding) {
     if (m_colliding != colliding) {
         m_colliding = colliding;
         // 触发重绘以更新视觉反馈
@@ -169,8 +163,7 @@ void CustomShapeItem::setColliding(bool colliding)
 // buildShapePath——构建精确轮廓路径
 // ─────────────────────────────────────────────────────────────────────────────
 
-QPainterPath CustomShapeItem::buildShapePath() const
-{
+QPainterPath CustomShapeItem::buildShapePath() const {
     QPainterPath path;
 
     switch (m_kind) {
@@ -193,11 +186,9 @@ QPainterPath CustomShapeItem::buildShapePath() const
         const qreal innerR = outerR * 0.4;
         for (int i = 0; i < 5; ++i) {
             const qreal outerAngle = (i * 72.0 - 90.0) * M_PI / 180.0;
-            star << QPointF(cx + outerR * std::cos(outerAngle),
-                            cy + outerR * std::sin(outerAngle));
+            star << QPointF(cx + outerR * std::cos(outerAngle), cy + outerR * std::sin(outerAngle));
             const qreal innerAngle = ((i * 72.0 + 36.0) - 90.0) * M_PI / 180.0;
-            star << QPointF(cx + innerR * std::cos(innerAngle),
-                            cy + innerR * std::sin(innerAngle));
+            star << QPointF(cx + innerR * std::cos(innerAngle), cy + innerR * std::sin(innerAngle));
         }
         path.addPolygon(star);
         path.closeSubpath();

@@ -16,14 +16,13 @@ class QTimer;
 // ============================================================================
 // LogTerminal: 模拟日志终端，展示 QPlainTextEdit 的核心能力
 // ============================================================================
-class LogTerminal : public QWidget
-{
+class LogTerminal : public QWidget {
     Q_OBJECT
 
-public:
-    explicit LogTerminal(QWidget *parent = nullptr);
+  public:
+    explicit LogTerminal(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -37,7 +36,7 @@ private:
     void onTimerTick();
 
     /// @brief 追加一条日志并自动滚动到底部
-    void appendLogEntry(const QString &text);
+    void appendLogEntry(const QString& text);
 
     /// @brief 行数限制选择变化时更新 QPlainTextEdit 的上限
     void onLimitChanged(int index);
@@ -45,12 +44,12 @@ private:
     /// @brief 更新状态栏的当前行数显示
     void updateLineCount();
 
-private:
-    HighlightPlainTextEdit *m_logView = nullptr;
-    QPushButton *m_startBtn = nullptr;
-    QPushButton *m_stopBtn = nullptr;
-    QComboBox *m_limitCombo = nullptr;
-    QLabel *m_lineCountLabel = nullptr;
-    QLabel *m_limitLabel = nullptr;
-    QTimer *m_timer = nullptr;
+  private:
+    HighlightPlainTextEdit* m_logView = nullptr;
+    QPushButton* m_startBtn = nullptr;
+    QPushButton* m_stopBtn = nullptr;
+    QComboBox* m_limitCombo = nullptr;
+    QLabel* m_lineCountLabel = nullptr;
+    QLabel* m_limitLabel = nullptr;
+    QTimer* m_timer = nullptr;
 };

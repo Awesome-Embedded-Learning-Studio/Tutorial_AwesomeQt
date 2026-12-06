@@ -9,8 +9,7 @@
 #include <QDebug>
 #include <QThread>
 
-void demoDirectConnection()
-{
+void demoDirectConnection() {
     qDebug() << "--- DirectConnection ---";
     qDebug() << "主线程:" << QThread::currentThread();
 
@@ -21,8 +20,7 @@ void demoDirectConnection()
     SignalHost host;
 
     // DirectConnection：无视线程亲和性，槽在信号发射的线程同步执行
-    QObject::connect(&host, &SignalHost::triggerWork,
-                     &worker, &Worker::doWork,
+    QObject::connect(&host, &SignalHost::triggerWork, &worker, &Worker::doWork,
                      Qt::DirectConnection);
 
     workerThread.start();
@@ -36,8 +34,7 @@ void demoDirectConnection()
     qDebug() << "";
 }
 
-void demoQueuedConnection()
-{
+void demoQueuedConnection() {
     qDebug() << "--- QueuedConnection ---";
     qDebug() << "主线程:" << QThread::currentThread();
 
@@ -49,8 +46,7 @@ void demoQueuedConnection()
 
     // QueuedConnection：信号发射后立刻返回，槽在接收者线程异步执行
     // 要求接收者线程的事件循环必须正在运行
-    QObject::connect(&host, &SignalHost::triggerWork,
-                     &worker, &Worker::doWork,
+    QObject::connect(&host, &SignalHost::triggerWork, &worker, &Worker::doWork,
                      Qt::QueuedConnection);
 
     workerThread.start();
@@ -66,8 +62,7 @@ void demoQueuedConnection()
     qDebug() << "";
 }
 
-void demoBlockingQueuedConnection()
-{
+void demoBlockingQueuedConnection() {
     qDebug() << "--- BlockingQueuedConnection ---";
     qDebug() << "主线程:" << QThread::currentThread();
 
@@ -79,8 +74,7 @@ void demoBlockingQueuedConnection()
 
     // BlockingQueuedConnection：信号发射后阻塞发送者线程，
     // 直到接收者线程执行完槽函数
-    QObject::connect(&host, &SignalHost::triggerWork,
-                     &worker, &Worker::doWork,
+    QObject::connect(&host, &SignalHost::triggerWork, &worker, &Worker::doWork,
                      Qt::BlockingQueuedConnection);
 
     workerThread.start();

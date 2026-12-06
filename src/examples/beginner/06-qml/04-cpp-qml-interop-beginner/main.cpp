@@ -18,8 +18,7 @@ using namespace Qt::StringLiterals;
 
 #include "app_controller.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
 
     QQmlApplicationEngine engine;
@@ -32,7 +31,7 @@ int main(int argc, char *argv[])
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreated, &app,
-        [url](QObject *obj, const QUrl &objUrl) {
+        [url](QObject* obj, const QUrl& objUrl) {
             if (!obj && url == objUrl) {
                 QCoreApplication::exit(-1);
             }
@@ -46,8 +45,8 @@ int main(int argc, char *argv[])
     notificationTimer.setInterval(5000);
     QObject::connect(&notificationTimer, &QTimer::timeout, &controller, [&controller]() {
         if (!controller.userName().isEmpty()) {
-            emit controller.notificationRequested(
-                "Hey " + controller.userName() + ", count is " + QString::number(controller.counter()));
+            emit controller.notificationRequested("Hey " + controller.userName() + ", count is " +
+                                                  QString::number(controller.counter()));
         }
     });
     notificationTimer.start();

@@ -14,14 +14,13 @@
 /// - 重写 heightForWidth() 保持 1:1 宽高比约束
 /// - 重写 sizeHint() / minimumSizeHint() 向布局系统提供建议尺寸
 /// - 从系统 palette 获取颜色而非硬编码
-class StyledGauge : public QWidget
-{
+class StyledGauge : public QWidget {
     Q_OBJECT
 
     /// 进度值属性，支持 QPropertyAnimation 驱动平滑动画
     Q_PROPERTY(int progress READ progress WRITE setProgress NOTIFY progressChanged)
 
-public:
+  public:
     /// @brief 构造函数，初始化界面与属性。
     /// @param[in] parent 父控件指针。
     explicit StyledGauge(QWidget* parent = nullptr);
@@ -48,16 +47,16 @@ public:
     /// @note 必须配合 QSizePolicy::setHeightForWidth(true) 才能生效。
     int heightForWidth(int w) const override;
 
-signals:
+  signals:
     /// @brief 进度值变化时发射。
     /// @param value 新的进度值。
     void progressChanged(int value);
 
-protected:
+  protected:
     /// @brief 绘制事件——使用 QStylePainter 绘制环形进度条和文本。
     /// @param[in] event 绘制事件参数。
     void paintEvent(QPaintEvent* event) override;
 
-private:
-    int m_progress;    // 当前进度，范围 [0, 100]
+  private:
+    int m_progress; // 当前进度，范围 [0, 100]
 };

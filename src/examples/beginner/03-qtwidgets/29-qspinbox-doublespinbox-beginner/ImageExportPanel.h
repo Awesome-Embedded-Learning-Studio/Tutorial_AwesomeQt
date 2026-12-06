@@ -20,14 +20,13 @@
 // ImageExportPanel: 图像导出设置面板
 // 覆盖 QSpinBox 和 QDoubleSpinBox 的核心用法
 // ============================================================================
-class ImageExportPanel : public QWidget
-{
+class ImageExportPanel : public QWidget {
     Q_OBJECT
 
-public:
-    explicit ImageExportPanel(QWidget *parent = nullptr);
+  public:
+    explicit ImageExportPanel(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -47,19 +46,19 @@ private:
     void updateSummary();
 
     /// @brief 追加一条操作日志
-    void appendLog(const QString &message);
+    void appendLog(const QString& message);
 
-private:
-    QSpinBox *m_widthSpin = nullptr;
-    QSpinBox *m_heightSpin = nullptr;
-    QCheckBox *m_lockRatioCheck = nullptr;
+  private:
+    QSpinBox* m_widthSpin = nullptr;
+    QSpinBox* m_heightSpin = nullptr;
+    QCheckBox* m_lockRatioCheck = nullptr;
 
-    QSpinBox *m_dpiSpin = nullptr;
-    QDoubleSpinBox *m_scaleSpin = nullptr;
-    QSpinBox *m_qualitySpin = nullptr;
+    QSpinBox* m_dpiSpin = nullptr;
+    QDoubleSpinBox* m_scaleSpin = nullptr;
+    QSpinBox* m_qualitySpin = nullptr;
 
-    QLabel *m_summaryLabel = nullptr;
-    QPlainTextEdit *m_logEdit = nullptr;
+    QLabel* m_summaryLabel = nullptr;
+    QPlainTextEdit* m_logEdit = nullptr;
 
     double m_aspectRatio = 16.0 / 9.0;
 };

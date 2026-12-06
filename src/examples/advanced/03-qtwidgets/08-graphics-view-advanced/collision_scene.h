@@ -12,16 +12,15 @@
 /// 管理场景中多种类型的 CustomShapeItem（圆形、矩形、多边形），
 /// 在每次图元位置变化后调用 collidingItems() 检测碰撞，
 /// 并通过 setColliding() 更新视觉反馈（红色边框高亮）。
-class CollisionScene : public QGraphicsView
-{
+class CollisionScene : public QGraphicsView {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化场景并创建预设图元。
     /// @param[in] parent 父控件指针。
     explicit CollisionScene(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 在场景中创建预设的多种图元。
     void populateScene();
 

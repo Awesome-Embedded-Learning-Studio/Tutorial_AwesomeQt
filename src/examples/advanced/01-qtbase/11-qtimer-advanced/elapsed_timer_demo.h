@@ -31,7 +31,7 @@ void demoDeadlineTimer();
 class BasicTimerObject : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化内部计数器。
     /// @param[in] parent 父对象指针，Qt 对象树自动管理生命周期。
     explicit BasicTimerObject(QObject* parent = nullptr);
@@ -52,14 +52,14 @@ public:
     /// @note 达到 5 次触发后自动停止所有定时器并发射 allDone 信号。
     void timerEvent(QTimerEvent* event) override;
 
-signals:
+  signals:
     /// @brief 所有定时器演示完成后发射此信号。
     void allDone();
 
-private:
-    QBasicTimer m_timer1;  ///< 轻量级定时器 1（200ms 间隔）
-    QBasicTimer m_timer2;  ///< 轻量级定时器 2（500ms 间隔）
-    int m_counter;          ///< 触发计数器
+  private:
+    QBasicTimer m_timer1; ///< 轻量级定时器 1（200ms 间隔）
+    QBasicTimer m_timer2; ///< 轻量级定时器 2（500ms 间隔）
+    int m_counter;        ///< 触发计数器
 };
 
 /// @brief 运行 QBasicTimer 完整演示流程。

@@ -266,51 +266,51 @@ void SerialToolWindow::applyConfigToPort() {
     // 用 currentIndex 映射（与 stop/parity/flow 一致），避免文案/翻译依赖：
     // combo 顺序 {"8","7","6","5"} → index 0..3
     switch (data_bits_combo_->currentIndex()) {
-        case 1:
-            port_->setDataBits(QSerialPort::Data7);
-            break;
-        case 2:
-            port_->setDataBits(QSerialPort::Data6);
-            break;
-        case 3:
-            port_->setDataBits(QSerialPort::Data5);
-            break;
-        default: // 0 → Data8
-            port_->setDataBits(QSerialPort::Data8);
-            break;
+    case 1:
+        port_->setDataBits(QSerialPort::Data7);
+        break;
+    case 2:
+        port_->setDataBits(QSerialPort::Data6);
+        break;
+    case 3:
+        port_->setDataBits(QSerialPort::Data5);
+        break;
+    default: // 0 → Data8
+        port_->setDataBits(QSerialPort::Data8);
+        break;
     }
 
     switch (stop_bits_combo_->currentIndex()) {
-        case 1:
-            port_->setStopBits(QSerialPort::OneAndHalfStop);
-            break;
-        case 2:
-            port_->setStopBits(QSerialPort::TwoStop);
-            break;
-        default:
-            port_->setStopBits(QSerialPort::OneStop);
-            break;
+    case 1:
+        port_->setStopBits(QSerialPort::OneAndHalfStop);
+        break;
+    case 2:
+        port_->setStopBits(QSerialPort::TwoStop);
+        break;
+    default:
+        port_->setStopBits(QSerialPort::OneStop);
+        break;
     }
 
     switch (parity_combo_->currentIndex()) {
-        case 1:
-            port_->setParity(QSerialPort::EvenParity);
-            break;
-        case 2:
-            port_->setParity(QSerialPort::OddParity);
-            break;
-        default:
-            port_->setParity(QSerialPort::NoParity);
-            break;
+    case 1:
+        port_->setParity(QSerialPort::EvenParity);
+        break;
+    case 2:
+        port_->setParity(QSerialPort::OddParity);
+        break;
+    default:
+        port_->setParity(QSerialPort::NoParity);
+        break;
     }
 
     switch (flow_control_combo_->currentIndex()) {
-        case 1:
-            port_->setFlowControl(QSerialPort::HardwareControl);
-            break;
-        default:
-            port_->setFlowControl(QSerialPort::NoFlowControl);
-            break;
+    case 1:
+        port_->setFlowControl(QSerialPort::HardwareControl);
+        break;
+    default:
+        port_->setFlowControl(QSerialPort::NoFlowControl);
+        break;
     }
 }
 
@@ -432,16 +432,16 @@ void SerialToolWindow::onPortError(QSerialPort::SerialPortError error) {
 
 QString SerialToolWindow::errorToString(QSerialPort::SerialPortError error) const {
     switch (error) {
-        case QSerialPort::DeviceNotFoundError:
-            return "Device not found";
-        case QSerialPort::PermissionError:
-            return "Permission denied";
-        case QSerialPort::OpenError:
-            return "Already open or open failed";
-        case QSerialPort::ResourceError:
-            return "Device unavailable (unplugged?)";
-        default:
-            return "Serial port error";
+    case QSerialPort::DeviceNotFoundError:
+        return "Device not found";
+    case QSerialPort::PermissionError:
+        return "Permission denied";
+    case QSerialPort::OpenError:
+        return "Already open or open failed";
+    case QSerialPort::ResourceError:
+        return "Device unavailable (unplugged?)";
+    default:
+        return "Serial port error";
     }
 }
 

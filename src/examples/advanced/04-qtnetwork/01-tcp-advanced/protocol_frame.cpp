@@ -13,8 +13,7 @@ static constexpr uint8_t kMagic2 = 0x55;
 // ProtocolFrame
 // ---------------------------------------------------------------------------
 
-QByteArray ProtocolFrame::encode(const QByteArray& payload)
-{
+QByteArray ProtocolFrame::encode(const QByteArray& payload) {
     const uint16_t length = static_cast<uint16_t>(payload.size());
 
     QByteArray frame;
@@ -42,8 +41,7 @@ QByteArray ProtocolFrame::encode(const QByteArray& payload)
     return frame;
 }
 
-bool ProtocolFrame::verifyChecksum(const QByteArray& payload, uint8_t checksum)
-{
+bool ProtocolFrame::verifyChecksum(const QByteArray& payload, uint8_t checksum) {
     uint8_t computed = 0;
     for (int i = 0; i < payload.size(); ++i) {
         computed ^= static_cast<uint8_t>(payload[i]);
@@ -55,13 +53,9 @@ bool ProtocolFrame::verifyChecksum(const QByteArray& payload, uint8_t checksum)
 // FrameParser
 // ---------------------------------------------------------------------------
 
-FrameParser::FrameParser(QObject* parent)
-    : QObject(parent)
-{
-}
+FrameParser::FrameParser(QObject* parent) : QObject(parent) {}
 
-void FrameParser::reset()
-{
+void FrameParser::reset() {
     m_state = ParseState::kWaitingMagic1;
     m_payload.clear();
     m_expectedLength = 0;
@@ -69,15 +63,13 @@ void FrameParser::reset()
     m_lengthHighByte = 0;
 }
 
-void FrameParser::parse(const QByteArray& data)
-{
+void FrameParser::parse(const QByteArray& data) {
     for (int i = 0; i < data.size(); ++i) {
         processByte(static_cast<uint8_t>(data[i]));
     }
 }
 
-void FrameParser::processByte(uint8_t byte)
-{
+void FrameParser::processByte(uint8_t byte) {
     switch (m_state) {
     case ParseState::kWaitingMagic1:
         if (byte == kMagic1) {
@@ -119,7 +111,7 @@ void FrameParser::processByte(uint8_t byte)
         // Store high byte, then transition to a pseudo-state.
         // For simplicity we handle the second length byte right here via a
         // flag encoded in m_bytesReceived.
-        m_bytesReceived = 0xFFFF;  // Sentinel: waiting for low byte
+        m_bytesReceived = 0xFFFF; // Sentinel: waiting for low byte
         break;
 
     case ParseState::kWaitingPayload:

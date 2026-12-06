@@ -1,111 +1,66 @@
+# AwesomeQt .clang-format | clang-format >= 19
+# 格式键与组织统一的 clang-format 基线保持一致,教学仓覆盖项在各键注释里标"仓覆盖项"。
+# clang-format 不接受重复键,覆盖项就地改值,不在文件尾再写一遍。
+# 改 CI 检查用的版本见 .github/workflows/format-check.yml,本地与 CI 不一致以 CI 为准。
+# 本仓是教学仓,下面三处覆盖是教学需要:
+#   InsertBraces: false         示例展示最简代码,单语句 if/for 不强制大括号
+#   SortIncludes: Never         头文件顺序按讲解顺序排,不重排
+#   AccessModifierOffset: -2    public:/signals:/private: 缩进两格,保留示例现有排版
 ---
-# .clang-format 配置文件
-# 用于 clangd 格式化和代码检查
-# 生成日期: 2026-02-15
-
-# 基础风格: LLVM (简洁现代)
 BasedOnStyle: LLVM
-
-# 缩进设置
-IndentWidth: 4
-UseTab: Never
+Standard: c++20                # 只影响格式化判断;语言标准由 CMake 声明
 ColumnLimit: 100
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
 
-# 大括号风格: 附加式 { 在语句末尾
+# 大括号:K&R 附加式
 BreakBeforeBraces: Attach
 
-# 指针/引用星号位置: 左侧 (int* a)
+# 指针/引用:左贴(int* p)
 PointerAlignment: Left
 DerivePointerAlignment: false
 
-# 命名风格 (仅供参考，不影响已有代码)
-# 可以让 clangd 警告不符合命名规范的代码
-# 需要配合 clang-tidy 使用
+# 类内布局
+AccessModifierOffset: -2       # 仓覆盖项:访问说明符缩进两格(基线 -4)
+NamespaceIndentation: None
+FixNamespaceComments: true
 
-# 函数声明: 返回类型和函数名在同一行
-AlwaysBreakAfterReturnType: None
-AlwaysBreakTemplateDeclarations: No
+# include:保序(教学仓依赖讲解顺序)
+SortIncludes: Never            # 仓覆盖项(基线 CaseSensitive)
+IncludeBlocks: Preserve
 
-# 结构体初始化: 按位置赋值
-# C++11UnifiedBraceList: false 使用传统风格
-
-# 预处理器缩进: 与代码对齐
-IndentPPDirectives: AfterHash
-
-# 其他实用设置
-
-# 在二元运算符后换行
-BreakBeforeBinaryOperators: None
-
-# 在三元运算符后换行
-BreakBeforeTernaryOperators: true
-
-# 连续赋值时的对齐
-AlignConsecutiveAssignments: false
-AlignConsecutiveDeclarations: false
-
-# 转换类型周围的空格
-SpaceAfterCStyleCast: false
-
-# 逻辑运算符周围的空格
-SpaceAfterLogicalNot: false
-
-# 模板列表中的空格
-SpaceAfterTemplateKeyword: true
-
-# 控制语句括号内的空格: if (x) 而非 if (x )
-SpaceBeforeParens: ControlStatements
-SpaceInEmptyParentheses: false
-
-# 圆括号内的空格
-SpacesInParentheses: false
-SpacesInSquareBrackets: false
-
-# 容器类型周围的空格
-SpacesInContainerLiterals: false
-
-# lambda 相关
-SpaceBeforeAssignmentOperators: true
-SpaceBeforeCpp11BracedList: false
-
-# 对齐
-AlignAfterOpenBracket: Align
-AlignEscapedNewlines: Left
-AlignOperands: true
-AlignTrailingComments: true
-
-# 允许函数参数在同一行
-AllowAllArgumentsOnNextLine: true
-AllowAllConstructorInitializersOnNextLine: true
-AllowAllParametersOfDeclarationOnNextLine: true
-
-# 允许短函数在一行
-AllowShortBlocksOnASingleLine: Never
-AllowShortCaseLabelsOnASingleLine: false
+# 短语句
 AllowShortFunctionsOnASingleLine: Inline
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
 
-# 自动对齐注释
-ReflowComments: true
+# 对齐:赋值/声明不做连续对齐(朴素档);宏保留对齐(寄存器表收益大)
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignConsecutiveMacros: AcrossComments
+AlignTrailingComments: true
+AlignEscapedNewlines: Right
+AlignAfterOpenBracket: Align
+AlignOperands: true
 
-# 最大连续空行数
+# 空格
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: false
+SpaceAfterTemplateKeyword: true
+SpaceInEmptyParentheses: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+
+# 换行与文件
+IndentPPDirectives: AfterHash
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: true
+BreakTemplateDeclarations: Yes  # clang-format 19+ 键名(旧名 AlwaysBreakTemplateDeclarations 作废)
 MaxEmptyLinesToKeep: 1
-
-# 命名空间缩进
-NamespaceIndentation: None
-
-# 访问修饰符缩进
-IndentAccessModifiers: false
-IndentCaseLabels: true
-
-# 换行符设置
+InsertBraces: false             # 仓覆盖项(基线 true):单语句不强制大括号
+InsertNewlineAtEOF: true
 LineEnding: LF
-
-# C/C++ 语言设置
-Language: Cpp
-Standard: Latest
-
-# 包含块排序
-SortIncludes: true
-IncludeBlocks: Preserve
+ReflowComments: true

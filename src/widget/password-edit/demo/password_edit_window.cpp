@@ -65,15 +65,15 @@ PasswordEditWindow::PasswordEditWindow(QWidget* parent) : QMainWindow(parent) {
             [this](AwesomeQt::PasswordEdit::Strength s) {
                 QString name;
                 switch (s) {
-                    case AwesomeQt::PasswordEdit::Strength::kWeak:
-                        name = QStringLiteral("弱");
-                        break;
-                    case AwesomeQt::PasswordEdit::Strength::kMedium:
-                        name = QStringLiteral("中");
-                        break;
-                    case AwesomeQt::PasswordEdit::Strength::kStrong:
-                        name = QStringLiteral("强");
-                        break;
+                case AwesomeQt::PasswordEdit::Strength::kWeak:
+                    name = QStringLiteral("弱");
+                    break;
+                case AwesomeQt::PasswordEdit::Strength::kMedium:
+                    name = QStringLiteral("中");
+                    break;
+                case AwesomeQt::PasswordEdit::Strength::kStrong:
+                    name = QStringLiteral("强");
+                    break;
                 }
                 strength_label_->setText(name);
             });

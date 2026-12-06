@@ -16,9 +16,7 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-SectionAwareDateTime::SectionAwareDateTime(QWidget* parent)
-    : QWidget(parent)
-{
+SectionAwareDateTime::SectionAwareDateTime(QWidget* parent) : QWidget(parent) {
     auto* mainLayout = new QVBoxLayout(this);
 
     // ── 标题 ──
@@ -81,8 +79,8 @@ SectionAwareDateTime::SectionAwareDateTime(QWidget* parent)
     m_dateTimeEdit->installEventFilter(this);
 
     // dateTimeChanged：值变化时也刷新 sectionTexts
-    connect(m_dateTimeEdit, &QDateTimeEdit::dateTimeChanged,
-            this, &SectionAwareDateTime::updateSectionInfo);
+    connect(m_dateTimeEdit, &QDateTimeEdit::dateTimeChanged, this,
+            &SectionAwareDateTime::updateSectionInfo);
 
     // 初始填充
     rebuildSectionList();
@@ -93,8 +91,7 @@ SectionAwareDateTime::SectionAwareDateTime(QWidget* parent)
 // Section 信息更新
 // ─────────────────────────────────────────────────────────────────────────────
 
-void SectionAwareDateTime::rebuildSectionList()
-{
+void SectionAwareDateTime::rebuildSectionList() {
     // 遍历所有 section 并构建类型列表
     const int count = m_dateTimeEdit->sectionCount();
     QStringList typeList;
@@ -110,16 +107,13 @@ void SectionAwareDateTime::rebuildSectionList()
     m_sectionTypesLabel->setText(
         QStringLiteral("Section 类型列表:\n%1").arg(typeList.join(QStringLiteral("\n"))));
 
-    m_sectionCountLabel->setText(
-        QStringLiteral("Section 总数: %1").arg(count));
+    m_sectionCountLabel->setText(QStringLiteral("Section 总数: %1").arg(count));
 }
 
-void SectionAwareDateTime::updateSectionInfo()
-{
+void SectionAwareDateTime::updateSectionInfo() {
     // 当前激活的 Section
     const auto current = m_dateTimeEdit->currentSection();
-    m_currentSectionLabel->setText(
-        QStringLiteral("当前 Section: %1").arg(sectionToName(current)));
+    m_currentSectionLabel->setText(QStringLiteral("当前 Section: %1").arg(sectionToName(current)));
 
     // 当前 Section 的索引
     m_sectionIndexLabel->setText(
@@ -144,8 +138,7 @@ void SectionAwareDateTime::updateSectionInfo()
 // 事件过滤器——检测 Section 切换
 // ─────────────────────────────────────────────────────────────────────────────
 
-bool SectionAwareDateTime::eventFilter(QObject* watched, QEvent* event)
-{
+bool SectionAwareDateTime::eventFilter(QObject* watched, QEvent* event) {
     if (watched == m_dateTimeEdit) {
         // 鼠标按下会改变光标位置从而切换当前 Section
         if (event->type() == QEvent::MouseButtonPress) {
@@ -178,19 +171,27 @@ bool SectionAwareDateTime::eventFilter(QObject* watched, QEvent* event)
 // 辅助函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-QString SectionAwareDateTime::sectionToName(QDateTimeEdit::Section section)
-{
+QString SectionAwareDateTime::sectionToName(QDateTimeEdit::Section section) {
     // 将 Section 枚举映射到中文名称，方便理解
     switch (section) {
-    case QDateTimeEdit::NoSection:       return QStringLiteral("NoSection（无）");
-    case QDateTimeEdit::AmPmSection:     return QStringLiteral("AmPmSection（上午/下午）");
-    case QDateTimeEdit::MSecSection:     return QStringLiteral("MSecSection（毫秒）");
-    case QDateTimeEdit::SecondSection:   return QStringLiteral("SecondSection（秒）");
-    case QDateTimeEdit::MinuteSection:   return QStringLiteral("MinuteSection（分）");
-    case QDateTimeEdit::HourSection:     return QStringLiteral("HourSection（时）");
-    case QDateTimeEdit::DaySection:      return QStringLiteral("DaySection（日）");
-    case QDateTimeEdit::MonthSection:    return QStringLiteral("MonthSection（月）");
-    case QDateTimeEdit::YearSection:     return QStringLiteral("YearSection（年）");
+    case QDateTimeEdit::NoSection:
+        return QStringLiteral("NoSection（无）");
+    case QDateTimeEdit::AmPmSection:
+        return QStringLiteral("AmPmSection（上午/下午）");
+    case QDateTimeEdit::MSecSection:
+        return QStringLiteral("MSecSection（毫秒）");
+    case QDateTimeEdit::SecondSection:
+        return QStringLiteral("SecondSection（秒）");
+    case QDateTimeEdit::MinuteSection:
+        return QStringLiteral("MinuteSection（分）");
+    case QDateTimeEdit::HourSection:
+        return QStringLiteral("HourSection（时）");
+    case QDateTimeEdit::DaySection:
+        return QStringLiteral("DaySection（日）");
+    case QDateTimeEdit::MonthSection:
+        return QStringLiteral("MonthSection（月）");
+    case QDateTimeEdit::YearSection:
+        return QStringLiteral("YearSection（年）");
     default:
         return QStringLiteral("Unknown（未知: %1）").arg(static_cast<int>(section));
     }

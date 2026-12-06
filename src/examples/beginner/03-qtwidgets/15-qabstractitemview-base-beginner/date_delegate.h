@@ -6,27 +6,26 @@
 
 #include <QStyledItemDelegate>
 
-class DateDelegate : public QStyledItemDelegate
-{
+class DateDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-public:
+  public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
     /// @brief 创建 QDateEdit 编辑器
-    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
-                           const QModelIndex &index) const override;
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option,
+                          const QModelIndex& index) const override;
 
     /// @brief 把模型数据设到编辑器上
-    void setEditorData(QWidget *editor, const QModelIndex &index) const override;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const override;
 
     /// @brief 把编辑器的值写回模型
-    void setModelData(QWidget *editor, QAbstractItemModel *model,
-                       const QModelIndex &index) const override;
+    void setModelData(QWidget* editor, QAbstractItemModel* model,
+                      const QModelIndex& index) const override;
 
     /// @brief 调整编辑器位置和大小
-    void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option,
-                               const QModelIndex &index) const override;
+    void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option,
+                              const QModelIndex& index) const override;
 };
 
 #endif // DATE_DELEGATE_H

@@ -31,8 +31,7 @@ namespace {
 /// @note Uses QPdfWriter + QPainter to render text directly onto PDF pages.
 ///       This approach does not require a GUI event loop, making it suitable
 ///       for headless/console environments.
-bool createTestPdf(const QString& path)
-{
+bool createTestPdf(const QString& path) {
     QPdfWriter writer{path};
 
     // Set a reasonable page size for the test document
@@ -59,18 +58,16 @@ bool createTestPdf(const QString& path)
     yPos += 40;
 
     painter.setFont(bodyFont);
-    painter.drawText(100, yPos,
-        QStringLiteral("This is page one of the test PDF document."));
+    painter.drawText(100, yPos, QStringLiteral("This is page one of the test PDF document."));
     yPos += 25;
     painter.drawText(100, yPos,
-        QStringLiteral("It contains searchable keywords like "
-                       "Qt framework and PDF rendering."));
+                     QStringLiteral("It contains searchable keywords like "
+                                    "Qt framework and PDF rendering."));
+    yPos += 25;
+    painter.drawText(100, yPos, QStringLiteral("Chapter 1: Introduction"));
     yPos += 25;
     painter.drawText(100, yPos,
-        QStringLiteral("Chapter 1: Introduction"));
-    yPos += 25;
-    painter.drawText(100, yPos,
-        QStringLiteral("The Qt framework provides powerful cross-platform tools."));
+                     QStringLiteral("The Qt framework provides powerful cross-platform tools."));
 
     // --- Page 2 ---
     writer.newPage();
@@ -82,17 +79,16 @@ bool createTestPdf(const QString& path)
 
     painter.setFont(bodyFont);
     painter.drawText(100, yPos,
-        QStringLiteral("Advanced PDF operations include text extraction, "
-                       "page navigation, and bookmark handling."));
+                     QStringLiteral("Advanced PDF operations include text extraction, "
+                                    "page navigation, and bookmark handling."));
     yPos += 25;
     painter.drawText(100, yPos,
-        QStringLiteral("Searching for PDF rendering should match this page too."));
+                     QStringLiteral("Searching for PDF rendering should match this page too."));
+    yPos += 25;
+    painter.drawText(100, yPos, QStringLiteral("Chapter 2: PDF Search"));
     yPos += 25;
     painter.drawText(100, yPos,
-        QStringLiteral("Chapter 2: PDF Search"));
-    yPos += 25;
-    painter.drawText(100, yPos,
-        QStringLiteral("The search engine scans every page for the query string."));
+                     QStringLiteral("The search engine scans every page for the query string."));
 
     // --- Page 3 ---
     writer.newPage();
@@ -104,34 +100,31 @@ bool createTestPdf(const QString& path)
 
     painter.setFont(bodyFont);
     painter.drawText(100, yPos,
-        QStringLiteral("Final page with some concluding remarks about "
-                       "Qt framework capabilities."));
+                     QStringLiteral("Final page with some concluding remarks about "
+                                    "Qt framework capabilities."));
     yPos += 25;
     painter.drawText(100, yPos,
-        QStringLiteral("This page also mentions PDF rendering for search testing."));
+                     QStringLiteral("This page also mentions PDF rendering for search testing."));
 
     painter.end();
     return true;
 }
 
 /// @brief Prints a separator line to stdout for readability.
-void printSeparator()
-{
+void printSeparator() {
     std::puts("------------------------------------------------------------");
 }
 
-}  // namespace
+} // namespace
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QGuiApplication app{argc, argv};
 
     // Use QTextStream for safe, Unicode-aware console output
     QTextStream out{stdout};
     out.setEncoding(QStringConverter::Utf8);
 
-    const QString testPdfPath =
-        QStringLiteral("qtpdf_test_document.pdf");
+    const QString testPdfPath = QStringLiteral("qtpdf_test_document.pdf");
 
     // ------------------------------------------------------------------
     // Demo 1: Create a test PDF
@@ -183,8 +176,7 @@ int main(int argc, char* argv[])
         out << "No text extracted from page 0.\n";
     } else {
         // Print only the first 300 characters to keep output manageable
-        out << "Text (first 300 chars):\n"
-            << page0Text.left(300) << "\n";
+        out << "Text (first 300 chars):\n" << page0Text.left(300) << "\n";
     }
     out.flush();
 
@@ -194,11 +186,9 @@ int main(int argc, char* argv[])
     out << "\n=== Demo 4: Searching for 'PDF rendering' ===\n";
     printSeparator();
 
-    const QVector<int> matchingPages =
-        engine.search(QStringLiteral("PDF rendering"));
+    const QVector<int> matchingPages = engine.search(QStringLiteral("PDF rendering"));
 
-    out << "Found 'PDF rendering' on "
-        << matchingPages.size() << " page(s).\n";
+    out << "Found 'PDF rendering' on " << matchingPages.size() << " page(s).\n";
 
     if (!matchingPages.isEmpty()) {
         out << "Matching page indices (zero-based):";
@@ -215,11 +205,9 @@ int main(int argc, char* argv[])
     out << "\n=== Demo 5: Searching for 'Qt framework' ===\n";
     printSeparator();
 
-    const QVector<int> qtPages =
-        engine.search(QStringLiteral("Qt framework"));
+    const QVector<int> qtPages = engine.search(QStringLiteral("Qt framework"));
 
-    out << "Found 'Qt framework' on "
-        << qtPages.size() << " page(s).\n";
+    out << "Found 'Qt framework' on " << qtPages.size() << " page(s).\n";
 
     if (!qtPages.isEmpty()) {
         out << "Matching page indices (zero-based):";

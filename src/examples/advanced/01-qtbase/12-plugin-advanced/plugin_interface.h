@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <QtPlugin>   // Q_DECLARE_INTERFACE 宏
+#include <QtPlugin> // Q_DECLARE_INTERFACE 宏
 
 /// 插件接口的唯一标识符，用于 qobject_cast 类型检查。
 /// 字符串格式 "com.company.Project.InterfaceName:Version" 必须在整个系统中唯一。
@@ -23,9 +23,8 @@
 ///          - 接口应当尽量稳定，避免频繁变更
 ///          - 使用版本号标识接口变更
 ///          - 虚析构函数确保通过基类指针删除时正确调用派生类析构
-class IPlugin
-{
-public:
+class IPlugin {
+  public:
     virtual ~IPlugin() = default;
 
     /// @brief 获取插件名称，用于在主程序中显示和识别插件。

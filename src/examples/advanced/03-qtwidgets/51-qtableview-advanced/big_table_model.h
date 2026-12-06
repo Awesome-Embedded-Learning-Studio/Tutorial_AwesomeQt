@@ -16,17 +16,15 @@
 /// 模型声明支持 1,000,000 行，但数据完全按需生成。
 /// QTableView 在滚动时只对可见单元格调用 data()，因此即使行数巨大，
 /// 内存占用也几乎为零——这就是 Qt Model/View 架构的虚拟化能力。
-class BigTableModel : public QAbstractTableModel
-{
+class BigTableModel : public QAbstractTableModel {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，指定行数和列数。
     /// @param[in] rowCount    总行数（默认一百万行）
     /// @param[in] columnCount 总列数
     /// @param[in] parent      父对象指针
-    explicit BigTableModel(int rowCount = 1000000, int columnCount = 10,
-                           QObject* parent = nullptr);
+    explicit BigTableModel(int rowCount = 1000000, int columnCount = 10, QObject* parent = nullptr);
 
     /// @brief 返回总行数。
     /// @param[in] parent 父索引（顶层无效）
@@ -53,21 +51,20 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation,
                         int role = Qt::DisplayRole) const override;
 
-private:
+  private:
     int m_rowCount;    ///< 总行数
     int m_columnCount; ///< 总列数
 };
 
 /// @brief 主窗口，包含 QTableView 和状态栏信息。
-class BigTableWindow : public QMainWindow
-{
+class BigTableWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，创建模型/视图并组装界面。
     /// @param[in] parent 父控件指针
     explicit BigTableWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     BigTableModel* m_model; ///< 百万行数据模型
 };

@@ -22,15 +22,14 @@
 /// @details 实现了 IPlugin 接口的所有虚函数，包含初始化、执行、关闭的完整生命周期。
 ///          Q_PLUGIN_METADATA 宏必须出现在私有部分（private section），这是 Qt 的要求。
 ///          FILE 参数指向一个 JSON 文件，包含插件元数据。
-class SamplePlugin : public QObject, public IPlugin
-{
+class SamplePlugin : public QObject, public IPlugin {
     Q_OBJECT
     Q_INTERFACES(IPlugin)
     // IID 必须与接口声明的 IID 完全一致
     // FILE 指向包含额外元数据的 JSON 文件
     Q_PLUGIN_METADATA(IID PLUGIN_INTERFACE_IID FILE "sample_plugin.json")
 
-public:
+  public:
     /// @brief 构造函数。
     SamplePlugin();
 
@@ -61,6 +60,6 @@ public:
     /// @brief 关闭插件，释放资源。
     void shutdown() override;
 
-private:
-    bool m_initialized;  ///< 初始化状态标志
+  private:
+    bool m_initialized; ///< 初始化状态标志
 };

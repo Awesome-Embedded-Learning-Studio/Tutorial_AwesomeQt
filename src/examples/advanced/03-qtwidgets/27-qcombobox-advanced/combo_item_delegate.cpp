@@ -11,18 +11,14 @@
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-ComboItemDelegate::ComboItemDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
-{
-}
+ComboItemDelegate::ComboItemDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // paint——自定义弹窗行绘制
 // ─────────────────────────────────────────────────────────────────────────────
 
 void ComboItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option,
-                              const QModelIndex& index) const
-{
+                              const QModelIndex& index) const {
     QStyleOptionViewItem opt = option;
     initStyleOption(&opt, index);
 
@@ -65,8 +61,7 @@ void ComboItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opt
 // ─────────────────────────────────────────────────────────────────────────────
 
 QSize ComboItemDelegate::sizeHint(const QStyleOptionViewItem& option,
-                                  const QModelIndex& index) const
-{
+                                  const QModelIndex& index) const {
     // 在默认 sizeHint 基础上增加高度，给三列布局留出垂直空间
     QSize hint = QStyledItemDelegate::sizeHint(option, index);
     hint.setHeight(qMax(hint.height(), 32));

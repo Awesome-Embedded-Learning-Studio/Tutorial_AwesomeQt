@@ -21,10 +21,7 @@
 #include <QWidget>
 
 PreviewMainWindow::PreviewMainWindow(QWidget* parent)
-    : QMainWindow(parent)
-    , m_textEdit(nullptr)
-    , m_watermarkEnabled(false)
-{
+    : QMainWindow(parent), m_textEdit(nullptr), m_watermarkEnabled(false) {
     setupUI();
     populateSampleText();
 
@@ -32,26 +29,22 @@ PreviewMainWindow::PreviewMainWindow(QWidget* parent)
     resize(700, 500);
 }
 
-void PreviewMainWindow::setupUI()
-{
+void PreviewMainWindow::setupUI() {
     auto* centralWidget = new QWidget(this);
     auto* layout = new QVBoxLayout(centralWidget);
 
     m_textEdit = new QTextEdit;
-    m_textEdit->setPlaceholderText(
-        tr("Content here will be shown in the print preview..."));
+    m_textEdit->setPlaceholderText(tr("Content here will be shown in the print preview..."));
     layout->addWidget(m_textEdit);
 
     auto* previewButton = new QPushButton(tr("Print Preview..."));
-    connect(previewButton, &QPushButton::clicked,
-            this, &PreviewMainWindow::openPrintPreview);
+    connect(previewButton, &QPushButton::clicked, this, &PreviewMainWindow::openPrintPreview);
     layout->addWidget(previewButton);
 
     setCentralWidget(centralWidget);
 }
 
-void PreviewMainWindow::populateSampleText()
-{
+void PreviewMainWindow::populateSampleText() {
     // @note 生成约 100 行文本，在 A4 上约 3-4 页，便于预览翻页
     QString sample;
     for (int page = 1; page <= 4; ++page) {
@@ -69,8 +62,7 @@ void PreviewMainWindow::populateSampleText()
     m_textEdit->setPlainText(sample);
 }
 
-void PreviewMainWindow::openPrintPreview()
-{
+void PreviewMainWindow::openPrintPreview() {
     QPrinter printer(QPrinter::HighResolution);
     printer.setPageSize(QPageSize(QPageSize::A4));
 
@@ -88,20 +80,17 @@ void PreviewMainWindow::openPrintPreview()
         watermarkAction->setChecked(m_watermarkEnabled);
 
         // @note 切换水印状态并触发预览刷新
-        connect(watermarkAction, &QAction::toggled, this, [this](bool checked) {
-            m_watermarkEnabled = checked;
-        });
+        connect(watermarkAction, &QAction::toggled, this,
+                [this](bool checked) { m_watermarkEnabled = checked; });
     }
 
     // @note 连接 paintRequested 信号到渲染槽，预览和打印都走同一逻辑
-    connect(&dialog, &QPrintPreviewDialog::paintRequested,
-            this, &PreviewMainWindow::renderPages);
+    connect(&dialog, &QPrintPreviewDialog::paintRequested, this, &PreviewMainWindow::renderPages);
 
     dialog.exec();
 }
 
-void PreviewMainWindow::renderPages(QPrinter* printer)
-{
+void PreviewMainWindow::renderPages(QPrinter* printer) {
     QPainter painter;
     if (!painter.begin(printer)) {
         return;
@@ -157,8 +146,7 @@ void PreviewMainWindow::renderPages(QPrinter* printer)
     painter.end();
 }
 
-void PreviewMainWindow::drawWatermark(QPainter& painter, const QRectF& pageRect)
-{
+void PreviewMainWindow::drawWatermark(QPainter& painter, const QRectF& pageRect) {
     painter.save();
 
     QFont watermarkFont("Sans Serif", 60);

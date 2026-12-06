@@ -15,14 +15,13 @@ class QFontMetricsF;
 // ============================================================================
 // MainWindow: 打印对话框演示 + PDF 回退
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 刷新打印机信息显示
     // ====================================================================
@@ -41,28 +40,23 @@ private:
     // ====================================================================
     // 显示用户的打印配置
     // ====================================================================
-    void logPrintConfig(QPrinter *printer);
+    void logPrintConfig(QPrinter* printer);
 
     // ====================================================================
     // 核心绘制函数——打印和 PDF 共用
     // ====================================================================
-    void paintDocument(QPrinter *printer);
+    void paintDocument(QPrinter* printer);
 
     // ====================================================================
     // 计算总页数
     // ====================================================================
-    int calculatePages(const QStringList &lines,
-                       const QFontMetricsF &fm,
-                       qreal pageHeight,
-                       qreal topMargin,
-                       qreal bottomMargin,
-                       qreal lineSpacing);
+    int calculatePages(const QStringList& lines, const QFontMetricsF& fm, qreal pageHeight,
+                       qreal topMargin, qreal bottomMargin, qreal lineSpacing);
 
     // ====================================================================
     // 绘制页脚
     // ====================================================================
-    void drawPageFooter(QPainter *painter, int pageNum,
-                        qreal pageWidth);
+    void drawPageFooter(QPainter* painter, int pageNum, qreal pageWidth);
 
     // ====================================================================
     // 填充示例文本
@@ -70,6 +64,6 @@ private:
     void fillSampleText();
 
     // ---- 成员变量 ----
-    QTextEdit *m_textEdit = nullptr;
-    QLabel *m_printerInfoLabel = nullptr;
+    QTextEdit* m_textEdit = nullptr;
+    QLabel* m_printerInfoLabel = nullptr;
 };

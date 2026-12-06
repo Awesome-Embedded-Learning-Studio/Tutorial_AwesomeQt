@@ -13,8 +13,7 @@
 #include <QStringList>
 
 /// @brief 对比 JIT 预编译和未优化的正则表达式在大量匹配时的性能差异。
-static void demoJITOptimization()
-{
+static void demoJITOptimization() {
     qDebug() << "  [JIT 优化] 对比预编译和未优化的匹配性能";
     qDebug() << "  " << QString(46, '-');
 
@@ -43,7 +42,7 @@ static void demoJITOptimization()
 
     // JIT 优化的正则表达式
     QRegularExpression regexOptimized(pattern);
-    regexOptimized.optimize();    // 触发 JIT 预编译
+    regexOptimized.optimize(); // 触发 JIT 预编译
     timer.restart();
     int matchCount2 = 0;
     for (const auto& text : testData) {
@@ -74,8 +73,7 @@ static void demoJITOptimization()
 /// @brief 演示 globalMatch 返回所有匹配结果的迭代器。
 ///
 /// 相比手动循环调用 match()，globalMatch 更高效且语义更清晰。
-static void demoGlobalMatch()
-{
+static void demoGlobalMatch() {
     qDebug() << "";
     qDebug() << "  [globalMatch] 迭代器模式匹配所有结果";
     qDebug() << "  " << QString(46, '-');
@@ -116,8 +114,7 @@ static void demoGlobalMatch()
     it = logRegex.globalMatch(logText);
     while (it.hasNext()) {
         auto m = it.next();
-        qDebug() << "      日期:" << m.captured("date")
-                 << "级别:" << m.captured("level");
+        qDebug() << "      日期:" << m.captured("date") << "级别:" << m.captured("level");
     }
 }
 
@@ -125,8 +122,7 @@ static void demoGlobalMatch()
 ///
 /// 灾难性回溯（Catastrophic Backtracking）是正则表达式的已知安全问题。
 /// 某些模式在遇到特定输入时，回溯尝试次数呈指数级增长。
-static void demoCatastrophicBacktracking()
-{
+static void demoCatastrophicBacktracking() {
     qDebug() << "";
     qDebug() << "  [灾难性回溯防护] setMatchTimeout 防止 ReDoS";
     qDebug() << "  " << QString(46, '-');
@@ -137,8 +133,8 @@ static void demoCatastrophicBacktracking()
     QString dangerousPattern = "(a+)+$";
 
     qDebug() << "    危险模式:" << dangerousPattern;
-    qDebug() << "    输入长度:" << maliciousInput.length()
-             << "字符 (" << QString(25, 'a') << "...b)";
+    qDebug() << "    输入长度:" << maliciousInput.length() << "字符 (" << QString(25, 'a')
+             << "...b)";
 
     // 不设超时：可能卡住很长时间（这里用较短输入演示）
     QRegularExpression noTimeout(dangerousPattern);
@@ -159,8 +155,7 @@ static void demoCatastrophicBacktracking()
     qDebug() << "      4. 对复杂模式进行性能测试";
 }
 
-void runRegexPerfDemo()
-{
+void runRegexPerfDemo() {
     demoJITOptimization();
     demoGlobalMatch();
     demoCatastrophicBacktracking();

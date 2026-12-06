@@ -11,18 +11,15 @@
 // TrackedObject 实现
 // ============================================================================
 
-TrackedObject::TrackedObject(const QString& name) : m_name(name)
-{
+TrackedObject::TrackedObject(const QString& name) : m_name(name) {
     qDebug() << "  [构造] TrackedObject:" << m_name;
 }
 
-TrackedObject::~TrackedObject()
-{
+TrackedObject::~TrackedObject() {
     qDebug() << "  [析构] TrackedObject:" << m_name;
 }
 
-QString TrackedObject::name() const
-{
+QString TrackedObject::name() const {
     return m_name;
 }
 
@@ -30,8 +27,7 @@ QString TrackedObject::name() const
 // demoSharedPointer
 // ============================================================================
 
-void demoSharedPointer()
-{
+void demoSharedPointer() {
     qDebug() << "\n=== QSharedPointer 引用计数追踪 ===";
 
     qDebug() << "\n--- 创建第一个 QSharedPointer ---";
@@ -65,8 +61,7 @@ void demoSharedPointer()
 // demoScopedPointer
 // ============================================================================
 
-void demoScopedPointer()
-{
+void demoScopedPointer() {
     qDebug() << "\n=== QScopedPointer vs std::unique_ptr ===";
 
     // QScopedPointer: Qt 的独占指针，不可拷贝，比 std::unique_ptr 更轻量
@@ -77,7 +72,7 @@ void demoScopedPointer()
         // take() 释放所有权但不删除，调用者负责管理
         TrackedObject* raw = scoped.take();
         qDebug() << "take() 后 scoped 是否为空:" << scoped.isNull();
-        delete raw;  // 手动删除（演示 take 用法，实际项目优先不裸 delete）
+        delete raw; // 手动删除（演示 take 用法，实际项目优先不裸 delete）
     }
 
     // std::unique_ptr: C++ 标准独占指针

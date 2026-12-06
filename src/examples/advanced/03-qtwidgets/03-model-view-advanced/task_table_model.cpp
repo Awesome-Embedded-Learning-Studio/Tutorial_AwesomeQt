@@ -11,24 +11,21 @@
 // 常量
 // ─────────────────────────────────────────────────────────────────────────────
 
-namespace
-{
-    constexpr int kColumnCount = 3;  // 固定 3 列：名称、优先级、进度
+namespace {
+constexpr int kColumnCount = 3; // 固定 3 列：名称、优先级、进度
 
-    const QStringList kHeaders = {
-        QStringLiteral("任务名称"),
-        QStringLiteral("优先级"),
-        QStringLiteral("进度"),
-    };
-}
+const QStringList kHeaders = {
+    QStringLiteral("任务名称"),
+    QStringLiteral("优先级"),
+    QStringLiteral("进度"),
+};
+} // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 构造函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-TaskTableModel::TaskTableModel(QObject* parent)
-    : QAbstractTableModel(parent)
-{
+TaskTableModel::TaskTableModel(QObject* parent) : QAbstractTableModel(parent) {
     // 初始示例数据
     m_tasks = {
         {QStringLiteral("界面重构"), 8, 65},
@@ -42,8 +39,7 @@ TaskTableModel::TaskTableModel(QObject* parent)
 // QAbstractTableModel 必须重写的虚函数
 // ─────────────────────────────────────────────────────────────────────────────
 
-int TaskTableModel::rowCount(const QModelIndex& parent) const
-{
+int TaskTableModel::rowCount(const QModelIndex& parent) const {
     // 表格模型的 parent 应始终为无效索引
     if (parent.isValid()) {
         return 0;
@@ -51,16 +47,14 @@ int TaskTableModel::rowCount(const QModelIndex& parent) const
     return m_tasks.size();
 }
 
-int TaskTableModel::columnCount(const QModelIndex& parent) const
-{
+int TaskTableModel::columnCount(const QModelIndex& parent) const {
     if (parent.isValid()) {
         return 0;
     }
     return kColumnCount;
 }
 
-QVariant TaskTableModel::data(const QModelIndex& index, int role) const
-{
+QVariant TaskTableModel::data(const QModelIndex& index, int role) const {
     if (!index.isValid()) {
         return {};
     }
@@ -77,20 +71,28 @@ QVariant TaskTableModel::data(const QModelIndex& index, int role) const
     // DisplayRole：单元格显示文本
     if (role == Qt::DisplayRole) {
         switch (col) {
-        case 0: return task.name;
-        case 1: return QString::number(task.priority);
-        case 2: return QStringLiteral("%1%").arg(task.progress);
-        default: return {};
+        case 0:
+            return task.name;
+        case 1:
+            return QString::number(task.priority);
+        case 2:
+            return QStringLiteral("%1%").arg(task.progress);
+        default:
+            return {};
         }
     }
 
     // EditRole：编辑器初始值（只有名称列可编辑）
     if (role == Qt::EditRole) {
         switch (col) {
-        case 0: return task.name;
-        case 1: return task.priority;
-        case 2: return task.progress;
-        default: return {};
+        case 0:
+            return task.name;
+        case 1:
+            return task.priority;
+        case 2:
+            return task.progress;
+        default:
+            return {};
         }
     }
 
@@ -105,7 +107,7 @@ QVariant TaskTableModel::data(const QModelIndex& index, int role) const
     // BackgroundRole：高优先级行背景色提示
     if (role == Qt::BackgroundRole) {
         if (task.priority >= 8) {
-            return QColor(0xFD, 0xF0, 0xF0);  // 浅红背景表示高优先级
+            return QColor(0xFD, 0xF0, 0xF0); // 浅红背景表示高优先级
         }
     }
 
@@ -120,8 +122,7 @@ QVariant TaskTableModel::data(const QModelIndex& index, int role) const
     return {};
 }
 
-QVariant TaskTableModel::headerData(int section, Qt::Orientation orientation, int role) const
-{
+QVariant TaskTableModel::headerData(int section, Qt::Orientation orientation, int role) const {
     // 只处理水平表头的 DisplayRole
     if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
         return {};
@@ -133,8 +134,7 @@ QVariant TaskTableModel::headerData(int section, Qt::Orientation orientation, in
     return {};
 }
 
-Qt::ItemFlags TaskTableModel::flags(const QModelIndex& index) const
-{
+Qt::ItemFlags TaskTableModel::flags(const QModelIndex& index) const {
     auto f = QAbstractTableModel::flags(index);
 
     // 名称列（col 0）允许编辑
@@ -145,8 +145,7 @@ Qt::ItemFlags TaskTableModel::flags(const QModelIndex& index) const
     return f;
 }
 
-bool TaskTableModel::setData(const QModelIndex& index, const QVariant& value, int role)
-{
+bool TaskTableModel::setData(const QModelIndex& index, const QVariant& value, int role) {
     if (!index.isValid()) {
         return false;
     }
@@ -173,8 +172,7 @@ bool TaskTableModel::setData(const QModelIndex& index, const QVariant& value, in
 // 业务接口
 // ─────────────────────────────────────────────────────────────────────────────
 
-void TaskTableModel::addTask(const Task& task)
-{
+void TaskTableModel::addTask(const Task& task) {
     const int row = m_tasks.size();
 
     // beginInsertRows 的 first/last 是新行在插入后模型中的索引范围
@@ -184,8 +182,7 @@ void TaskTableModel::addTask(const Task& task)
     endInsertRows();
 }
 
-void TaskTableModel::removeTask(int row)
-{
+void TaskTableModel::removeTask(int row) {
     if (row < 0 || row >= m_tasks.size()) {
         return;
     }

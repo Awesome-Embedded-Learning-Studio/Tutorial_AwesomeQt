@@ -35,24 +35,21 @@
 // ============================================================================
 // 主窗口：MQTT 消息调试工具
 // ============================================================================
-MqttWindow::MqttWindow(QWidget *parent)
-    : QMainWindow(parent)
-{
+MqttWindow::MqttWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("Qt MQTT 客户端基础示例");
     resize(700, 550);
 
-    auto *central = new QWidget(this);
-    auto *main_layout = new QVBoxLayout(central);
+    auto* central = new QWidget(this);
+    auto* main_layout = new QVBoxLayout(central);
 
     // ---- 连接配置区 ----
-    auto *conn_widget = new QWidget(this);
-    auto *conn_layout = new QHBoxLayout(conn_widget);
+    auto* conn_widget = new QWidget(this);
+    auto* conn_layout = new QHBoxLayout(conn_widget);
 
     conn_layout->addWidget(new QLabel("Broker:", this));
     host_edit_ = new QComboBox(this);
     host_edit_->setEditable(true);
-    host_edit_->addItems({"localhost", "127.0.0.1",
-                          "test.mosquitto.org"});
+    host_edit_->addItems({"localhost", "127.0.0.1", "test.mosquitto.org"});
     conn_layout->addWidget(host_edit_, 1);
 
     conn_layout->addWidget(new QLabel("端口:", this));
@@ -81,28 +78,27 @@ MqttWindow::MqttWindow(QWidget *parent)
     main_layout->addWidget(status_label_);
 
     // ---- 中间区域：订阅 + 发布 并排 ----
-    auto *mid_splitter = new QSplitter(Qt::Horizontal, this);
+    auto* mid_splitter = new QSplitter(Qt::Horizontal, this);
 
     // -- 订阅区 --
-    auto *sub_widget = new QWidget(this);
-    auto *sub_layout = new QVBoxLayout(sub_widget);
+    auto* sub_widget = new QWidget(this);
+    auto* sub_layout = new QVBoxLayout(sub_widget);
     sub_layout->addWidget(new QLabel("订阅话题:", this));
 
     sub_topic_edit_ = new QTextEdit(this);
     sub_topic_edit_->setMaximumHeight(30);
-    sub_topic_edit_->setPlaceholderText(
-        "例如: test/topic 或 device/+/telemetry");
+    sub_topic_edit_->setPlaceholderText("例如: test/topic 或 device/+/telemetry");
     sub_layout->addWidget(sub_topic_edit_);
 
-    auto *sub_ctrl = new QHBoxLayout();
+    auto* sub_ctrl = new QHBoxLayout();
     sub_ctrl->addWidget(new QLabel("QoS:", this));
     sub_qos_combo_ = new QComboBox(this);
     sub_qos_combo_->addItems({"0", "1", "2"});
     sub_qos_combo_->setCurrentIndex(0);
     sub_ctrl->addWidget(sub_qos_combo_);
 
-    auto *sub_btn = new QPushButton("订阅", this);
-    auto *unsub_btn = new QPushButton("取消订阅", this);
+    auto* sub_btn = new QPushButton("订阅", this);
+    auto* unsub_btn = new QPushButton("取消订阅", this);
     sub_ctrl->addWidget(sub_btn);
     sub_ctrl->addWidget(unsub_btn);
     sub_layout->addLayout(sub_ctrl);
@@ -116,8 +112,8 @@ MqttWindow::MqttWindow(QWidget *parent)
     mid_splitter->addWidget(sub_widget);
 
     // -- 发布区 --
-    auto *pub_widget = new QWidget(this);
-    auto *pub_layout = new QVBoxLayout(pub_widget);
+    auto* pub_widget = new QWidget(this);
+    auto* pub_layout = new QVBoxLayout(pub_widget);
     pub_layout->addWidget(new QLabel("发布消息:", this));
 
     pub_topic_edit_ = new QTextEdit(this);
@@ -130,14 +126,14 @@ MqttWindow::MqttWindow(QWidget *parent)
     pub_payload_edit_->setPlaceholderText("消息内容");
     pub_layout->addWidget(pub_payload_edit_, 1);
 
-    auto *pub_ctrl = new QHBoxLayout();
+    auto* pub_ctrl = new QHBoxLayout();
     pub_ctrl->addWidget(new QLabel("QoS:", this));
     pub_qos_combo_ = new QComboBox(this);
     pub_qos_combo_->addItems({"0", "1", "2"});
     pub_qos_combo_->setCurrentIndex(0);
     pub_ctrl->addWidget(pub_qos_combo_);
 
-    auto *pub_btn = new QPushButton("发布", this);
+    auto* pub_btn = new QPushButton("发布", this);
     pub_ctrl->addWidget(pub_btn);
     pub_layout->addLayout(pub_ctrl);
 
@@ -154,8 +150,8 @@ MqttWindow::MqttWindow(QWidget *parent)
     main_layout->addWidget(log_edit_, 2);
 
     // 日志清空按钮
-    auto *bottom_layout = new QHBoxLayout();
-    auto *clear_btn = new QPushButton("清空日志", this);
+    auto* bottom_layout = new QHBoxLayout();
+    auto* clear_btn = new QPushButton("清空日志", this);
     bottom_layout->addStretch();
     bottom_layout->addWidget(clear_btn);
     main_layout->addLayout(bottom_layout);
@@ -166,44 +162,31 @@ MqttWindow::MqttWindow(QWidget *parent)
     client_ = new QMqttClient(this);
 
     // 监听状态变化
-    connect(client_, &QMqttClient::stateChanged, this,
-            &MqttWindow::onStateChanged);
+    connect(client_, &QMqttClient::stateChanged, this, &MqttWindow::onStateChanged);
 
     // 监听收到的消息
-    connect(client_, &QMqttClient::messageReceived, this,
-            &MqttWindow::onMessageReceived);
+    connect(client_, &QMqttClient::messageReceived, this, &MqttWindow::onMessageReceived);
 
     // 监听连接错误
     connect(client_, &QMqttClient::errorChanged, this,
-            [this](QMqttClient::ClientError err) {
-        appendLog("错误码: " + QString::number(err));
-    });
+            [this](QMqttClient::ClientError err) { appendLog("错误码: " + QString::number(err)); });
 
     // ---- 按钮信号槽 ----
-    connect(connect_btn_, &QPushButton::clicked, this,
-            &MqttWindow::onConnect);
-    connect(disconnect_btn_, &QPushButton::clicked, this,
-            &MqttWindow::onDisconnect);
-    connect(sub_btn, &QPushButton::clicked, this,
-            &MqttWindow::onSubscribe);
-    connect(unsub_btn, &QPushButton::clicked, this,
-            &MqttWindow::onUnsubscribe);
-    connect(pub_btn, &QPushButton::clicked, this,
-            &MqttWindow::onPublish);
-    connect(clear_btn, &QPushButton::clicked, this,
-            [this]() { log_edit_->clear(); });
+    connect(connect_btn_, &QPushButton::clicked, this, &MqttWindow::onConnect);
+    connect(disconnect_btn_, &QPushButton::clicked, this, &MqttWindow::onDisconnect);
+    connect(sub_btn, &QPushButton::clicked, this, &MqttWindow::onSubscribe);
+    connect(unsub_btn, &QPushButton::clicked, this, &MqttWindow::onUnsubscribe);
+    connect(pub_btn, &QPushButton::clicked, this, &MqttWindow::onPublish);
+    connect(clear_btn, &QPushButton::clicked, this, [this]() { log_edit_->clear(); });
 }
 
 /// 追加日志
-void MqttWindow::appendLog(const QString &msg)
-{
-    log_edit_->appendPlainText(
-        QTime::currentTime().toString("[HH:mm:ss] ") + msg);
+void MqttWindow::appendLog(const QString& msg) {
+    log_edit_->appendPlainText(QTime::currentTime().toString("[HH:mm:ss] ") + msg);
 }
 
 /// 连接 Broker
-void MqttWindow::onConnect()
-{
+void MqttWindow::onConnect() {
     client_->setHostname(host_edit_->currentText());
     client_->setPort(static_cast<quint16>(port_spin_->value()));
 
@@ -212,15 +195,13 @@ void MqttWindow::onConnect()
         client_->setClientId(clientId);
     }
 
-    appendLog(QString("正在连接 %1:%2 ...")
-                  .arg(host_edit_->currentText())
-                  .arg(port_spin_->value()));
+    appendLog(
+        QString("正在连接 %1:%2 ...").arg(host_edit_->currentText()).arg(port_spin_->value()));
     client_->connectToHost();
 }
 
 /// 断开连接
-void MqttWindow::onDisconnect()
-{
+void MqttWindow::onDisconnect() {
     client_->disconnectFromHost();
     subscribed_topics_.clear();
     subscribed_list_->clear();
@@ -228,13 +209,11 @@ void MqttWindow::onDisconnect()
 }
 
 /// 状态变化回调
-void MqttWindow::onStateChanged(QMqttClient::ClientState state)
-{
+void MqttWindow::onStateChanged(QMqttClient::ClientState state) {
     bool connected = (state == QMqttClient::Connected);
     connect_btn_->setEnabled(!connected);
     disconnect_btn_->setEnabled(connected);
-    status_label_->setText(
-        connected ? "状态：已连接" : "状态：未连接");
+    status_label_->setText(connected ? "状态：已连接" : "状态：未连接");
 
     if (connected) {
         appendLog("连接成功");
@@ -242,8 +221,7 @@ void MqttWindow::onStateChanged(QMqttClient::ClientState state)
 }
 
 /// 订阅话题
-void MqttWindow::onSubscribe()
-{
+void MqttWindow::onSubscribe() {
     if (client_->state() != QMqttClient::Connected) {
         appendLog("错误：未连接到 Broker");
         return;
@@ -256,29 +234,27 @@ void MqttWindow::onSubscribe()
     }
 
     quint8 qos = static_cast<quint8>(sub_qos_combo_->currentIndex());
-    auto *sub = client_->subscribe(
-        QMqttTopicFilter(topic), qos);
+    auto* sub = client_->subscribe(QMqttTopicFilter(topic), qos);
 
     if (sub) {
         subscribed_topics_.append(topic);
         subscribed_list_->setPlainText(subscribed_topics_.join("\n"));
-        appendLog(QString("已订阅: %1 (QoS %2)")
-                      .arg(topic).arg(qos));
+        appendLog(QString("已订阅: %1 (QoS %2)").arg(topic).arg(qos));
     } else {
         appendLog("订阅失败: " + topic);
     }
 }
 
 /// 取消订阅
-void MqttWindow::onUnsubscribe()
-{
+void MqttWindow::onUnsubscribe() {
     if (client_->state() != QMqttClient::Connected) {
         appendLog("错误：未连接到 Broker");
         return;
     }
 
     QString topic = sub_topic_edit_->toPlainText().trimmed();
-    if (topic.isEmpty()) return;
+    if (topic.isEmpty())
+        return;
 
     client_->unsubscribe(QMqttTopicFilter(topic));
     subscribed_topics_.removeAll(topic);
@@ -287,8 +263,7 @@ void MqttWindow::onUnsubscribe()
 }
 
 /// 发布消息
-void MqttWindow::onPublish()
-{
+void MqttWindow::onPublish() {
     if (client_->state() != QMqttClient::Connected) {
         appendLog("错误：未连接到 Broker");
         return;
@@ -303,17 +278,10 @@ void MqttWindow::onPublish()
 
     quint8 qos = static_cast<quint8>(pub_qos_combo_->currentIndex());
     client_->publish(QMqttTopicName(topic), payload, qos);
-    appendLog(QString("已发布 -> %1 [%2 bytes] (QoS %3)")
-                  .arg(topic)
-                  .arg(payload.size())
-                  .arg(qos));
+    appendLog(QString("已发布 -> %1 [%2 bytes] (QoS %3)").arg(topic).arg(payload.size()).arg(qos));
 }
 
 /// 收到消息回调
-void MqttWindow::onMessageReceived(const QByteArray &message,
-                                   const QMqttTopicName &topic)
-{
-    appendLog(QString("收到 <- %1: %2")
-                  .arg(topic.name())
-                  .arg(QString::fromUtf8(message)));
+void MqttWindow::onMessageReceived(const QByteArray& message, const QMqttTopicName& topic) {
+    appendLog(QString("收到 <- %1: %2").arg(topic.name()).arg(QString::fromUtf8(message)));
 }

@@ -11,18 +11,17 @@
 // ============================================================================
 // FindDialog: 非模态对话框 — 模拟查找功能
 // ============================================================================
-class FindDialog : public QDialog
-{
+class FindDialog : public QDialog {
     Q_OBJECT
 
-public:
-    explicit FindDialog(QWidget *parent = nullptr);
+  public:
+    explicit FindDialog(QWidget* parent = nullptr);
 
-private:
+  private:
     void performSearch();
 
-    QLineEdit *m_keywordEdit = nullptr;
-    QTextEdit *m_resultEdit = nullptr;
+    QLineEdit* m_keywordEdit = nullptr;
+    QTextEdit* m_resultEdit = nullptr;
 };
 
 #endif // FINDDIALOG_H

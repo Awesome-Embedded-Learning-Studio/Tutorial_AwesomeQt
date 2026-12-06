@@ -16,14 +16,13 @@ class QLabel;
 // 覆盖 QSlider 的核心用法和 QSS 自定义外观
 // ============================================================================
 
-class ColorPalettePanel : public QWidget
-{
+class ColorPalettePanel : public QWidget {
     Q_OBJECT
 
-public:
-    explicit ColorPalettePanel(QWidget *parent = nullptr);
+  public:
+    explicit ColorPalettePanel(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
@@ -33,20 +32,20 @@ private:
     /// @brief 参数变化时更新显示
     void onParamChanged();
 
-private:
-    QSlider *m_redSlider = nullptr;
-    QSlider *m_greenSlider = nullptr;
-    QSlider *m_blueSlider = nullptr;
-    QLabel *m_redLabel = nullptr;
-    QLabel *m_greenLabel = nullptr;
-    QLabel *m_blueLabel = nullptr;
+  private:
+    QSlider* m_redSlider = nullptr;
+    QSlider* m_greenSlider = nullptr;
+    QSlider* m_blueSlider = nullptr;
+    QLabel* m_redLabel = nullptr;
+    QLabel* m_greenLabel = nullptr;
+    QLabel* m_blueLabel = nullptr;
 
-    QSlider *m_opacitySlider = nullptr;
-    QSlider *m_brushSlider = nullptr;
-    QLabel *m_opacityLabel = nullptr;
-    QLabel *m_brushLabel = nullptr;
+    QSlider* m_opacitySlider = nullptr;
+    QSlider* m_brushSlider = nullptr;
+    QLabel* m_opacityLabel = nullptr;
+    QLabel* m_brushLabel = nullptr;
 
-    QLabel *m_colorPreview = nullptr;
-    QLabel *m_infoLabel = nullptr;
-    QLabel *m_logLabel = nullptr;
+    QLabel* m_colorPreview = nullptr;
+    QLabel* m_infoLabel = nullptr;
+    QLabel* m_logLabel = nullptr;
 };

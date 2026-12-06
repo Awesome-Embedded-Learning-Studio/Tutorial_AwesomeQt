@@ -206,57 +206,57 @@ void JsonEditorWindow::populateTree(const QJsonDocument& doc) {
 void JsonEditorWindow::fillValue(QTreeWidgetItem* parent, const QString& key,
                                  const QJsonValue& value) {
     switch (value.type()) {
-        case QJsonValue::Object: {
-            auto* node = new QTreeWidgetItem({key, "", "object"});
-            parent->addChild(node);
-            const QJsonObject obj = value.toObject();
-            for (auto it = obj.begin(); it != obj.end(); ++it) {
-                fillValue(node, it.key(), it.value());
-            }
-            break;
+    case QJsonValue::Object: {
+        auto* node = new QTreeWidgetItem({key, "", "object"});
+        parent->addChild(node);
+        const QJsonObject obj = value.toObject();
+        for (auto it = obj.begin(); it != obj.end(); ++it) {
+            fillValue(node, it.key(), it.value());
         }
-        case QJsonValue::Array: {
-            auto* node = new QTreeWidgetItem({key, "", "array"});
-            parent->addChild(node);
-            const QJsonArray arr = value.toArray();
-            int idx = 0;
-            for (const QJsonValue& v : arr) {
-                fillValue(node, QString("[%1]").arg(idx), v);
-                ++idx;
-            }
-            break;
+        break;
+    }
+    case QJsonValue::Array: {
+        auto* node = new QTreeWidgetItem({key, "", "array"});
+        parent->addChild(node);
+        const QJsonArray arr = value.toArray();
+        int idx = 0;
+        for (const QJsonValue& v : arr) {
+            fillValue(node, QString("[%1]").arg(idx), v);
+            ++idx;
         }
-        case QJsonValue::Bool: {
-            new QTreeWidgetItem(parent, {key, value.toBool() ? "true" : "false", "bool"});
-            break;
+        break;
+    }
+    case QJsonValue::Bool: {
+        new QTreeWidgetItem(parent, {key, value.toBool() ? "true" : "false", "bool"});
+        break;
+    }
+    case QJsonValue::Double: {
+        // Qt 的 JSON 数字统一是 double；整数（无小数部分）不带小数点。
+        // 注意：qFuzzyCompare 对 |d|>=1e12 量级失效（带小数的大数会被误判整数），
+        // 必须用精确判定 d==floor(d)；且 static_cast<qint64> 对越界值是 UB，要先做范围检查。
+        const double d = value.toDouble();
+        QString text;
+        if (std::isfinite(d) && d == std::floor(d) &&
+            d >= static_cast<double>(std::numeric_limits<qint64>::min()) &&
+            d <= static_cast<double>(std::numeric_limits<qint64>::max())) {
+            text = QString::number(static_cast<qint64>(d));
+        } else {
+            text = QString::number(d);
         }
-        case QJsonValue::Double: {
-            // Qt 的 JSON 数字统一是 double；整数（无小数部分）不带小数点。
-            // 注意：qFuzzyCompare 对 |d|>=1e12 量级失效（带小数的大数会被误判整数），
-            // 必须用精确判定 d==floor(d)；且 static_cast<qint64> 对越界值是 UB，要先做范围检查。
-            const double d = value.toDouble();
-            QString text;
-            if (std::isfinite(d) && d == std::floor(d) &&
-                d >= static_cast<double>(std::numeric_limits<qint64>::min()) &&
-                d <= static_cast<double>(std::numeric_limits<qint64>::max())) {
-                text = QString::number(static_cast<qint64>(d));
-            } else {
-                text = QString::number(d);
-            }
-            new QTreeWidgetItem(parent, {key, text, "number"});
-            break;
-        }
-        case QJsonValue::String: {
-            new QTreeWidgetItem(parent, {key, value.toString(), "string"});
-            break;
-        }
-        case QJsonValue::Null: {
-            new QTreeWidgetItem(parent, {key, "null", "null"});
-            break;
-        }
-        default:
-            new QTreeWidgetItem(parent, {key, "(unknown)", "unknown"});
-            break;
+        new QTreeWidgetItem(parent, {key, text, "number"});
+        break;
+    }
+    case QJsonValue::String: {
+        new QTreeWidgetItem(parent, {key, value.toString(), "string"});
+        break;
+    }
+    case QJsonValue::Null: {
+        new QTreeWidgetItem(parent, {key, "null", "null"});
+        break;
+    }
+    default:
+        new QTreeWidgetItem(parent, {key, "(unknown)", "unknown"});
+        break;
     }
 }
 

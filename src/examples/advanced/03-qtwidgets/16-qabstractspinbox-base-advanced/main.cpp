@@ -14,8 +14,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     auto* window = new QWidget;
@@ -40,8 +39,8 @@ int main(int argc, char* argv[])
 
     // 值变化时更新标签
     const auto updateLabels = [&](quintptr value) {
-        hexLabel->setText(QStringLiteral("十六进制: 0x%1")
-                              .arg(value, 8, 16, QLatin1Char('0')).toUpper());
+        hexLabel->setText(
+            QStringLiteral("十六进制: 0x%1").arg(value, 8, 16, QLatin1Char('0')).toUpper());
         decLabel->setText(QStringLiteral("十进制: %1").arg(value));
     };
     updateLabels(spinBox->hexValue());

@@ -7,28 +7,25 @@
 #include <QPen>
 #include <QPolygon>
 
-ColoredHeaderView::ColoredHeaderView(Qt::Orientation orientation,
-                                     QWidget *parent)
-    : QHeaderView(orientation, parent)
-{
+ColoredHeaderView::ColoredHeaderView(Qt::Orientation orientation, QWidget* parent)
+    : QHeaderView(orientation, parent) {
     setAttribute(Qt::WA_Hover);
     setSortIndicatorShown(true);
 
     // 调色板：每列一个颜色
     kColors = {
-        QColor("#4A90D9"),  // 蓝色
-        QColor("#5CB85C"),  // 绿色
-        QColor("#F0AD4E"),  // 橙色
-        QColor("#D9534F"),  // 红色
-        QColor("#9B59B6"),  // 紫色
-        QColor("#1ABC9C"),  // 青色
+        QColor("#4A90D9"), // 蓝色
+        QColor("#5CB85C"), // 绿色
+        QColor("#F0AD4E"), // 橙色
+        QColor("#D9534F"), // 红色
+        QColor("#9B59B6"), // 紫色
+        QColor("#1ABC9C"), // 青色
     };
 }
 
-void ColoredHeaderView::paintSection(QPainter *painter, const QRect &rect,
-                                     int logicalIndex) const
-{
-    if (!rect.isValid()) return;
+void ColoredHeaderView::paintSection(QPainter* painter, const QRect& rect, int logicalIndex) const {
+    if (!rect.isValid())
+        return;
 
     painter->save();
 
@@ -48,35 +45,28 @@ void ColoredHeaderView::paintSection(QPainter *painter, const QRect &rect,
     // 左侧彩色方块标记
     int tagSize = 10;
     int tagMargin = 8;
-    QRect tagRect(rect.left() + tagMargin,
-                  rect.top() + (rect.height() - tagSize) / 2,
-                  tagSize, tagSize);
+    QRect tagRect(rect.left() + tagMargin, rect.top() + (rect.height() - tagSize) / 2, tagSize,
+                  tagSize);
 
-    QColor tagColor = (logicalIndex < kColors.size())
-                          ? kColors[logicalIndex]
-                          : QColor("#999999");
+    QColor tagColor = (logicalIndex < kColors.size()) ? kColors[logicalIndex] : QColor("#999999");
     painter->setPen(Qt::NoPen);
     painter->setBrush(tagColor);
     painter->setRenderHint(QPainter::Antialiasing);
     painter->drawRoundedRect(tagRect, 2, 2);
 
     // 获取表头文本
-    QString text = model()->headerData(
-        logicalIndex, orientation(), Qt::DisplayRole).toString();
+    QString text = model()->headerData(logicalIndex, orientation(), Qt::DisplayRole).toString();
 
     // 绘制文本（左侧预留方块的空间）
     painter->setPen(QColor("#212529"));
     painter->setFont(QFont("sans-serif", 10, QFont::Bold));
     painter->setRenderHint(QPainter::Antialiasing, false);
     int textLeft = tagRect.right() + 6;
-    QRect textRect(textLeft, rect.top(),
-                   rect.right() - textLeft - 8, rect.height());
-    painter->drawText(textRect,
-                      Qt::AlignVCenter | Qt::AlignLeft, text);
+    QRect textRect(textLeft, rect.top(), rect.right() - textLeft - 8, rect.height());
+    painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, text);
 
     // 排序指示箭头
-    if (isSortIndicatorShown()
-        && sortIndicatorSection() == logicalIndex) {
+    if (isSortIndicatorShown() && sortIndicatorSection() == logicalIndex) {
         drawSortArrow(painter, rect);
     }
 
@@ -84,8 +74,7 @@ void ColoredHeaderView::paintSection(QPainter *painter, const QRect &rect,
 }
 
 /// @brief 绘制排序方向箭头
-void ColoredHeaderView::drawSortArrow(QPainter *painter, const QRect &rect) const
-{
+void ColoredHeaderView::drawSortArrow(QPainter* painter, const QRect& rect) const {
     int arrowSize = 5;
     int x = rect.right() - 16;
     int y = rect.center().y();
@@ -96,12 +85,10 @@ void ColoredHeaderView::drawSortArrow(QPainter *painter, const QRect &rect) cons
 
     QPolygon triangle;
     if (sortIndicatorOrder() == Qt::AscendingOrder) {
-        triangle << QPoint(x, y + arrowSize)
-                 << QPoint(x - arrowSize, y - arrowSize / 2)
+        triangle << QPoint(x, y + arrowSize) << QPoint(x - arrowSize, y - arrowSize / 2)
                  << QPoint(x + arrowSize, y - arrowSize / 2);
     } else {
-        triangle << QPoint(x, y - arrowSize)
-                 << QPoint(x - arrowSize, y + arrowSize / 2)
+        triangle << QPoint(x, y - arrowSize) << QPoint(x - arrowSize, y + arrowSize / 2)
                  << QPoint(x + arrowSize, y + arrowSize / 2);
     }
     painter->drawPolygon(triangle);

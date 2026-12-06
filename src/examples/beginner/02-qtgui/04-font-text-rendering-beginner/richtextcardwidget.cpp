@@ -3,8 +3,7 @@
 #include <QPainter>
 #include <QTextDocument>
 
-RichTextCardWidget::RichTextCardWidget(QWidget *parent) : QWidget(parent)
-{
+RichTextCardWidget::RichTextCardWidget(QWidget* parent) : QWidget(parent) {
     setWindowTitle("QTextDocument 富文本卡片");
     resize(480, 380);
 
@@ -14,8 +13,7 @@ RichTextCardWidget::RichTextCardWidget(QWidget *parent) : QWidget(parent)
     updateCardContent();
 }
 
-void RichTextCardWidget::paintEvent(QPaintEvent *)
-{
+void RichTextCardWidget::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
 
@@ -28,9 +26,9 @@ void RichTextCardWidget::paintEvent(QPaintEvent *)
     int cardW = width() - 40;
 
     // 先设定文档宽度，计算文档高度
-    m_doc->setTextWidth(cardW - 40);  // 卡片内左右各 20px 内边距
+    m_doc->setTextWidth(cardW - 40); // 卡片内左右各 20px 内边距
     qreal docHeight = m_doc->size().height();
-    int cardH = static_cast<int>(docHeight) + 40;  // 上下各 20px
+    int cardH = static_cast<int>(docHeight) + 40; // 上下各 20px
 
     // 画卡片背景（白色圆角矩形 + 阴影效果）
     // 简易阴影：先画一个偏移的深色矩形
@@ -48,8 +46,7 @@ void RichTextCardWidget::paintEvent(QPaintEvent *)
     m_doc->drawContents(&painter);
 }
 
-void RichTextCardWidget::updateCardContent()
-{
+void RichTextCardWidget::updateCardContent() {
     QString html = R"(
         <div style="font-family: Sans;">
             <h2 style="color: #2C3E50; margin: 0 0 8px 0;">

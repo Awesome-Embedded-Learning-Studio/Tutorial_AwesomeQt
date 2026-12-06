@@ -12,23 +12,18 @@
 #include <QPaintEvent>
 
 CustomHandle::CustomHandle(Qt::Orientation orientation, QSplitter* parent)
-    : QSplitterHandle(orientation, parent)
-{
-}
+    : QSplitterHandle(orientation, parent) {}
 
-void CustomHandle::setDotColor(const QColor& color)
-{
+void CustomHandle::setDotColor(const QColor& color) {
     m_dotColor = color;
     update();
 }
 
-QColor CustomHandle::dotColor() const
-{
+QColor CustomHandle::dotColor() const {
     return m_dotColor;
 }
 
-void CustomHandle::paintEvent(QPaintEvent* event)
-{
+void CustomHandle::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event)
 
     QPainter painter(this);

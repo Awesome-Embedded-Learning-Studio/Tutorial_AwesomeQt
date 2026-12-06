@@ -17,11 +17,10 @@ class QLabel;
 /// - document()->isModified() 脏标记查询接口
 /// - 文本内容获取接口
 /// - 关闭前检查未保存修改的 closeEvent 拦截
-class MdiChild : public QWidget
-{
+class MdiChild : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针。
     explicit MdiChild(QWidget* parent = nullptr);
@@ -38,12 +37,12 @@ public:
     /// @return true 表示文档被修改过。
     bool isModified() const;
 
-protected:
+  protected:
     /// @brief 重写关闭事件——有未保存修改时弹出确认对话框。
     /// @param[in] event 关闭事件。
     void closeEvent(QCloseEvent* event) override;
 
-private:
-    QPlainTextEdit* m_editor;  // 文本编辑器
-    QLabel* m_modLabel;        // 修改状态指示标签
+  private:
+    QPlainTextEdit* m_editor; // 文本编辑器
+    QLabel* m_modLabel;       // 修改状态指示标签
 };

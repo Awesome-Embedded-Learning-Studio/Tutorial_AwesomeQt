@@ -15,8 +15,7 @@
 
 #include "migrationutils.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "Qt5Compat 迁移对照示例";

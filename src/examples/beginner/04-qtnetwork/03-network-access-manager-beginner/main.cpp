@@ -28,27 +28,22 @@
 // 主函数
 // ========================================
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "=== Qt QNetworkAccessManager Basic Example ===";
 
     // 整个应用只创建一个 QNetworkAccessManager 实例
-    QNetworkAccessManager *manager = new QNetworkAccessManager(&app);
+    QNetworkAccessManager* manager = new QNetworkAccessManager(&app);
 
     // 示例 1: GET 请求
     demoGetRequest(manager);
 
     // 延迟 2000ms 后运行示例 2（等前一个请求完成）
-    QTimer::singleShot(2000, [=]() {
-        demoPostRequest(manager);
-    });
+    QTimer::singleShot(2000, [=]() { demoPostRequest(manager); });
 
     // 延迟 4000ms 后运行示例 3
-    QTimer::singleShot(4000, [=]() {
-        demoDownloadWithProgress(manager);
-    });
+    QTimer::singleShot(4000, [=]() { demoDownloadWithProgress(manager); });
 
     // 延迟 8000ms 后退出（给所有请求足够时间完成）
     QTimer::singleShot(8000, [&app]() {

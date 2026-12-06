@@ -21,16 +21,15 @@ class QLabel;
 /// 内部使用一个 QDial（range 0~99，线性），通过对数映射将其转换为
 /// 1~1000 的非线性输出值（模拟音频音量的对数感知曲线）。
 /// 同时展示 wrapping 和 non-wrapping 模式下的行为差异。
-class NonlinearDial : public QWidget
-{
+class NonlinearDial : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，初始化界面布局与信号槽连接。
     /// @param[in] parent 父控件指针。
     explicit NonlinearDial(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 创建旋钮和显示区域。
     void setupUI();
 
@@ -54,15 +53,15 @@ private:
     void toggleWrapping();
 
     // ── 控件成员 ──
-    QDial* m_dial;                    // 核心旋钮控件
-    QLabel* m_rawValueLabel;          // 显示 QDial 内部线性值
-    QLabel* m_logValueLabel;          // 显示对数映射后的值
-    QLabel* m_wrappingInfoLabel;      // 显示当前 wrapping 模式说明
-    QLabel* m_notchInfoLabel;         // 显示刻度系统信息
+    QDial* m_dial;               // 核心旋钮控件
+    QLabel* m_rawValueLabel;     // 显示 QDial 内部线性值
+    QLabel* m_logValueLabel;     // 显示对数映射后的值
+    QLabel* m_wrappingInfoLabel; // 显示当前 wrapping 模式说明
+    QLabel* m_notchInfoLabel;    // 显示刻度系统信息
 
     // ── 穿越点修正状态 ──
-    int m_lastRawValue;               // 上一次 QDial 的值，用于计算增量
-    int m_accumulatedDelta;           // 累计旋转增量（模拟旋转编码器）
+    int m_lastRawValue;     // 上一次 QDial 的值，用于计算增量
+    int m_accumulatedDelta; // 累计旋转增量（模拟旋转编码器）
 };
 
 /// 对数映射的最小和最大输出值。

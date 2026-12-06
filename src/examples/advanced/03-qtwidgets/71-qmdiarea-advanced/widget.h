@@ -13,16 +13,15 @@ class QMdiArea;
 class QMenu;
 
 /// @brief 主窗口，内嵌 QMdiArea 并提供窗口管理菜单。
-class MdiMainWindow : public QMainWindow
-{
+class MdiMainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] parent 父控件指针，Qt 对象树自动管理生命周期。
     explicit MdiMainWindow(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 创建新的 MDI 子窗口，内含一个 QTextEdit。
     /// @note 每次调用都创建独立子窗口，标题自动递增编号。
     void createSubWindow();
@@ -42,14 +41,14 @@ private slots:
     /// @note 每次子窗口增减或焦点变化时调用，保证菜单与实际状态同步。
     void updateWindowMenu();
 
-private:
+  private:
     /// @brief 初始化菜单栏、工具栏和信号槽连接。
     void setupMenus();
 
     /// @brief 创建中央 QMdiArea 并设置基础属性。
     void setupMdiArea();
 
-    QMdiArea* m_mdiArea;         ///< 多文档区域，作为中央控件
-    QMenu* m_windowMenu;         ///< Window 菜单，包含子窗口操作和列表
-    int m_windowCounter;         ///< 子窗口递增计数器，用于生成唯一标题
+    QMdiArea* m_mdiArea; ///< 多文档区域，作为中央控件
+    QMenu* m_windowMenu; ///< Window 菜单，包含子窗口操作和列表
+    int m_windowCounter; ///< 子窗口递增计数器，用于生成唯一标题
 };

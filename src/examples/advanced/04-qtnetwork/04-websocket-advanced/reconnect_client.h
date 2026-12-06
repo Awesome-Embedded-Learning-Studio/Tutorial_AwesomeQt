@@ -13,18 +13,16 @@
 #include <QWebSocket>
 
 /// @brief WebSocket 客户端，支持自动重连和心跳保活。
-class ReconnectClient : public QObject
-{
+class ReconnectClient : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 连接状态枚举。
-    enum class State
-    {
-        kDisconnected,  ///< 已断开，未尝试连接
-        kConnecting,    ///< 正在建立连接
-        kConnected,     ///< 已连接，可收发消息
-        kReconnecting   ///< 连接中断，正在重连
+    enum class State {
+        kDisconnected, ///< 已断开，未尝试连接
+        kConnecting,   ///< 正在建立连接
+        kConnected,    ///< 已连接，可收发消息
+        kReconnecting  ///< 连接中断，正在重连
     };
     Q_ENUM(State)
 
@@ -53,7 +51,7 @@ public:
     /// @return 当前 State 枚举值。
     State currentState() const;
 
-signals:
+  signals:
     /// @brief 连接状态发生变化。
     /// @param[in] state 新的状态值。
     void stateChanged(State state);
@@ -62,7 +60,7 @@ signals:
     /// @param[in] message 接收到的文本内容。
     void messageReceived(const QString& message);
 
-private slots:
+  private slots:
     /// @brief WebSocket 连接成功回调。
     void onConnected();
 
@@ -92,7 +90,7 @@ private slots:
     /// @brief Pong 超时定时器回调，判定连接已死。
     void onPongTimeout();
 
-private:
+  private:
     /// @brief 尝试建立一次连接（内部使用）。
     void attemptConnect();
 
@@ -110,21 +108,21 @@ private:
     /// @brief 停止心跳定时器和 Pong 超时检测。
     void stopHeartbeat();
 
-    QWebSocket* m_socket;           ///< WebSocket 连接实例
-    QUrl m_serverUrl;               ///< 目标服务器地址
-    State m_state;                  ///< 当前连接状态
+    QWebSocket* m_socket; ///< WebSocket 连接实例
+    QUrl m_serverUrl;     ///< 目标服务器地址
+    State m_state;        ///< 当前连接状态
 
-    QTimer* m_heartbeatTimer;       ///< 心跳 Ping 定时器
-    QTimer* m_pongTimeoutTimer;     ///< Pong 超时检测定时器
-    bool m_waitingForPong;          ///< 是否正在等待 Pong 回复
+    QTimer* m_heartbeatTimer;   ///< 心跳 Ping 定时器
+    QTimer* m_pongTimeoutTimer; ///< Pong 超时检测定时器
+    bool m_waitingForPong;      ///< 是否正在等待 Pong 回复
 
-    int m_reconnectDelayMs;         ///< 当前重连延迟（毫秒）
-    bool m_intentionalDisconnect;   ///< 是否为主动断开（不重连）
+    int m_reconnectDelayMs;       ///< 当前重连延迟（毫秒）
+    bool m_intentionalDisconnect; ///< 是否为主动断开（不重连）
 
     // 常量配置
-    static constexpr int kInitialReconnectDelayMs = 1000;   ///< 初始重连延迟 1 秒
-    static constexpr int kMaxReconnectDelayMs = 30000;      ///< 最大重连延迟 30 秒
-    static constexpr int kReconnectMultiplier = 2;          ///< 退避倍数
-    static constexpr int kHeartbeatIntervalMs = 10000;      ///< 心跳间隔 10 秒
-    static constexpr int kPongTimeoutMs = 5000;             ///< Pong 超时 5 秒
+    static constexpr int kInitialReconnectDelayMs = 1000; ///< 初始重连延迟 1 秒
+    static constexpr int kMaxReconnectDelayMs = 30000;    ///< 最大重连延迟 30 秒
+    static constexpr int kReconnectMultiplier = 2;        ///< 退避倍数
+    static constexpr int kHeartbeatIntervalMs = 10000;    ///< 心跳间隔 10 秒
+    static constexpr int kPongTimeoutMs = 5000;           ///< Pong 超时 5 秒
 };

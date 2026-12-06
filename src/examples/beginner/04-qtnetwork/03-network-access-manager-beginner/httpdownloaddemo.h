@@ -3,4 +3,4 @@
 
 #include <QNetworkAccessManager>
 
-void demoDownloadWithProgress(QNetworkAccessManager *manager);
+void demoDownloadWithProgress(QNetworkAccessManager* manager);

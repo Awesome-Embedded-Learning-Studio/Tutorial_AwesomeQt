@@ -13,21 +13,18 @@ class QRect;
 // ============================================================================
 // ColoredHeaderView: 自定义表头 —— 带彩色方块标记 + 渐变背景
 // ============================================================================
-class ColoredHeaderView : public QHeaderView
-{
+class ColoredHeaderView : public QHeaderView {
     Q_OBJECT
 
-public:
-    explicit ColoredHeaderView(Qt::Orientation orientation,
-                                QWidget *parent = nullptr);
+  public:
+    explicit ColoredHeaderView(Qt::Orientation orientation, QWidget* parent = nullptr);
 
-protected:
-    void paintSection(QPainter *painter, const QRect &rect,
-                      int logicalIndex) const override;
+  protected:
+    void paintSection(QPainter* painter, const QRect& rect, int logicalIndex) const override;
 
-private:
+  private:
     /// @brief 绘制排序方向箭头
-    void drawSortArrow(QPainter *painter, const QRect &rect) const;
+    void drawSortArrow(QPainter* painter, const QRect& rect) const;
 
     QList<QColor> kColors;
 };

@@ -22,32 +22,31 @@
 // ============================================================================
 // HelpBrowser: 迷你帮助文档浏览器
 // ============================================================================
-class HelpBrowser : public QWidget
-{
+class HelpBrowser : public QWidget {
     Q_OBJECT
 
-public:
-    explicit HelpBrowser(QWidget *parent = nullptr);
+  public:
+    explicit HelpBrowser(QWidget* parent = nullptr);
     ~HelpBrowser() override;
 
-private:
+  private:
     /// @brief 将帮助文档写入临时目录，供 setSource() 加载
     void createHelpFiles();
 
     /// @brief 将内容写入文件
-    static void write_file(const QString &path, const QString &content);
+    static void write_file(const QString& path, const QString& content);
 
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 处理链接点击: 外部链接用系统浏览器打开
-    void onAnchorClicked(const QUrl &url);
+    void onAnchorClicked(const QUrl& url);
 
-private:
-    QTextBrowser *m_browser = nullptr;
-    QPushButton *m_backBtn = nullptr;
-    QPushButton *m_forwardBtn = nullptr;
-    QPushButton *m_homeBtn = nullptr;
-    QLabel *m_sourceLabel = nullptr;
+  private:
+    QTextBrowser* m_browser = nullptr;
+    QPushButton* m_backBtn = nullptr;
+    QPushButton* m_forwardBtn = nullptr;
+    QPushButton* m_homeBtn = nullptr;
+    QLabel* m_sourceLabel = nullptr;
     std::unique_ptr<QTemporaryDir> m_tempDir;
 };

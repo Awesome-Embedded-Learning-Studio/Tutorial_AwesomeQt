@@ -19,28 +19,24 @@
 /// @brief Lists every available TTS engine and, for the active engine,
 ///        every available voice with human-readable metadata.
 /// @param[in] mgr  The SpeechManager to query.
-static void demoEnumerate(SpeechManager& mgr)
-{
+static void demoEnumerate(SpeechManager& mgr) {
     qDebug() << "=== Demo 1: Engine & Voice Enumeration ===";
 
     const auto engines = mgr.enumerateEngines();
-    if (engines.isEmpty())
-    {
+    if (engines.isEmpty()) {
         qWarning() << "No TTS engines found on this system.";
         qWarning() << "This is expected on WSL2 or headless environments.";
         return;
     }
 
     qDebug() << "Available engines:" << engines.size();
-    for (int i = 0; i < engines.size(); ++i)
-    {
+    for (int i = 0; i < engines.size(); ++i) {
         qDebug() << "  [" << i << "]" << engines.at(i);
     }
 
     const auto voices = mgr.enumerateVoices();
     qDebug() << "\nVoices for default engine:" << voices.size();
-    for (int i = 0; i < voices.size(); ++i)
-    {
+    for (int i = 0; i < voices.size(); ++i) {
         qDebug() << "  [" << i << "]" << voices.at(i);
     }
 }
@@ -51,13 +47,11 @@ static void demoEnumerate(SpeechManager& mgr)
 
 /// @brief Shows how to select a voice and adjust rate / pitch / volume.
 /// @param[in] mgr  The SpeechManager to configure.
-static void demoConfigure(SpeechManager& mgr)
-{
+static void demoConfigure(SpeechManager& mgr) {
     qDebug() << "\n=== Demo 2: Voice Parameter Configuration ===";
 
     const auto voices = mgr.enumerateVoices();
-    if (voices.isEmpty())
-    {
+    if (voices.isEmpty()) {
         qDebug() << "No voices available — skipping configuration demo.";
         return;
     }
@@ -68,9 +62,9 @@ static void demoConfigure(SpeechManager& mgr)
 
     // Demonstrate parameter setters. These are additive: each call replaces
     // only the targeted property.
-    mgr.setRate(0.2);     // Slightly faster than normal
-    mgr.setPitch(-0.1);   // Slightly lower pitch
-    mgr.setVolume(0.8);   // 80% volume
+    mgr.setRate(0.2);   // Slightly faster than normal
+    mgr.setPitch(-0.1); // Slightly lower pitch
+    mgr.setVolume(0.8); // 80% volume
 
     qDebug() << "Rate:   0.2  (slightly fast)";
     qDebug() << "Pitch: -0.1  (slightly low)";
@@ -87,23 +81,20 @@ static void demoConfigure(SpeechManager& mgr)
 /// @param[in] mgr  The SpeechManager to speak through.
 /// @note SSML support depends on the backend. flite (common on Linux) ignores
 ///       SSML tags; speech-dispatcher may pass them through.
-static void demoSsmlExample(SpeechManager& mgr)
-{
+static void demoSsmlExample(SpeechManager& mgr) {
     qDebug() << "\n=== Demo 3: SSML with Prosody ===";
 
     // A simple SSML document with rate and pitch overrides.
     // The <prosody> element adjusts delivery for a single phrase.
-    const QString ssml = QStringLiteral(
-        "<speak>"
-        "Normal voice. "
-        "<prosody rate=\"slow\" pitch=\"+5st\">"
-        "Slow and high-pitched voice."
-        "</prosody> "
-        "<prosody rate=\"fast\" pitch=\"-5st\">"
-        "Fast and low-pitched voice."
-        "</prosody>"
-        "</speak>"
-    );
+    const QString ssml = QStringLiteral("<speak>"
+                                        "Normal voice. "
+                                        "<prosody rate=\"slow\" pitch=\"+5st\">"
+                                        "Slow and high-pitched voice."
+                                        "</prosody> "
+                                        "<prosody rate=\"fast\" pitch=\"-5st\">"
+                                        "Fast and low-pitched voice."
+                                        "</prosody>"
+                                        "</speak>");
 
     qDebug() << "SSML payload:" << ssml;
     mgr.speakSsml(ssml);
@@ -116,8 +107,7 @@ static void demoSsmlExample(SpeechManager& mgr)
 /// @brief Builds an SSML string using break, emphasis, and prosody tags,
 ///        then submits it for synthesis.
 /// @param[in] mgr  The SpeechManager to speak through.
-static void demoSsmlBuilder(SpeechManager& mgr)
-{
+static void demoSsmlBuilder(SpeechManager& mgr) {
     qDebug() << "\n=== Demo 4: Programmatic SSML Construction ===";
 
     QString ssml = QStringLiteral("<speak>");
@@ -131,11 +121,9 @@ static void demoSsmlBuilder(SpeechManager& mgr)
     ssml += QStringLiteral("<break time=\"300ms\"/>");
 
     // <prosody> controls rate, pitch, and volume together.
-    ssml += QStringLiteral(
-        "<prosody rate=\"0.8\" pitch=\"+3st\" volume=\"loud\">"
-        "Slower, higher, and louder."
-        "</prosody>"
-    );
+    ssml += QStringLiteral("<prosody rate=\"0.8\" pitch=\"+3st\" volume=\"loud\">"
+                           "Slower, higher, and louder."
+                           "</prosody>");
     ssml += QStringLiteral("<break time=\"200ms\"/>");
 
     // Return to normal delivery for the closing.
@@ -152,8 +140,7 @@ static void demoSsmlBuilder(SpeechManager& mgr)
 // Entry point
 // ---------------------------------------------------------------------------
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("24-qttexttospeech-advanced"));
 

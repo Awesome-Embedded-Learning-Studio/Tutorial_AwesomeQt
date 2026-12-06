@@ -16,14 +16,13 @@
 // ============================================================================
 // MainWindow: 演示 QFontDialog 三种用法 + 自定义等宽字体对话框
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     // ====================================================================
     // 模态字体选择
     // ====================================================================
@@ -39,8 +38,8 @@ private:
     // ====================================================================
     void onMonoFont();
 
-    QTextEdit *m_textEdit = nullptr;
-    QFontDialog *m_fontDialog = nullptr;
+    QTextEdit* m_textEdit = nullptr;
+    QFontDialog* m_fontDialog = nullptr;
 };
 
 #endif // MAINWINDOW_H

@@ -8,19 +8,11 @@
 #include <QDebug>
 #include <QThread>
 
-Worker::Worker(QObject* parent)
-    : QObject(parent)
-{
-}
+Worker::Worker(QObject* parent) : QObject(parent) {}
 
-void Worker::doWork()
-{
-    qDebug() << "  [Worker::doWork] 执行线程:"
-             << QThread::currentThread()
+void Worker::doWork() {
+    qDebug() << "  [Worker::doWork] 执行线程:" << QThread::currentThread()
              << "(Worker 所在线程:" << this->thread() << ")";
 }
 
-SignalHost::SignalHost(QObject* parent)
-    : QObject(parent)
-{
-}
+SignalHost::SignalHost(QObject* parent) : QObject(parent) {}

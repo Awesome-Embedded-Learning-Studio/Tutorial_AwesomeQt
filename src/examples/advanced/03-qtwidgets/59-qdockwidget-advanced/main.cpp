@@ -7,8 +7,7 @@
 
 #include <QApplication>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     // 设置组织名和应用名，与 QSettings 构造参数保持一致

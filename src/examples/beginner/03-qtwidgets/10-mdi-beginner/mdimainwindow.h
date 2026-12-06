@@ -18,21 +18,20 @@ class QLabel;
 // ============================================================================
 // MdiMainWindow: MDI 多文档编辑器主窗口
 // ============================================================================
-class MdiMainWindow : public QMainWindow
-{
+class MdiMainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MdiMainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MdiMainWindow(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     /// @brief 子窗口激活时更新状态栏和窗口菜单
-    void onSubWindowActivated(QMdiSubWindow *subWin);
+    void onSubWindowActivated(QMdiSubWindow* subWin);
 
     /// @brief 更新状态栏信息
-    void updateStatusBar(QMdiSubWindow *active);
+    void updateStatusBar(QMdiSubWindow* active);
 
-private:
+  private:
     /// @brief 创建菜单栏
     void setupMenuBar();
 
@@ -42,21 +41,20 @@ private:
     /// @brief 创建一个新的文档子窗口
     /// @param title 子窗口标题（为空时自动生成）
     /// @param text 编辑器初始文本
-    void createNewDocument(const QString &title = QString(),
-                           const QString &text = QString());
+    void createNewDocument(const QString& title = QString(), const QString& text = QString());
 
     /// @brief 动态更新"窗口"菜单，列出所有子窗口
     void updateWindowMenu();
 
-protected:
+  protected:
     /// @brief 关闭主窗口前检查
-    void closeEvent(QCloseEvent *event) override;
+    void closeEvent(QCloseEvent* event) override;
 
-private:
-    QMdiArea *m_mdiArea = nullptr;
-    QMenu *m_windowMenu = nullptr;
-    QLabel *m_statusDocLabel = nullptr;
-    QLabel *m_statusCountLabel = nullptr;
+  private:
+    QMdiArea* m_mdiArea = nullptr;
+    QMenu* m_windowMenu = nullptr;
+    QLabel* m_statusDocLabel = nullptr;
+    QLabel* m_statusCountLabel = nullptr;
     int m_docCounter = 0;
 };
 

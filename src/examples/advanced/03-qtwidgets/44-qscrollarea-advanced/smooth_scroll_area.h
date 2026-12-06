@@ -18,11 +18,10 @@ class QPropertyAnimation;
 ///
 /// Call smoothScrollTo() with a target Y position to trigger a fluid
 /// animated scroll. The animation duration scales with the scroll distance.
-class SmoothScrollArea : public QScrollArea
-{
+class SmoothScrollArea : public QScrollArea {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the smooth scroll area.
     /// @param[in] parent Parent widget for Qt ownership.
     explicit SmoothScrollArea(QWidget* parent = nullptr);
@@ -40,11 +39,11 @@ public:
     /// @brief Smoothly scrolls to the bottom of the content.
     void scrollToBottom();
 
-private:
+  private:
     /// @brief Configures scrollbar step sizes for better UX.
     /// @note singleStep controls arrow-key / scroll-button increments;
     ///       pageStep controls the page-up/down / track-click increment.
     void configureScrollbar();
 
-    QPropertyAnimation* m_scrollAnimation{nullptr};  ///< Current scroll animation (owned by this)
+    QPropertyAnimation* m_scrollAnimation{nullptr}; ///< Current scroll animation (owned by this)
 };

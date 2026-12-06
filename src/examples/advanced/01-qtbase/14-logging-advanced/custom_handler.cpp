@@ -17,22 +17,27 @@
 // ========== 日志文件全局变量 ==========
 // Qt 的消息处理器是全局回调函数，无法传递用户数据（闭包），
 // 因此只能通过全局变量访问日志文件。
-static QFile* g_logFile = nullptr;                       ///< 日志文件指针
-static QMutex g_logMutex;                                ///< 保护并发写入的互斥锁
-static QtMessageHandler g_oldHandler = nullptr;          ///< 保存旧的处理器，用于恢复
+static QFile* g_logFile = nullptr;              ///< 日志文件指针
+static QMutex g_logMutex;                       ///< 保护并发写入的互斥锁
+static QtMessageHandler g_oldHandler = nullptr; ///< 保存旧的处理器，用于恢复
 
 /// @brief 将日志级别枚举转换为可读字符串。
 /// @param[in] type Qt 消息级别。
 /// @return 对应的可读字符串。
-static const char* msgTypeToString(QtMsgType type)
-{
+static const char* msgTypeToString(QtMsgType type) {
     switch (type) {
-    case QtDebugMsg:    return "DEBUG";
-    case QtInfoMsg:     return "INFO ";
-    case QtWarningMsg:  return "WARN ";
-    case QtCriticalMsg: return "CRIT ";
-    case QtFatalMsg:    return "FATAL";
-    default:            return "UNKN ";
+    case QtDebugMsg:
+        return "DEBUG";
+    case QtInfoMsg:
+        return "INFO ";
+    case QtWarningMsg:
+        return "WARN ";
+    case QtCriticalMsg:
+        return "CRIT ";
+    case QtFatalMsg:
+        return "FATAL";
+    default:
+        return "UNKN ";
     }
 }
 
@@ -44,10 +49,8 @@ static const char* msgTypeToString(QtMsgType type)
 /// @param[in] type    消息级别。
 /// @param[in] context 消息上下文（文件名、行号、函数名、日志类别）。
 /// @param[in] msg     实际的日志消息内容。
-static void customMessageHandler(QtMsgType type,
-                                  const QMessageLogContext& context,
-                                  const QString& msg)
-{
+static void customMessageHandler(QtMsgType type, const QMessageLogContext& context,
+                                 const QString& msg) {
     // 获取高精度时间戳（毫秒级）
     QString timestamp = QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz");
 
@@ -88,10 +91,10 @@ static void customMessageHandler(QtMsgType type,
 
     // 多线程环境下需要互斥锁保护日志文件写入
     if (g_logFile && g_logFile->isOpen()) {
-        QMutexLocker locker(&g_logMutex);    // RAII 自动加锁/解锁
+        QMutexLocker locker(&g_logMutex); // RAII 自动加锁/解锁
         QTextStream stream(g_logFile);
         stream << formattedMsg << "\n";
-        stream.flush();    // 立即刷新，确保崩溃时不丢失日志
+        stream.flush(); // 立即刷新，确保崩溃时不丢失日志
     }
 
     // Qt 规定：qFatal() 会终止程序
@@ -102,8 +105,7 @@ static void customMessageHandler(QtMsgType type,
 
 /// @brief 安装自定义处理器并初始化日志文件。
 /// @param[in] logFilePath 日志文件路径，为空则仅输出到控制台。
-static void installCustomHandler(const QString& logFilePath = {})
-{
+static void installCustomHandler(const QString& logFilePath = {}) {
     if (!logFilePath.isEmpty()) {
         g_logFile = new QFile(logFilePath);
         if (g_logFile->open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
@@ -123,8 +125,7 @@ static void installCustomHandler(const QString& logFilePath = {})
 /// @brief 恢复默认处理器。
 ///
 /// 在单元测试中，可能需要在不同测试间切换处理器。
-static void restoreDefaultHandler()
-{
+static void restoreDefaultHandler() {
     if (g_logFile) {
         g_logFile->close();
         delete g_logFile;
@@ -136,8 +137,7 @@ static void restoreDefaultHandler()
     g_oldHandler = nullptr;
 }
 
-void demoCustomHandler()
-{
+void demoCustomHandler() {
     qDebug() << "  [安装前] 这条消息使用 Qt 默认格式输出";
 
     // 安装自定义处理器（同时写入文件）

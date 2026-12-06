@@ -9,17 +9,14 @@
 // ComputeTask
 // ============================================================================
 
-ComputeTask::ComputeTask(int taskId, int iterations)
-    : m_taskId(taskId), m_iterations(iterations)
-{
+ComputeTask::ComputeTask(int taskId, int iterations) : m_taskId(taskId), m_iterations(iterations) {
     // 设置自动删除：任务执行完毕后由线程池自动 delete
     setAutoDelete(true);
 }
 
-void ComputeTask::run()
-{
-    qDebug() << "[ComputeTask] 任务" << m_taskId
-             << "在线程" << QThread::currentThreadId() << "启动";
+void ComputeTask::run() {
+    qDebug() << "[ComputeTask] 任务" << m_taskId << "在线程" << QThread::currentThreadId()
+             << "启动";
 
     // 模拟计算密集型工作：累加运算
     double result = 0.0;
@@ -27,8 +24,7 @@ void ComputeTask::run()
         result += static_cast<double>(i) * 0.0001;
     }
 
-    qDebug() << "[ComputeTask] 任务" << m_taskId
-             << "完成，计算结果:" << result;
+    qDebug() << "[ComputeTask] 任务" << m_taskId << "完成，计算结果:" << result;
 }
 
 // ============================================================================
@@ -36,23 +32,19 @@ void ComputeTask::run()
 // ============================================================================
 
 DataProcessingTask::DataProcessingTask(int taskId, const QString& dataName)
-    : m_taskId(taskId), m_dataName(dataName)
-{
+    : m_taskId(taskId), m_dataName(dataName) {
     setAutoDelete(true);
 }
 
-void DataProcessingTask::run()
-{
-    qDebug() << "[DataProcessingTask] 数据处理任务" << m_taskId
-             << "（" << m_dataName << "）"
+void DataProcessingTask::run() {
+    qDebug() << "[DataProcessingTask] 数据处理任务" << m_taskId << "（" << m_dataName << "）"
              << "在线程" << QThread::currentThreadId() << "启动";
 
     // 模拟数据处理延迟（50~200ms 随机）
     int processingTime = QRandomGenerator::global()->bounded(50, 200);
     QThread::msleep(processingTime);
 
-    qDebug() << "[DataProcessingTask] 数据处理任务" << m_taskId
-             << "（" << m_dataName << "）"
+    qDebug() << "[DataProcessingTask] 数据处理任务" << m_taskId << "（" << m_dataName << "）"
              << "完成，耗时" << processingTime << "ms";
 }
 
@@ -61,8 +53,7 @@ void DataProcessingTask::run()
 // ============================================================================
 
 /// @brief 演示 QThreadPool 基础用法。
-void demoBasicThreadPoolUsage()
-{
+void demoBasicThreadPoolUsage() {
     qDebug() << "\n--- QThreadPool 基础用法演示 ---";
 
     QThreadPool* pool = QThreadPool::globalInstance();
@@ -85,11 +76,10 @@ void demoBasicThreadPoolUsage()
 // ============================================================================
 
 /// @brief 演示 QThreadPool 线程数调优。
-void demoThreadPoolTuning()
-{
+void demoThreadPoolTuning() {
     qDebug() << "\n--- QThreadPool 线程数调优演示 ---";
 
-    QThreadPool pool;  // 创建独立线程池（非全局）
+    QThreadPool pool; // 创建独立线程池（非全局）
 
     qDebug() << "[调优] CPU 核心数:" << QThread::idealThreadCount();
     qDebug() << "[调优] 默认最大线程数:" << pool.maxThreadCount();

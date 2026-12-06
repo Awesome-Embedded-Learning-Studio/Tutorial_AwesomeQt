@@ -3,8 +3,7 @@
 #include <QThread>
 
 /// @brief 执行耗时操作（在 QThread 中运行）
-void Worker::doWork()
-{
+void Worker::doWork() {
     m_cancelRequested.store(false);
 
     for (int i = 0; i <= m_totalCount; ++i) {
@@ -18,8 +17,7 @@ void Worker::doWork()
         QThread::msleep(80);
 
         // 发送进度信号（百分比）
-        int percent = static_cast<int>(
-            100.0 * i / m_totalCount);
+        int percent = static_cast<int>(100.0 * i / m_totalCount);
         emit progressChanged(percent);
 
         // 发送详细进度（当前值 / 总值）

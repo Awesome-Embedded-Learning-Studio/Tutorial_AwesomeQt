@@ -19,11 +19,10 @@ class QMediaDevices;
 /// Wraps QMediaDevices to provide a structured overview of cameras and audio
 /// devices. Designed as a console-friendly utility — all output goes to
 /// qDebug(), making it suitable for headless demos and CI environments.
-class CameraInfo : public QObject
-{
+class CameraInfo : public QObject {
     Q_OBJECT
 
-public:
+  public:
     /// @brief Constructs the enumerator and connects to QMediaDevices signals.
     /// @param[in] parent  Parent QObject for ownership management.
     /// @note The constructor connects to QMediaDevices::videoInputsChanged so
@@ -51,7 +50,7 @@ public:
     /// @brief Lists all available audio output devices (speakers/headphones).
     void enumerateAudioOutputs() const;
 
-private:
+  private:
     /// @brief Formats a resolution as "WxH" or "N/A" if invalid.
     /// @param[in] resolution  The QSize to format.
     /// @return Human-readable string for console output.

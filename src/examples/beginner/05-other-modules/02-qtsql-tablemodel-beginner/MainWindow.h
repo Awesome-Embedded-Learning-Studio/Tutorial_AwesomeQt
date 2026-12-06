@@ -20,14 +20,13 @@ class QTableView;
 class QLineEdit;
 class QHBoxLayout;
 
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
 
-private:
+  private:
     void setupModel();
     void setupView();
     void setupToolbar();
@@ -42,12 +41,12 @@ private:
     void applyFilter();
     void clearFilter();
 
-private:
-    QSqlTableModel *m_model = nullptr;
-    QTableView *m_tableView = nullptr;
-    QLineEdit *m_nameFilterEdit = nullptr;
-    QLineEdit *m_deptFilterEdit = nullptr;
-    QHBoxLayout *m_filterLayout = nullptr;
+  private:
+    QSqlTableModel* m_model = nullptr;
+    QTableView* m_tableView = nullptr;
+    QLineEdit* m_nameFilterEdit = nullptr;
+    QLineEdit* m_deptFilterEdit = nullptr;
+    QHBoxLayout* m_filterLayout = nullptr;
 };
 
 #endif // MAINWINDOW_H

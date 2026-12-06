@@ -17,17 +17,16 @@
 /// - 子孙节点变化后，自动向上冒泡计算每个祖先节点的状态
 /// - 祖先节点状态规则：全 Checked → Checked，全 Unchecked → Unchecked，混合 → PartiallyChecked
 /// - 使用 blockSignals 防止程序化设值时触发 itemChanged 导致无限递归
-class TriStateTreeWidget : public QTreeWidget
-{
+class TriStateTreeWidget : public QTreeWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，构建示例权限树并连接信号。
     /// @param[in] parent 父控件指针。
     /// @note itemChanged 信号在构造函数末尾才连接，避免构建过程中触发传播。
     explicit TriStateTreeWidget(QWidget* parent = nullptr);
 
-private:
+  private:
     /// @brief 构建"角色 → 模块 → 权限"三层权限树。
     void buildPermissionTree();
 
@@ -58,5 +57,5 @@ private:
     ///       递归考虑子节点的子节点，保证语义一致性。
     Qt::CheckState computeParentState(QTreeWidgetItem* parent) const;
 
-    bool m_updating;  // 防递归标志位，true 表示正在传播中
+    bool m_updating; // 防递归标志位，true 表示正在传播中
 };

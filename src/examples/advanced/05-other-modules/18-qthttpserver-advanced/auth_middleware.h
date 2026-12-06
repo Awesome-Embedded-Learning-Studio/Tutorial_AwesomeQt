@@ -12,11 +12,10 @@
 class QHttpServerRequest;
 
 /// @brief Holds parsed user identity extracted from an Authorization header.
-struct UserInfo
-{
-    QString username;   ///< Display name decoded from the token.
-    QString role;       ///< Role string (e.g. "admin", "guest").
-    bool tokenValid;    ///< True only when the token passes validation.
+struct UserInfo {
+    QString username; ///< Display name decoded from the token.
+    QString role;     ///< Role string (e.g. "admin", "guest").
+    bool tokenValid;  ///< True only when the token passes validation.
 };
 
 /// @brief Stateless authentication middleware for QHttpServer routes.
@@ -24,9 +23,8 @@ struct UserInfo
 /// This class is intentionally lightweight: it checks a hard-coded demo
 /// token so the example stays self-contained. In production code you would
 /// replace checkToken() with real JWT verification against a secret key.
-class AuthMiddleware
-{
-public:
+class AuthMiddleware {
+  public:
     /// @brief Validates the Authorization header on an incoming request.
     /// @param[in] request  The incoming HTTP request to inspect.
     /// @return A UserInfo struct; tokenValid is true only on success.

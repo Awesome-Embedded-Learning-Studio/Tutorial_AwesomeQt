@@ -17,9 +17,7 @@
 
 static const char* kCustomMimeType = "application/x-custom-item"; ///< 自定义 MIME 类型标识
 
-DragListWidget::DragListWidget(QWidget* parent)
-    : QListWidget(parent)
-{
+DragListWidget::DragListWidget(QWidget* parent) : QListWidget(parent) {
     // 启用拖拽模式：仅允许从本控件拖出
     setDragEnabled(true);
     setDragDropMode(QAbstractItemView::DragOnly);
@@ -33,8 +31,7 @@ DragListWidget::DragListWidget(QWidget* parent)
     }
 }
 
-void DragListWidget::startDrag(Qt::DropActions supportedActions)
-{
+void DragListWidget::startDrag(Qt::DropActions supportedActions) {
     Q_UNUSED(supportedActions)
 
     QListWidgetItem* item = currentItem();

@@ -25,8 +25,7 @@
 
 #include "ttsutils.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "Qt TextToSpeech 文字转语音示例";
@@ -50,11 +49,10 @@ int main(int argc, char *argv[])
 
     // 选择中文语言（如果可用）
     QList<QLocale> locales = tts.availableLocales();
-    for (const QLocale &locale : locales) {
+    for (const QLocale& locale : locales) {
         if (locale.language() == QLocale::Chinese) {
             tts.setLocale(locale);
-            qDebug() << "已选择语言:" << locale.name()
-                     << locale.nativeLanguageName();
+            qDebug() << "已选择语言:" << locale.name() << locale.nativeLanguageName();
             break;
         }
     }
@@ -76,10 +74,9 @@ int main(int argc, char *argv[])
     tts.setPitch(0.0);
     tts.setVolume(0.9);
 
-    QString text1 = QStringLiteral(
-        "你好，这是 Qt 文字转语音功能的演示。"
-        "Qt 的 TTS 模块封装了各平台的原生语音引擎，"
-        "你只需要调用 say 方法，就能让应用开口说话。");
+    QString text1 = QStringLiteral("你好，这是 Qt 文字转语音功能的演示。"
+                                   "Qt 的 TTS 模块封装了各平台的原生语音引擎，"
+                                   "你只需要调用 say 方法，就能让应用开口说话。");
 
     qDebug() << "[朗读 1] 正常语速中文";
     tts.say(text1);
@@ -88,70 +85,67 @@ int main(int argc, char *argv[])
     // 阶段 2/3：等朗读完成后依次切换
     // ========================================
 
-    QObject::connect(&tts, &QTextToSpeech::stateChanged,
-        [&](QTextToSpeech::State state) {
-            if (state != QTextToSpeech::Ready) {
-                return;
+    QObject::connect(&tts, &QTextToSpeech::stateChanged, [&](QTextToSpeech::State state) {
+        if (state != QTextToSpeech::Ready) {
+            return;
+        }
+
+        static int step = 0;
+        step++;
+
+        if (step == 1) {
+            // 阶段 2：切换到英语，快速朗读
+            for (const QLocale& loc : tts.availableLocales()) {
+                if (loc.language() == QLocale::English) {
+                    tts.setLocale(loc);
+                    break;
+                }
+            }
+            voices = tts.availableVoices();
+            if (!voices.isEmpty()) {
+                tts.setVoice(voices.first());
             }
 
-            static int step = 0;
-            step++;
+            tts.setRate(0.4);  // 稍快
+            tts.setPitch(0.1); // 稍高
 
-            if (step == 1) {
-                // 阶段 2：切换到英语，快速朗读
-                for (const QLocale &loc : tts.availableLocales()) {
-                    if (loc.language() == QLocale::English) {
-                        tts.setLocale(loc);
-                        break;
-                    }
+            QString text2 = QStringLiteral("This is an English speech demonstration "
+                                           "using Qt TextToSpeech module. "
+                                           "The speech rate is set to 40 percent faster "
+                                           "than normal speed.");
+
+            qDebug() << "[朗读 2] 快速英语（rate=0.4, pitch=0.1）";
+            tts.say(text2);
+
+        } else if (step == 2) {
+            // 阶段 3：回到中文，慢速朗读
+            for (const QLocale& loc : tts.availableLocales()) {
+                if (loc.language() == QLocale::Chinese) {
+                    tts.setLocale(loc);
+                    break;
                 }
-                voices = tts.availableVoices();
-                if (!voices.isEmpty()) {
-                    tts.setVoice(voices.first());
-                }
-
-                tts.setRate(0.4);   // 稍快
-                tts.setPitch(0.1);  // 稍高
-
-                QString text2 = QStringLiteral(
-                    "This is an English speech demonstration "
-                    "using Qt TextToSpeech module. "
-                    "The speech rate is set to 40 percent faster "
-                    "than normal speed.");
-
-                qDebug() << "[朗读 2] 快速英语（rate=0.4, pitch=0.1）";
-                tts.say(text2);
-
-            } else if (step == 2) {
-                // 阶段 3：回到中文，慢速朗读
-                for (const QLocale &loc : tts.availableLocales()) {
-                    if (loc.language() == QLocale::Chinese) {
-                        tts.setLocale(loc);
-                        break;
-                    }
-                }
-                voices = tts.availableVoices();
-                if (!voices.isEmpty()) {
-                    tts.setVoice(voices.first());
-                }
-
-                tts.setRate(-0.5);  // 慢速
-                tts.setPitch(-0.2); // 低沉
-
-                QString text3 = QStringLiteral(
-                    "这段话使用了较慢的语速和较低的音调，"
-                    "适合需要逐字辨听的场景。");
-
-                qDebug() << "[朗读 3] 慢速中文（rate=-0.5, pitch=-0.2）";
-                tts.say(text3);
-
-            } else {
-                // 所有朗读完成，退出程序
-                qDebug() << "";
-                qDebug() << "所有朗读演示完成";
-                QCoreApplication::quit();
             }
-        });
+            voices = tts.availableVoices();
+            if (!voices.isEmpty()) {
+                tts.setVoice(voices.first());
+            }
+
+            tts.setRate(-0.5);  // 慢速
+            tts.setPitch(-0.2); // 低沉
+
+            QString text3 = QStringLiteral("这段话使用了较慢的语速和较低的音调，"
+                                           "适合需要逐字辨听的场景。");
+
+            qDebug() << "[朗读 3] 慢速中文（rate=-0.5, pitch=-0.2）";
+            tts.say(text3);
+
+        } else {
+            // 所有朗读完成，退出程序
+            qDebug() << "";
+            qDebug() << "所有朗读演示完成";
+            QCoreApplication::quit();
+        }
+    });
 
     return app.exec();
 }

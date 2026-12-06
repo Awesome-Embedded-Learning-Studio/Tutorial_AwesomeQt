@@ -1,62 +1,50 @@
 // app_controller.cpp — AppController 实现
 #include "app_controller.h"
 
-AppController::AppController(QObject *parent)
-    : QObject(parent)
-{
-}
+AppController::AppController(QObject* parent) : QObject(parent) {}
 
-QString AppController::userName() const
-{
+QString AppController::userName() const {
     return m_userName;
 }
 
-void AppController::setUserName(const QString &name)
-{
+void AppController::setUserName(const QString& name) {
     if (m_userName != name) {
         m_userName = name;
         emit userNameChanged();
     }
 }
 
-int AppController::counter() const
-{
+int AppController::counter() const {
     return m_counter;
 }
 
-void AppController::setCounter(int value)
-{
+void AppController::setCounter(int value) {
     if (m_counter != value) {
         m_counter = value;
         emit counterChanged();
     }
 }
 
-QString AppController::themeColor() const
-{
+QString AppController::themeColor() const {
     return m_themeColor;
 }
 
-void AppController::setThemeColor(const QString &color)
-{
+void AppController::setThemeColor(const QString& color) {
     if (m_themeColor != color) {
         m_themeColor = color;
         emit themeColorChanged();
     }
 }
 
-void AppController::increment()
-{
+void AppController::increment() {
     setCounter(m_counter + 1);
 }
 
-void AppController::reset()
-{
+void AppController::reset() {
     setCounter(0);
 }
 
-QString AppController::greeting() const
-{
+QString AppController::greeting() const {
     if (m_userName.isEmpty()) {
         return "Hello, stranger!";
     }

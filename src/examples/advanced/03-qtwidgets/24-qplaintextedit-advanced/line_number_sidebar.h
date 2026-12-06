@@ -17,11 +17,10 @@ class LineNumberEditor;
 /// 固定在 LineNumberEditor 左侧，根据编辑器的 block 布局
 /// 绘制对应的行号。宽度随行数动态变化（例如从 99 行变成 100 行时
 /// 行号区域从两位数变为三位数宽度）。
-class LineNumberSidebar : public QWidget
-{
+class LineNumberSidebar : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数。
     /// @param[in] editor 关联的行号编辑器指针。
     explicit LineNumberSidebar(LineNumberEditor* editor);
@@ -34,11 +33,11 @@ public:
     /// @return LineNumberEditor 指针。
     LineNumberEditor* editor() const;
 
-protected:
+  protected:
     /// @brief 绘制行号。
     /// @param[in] event 绘制事件。
     void paintEvent(QPaintEvent* event) override;
 
-private:
-    LineNumberEditor* m_editor;    // 关联的编辑器（非拥有）
+  private:
+    LineNumberEditor* m_editor; // 关联的编辑器（非拥有）
 };

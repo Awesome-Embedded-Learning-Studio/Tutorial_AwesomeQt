@@ -12,29 +12,28 @@ class QTextEdit;
 // ============================================================================
 // MainWindow: QToolBox 综合演示主窗口
 // ============================================================================
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
-    explicit MainWindow(QWidget *parent = nullptr);
+  public:
+    explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-private:
+  private:
     /// @brief 初始化界面
     void initUi();
 
     /// @brief 创建"显示设置"面板
-    QWidget *createDisplayPage();
+    QWidget* createDisplayPage();
 
     /// @brief 创建"网络配置"面板
-    QWidget *createNetworkPage();
+    QWidget* createNetworkPage();
 
     /// @brief 创建"声音设置"面板
-    QWidget *createSoundPage();
+    QWidget* createSoundPage();
 
     /// @brief 创建"高级选项"面板
-    QWidget *createAdvancedPage();
+    QWidget* createAdvancedPage();
 
     /// @brief 响应 QToolBox 面板切换
     void onToolBoxCurrentChanged(int index);
@@ -49,9 +48,9 @@ private:
     void restoreToolBoxState();
 
     /// @brief 在日志区域追加一行
-    void log(const QString &message);
+    void log(const QString& message);
 
-private:
-    QToolBox *m_toolbox = nullptr;
-    QTextEdit *m_logArea = nullptr;
+  private:
+    QToolBox* m_toolbox = nullptr;
+    QTextEdit* m_logArea = nullptr;
 };

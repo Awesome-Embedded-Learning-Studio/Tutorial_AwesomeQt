@@ -15,8 +15,7 @@
 #include <QMetaProperty>
 #include <QVariant>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 演示 1: ConfigObject 基本属性操作——CONSTANT / RESET / FINAL
@@ -43,17 +42,14 @@ int main(int argc, char* argv[])
     if (idx >= 0) {
         QMetaProperty prop = metaObj->property(idx);
         prop.reset(&config);
-        qDebug() << "调用 QMetaProperty::reset() 后, debugMode:"
-                 << config.debugMode();
+        qDebug() << "调用 QMetaProperty::reset() 后, debugMode:" << config.debugMode();
     }
 
     // FINAL 属性：正常读写，但子类不能用 Q_PROPERTY 覆盖
     config.setLogLevel(ConfigObject::kDebug);
-    qDebug() << "logLevel (FINAL):" << config.logLevel()
-             << ", 枚举名:"
+    qDebug() << "logLevel (FINAL):" << config.logLevel() << ", 枚举名:"
              << config.metaObject()
-                    ->enumerator(
-                        config.metaObject()->indexOfEnumerator("LogLevel"))
+                    ->enumerator(config.metaObject()->indexOfEnumerator("LogLevel"))
                     .valueToKey(config.logLevel());
 
     qDebug() << "";
@@ -73,12 +69,9 @@ int main(int argc, char* argv[])
     obj.setProperty("internalFlags", 42);
     obj.setProperty("score", 95.5);
 
-    qDebug() << "动态属性 customTag:"
-             << obj.property("customTag").toString();
-    qDebug() << "动态属性 internalFlags:"
-             << obj.property("internalFlags").toInt();
-    qDebug() << "动态属性 score:"
-             << obj.property("score").toDouble();
+    qDebug() << "动态属性 customTag:" << obj.property("customTag").toString();
+    qDebug() << "动态属性 internalFlags:" << obj.property("internalFlags").toInt();
+    qDebug() << "动态属性 score:" << obj.property("score").toDouble();
 
     // dynamicPropertyNames() 返回所有动态属性名称
     qDebug() << "动态属性列表:" << obj.dynamicPropertyNames();
@@ -112,8 +105,7 @@ int main(int argc, char* argv[])
     const QMetaObject* mo = config.metaObject();
     int authorIdx = mo->indexOfClassInfo("Author");
     if (authorIdx >= 0) {
-        qDebug() << "通过名称查找 classInfo(\"Author\"):"
-                 << mo->classInfo(authorIdx).value();
+        qDebug() << "通过名称查找 classInfo(\"Author\"):" << mo->classInfo(authorIdx).value();
     }
 
     qDebug() << "";

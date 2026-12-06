@@ -28,8 +28,7 @@
 
 #include "wavutils.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "Qt Spatial Audio 空间音频示例";
@@ -39,16 +38,13 @@ int main(int argc, char *argv[])
     qDebug() << "";
 
     // 生成三个不同频率的 WAV 文件作为音源素材
-    QByteArray wavLeft
-        = generateSineWaveWav(440, 3.0, 44100);
+    QByteArray wavLeft = generateSineWaveWav(440, 3.0, 44100);
     QString pathLeft = writeWavToTemp(wavLeft, QStringLiteral("left.wav"));
 
-    QByteArray wavRight
-        = generateSineWaveWav(523, 3.0, 44100);
+    QByteArray wavRight = generateSineWaveWav(523, 3.0, 44100);
     QString pathRight = writeWavToTemp(wavRight, QStringLiteral("right.wav"));
 
-    QByteArray wavFront
-        = generateSineWaveWav(660, 3.0, 44100);
+    QByteArray wavFront = generateSineWaveWav(660, 3.0, 44100);
     QString pathFront = writeWavToTemp(wavFront, QStringLiteral("front.wav"));
 
     // ========================================

@@ -63,7 +63,7 @@ void demonstrateJsonParsing() {
     if (root.contains("features") && root["features"].isArray()) {
         QJsonArray features = root["features"].toArray();
         qDebug() << "功能列表:";
-        for (const QJsonValue &feature : features) {
+        for (const QJsonValue& feature : features) {
             qDebug() << "  -" << feature.toString();
         }
     }
@@ -128,13 +128,13 @@ void demonstrateJsonErrorHandling() {
 
     // 测试各种无效 JSON
     QStringList invalidJsonList = {
-        "{\"name\": \"test\"",           // 缺少闭合括号
-        "{\"name\": test}",              // 值未加引号
-        "{name: \"test\"}",              // 键未加引号
-        "[1, 2, 3,]"                    // 数组末尾多余逗号
+        "{\"name\": \"test\"", // 缺少闭合括号
+        "{\"name\": test}",    // 值未加引号
+        "{name: \"test\"}",    // 键未加引号
+        "[1, 2, 3,]"           // 数组末尾多余逗号
     };
 
-    for (const QString &jsonStr : invalidJsonList) {
+    for (const QString& jsonStr : invalidJsonList) {
         QJsonParseError error;
         QJsonDocument::fromJson(jsonStr.toUtf8(), &error);
 
@@ -152,7 +152,7 @@ void demonstrateJsonErrorHandling() {
     obj["name"] = "Test";
 
     // 错误做法：直接访问不存在的键
-    QString missing = obj["missing"].toString();  // 返回空字符串
+    QString missing = obj["missing"].toString(); // 返回空字符串
     qDebug() << "直接访问不存在的键:" << missing;
 
     // 正确做法：先检查键是否存在
@@ -413,7 +413,7 @@ void demonstrateJsonArrayExtraction() {
     QJsonArray users = root["users"].toArray();
 
     qDebug() << "提取的用户列表:";
-    for (const QJsonValue &user : users) {
+    for (const QJsonValue& user : users) {
         QJsonObject userObj = user.toObject();
         QString name = userObj["name"].toString();
         int age = userObj["age"].toInt();
@@ -455,7 +455,7 @@ void demonstrateJsonXmlConversion() {
     // 写入数组
     QJsonArray hobbies = person["hobbies"].toArray();
     xmlWriter.writeStartElement("hobbies");
-    for (const QJsonValue &hobby : hobbies) {
+    for (const QJsonValue& hobby : hobbies) {
         xmlWriter.writeTextElement("hobby", hobby.toString());
     }
     xmlWriter.writeEndElement(); // hobbies
@@ -487,7 +487,7 @@ void demonstrateJsonValueTypeCheck() {
     QJsonObject root = doc.object();
 
     // 遍历所有键，检查类型
-    for (const QString &key : root.keys()) {
+    for (const QString& key : root.keys()) {
         QJsonValue value = root.value(key);
 
         QString typeStr;
@@ -511,7 +511,7 @@ void demonstrateJsonValueTypeCheck() {
     qDebug() << "";
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     qDebug() << "Qt JSON 与 XML 解析入门示例";

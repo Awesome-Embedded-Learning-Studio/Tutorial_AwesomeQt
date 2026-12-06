@@ -13,26 +13,18 @@
 // 一些常见的 BLE 标准 UUID，用于演示
 // ────────────────────────────────────────────────────────────
 namespace {
-const QString kHeartRateServiceUuid =
-    QStringLiteral("0000180d-0000-1000-8000-00805f9b34fb");
-const QString kHeartRateMeasurementUuid =
-    QStringLiteral("00002a37-0000-1000-8000-00805f9b34fb");
-const QString kBodySensorLocationUuid =
-    QStringLiteral("00002a38-0000-1000-8000-00805f9b34fb");
-const QString kBatteryServiceUuid =
-    QStringLiteral("0000180f-0000-1000-8000-00805f9b34fb");
-const QString kBatteryLevelUuid =
-    QStringLiteral("00002a19-0000-1000-8000-00805f9b34fb");
-}  // namespace
+const QString kHeartRateServiceUuid = QStringLiteral("0000180d-0000-1000-8000-00805f9b34fb");
+const QString kHeartRateMeasurementUuid = QStringLiteral("00002a37-0000-1000-8000-00805f9b34fb");
+const QString kBodySensorLocationUuid = QStringLiteral("00002a38-0000-1000-8000-00805f9b34fb");
+const QString kBatteryServiceUuid = QStringLiteral("0000180f-0000-1000-8000-00805f9b34fb");
+const QString kBatteryLevelUuid = QStringLiteral("00002a19-0000-1000-8000-00805f9b34fb");
+} // namespace
 
 // ────────────────────────────────────────────────────────────
 // 构造 / 析构
 // ────────────────────────────────────────────────────────────
 
-GattClient::GattClient(QObject* parent)
-    : QObject(parent)
-{
-}
+GattClient::GattClient(QObject* parent) : QObject(parent) {}
 
 GattClient::~GattClient() = default;
 
@@ -40,8 +32,7 @@ GattClient::~GattClient() = default;
 // 静态方法：打印 GATT 工作流
 // ────────────────────────────────────────────────────────────
 
-void GattClient::printGattWorkflow()
-{
+void GattClient::printGattWorkflow() {
     qDebug() << "";
     qDebug() << "========================================";
     qDebug() << "  GATT Client Workflow Demo";
@@ -125,8 +116,7 @@ void GattClient::printGattWorkflow()
 // 静态方法：打印特征值操作
 // ────────────────────────────────────────────────────────────
 
-void GattClient::printCharacteristicOps()
-{
+void GattClient::printCharacteristicOps() {
     qDebug() << "";
     qDebug() << "========================================";
     qDebug() << "  GATT Characteristic Operations Demo";
