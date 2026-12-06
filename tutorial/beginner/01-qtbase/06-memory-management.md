@@ -316,19 +316,19 @@ QPointer<QNetworkReply> replyPtr = reply;
 ## 进阶：内存管理进阶：智能指针与循环引用
 
 
-## 1. 前言 / 为什么入门知识远远不够
+### 1. 前言 / 为什么入门知识远远不够
 
 入门篇我们聊了对象树、QSharedPointer 基本用法、QWeakPointer 和 QPointer 的概念，也提到了循环引用的存在。说实话，那些内容只是让你「知道有这些东西」。到了真正的工程里，当你面对一个插件系统里十几个模块互相持有对方引用的时候，当你试图用 QSharedPointer 管理 QObject 却发现对象树和引用计数打架的时候，当你用 Valgrind 跑出一堆 "definitely lost" 却完全不知道从哪里开始修的时候——那些入门知识就远远不够了。
 
 我之前在一个工业可视化项目里踩过一个让我血压拉满的坑：两个 QObject 通过信号槽互相关联，一个持有另一个的 QSharedPointer，另一个又反过来持有对方的 QSharedPointer，引用计数死活不归零。更绝的是，这个循环引用不是在开发阶段暴露的，而是在跑了三天之后的压力测试里，内存从 200MB 慢慢涨到 4GB 然后 OOM 崩溃。那一次调试让我把 Qt 智能指针的底层实现全部翻了一遍，也让我对「什么时候该用什么指针」有了刻骨铭心的认识。这篇我们把这块知识彻底吃透，不留死角。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本篇基于 Qt 6.5+，CMake 3.26+，C++17 标准。QScopedPointer 在 Qt 6 中虽然仍然可用但官方推荐迁移到 std::unique_ptr，我们会详细讨论两者的互操作问题。内存检测工具部分涉及 Valgrind（Linux）和 AddressSanitizer（跨平台），需要 GCC 12+ 或 Clang 15+ 编译器支持。代码只依赖 QtCore 模块。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 QSharedPointer 与 QWeakPointer 打破循环引用——完整模式
+#### 3.1 QSharedPointer 与 QWeakPointer 打破循环引用——完整模式
 
 入门篇我们知道了 QWeakPointer 不增加引用计数，可以用来「观察」一个共享对象。但知道概念和会写代码之间差着十万八千里。这里我们把三种最常见的循环引用模式彻底拆开。
 
@@ -367,7 +367,7 @@ public:
 
 第三种模式是信号槽中的隐式循环引用，这个更隐蔽。两个 QObject 通过信号槽互相关联，Lambda 槽捕获了对方的 QSharedPointer。这种情况下 Lambda 本身持有 QSharedPointer，而 Lambda 又被 QObject 的连接机制持有——只要连接不断开，QSharedPointer 就不会释放。解决方案是使用四参数 connect，让 context 对象控制 Lambda 的生命周期，或者在适当时机手动 disconnect。
 
-### 3.2 QSharedPointer 与 std::shared_ptr——该用哪个
+#### 3.2 QSharedPointer 与 std::shared_ptr——该用哪个
 
 Qt 6 时代，C++17 标准库已经非常成熟，std::shared_ptr 和 std::weak_ptr 在功能上基本可以替代 QSharedPointer 和 QWeakPointer。但 Qt 的智能指针有几个 std 版本不具备的能力：
 
@@ -390,7 +390,7 @@ QSharedPointer<sqlite3> openDb(const QString& path)
 
 但 std::shared_ptr 也有自己的优势：标准库不依赖 Qt，可以被非 Qt 代码使用；性能在某些场景下更优（比如 make_shared 的单次分配优化）；与 std::unique_ptr 的互操作更自然。工程项目中的实践建议是：如果对象是 QObject，优先用 Qt 的对象树管理或 QSharedPointer；如果对象不是 QObject，优先用 std::unique_ptr 或 std::shared_ptr。混合使用时要特别注意不要让两种智能指针同时管理同一个对象。
 
-### 3.3 QPointer——QObject 专属的弱观察指针
+#### 3.3 QPointer——QObject 专属的弱观察指针
 
 QPointer 是一个经常被忽视但极其有用的工具。它是一个模板类，持有 QObject* 但不会阻止对象被删除。当对象被 delete 后，QPointer 自动置为 nullptr——这个行为和 QWeakPointer 类似，但 QPointer 的使用更简单，不需要 QSharedPointer 配合。
 
@@ -407,7 +407,7 @@ QPointer 的实现原理是：QObject 析构时通知全局的 QPointer 注册�
 
 QPointer 的最佳使用场景是信号槽 Lambda 捕获和事件回调。如果你在 Lambda 里捕获了一个 QObject 的裸指针，对象被 delete 后就是野指针。用 QPointer 包裹后，Lambda 里判空就能安全跳过。这是比 QWeakPointer 更简洁的方案，但前提是被观察对象必须是 QObject。
 
-### 3.4 QScopedPointer 迁移到 std::unique_ptr
+#### 3.4 QScopedPointer 迁移到 std::unique_ptr
 
 Qt 6 官方推荐用 std::unique_ptr 替代 QScopedPointer。两者功能几乎等价，但 std::unique_ptr 有几个优势：标准库不依赖 Qt 编译、移动语义更完善、自定义 deleter 的语法更灵活。
 
@@ -421,7 +421,7 @@ auto data = std::make_unique<MyData>();
 
 迁移时有一个坑需要注意：QScopedPointer 的 `data()` 方法返回原始指针但不释放所有权，`take()` 方法返回原始指针并释放所有权。std::unique_ptr 的 `get()` 等价于 `data()`，`release()` 等价于 `take()`。名字变了，行为一样，但如果你在代码里批量替换 `data()` 为 `get()` 要小心——`data()` 这个名字在其他 Qt 类里也有，别误改了。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 QSharedPointer 管理 QObject 时和对象树冲突。如果你把一个 QObject 的指针交给 QSharedPointer 管理，同时又把它挂到了对象树（指定了 parent），那么当 parent 析构时对象树会 delete 这个对象，QSharedPointer 的引用计数可能还没归零——结果就是 double free。后果是程序崩溃，而且崩溃点通常在析构链的深处，栈回溯看起来莫名其妙。解决方案是二选一：要么用对象树管理（不用 QSharedPointer），要么用 QSharedPointer 管理（不挂 parent）。绝对不要两种机制同时管理同一个对象。
 
@@ -429,7 +429,7 @@ auto data = std::make_unique<MyData>();
 
 第三个坑是 Lambda 捕获 QSharedPointer 形成隐式循环引用。前面讲过了，这里再强调一下后果。如果你在一个 QObject 的成员函数里用三参数 connect 捕获了 this 指针对应的 QSharedPointer（比如通过 enableSharedFromThis），那这条连接的存在会阻止对象被销毁——而连接又是对象自己建立的，永远不会断开。后果是内存泄漏，而且泄漏的对象还连着一堆信号槽，占用的资源会越来越多。解决方案是用四参数 connect 把 Lambda 的生命周期绑定到 context 对象上，或者在确定不再需要时手动 disconnect。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目：引用计数可视化调试器。我们要实现一个工具类，能够追踪 QSharedPointer 的创建、拷贝和销毁事件，打印引用计数变化日志。
 
@@ -437,7 +437,7 @@ auto data = std::make_unique<MyData>();
 
 提示几个关键点：QSharedPointer 有 `strongRef()` 的相关内部机制可以利用，模板类需要完美转发构造参数，用 `qDebug` 输出时带上 `Q_FUNC_INFO` 标识调用位置。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QSharedPointer](https://doc.qt.io/qt-6/qsharedpointer.html) -- Qt 共享指针完整参考
 

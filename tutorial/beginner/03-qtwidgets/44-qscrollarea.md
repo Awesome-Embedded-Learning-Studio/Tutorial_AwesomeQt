@@ -269,7 +269,7 @@ QScrollArea {
 
 本篇引用以 qscrollarea.cpp 为主，咱们把视口与键盘滚轮的转发补到 qabstractscrollarea.cpp，滚轮的步数量化补 qabstractslider.cpp，QSS 的落点补 qstylesheetstyle.cpp。配套示例的完整玩法放在结语，正文引用文件名加行号。
 
-## 内容部件不住在本体里，它住在 viewport 的屋檐下
+### 内容部件不住在本体里，它住在 viewport 的屋檐下
 
 一棵对象树数下来，滚动区里其实叠了三层，咱们从外往里数。最外层是 QScrollArea 本体，一个带框的 QFrame。中间是 viewport，QAbstractScrollAreaPrivate 的 init 里 new 出来的一个普通 QWidget，对象名 qt_scrollarea_viewport，背景角色 Base，自动填充背景（qabstractscrollarea.cpp 第 249-253 行）。最里层才是您的页面。setWidget 干的就是把页面搬进 viewport 的屋檐。
 
@@ -288,7 +288,7 @@ if (!widget->testAttribute(Qt::WA_Resized))
 
 这里有一处文档里用粗体叮嘱过的限制，咱们把它织进搬家的叙述。布局必须在 setWidget 之前建好，之后再往部件上安布局，内容怎么 show 都不显示（函数文档第 223-227 行）。根因是 re-parent 与 resize 都发生在 setWidget 那一刻，布局晚到就错过了部件定尺寸的窗口。另外构造函数把 viewport 的背景角色从 Base 改成了 NoRole（第 107 行），同时给两条滚动条设了 20 像素的 singleStep（第 108-109 行），背景与步长两件事后面都会回来看。
 
-## widgetResizable 的自适应：同一个函数里的两条路
+### widgetResizable 的自适应：同一个函数里的两条路
 
 开关本身很薄，咱们翻实现，setWidgetResizable 只改一个标志、更新几何、重跑 updateScrollBars（第 352-358 行），真活全在 updateScrollBars 里。它开口就取两把尺子，qSmartMinSize 与 qSmartMaxSize，从部件的布局与尺寸策略里算出允许的最小与最大（第 153-154 行）。
 
@@ -306,7 +306,7 @@ vbar->setPageStep(p.height());
 
 范围的上限就是内容减视口，pageStep 直接取视口边长。heightForWidth 的内容另有一段收窄循环，源码注释写明了动机：算出的高度需要垂直滚动条时，就压着宽度重算高度，免得滚动条翻来覆去地出现又消失（第 157-177 行）。手柄长度随 range 与 pageStep 怎么变化，咱们在 3.32 篇读过公式，这里不重讲。
 
-## 滚动条牵着内容走：一条以 setValue 为源头的短链
+### 滚动条牵着内容走：一条以 setValue 为源头的短链
 
 部件的定位正身是 updateWidgetPosition，咱们看它怎么摆。滚动值取负、按部件尺寸摆出 scrolled 矩形，再按 alignment 摆出 aligned 矩形，每个坐标轴各挑一个（第 135-143 行）。挑法后面 alignment 一节细说。
 
@@ -318,7 +318,7 @@ QScrollBar::wheelEvent 收下后，咱们跟着进量化环节。它调 scrollBy
 
 键盘的转发咱们在同一片区域找。Up 与 Down 各触发一次 singleStep 的加减，翻页键走 pageStep（qabstractscrollarea.cpp 第 1199-1221 行）。Tab 更体贴，focusNextPrevChild 把焦点交给下一个部件后，顺手调用 ensureWidgetVisible，把滚动跟上去（qscrollarea.cpp 第 400-408 行），表单里按 Tab 永远看得见焦点落点，靠的就是这一句。
 
-## ensureWidgetVisible：滚到刚好够见，大目标对中
+### ensureWidgetVisible：滚到刚好够见，大目标对中
 
 ensureVisible 吃内容坐标系里的一个点，四个方向的判断各自独立，已经可见就一个值都不动，默认留白 50 像素（第 416-433 行）。ensureWidgetVisible 是它的部件版，笔者把实现翻开后看到三道工序。
 
@@ -336,19 +336,19 @@ else if (focusRect.top() < visibleRect.top())
 
 源稿说目标比视口大时尽量让左上角可见，笔者对着源码核过，恰好相反，装不下时对齐的是中心（第 466-467、473-474 行），装得下时才把边缘对齐边缘。嵌套滚动区只滚外层的观感也从第一道工序来，isAncestorOf 检查只认 widget() 一脉，内层滚动控件里的目标根本进不了门。
 
-## alignment 只在内容更小时发言，sizeHint 有封顶
+### alignment 只在内容更小时发言，sizeHint 有封顶
 
 updateWidgetPosition 每个轴上二选一，部件小于视口用 aligned 矩形的对齐坐标，大于视口用滚动坐标（第 139-142 行）。所以 alignment 只管“内容装得下时靠哪边”，内容溢出的轴上对齐设置无效，滚动说了算，您拿规则一推就知道行为。默认 Qt::AlignLeft 配 AlignTop，内容贴在左上角，setAlignment 改完立即重摆（第 500-506 行）。
 
 尺寸建议这边有出人意料的天花板，咱们接着看。有部件时，sizeHint 取部件的 sizeHint 或当前尺寸，再被 36 行字高乘 24 行字高封顶（第 363-381 行），一个 3000 像素的长图进来，滚动区的建议尺寸也就巴掌大，窗口布局不会被内容拖走。滚动条策略是 AlwaysOn 时，建议宽度还主动补上滚动条的条宽（第 376-379 行），maximumViewportSize 反着做同一件事，视口尺寸里扣掉常驻滚动条（qabstractscrollarea.cpp 第 535-546 行）。一边补条宽一边扣视口，空间分配互相抵平，守恒的来路就在一补一扣之间，滑块侧的机制 3.32 与 3.33 篇都铺垫过，本篇正好接上。
 
-## QSS 的背景落点在 viewport，写规则前认清收件人
+### QSS 的背景落点在 viewport，写规则前认清收件人
 
 样式表层维护着一张收件人映射。embeddedWidget 拿到 QAbstractScrollArea，返回的就是它的 viewport（qstylesheetstyle.cpp 第 2514-2516 行），调色板相关的规则随后落到它身上。您写 QScrollArea 加 background 的选择器，颜料刷在 viewport 上，本体那圈边框另走 QFrame 的绘制路径。配合构造时背景角色被改成 NoRole 那一笔（qscrollarea.cpp 第 107 行），默认外观里视口不抢背景，内容部件自己带着置真的 autoFillBackground，盖在上面。想给滚动区换底色，规则写给 QScrollArea 即可命中视口，想动边框就得另写，两个盒子分开对待才不白写。
 
 配套示例的动画部分不碰 QSS，纯走属性动画，动画与默认滚动的冲突怎么处理，咱们放到结语一起看。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，全部行为在 6.9.1 源码核对。QScrollArea 属于 QtWidgets 模块，链接 Qt6::Widgets 即可。动画部分涉及 QtCore 的 QPropertyAnimation。
 

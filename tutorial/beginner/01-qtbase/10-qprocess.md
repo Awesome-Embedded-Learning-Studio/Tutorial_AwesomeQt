@@ -211,19 +211,19 @@ void executeCommand(QString command) {
 ## 进阶：QProcess 进阶：异步读写与进程间通信
 
 
-## 1. 前言 / 子进程管理比你想的复杂
+### 1. 前言 / 子进程管理比你想的复杂
 
 入门篇我们聊了 QProcess 的基本用法——启动外部程序、读取输出、等待完成。说实话，启动一个命令行工具读个输出确实不难，但当你需要同时管理多个子进程、实时读取大量 stdout/stderr、通过管道把一个进程的输出喂给另一个进程的时候，事情就开始变得复杂了。
 
 我之前在一个构建系统里踩过一个坑：启动编译器进程后用 waitForFinished() 阻塞等待，结果编译器输出太多 stdout 数据把管道缓冲区填满了，编译器阻塞在 write() 上，而我的程序阻塞在 waitForFinished() 上——完美死锁。后来改用异步 readyRead 信号才解决。这个坑是 QProcess 使用中最经典的死锁场景，我们这篇会详细分析。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本篇基于 Qt 6.5+，CMake 3.26+，C++17 标准。QProcess 属于 QtCore 模块。示例中会启动系统命令（如 `ls`、`echo`），在 Windows 上需要替换为对应的命令（`dir`、`echo`）。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 进程通道——stdout、stderr 与进程状态
+#### 3.1 进程通道——stdout、stderr 与进程状态
 
 QProcess 提供了三个标准通道：标准输出（stdout）、标准错误（stderr）和标准输入（stdin）。默认情况下，QProcess 将 stdout 和 stderr 合并到一个通道中（通过 `setProcessChannelMode(QProcess::MergedChannels)`），你也可以选择分离它们（`QProcess::SeparateChannels`）。
 
@@ -243,7 +243,7 @@ connect(&process, &QProcess::readyReadStandardError, [&]() {
 });
 ```
 
-### 3.2 waitForFinished 死锁——管道缓冲区的经典陷阱
+#### 3.2 waitForFinished 死锁——管道缓冲区的经典陷阱
 
 这是 QProcess 使用中最常见的死锁场景。管道缓冲区的大小是有限的（Linux 上默认 64KB）。如果子进程产生了大量输出，而你没有及时读取，管道缓冲区被填满后，子进程的 write() 调用会阻塞。这时如果你正在 waitForFinished() 中等待子进程退出，就形成了死锁：你等子进程退出，子进程等你读取输出。
 
@@ -266,7 +266,7 @@ connect(&process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
 process.start("find", QStringList() << "/" << "-name" << "*.log");
 ```
 
-### 3.3 管道链——把一个进程的输出喂给另一个进程
+#### 3.3 管道链——把一个进程的输出喂给另一个进程
 
 QProcess 支持将一个进程的标准输出连接到另一个进程的标准输入，形成管道链。这是 Unix 哲学的核心——每个程序做好一件事，通过管道组合完成复杂任务。
 
@@ -285,7 +285,7 @@ connect(&filterProcess, &QProcess::readyReadStandardOutput, [&]() {
 });
 ```
 
-### 3.4 异步进程管理——多个子进程并发运行
+#### 3.4 异步进程管理——多个子进程并发运行
 
 当你需要同时启动多个子进程并管理它们的生命周期时，异步模式是唯一可行的方案。用 QMap 或 QHash 存储进程对象的指针，通过 finished() 信号追踪每个进程的完成状态。
 
@@ -293,7 +293,7 @@ connect(&filterProcess, &QProcess::readyReadStandardOutput, [&]() {
 
 答案是：每个 QProcess 单独连接 readyRead 信号，在槽函数中立即读取并缓冲数据。不要用 waitForFinished，用 finished 信号追踪完成状态。用 QProcess::processId() 标识每个进程。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑就是 waitForFinished 管道死锁。前面详细讲过了。后果是程序永久挂起，没有任何错误提示。解决方案是对于任何可能产生超过 64KB 输出的子进程，永远使用异步模式。
 
@@ -301,7 +301,7 @@ connect(&filterProcess, &QProcess::readyReadStandardOutput, [&]() {
 
 第三个坑是 Windows 和 Unix 的命令差异。你的代码在 Linux 上调用 `ls` 没问题，到了 Windows 上 `ls` 不存在。后果是跨平台编译后功能完全失效。解决方案是用 `QSysInfo::productType()` 检测操作系统，或者优先使用跨平台的 Qt API 替代外部命令。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目：异步构建管理器。实现一个能同时启动多个编译进程并实时显示输出的工具。
 
@@ -309,7 +309,7 @@ connect(&filterProcess, &QProcess::readyReadStandardOutput, [&]() {
 
 提示几个关键点：用 QMap<int, QProcess*> 管理多个进程，readyRead 信号实时读取，finished 信号追踪完成状态。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QProcess](https://doc.qt.io/qt-6/qprocess.html) -- 进程管理类参考
 

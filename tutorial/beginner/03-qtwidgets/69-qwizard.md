@@ -335,7 +335,7 @@ wizard.setPixmap(
 
 引用文件交代清楚。主战场是 qwizard.cpp 与 qwizard.h（src/widgets/dialogs），Windows 的 Aero 特效另住在 qwizard_win.cpp，咱们不进去。配套示例是一只四页分支向导，完整玩法放结语。旧稿的几处断言与源码对不上，笔者在正文里挨个给出行号。
 
-## fields 机制：页面入册那一刻，注册的字段才进全局表
+### fields 机制：页面入册那一刻，注册的字段才进全局表
 
 registerField 的身体只有十行（qwizard.cpp 第 3888-3898 行）。页面还没进向导时，字段进页面的暂存队列 pendingFields，等 setPage 或 addPage 把页面插进来，暂存队列统一冲进向导的字段表（第 2184-2187 行）。所以咱们在页面构造函数里 registerField 完全合法，注册的时机与页面是否显示过毫无关系，咱们后面拿它推翻一个流传说法。
 
@@ -345,7 +345,7 @@ resolve 还干一件要紧事，把入册那一刻控件身上的值，存成 in
 
 读取是一条转发链，咱们从页面这头顺过去。QWizardPage::field 与 setField 的身体就是一句 wizard() 的转调（第 3813-3844 行），落到 QWizard::field 查 fieldIndexMap（第 2432-2443 行），名字没注册过，控制台收到 qWarning “No such field”，返回值才是空 QVariant。重名注册也会被 addField 拒掉并警告（第 726-729 行）。顺着整条链咱们能推翻旧稿的一个说法，跳过的页面字段照样在册，值停在注册初值上，空 QVariant 只属于从未注册过的名字。
 
-## mandatory 的判定：跟注册初值比，不是查空
+### mandatory 的判定：跟注册初值比，不是查空
 
 咱们把默认 isComplete 的核心五行请出来（qwizard.cpp 第 3604-3608 行）：
 
@@ -362,7 +362,7 @@ if (field.page == this && field.mandatory) {
 
 按钮启停的整条链 Qt 替您接好了。addField 给 mandatory 字段把 changedSignal 接到页面私有的 _q_maybeEmitCompleteChanged（第 733-735 行），这个槽重跑一次 isComplete，三态没翻转，就不发 completeChanged（第 471-478 行）。信号一到向导这边，setPage 早就把 completeChanged 接到 _q_updateButtonStates（第 2189 行），后者拿 isComplete 的结果，去决定 Next、Commit、Finish 三个钮的启停，判定在第 1629-1631 行。您重写 isComplete 时，这层自动接线罩不住自定义条件，得自己把相关控件的信号连到 completeChanged，文档在第 3585-3591 行叮嘱过这句。
 
-## 页序：nextId 默认找键序里更大的那页
+### 页序：nextId 默认找键序里更大的那页
 
 默认 nextId 遍历 pageMap，跳过自己，返回键序里排在当前页后面的第一页（qwizard.cpp 第 3767-3787 行），这是笔者逐行核对过的找法。setPage 挂 1 和 10 两页，第 1 页的默认下一页就是第 10 页，“默认返回 id 加一”的说法在连号时碰巧对，一留空号就露馅。页号怎么来，咱们看 addPage 的实现，它发的是 lastKey 加一（第 2143-2151 行），纯 addPage 连加确实是 0、1、2 往上走，中间插一个 setPage(100)，下一个 addPage 拿到 101。分支向导要稳定的 id，setPage 配枚举最踏实。
 
@@ -372,7 +372,7 @@ switchToPage 是页间跳转的唯一通道，身体在第 756-829 行。前进�
 
 “initializePage 每次显示前都调用”是误传，咱们顺着方向分支看就清楚。返回方向不调它，从 B 退回 A，A 的状态原样保留。退离 B 时 initialized 被清掉（第 763-769 行），再次前进到 B 它才会重新初始化。back() 本身不设验证（第 3012-3019 行），历史里退一步就到位。isFinalPage 的判定是显式 setFinalPage 压过默认，默认看 nextId 是否 -1（第 3660-3676 行）。
 
-## 返回与重来：cleanupPage 把字段拨回入册那一刻
+### 返回与重来：cleanupPage 把字段拨回入册那一刻
 
 cleanupPage 的默认实现遍历本页字段，逐个 setProperty 拨回 initialValue，见 qwizard.cpp 第 3546-3558 行。两件事咱们当场认清。拨的是入册那一刻的值，构造与入册之间您改过的数不算数。清理只在退离与重来时发生，前进时跳过的页面不动它。
 
@@ -380,7 +380,7 @@ IndependentPages 选项把退离时的清理与去初始化一并免掉（第 76
 
 点 Finish 的验证藏在 done 里，这是笔者想请您留意的位置。done 的 Rejected 分支调 reset 收拾现场，Accepted 分支要再过一次 validateCurrentPage，不过就返回、向导不关（第 3214-3225 行）。Finish 钮接的是 accept，验证挂在 done 上，next 不做这道关，两条路最终都汇到 validatePage。
 
-## 按钮与外观：九个角色都是 QPushButton，MacStyle 默认连取消钮都不建
+### 按钮与外观：九个角色都是 QPushButton，MacStyle 默认连取消钮都不建
 
 WizardButton 枚举给九个角色，外加一个 Stretch 占位，见 qwizard.h 第 29-44 行。init 只急造四个，Back、Next、Commit、Finish，见 qwizard.cpp 第 660-663 行，其余按需 ensureButton，造出来的就是 QPushButton（第 1359 行），带 objectName，文本出自 buttonDefaultText（第 613-639 行），Back 是 “< &Back”，Next 是 “&Next >”，Finish 是 “&Finish”，MacStyle 下 Back 换成 “Go Back”。您拿 button(QWizard::NextButton) 出来，加图标、设提示语都行。换整只按钮用 setButton，旧钮被删，新钮按 buttonSlots 接线（第 832-853 行），Next 与 Commit 都接 next()，Finish 接 accept()，Help 直接转发 helpRequested 信号。Aero 样式下 button(BackButton) 返回的，是 Vista 标题栏那一枚，第 2721-2731 行。
 
@@ -388,7 +388,7 @@ WizardButton 枚举给九个角色，外加一个 Stretch 占位，见 qwizard.h
 
 WizardOption 全集 17 项，登记在 qwizard.h 第 63-81 行，头一项是 IndependentPages，末一项是 NoCancelButtonOnLastPage。旧稿写到的 NoSubpixelRendering 不在其中，那个名字是凭印象编的，您别在代码里等它。路上咱们已经见过几项的实际作用，IndependentPages 免清理，NoDefaultButton 关默认钮，HaveFinishButtonOnEarlyPages 让非末页也亮出 Finish，可见性判定在 qwizard.cpp 第 1643-1644 行。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

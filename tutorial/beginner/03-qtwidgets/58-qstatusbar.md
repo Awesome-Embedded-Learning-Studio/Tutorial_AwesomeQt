@@ -251,13 +251,13 @@ isSizeGripEnabled() 控制状态栏右下角是否显示一个尺寸调整把手
 
 引用文件交代清楚。咱们把主战场定在 qstatusbar.cpp 与 qstatusbar.h（qtbase/src/widgets/widgets），sizegrip 的显隐逻辑下探到 qsizegrip.cpp，菜单悬停的转发链路到 qmainwindow.cpp 里核对。配套示例是 examples/advanced/03-qtwidgets/58-qstatusbar-advanced/ 的多区域状态栏，完整玩法放结语。
 
-## 家当只有三样：一张列表、一个字符串、一只定时器
+### 家当只有三样：一张列表、一个字符串、一只定时器
 
 QStatusBarPrivate 在文件开头（第 30-88 行），成员咱们数得过来。items 是一张 QList，每枚 SBItem 装着控件指针、stretch 因子和一枚类别（第 42-47 行），类别只有 Normal 与 Permanent 两个值。tempItem 是一枚 QString，装的正是临时消息（第 50 行）。timer 惰性创建，resizer 指着右下角的 QSizeGrip，出处第 53-57 行。
 
 您在类文档里读到的三类状态指示（第 130-141 行），落进实现只剩两个户口：Temporary 在 items 里没有席位，它就是 tempItem 这枚字符串本身，Normal 与 Permanent 才是列表住户。咱们往下看这枚字符串怎么变成屏幕上的字。
 
-## showMessage：控件被藏起来，文字直接画上去
+### showMessage：控件被藏起来，文字直接画上去
 
 showMessage 全文在第 490-509 行，咱们把主干摘出来：
 
@@ -293,7 +293,7 @@ messageRect 的边界在私有类里算（第 91-118 行）。左起 6 像素，
 
 还有一条白送的通道顺路看。菜单或工具栏动作悬停时的状态提示，QMainWindow::event 收到 QEvent::StatusTip 直接转给 statusBar()->showMessage(tip)，不带超时（qmainwindow.cpp 第 1270-1276 行），QApplication 沿父链上传事件，直到有人接住为止，出处 qapplication.cpp 第 2994-3002 行。您给 QAction 的 setStatusTip 填了文字，状态栏就自动亮，一行连接代码都不用写。
 
-## 两区就是一张列表：addWidget 插队，永久件押尾
+### 两区就是一张列表：addWidget 插队，永久件押尾
 
 addWidget（第 229-234 行）一行转手，落点交给 indexToLastNonPermanentWidget() 决定，返回值加一就是插入位。这个私有函数从列表尾部往前找第一枚非永久件（第 62-71 行），所以您每次 addWidget，新件都落在已有非永久件之后、全部永久件之前，与添加时机无关。addPermanentWidget 反着来，插到 items.size()，永远押尾（第 294-299 行）。
 
@@ -319,7 +319,7 @@ addWidget（第 229-234 行）一行转手，落点交给 indexToLastNonPermanen
 
 嵌入什么控件它都不挑，您塞 QLabel、QProgressBar、QCheckBox，是 QWidget 子类就收。示例把四枚永久件摆进右区：坐标标签（status_bar_demo.cpp 第 54 行）、建好即 hide 的进度条（第 57-62 行）、编辑模式复选框（第 65-66 行）、模式标签（第 69-71 行），复选框一勾，模式标签跟着换字（第 73-75 行）。
 
-## removeWidget：只藏不删，回来要 addWidget 加 show
+### removeWidget：只藏不删，回来要 addWidget 加 show
 
 removeWidget（第 351-365 行）用 removeIf 把项摘出列表，widget->hide()，然后 reformat()。它不 delete，父子关系原样保留，控件您随时可以收回自己处置。查无此件时，debug 构建里补一句 qDebug，出处第 361-364 行。
 
@@ -327,19 +327,19 @@ removeWidget（第 351-365 行）用 removeIf 把项摘出列表，widget->hide(
 
 频繁显隐的场景咱们换工具。add 一次，之后全靠 show 与 hide 切换，布局自动收缩。示例的进度条就是这么干的：建好时 hide（第 61 行），任务启动 show（第 96 行），收尾再 hide（第 111 行），从头到尾没碰过 removeWidget。
 
-## 高度由 strut 说了算，reformat 整删整建
+### 高度由 strut 说了算，reformat 整删整建
 
 咱们逐行看 reformat 里算高度那段。maxH 起步于字体行高 fontMetrics().height()（第 442 行），随后每枚件取 qSmartMinSize 高度与控件 maximumHeight 的较小值来比较（第 450-451、459-460 行），sizegrip 的 sizeHint 高度也来比一场（第 464 行），末尾 addStrut(maxH) 把这个高度定成内层布局的最低高，出处第 469 行。状态栏莫名偏高时，赢家常常是 sizegrip，把它关掉或者给子控件设 maximumHeight，strut 就降下来了。
 
 窗口尺寸变化走哪条路？resizeEvent 只有转给基类的一行（第 636-639 行），布局归 QLayout 管。重活在 event() 的 LayoutRequest 分支（第 650-668 行）：重算一遍 maxH，与 savedStrut 不同才重建布局，相同就只 update 一把。您 addWidget 之后高度没变的场景，走的正是省事的短路。
 
-## sizegrip：建房归状态栏，显隐归它自己
+### sizegrip：建房归状态栏，显隐归它自己
 
 咱们从构造函数看起。setSizeGripEnabled(true) 是默认动作，注释里写明它带出一次 reformat，出处第 198-203 行。开它时 new 一只 QSizeGrip 挂给自己，藏起来，installEventFilter，再立一个 showSizeGrip 待办标志（第 393-397 行）。关它时直接 delete（第 399-401 行）。isSizeGripEnabled 只问 resizer 指针在不在（第 376-384 行），不管它此刻可见与否。
 
 显隐的裁判权在 QSizeGrip 自己手里。状态栏这边的 tryToShowSizeGrip 经 invokeMethod 调它的 _q_showIfNotHidden 槽，两处出处分别在 qstatusbar.cpp 第 74-84 行与 qsizegrip.cpp 第 73-88 行，这个槽多问一句：顶层窗口最大化或全屏就不出场。showEvent 也会再试一次（第 589-596 行）。窗口运行中切换状态时，QSizeGrip::eventFilter 过滤顶层的 WindowStateChange，最大化或全屏把自己藏起来，恢复普通状态再现身，出处 qsizegrip.cpp 第 451-464 行。笔者特意去 qsizegrip.cpp 核对了整段链路，看过之后可以放心：咱们不用在最大化切换的代码里伺候它，Qt 替咱们看着。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

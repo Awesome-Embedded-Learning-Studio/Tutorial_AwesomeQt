@@ -279,7 +279,7 @@ void MainWindow::paintContent(QPainter *painter, QPrinter *printer)
 
 引用文件咱们照例交代清楚。笔者主读 QtPrintSupport 里的 qprinter.cpp，枚举对 qprinter.h，私有默认值对 qprinter_p.h，PDF 引擎的实现在 qprintengine_pdf.cpp，画笔原点一条线还追进了 QtGui 的 qpdf.cpp。入门篇走过的输出格式设置与单页绘制，本篇不重讲，咱们管的是页面配置、分页推进与页眉页脚，示例的完整玩法放结语。
 
-## 构造那一刻就选好了分辨率
+### 构造那一刻就选好了分辨率
 
 PrinterMode 分三档（qprinter.h 第 31 行），构造函数的默认实参，落在 ScreenResolution（第 33 行）。另一档是 HighResolution，第三档 PrinterResolution 已被文档弃用，它在各平台的等效行为不一致（qprinter.cpp 第 337-341 行）。档位落到 PDF 引擎上就是一句分辨率赋值，咱们把这段源码原文贴给您看。
 
@@ -295,7 +295,7 @@ else if (m == QPrinter::ScreenResolution)
 
 字号与分辨率的关系，文档有一条提醒，以 point 计的字号不随设备分辨率变化（qprinter.cpp 第 347-349 行），图文混排想保住相对比例时，反而可以考虑用像素计的字号（第 350-352 行）。咱们在屏幕上惯用的“多少像素”直觉，到了 1200 dpi 的页面上要重新换算，物理单位与设备单位本来就分家，引擎没有替咱们抹平的意思。
 
-## 输出格式：要的是原生，拿不到就退回 PDF
+### 输出格式：要的是原生，拿不到就退回 PDF
 
 构造函数请求的格式是 NativeFormat（qprinter.cpp 第 474 行），但 initEngines 内部的起点写死了 PdfFormat，只有平台打印插件在场、且能找到默认打印机或第一台可用打印机时，才升到 NativeFormat（第 62-74 行）。也就是说，一台没配打印机的机器上，QPrinter 默认构造完 outputFormat() 报出来的就是 PdfFormat，中间没有任何提示。您在开发机上调试时看到的“默认就是 PDF”，其实是上一句讲的回退在兜底。
 
@@ -310,7 +310,7 @@ outputFormat = QPrinter::PdfFormat;
 
 打印进行中想改配置，此路是不通的。一排 setter 开头都挂着 ABORT_IF_ACTIVE 宏，引擎一旦处于 Active 状态，宏就 qWarning 一声，然后直接返回（qprinter.cpp 第 30-40 行），setPrinterName 在名单上，setOutputFileName 也在，setResolution 同样（第 641、720、1039 行）。咱们要在 begin 之前把页面、格式、目的地一次配齐。
 
-## 一只引擎两副面孔：PDF 路线的打印与绘制是一体的
+### 一只引擎两副面孔：PDF 路线的打印与绘制是一体的
 
 PDF 分支里引擎只造了一只，new QPdfPrintEngine 一次，paintEngine 指向它，printEngine 也指向它（qprinter.cpp 第 87-89 行）。原生分支才是两只引擎分工，createNativePrintEngine 造一只，createPaintEngine 再造一只（第 78-79 行）。您用 paintEngine() 和 printEngine() 取回来的，在 PDF 模式下是同一个对象，这件事笔者刚开始也没料到，翻到 initEngines 才确认。
 
@@ -318,7 +318,7 @@ PDF 分支里引擎只造了一只，new QPdfPrintEngine 一次，paintEngine �
 
 咱们再把同族的对象认一认。QPdfWriter 归属在 QtGui，不依赖 PrintSupport（qpdfwriter.h 第 22 行），纯导 PDF 的场景它是更轻的选择，页面配置接口出自同一个基类，都挂在 QPagedPaintDevice 名下。QPrinter 也继承它（qprinter.cpp 第 447 行），setPageSize 从基类来，setPageMargins 与 pageRanges 也从基类来。另有一条硬约束，QCoreApplication 出现之前构造 QPrinter，直接 qFatal（第 466-470 行），您在全局对象里放一只 QPrinter 就是给自己埋雷。
 
-## 画笔原点：默认已经在可打印区的左上角
+### 画笔原点：默认已经在可打印区的左上角
 
 旧稿正文称，画笔绑上 QPrinter 后原点在纸张左上角，要从 pageRect 的左上角起画才不会压到边距。这话不成立，而且它与旧稿后面自认的另一条说法直接打架。咱们拿两处源码对正。setFullPage 的文档写明，默认关闭时坐标系原点与可打印区左上角重合，开启后才与纸张左上角重合（qprinter.cpp 第 982-988 行）。引擎侧的实现就是页矩阵里的一次平移。
 
@@ -334,7 +334,7 @@ if (m_pageLayout.mode() != QPageLayout::FullPageMode) {
 
 边距的填法还有一处方向性细节要纠正。QMarginsF 的构造顺序是左、上、右、下（qmargins.h 第 274 行），旧稿写成上、右、下、左，照它填边距，四条边就转了位。setPageMargins 的第二参，默认值就是毫米（qpagedpaintdevice.h 第 38 行）。示例没有另设边距，只给了 A4 纸张（widget.cpp 第 60 行），页眉页脚全按 pageRect 排布，咱们看输出就知道默认边距留了多少。
 
-## newPage 只管推进纸，画笔状态您自己管
+### newPage 只管推进纸，画笔状态您自己管
 
 咱们从 newPage 本体看起，QPrinter::newPage 开头就查引擎状态，引擎不处于 Active 就直接返回 false（qprinter.cpp 第 1249-1250 行）。类文档另给两条使用语义，第一页在 QPainter::begin() 时已经备好，前面不必调 newPage，末页画完再调一次，文档尾会多出一张空白页（第 297-301 行）。
 
@@ -342,7 +342,7 @@ if (m_pageLayout.mode() != QPageLayout::FullPageMode) {
 
 分页推进本身是咱们自己的活，引擎不代劳。drawText 不会替您进位，同一个矩形里画五十次就是五十层文字叠在一起，行距要自己拿 QFontMetrics 算。度量必须绑打印设备构造：QFontMetricsF(bodyFont, &printer)（widget.cpp 第 72 行），绑屏幕算出来的行高，放到 1200 dpi 的页面上会差出一个量级，分页立刻全乱。示例的推进逻辑朴素而够用，按行切段，每页行数用可用高度除以行距得出（第 81 行），切段与逐页循环画满就 newPage（第 88-117 行）。
 
-## 页眉页脚与总页数：一遍数页，一遍落笔
+### 页眉页脚与总页数：一遍数页，一遍落笔
 
 总页数是页脚的难点，咱们画到第几页才知道一共几页，“Page X / Y” 的 Y 却要每页当场写。示例的解法是纯算术预数，全文按换行切段，每页行数算出来后总页数整除向上取整（widget.cpp 第 88-93 行），一遍画完。这个口径对等行距的纯文本成立，富文本或表格高度不定时，就得走两遍遍历，第一遍只算不画数出页数，第二遍才落笔，工程里这是常见代价。
 
@@ -350,7 +350,7 @@ if (m_pageLayout.mode() != QPageLayout::FullPageMode) {
 
 收尾前咱们把打印范围这组接口归拢一下。PrintRange 枚举有四个值（qprinter.h 第 72 行），私有侧的默认值是 AllPages（qprinter_p.h 第 51 行），另有 Selection、PageRange，还有 CurrentPage。读写页范围的接口在基类（qpagedpaintdevice.cpp 第 188-201 行），旧的 setFromTo 内部写的也是同一份页范围（qprinter.cpp 第 1415-1420 行）。选打印机另有入口，QPrinterInfo 的 availablePrinters()，拿来就是系统清单（qprinterinfo.h 第 58 行）。您要让这些值真正生效，得配合打印对话框让用户确认，那是下一篇的主角。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，构建需引入 Qt6 的 PrintSupport 组件，行为咱们在 Qt 6.9.1 源码核对过。
 

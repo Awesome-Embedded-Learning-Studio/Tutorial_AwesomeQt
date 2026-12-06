@@ -219,7 +219,7 @@ connect(edit, &QLineEdit::editingFinished, this, [edit]() {
 
 笔者摆几个把人问住的场面。您给输入框挂了 QIntValidator(1, 100)，敲个 0 按回车，挂在 editingFinished 上的提交逻辑毫无动静。IP 输入框里 setInputMask 和 QIntValidator(0, 255) 同设，一个数字都敲不进去。搜索框配好 QCompleter，您从弹出列表里选中的词条，挂在 textEdited 上的实时搜索愣是不触发。这三件事的根子分别在 validate 的返回值语义、掩码与验证器的叠加次序、以及 QLineEdit 内部调 setText 的路径上，本篇按验证器、掩码、信号、QCompleter 的顺序逐条过。
 
-## validate 一管三态：Invalid 当场回退，Intermediate 留在框里
+### validate 一管三态：Invalid 当场回退，Intermediate 留在框里
 
 自定义验证器从 QValidator 派生，重写 `validate(QString &input, int &pos)`。返回的 QValidator::State 有三个值，每个值在 QLineEdit 那边换来的待遇完全不同，咱们把它列成表，写验证器之前对一眼：
 
@@ -251,7 +251,7 @@ return cleaned.size() == 7 ? Acceptable : Intermediate;
 
 配套示例第一分区就是一枚现成的自定义验证器，IpAddressValidator 逐段验证 IPv4（examples/advanced/03-qtwidgets/22-qlineedit-advanced/，ip_address_validator.cpp 的 validate：四段、每段 0-255、前导零非法，尾段空着算 Intermediate）。您输入 192.168 再敲 3，输入到 300 的第三位时字符进不去、框里停在 30，这就是 Invalid 当场回退的样子。状态标签一路跟着 textChanged 显示 Intermediate 到 Acceptable 的迁移，validate 的三态不用背，敲一遍就长在眼睛里。
 
-## 掩码管格式，验证器管数值：同设要想清楚谁拦谁
+### 掩码管格式，验证器管数值：同设要想清楚谁拦谁
 
 QValidator 解决“内容合不合法”，setInputMask 解决“格式长什么样”。掩码是一张逐位的填空模板，分隔符自动摆好，用户只管往空位里填。咱们把字符语法列成表（照 Qt 文档的字符表整理）：
 
@@ -299,7 +299,7 @@ ip->setValidator(new QIntValidator(0, 255, ip));   // 一个数字都敲不进�
 
 QIntValidator 是对整串做解析的，它拿到的是“192.168.001.___”这样的文本，点号和下划线混在里面，locale 的整数解析根本变不出一个数，validate 判成 Invalid，QLineEdit 当场把这串文本回退，连第一个数字都落不进去。它的出路要么照示例写自定义验证器逐段验证，要么只用掩码、提交时再做范围检查。咱们自己试验时，把示例第二分区的 setInputMask 换成 IP 掩码，custom_validator_demo.cpp 第 101 行现在是电话号码 `(999) 999-9999`。再补一行 setValidator(new QIntValidator(0, 255, m_maskEdit))，敲数字全部被顶回来，这个冲突就复现在眼前。
 
-## editingFinished 有验证前提：Intermediate 也算没输完
+### editingFinished 有验证前提：Intermediate 也算没输完
 
 editingFinished 的发射点在按 Return 或 Enter，以及失去焦点，两处都挂着一个前提：输入框上有 validator 时，当前文本必须是 Acceptable。Return 路径的检查是看 hasAcceptableInput，不行再试 fixup（QValidator 的修复接口，下表还会带一笔），两关都过不去，事件直接被忽略，信号不响，失焦路径同样过这道检查。开篇第一个场面就出在这个前提上：您给输入框挂 QIntValidator(1, 100) 敲个 0，0 虽在范围外，位数却没超上限，validate 给的是 Intermediate，字符留在框里，回车和失焦都等不来 editingFinished。
 
@@ -315,7 +315,7 @@ editingFinished 的发射点在按 Return 或 Enter，以及失去焦点，两�
 
 想在示例里验证这个前提，请您在第一分区补一行连接：custom_validator_demo.cpp 第 75 行的 connect 后面照样子再连一个 editingFinished，槽里 qDebug 打个点。IP 填到 192.168 按 Tab，输出没动静，补全第四段再按一次，打点就出现了。
 
-## textEdited 只认人手：程序与补全改的字都不算
+### textEdited 只认人手：程序与补全改的字都不算
 
 入门篇区分过 textChanged 和 textEdited 的分工，咱们把内部发射机制看一眼，就知道这分工是怎么实现的。QLineEdit 内部维护一个 edited 标志，用户键入的路径上它为真，程序调 setText 的路径上它为假，改动收尾时统一检查：edited 为真才发 textEdited，textChanged 则无论来路都发。同一个内部函数里两条 emit 挨着，一条看标志，一条不看，分工就落在 edited 这个布尔量上。
 
@@ -323,7 +323,7 @@ QCompleter 的选中恰好走程序路径。QLineEdit 给自己接补全器时�
 
 验证 edited 的行为最直观，示例第三分区的搜索框现成。m_completerEdit 已经接上 completer，在 custom_validator_demo.cpp 第 174 行。textEdited 和 textChanged，您在它后面各接一个 qDebug 打点，手动键入时两条都响，从列表里选中词条时只有 textChanged 响。
 
-## QCompleter 落地时的弹窗、模型与绑定
+### QCompleter 落地时的弹窗、模型与绑定
 
 配置本身不复杂，咱们看搜索框的标配，忽略大小写加中间匹配：
 
@@ -340,7 +340,7 @@ filterMode 只认 MatchStartsWith、MatchContains、MatchEndsWith 三个值，�
 
 补全数据来自数据库或网络时，构造期固定一个 QStringList 不够用，标准做法是 QSortFilterProxyModel 配自定义的 QAbstractItemModel，数据就绪后更新模型内容。直接 completer->setModel(newModel) 换模型也能跑，动的只有匹配引擎，当前的过滤结果清空，弹层对象原地不动也不隐藏，filterMode、大小写、补全模式这些配置原样保留，旧模型要是以 completer 为父对象，会被顺带释放。绑定则要记一件事：QLineEdit::setCompleter 发现 completer 还没绑控件时，会替您调 setWidget 绑上自己。可一枚 completer 伺候不了两个输入框，同一枚 completer 复用给别的框，焦点一进新框，focusInEvent 就把 setWidget 抢到新框上，弹层跟着焦点走，旧框手里的补全当场失效。想让两个框共用一份词表，各配一枚 completer，底下的模型可以共享。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QValidator、QIntValidator、QDoubleValidator 定义在 QtGui，QCompleter 属于 QtWidgets，示例可在 Linux、macOS、Windows 桌面平台编译运行。
 

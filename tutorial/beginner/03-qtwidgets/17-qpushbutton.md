@@ -253,7 +253,7 @@ QSS 美化按钮时有一个细节需要注意：当你在 QSS 中设置了 `bor
 
 笔者把最容易把人问住的三个场面摆出来。焦点停在 QLineEdit 里，按 Enter，clicked 却从一个没碰过的按钮里冒出来。给按钮挂上 `setMenu()`，菜单能弹，连着的 clicked 槽一次都没进来过。flat 按钮看着干净，点一下，一圈焦点指示收不回去，文字链接的伪装当场穿帮。三个场面各有一套根因，本篇把三件事讲明白：autoDefault 在 QDialog 里跟焦点链怎么互动，`setMenu()` 之后 clicked 为什么沉默，flat 的状态管理跟 QStyle 与 QSS 怎么纠缠。
 
-## 焦点在输入框，Enter 却点了按钮：autoDefault 的接管
+### 焦点在输入框，Enter 却点了按钮：autoDefault 的接管
 
 入门篇提过 autoDefault 在 QDialog 中默认为 true，焦点停在输入框里按 Enter、按钮的 clicked 跟着响的现象，连同把 autoDefault 显式设为 false 的修法，当时也当场给过。本篇接着往机制层走，Enter 的传播次序、默认按钮的认定依据、默认边框的视觉细节，这三处入门篇都没碰。咱们跟着一枚 Enter 从输入框一路走到按钮，看它经过谁、被谁消费。
 
@@ -298,7 +298,7 @@ connect(submitBtn, &QPushButton::clicked, []() {
 
 配套示例的窗口按本篇三件事分成三个分区，第一个分区摆的就是这个实验，文件在 examples/advanced/03-qtwidgets/17-qpushbutton-advanced/，可执行文件 17-qpushbutton-advanced。咱们跑一轮实验，焦点放进输入框，按 Enter，日志区多出 [returnPressed] 与 [clicked] 各一条，先后顺序一眼可辨。勾掉“autoDefault = true”复选框再按一次，这回只剩 [returnPressed]，按钮那条没了。复选框连着 auto_default_demo.cpp 里 submitBtn 的 setAutoDefault 与 setDefault 两行，勾选时两个都设 true，勾掉时两个都设 false，把正文里那条连默认身份一起撤的修法做成了手动开关。要看默认身份的那圈边框，把复选框勾回来，再用 Tab 把焦点送进提交按钮，留意按钮边缘，那圈边框就画在那一带。
 
-### 一道调试题：autoDefault 全关，Enter 落不到按钮上
+#### 一道调试题：autoDefault 全关，Enter 落不到按钮上
 
 咱们再看一段摆在 QDialog 里的代码，用户在输入框里按 Enter，日志里有 [returnPressed]，按钮那边一条动静都没有，您先自己找找原因：
 
@@ -314,7 +314,7 @@ btn2->setAutoDefault(false);
 
 咱们把毛病定位到候选全空上。两个按钮的 autoDefault 都被关掉，对话框显示时那条提升路径找不到候选人，代码里也没有谁被显式设为默认，Enter 上传到 QDialog 的 keyPressEvent 之后，isDefault 的检查落空，事件就此打住，按钮侧一条日志都不会有。输入框那边一切照常，returnPressed 在事件上传之前就发过了。这里顺手把传播方向交代清楚，键盘事件只从焦点控件往父级走，QDialog 从不把键转发回子控件。想让 Enter 重新落到按钮上，保留至少一个按钮的 autoDefault 为 true，或者显式设一个 `setDefault(true)`。
 
-## 挂上菜单，clicked 沉默：释放被菜单接管
+### 挂上菜单，clicked 沉默：释放被菜单接管
 
 入门篇提过带菜单的 QPushButton 点击时不触发 clicked，机制没有展开，咱们把按下之后的路径顺一遍。`setMenu()` 内部干的第一件事有点出人意料，它把按钮自己的 pressed 信号连接到一个内部槽上。按下鼠标，按钮照常进入按下状态、发出 pressed，正是这个信号把内部槽唤起来，槽里调 `menu->popup()` 把菜单异步弹出，走的不是 `QMenu::exec()` 那个同步模态循环。clicked 沉默的原因藏在释放那一步：菜单一经弹出就抓取了鼠标，随后的鼠标释放事件归菜单管，按钮凑不齐 clicked 要求的“按下后原地释放”条件，信号就一直不来。
 
@@ -338,7 +338,7 @@ pressed 不但活着，还是弹菜单的扳机，这条路咱们前面已经走
 
 配套示例的第二个分区把“带菜单按钮”和“普通按钮（对照）”并排放着。咱们按下带菜单按钮，手先别松开，菜单已经弹出，日志里 [pressed] 先落一笔，这就是扳机的现场。松开、选一项，日志再记 [menu]。[clicked] 那条从头到尾不会来，释放那一下归了菜单。再点普通按钮看正常路径的样子，[clicked] 立刻就到。日志区每行带时间戳，比对起来方便。
 
-## flat 的里子：跳过的绘制、残留的焦点框、不变的尺寸
+### flat 的里子：跳过的绘制、残留的焦点框、不变的尺寸
 
 入门篇把 `setFlat(true)` 当“去掉边框和背景”来用，这说的是正常状态下的效果，按钮一变到按下或选中状态，背景又会画回来一部分。咱们从绘制那一层看起。flat 属性影响的是 QStyle 对 PE_PanelButtonCommand 绘制元素的处理策略，正常状态（未按下）时跳过背景和边框的绘制，按下与选中时恢复背景绘制。悬停的反馈则要看样式，CommonStyle 和 Fusion 下压根不画背景，想要悬停效果得靠 QSS 自己补。笔者翻了 qcommonstyle.cpp 的 CE_PushButtonBevel，Flat 特性一挂上，PE_PanelButtonCommand 的绘制调用就被跳过了。
 
@@ -360,7 +360,7 @@ flat 跟 QSS 还有一层交互。入门篇提过 QSS 设置 background 和 bord
 
 配套示例第三个分区摆了两个 flat 按钮，右边那个出厂就是 NoFocus。咱们点左边的“flat 按钮（可获焦）”，点完看边缘，焦点指示停在按钮上收不回去。勾上“左侧按钮启用 NoFocus”复选框再点，边缘干净了。两个按钮的 clicked 都会进日志，焦点框的差别得用眼睛看。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QPushButton 属于 QtWidgets 模块，内容涉及 QMenu 和 QStyle 的协作，示例可在任何支持 Qt 6 的桌面平台上编译运行，autoDefault 的行为只在 QDialog 中生效。
 

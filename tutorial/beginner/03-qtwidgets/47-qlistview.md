@@ -252,7 +252,7 @@ listView->setItemDelegate(delegate);
 
 引用文件咱们也交代清楚：以 qlistview.cpp 为主，模型连接与懒加载补 qabstractitemview.cpp，角色消费补 qstyleditemdelegate.cpp，样式表接手补 qstylesheetstyle.cpp。配套示例的完整玩法放在结语，正文引用文件名加行号。
 
-## setModel 一落地，选择模型跟着就地换新
+### setModel 一落地，选择模型跟着就地换新
 
 咱们从 setModel 读起，出处 qabstractitemview.cpp 第 715-764 行。它把旧模型上的连接全部断开，然后接一整批模型信号，从 dataChanged、rowsInserted 一直接到 modelReset、layoutChanged，出处第 727-753 行。您的模型发什么，视图就靠这批槽响应什么，本篇后面几节讲的都是这批槽里的活儿。
 
@@ -272,7 +272,7 @@ reset(); // kill editors, set new root and do layout
 
 调用时机有一处要留神。您自建了选择模型、提前调了 setSelectionModel，回头再 setModel，自建的选择模型会被顶掉，换成交给视图重建，源码注释明说了这一层（第 777-780 行）。顺序倒过来就稳：setModel 在前，setSelectionModel 在后。换上的选择模型还必须绑同一个模型，setSelectionModel 里有一句 qWarning 加提前返回守着（第 797-800 行），接好之后选择模型的 currentChanged 与 selectionChanged 两条信号由视图转发出去（第 820-823 行），您在视图上连的，源头就是它们。
 
-## paintEvent 只把相交的条目交给委托
+### paintEvent 只把相交的条目交给委托
 
 咱们把虚拟化的证据找出来，就在 paintEvent，出处 qlistview.cpp 第 989-1075 行。它拿刷新矩形加滚动偏移去问内部布局结构要一组索引，这组索引就是当帧要画的全部内容，出处第 998-999 行。接着逐个填 option 状态，选中的、悬停的、带焦点的，末尾交给委托去画（第 1074 行）。视口外的一个都不碰，十万行数据只有视口里那几十行在耗 paint，依据就在这几行。
 
@@ -294,7 +294,7 @@ indexAt 是同一套结构的另一面，示例里咱们也会用到它。它拿
 
 QSS 的可达面也在这层。写 QListView::item 的样式表时，条目绘制会被样式表样式接手，接手位置是 CE_ItemViewItem，出处 qstylesheetstyle.cpp 第 4389 行。您要是换了自己的委托并整段重写 paint，样式表就管不到条目了，两套皮肤别混着用。
 
-## 插一行删一行，布局整个重来
+### 插一行删一行，布局整个重来
 
 咱们看插行：模型发了 rowsInserted，QListView 的响应是清掉布局、挂一个延后重排，出处 qlistview.cpp 第 709-717 行，源码注释自己标了一句 be smarter about inserted items，到 6.9.1 增量重排还没做。删行走 rowsAboutToBeRemoved，基类那一趟走在前面，把删除区间里的编辑器与静态 widget 收掉，再清 hiddenRows 里被删的行号，收尾同样是整表重排（第 721-737 行）。dataChanged 转给内部布局基类，去更新受影响的条目（第 699-705 行）。
 
@@ -302,7 +302,7 @@ QSS 的可达面也在这层。写 QListView::item 的样式表时，条目绘�
 
 整表重排的代价靠开关压。uniformItemSizes 开成 true 之后，条目尺寸从逐项问 sizeHint 换成取缓存，缓存算一次全表复用，出处第 2484-2485 行。默认值咱们从私有构造里对一遍（第 1756-1772 行）：uniformItemSizes 默认 false，spacing 默认 0，layoutMode 默认 SinglePass，batchSize 默认 100，movement 默认 Static，resizeMode 默认 Fixed。spacing 动一下也会挂延后重排（第 337-341 行）。batchSize 配 Batched 分批布局的细节，46 篇已经讲过，本篇挂链不重讲。
 
-## 懒加载的触发点在视图手里
+### 懒加载的触发点在视图手里
 
 canFetchMore 与 fetchMore 是模型的虚函数，什么时候调它们，却由视图定。笔者顺着源码把触发点找齐了，最常用的一处在 verticalScrollbarValueChanged：滚动条一到最大值，视图就问模型 canFetchMore，答是就立刻 fetchMore，出处 qabstractitemview.cpp 第 2877-2882 行。首批数据不用您动手，updateGeometries 会启动一只零毫秒的 fetchMoreTimer，等事件循环转一圈再取（第 2866-2871 行，派发在第 2594-2595 行），QListView::updateGeometries 末尾调了基类，出处 qlistview.cpp 第 1582 行。视图不可见时插入行也会启同一定时器（第 3477-3484 行），当前项落在末行时另有兜底（第 3859 行）。
 
@@ -310,7 +310,7 @@ canFetchMore 与 fetchMore 是模型的虚函数，什么时候调它们，却�
 
 列表模型还有个 parent 要您守。示例的 canFetchMore 与 fetchMore 开头都查 parent，有效就直接返回，出处 widget.cpp 第 50-63 行。列表模型的行全挂在无效 parent 下，视图传来的若是有效索引，说明结构对不上，早退比硬撑安全。
 
-## setRootIndex、wordWrap 与布局默认值
+### setRootIndex、wordWrap 与布局默认值
 
 视觉根给咱们的便利是：setRootIndex 之后，视图显示的就是那个索引的子项。实现里按新根的列数把列号钳住，再走基类，收尾清布局与 hiddenRows，出处 qlistview.cpp 第 652-663 行。配套的 setRowHidden，您能拿它藏行不删数据，出处第 504-517 行。
 
@@ -324,7 +324,7 @@ setViewMode 值得多看一眼，换的远比长相多。它把内部布局基�
 
 滚动模式这里源稿说错了，笔者对着源码改准。verticalScrollMode 的默认值没有写死，是从样式提示 SH_ItemView_ScrollMode 取的，qabstractitemview.cpp 第 120-121 行，QCommonStyle 给的答案是 ScrollPerItem，qcommonstyle.cpp 第 5397-5400 行。默认一次滚一行，您换 ScrollPerPixel 才得到像素级滚动，代价是滚动条按像素计程，行高信息得跟得上。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为在 6.9.1 源码核对。QListView 属 QtWidgets，链接 Qt6::Widgets 即可。
 

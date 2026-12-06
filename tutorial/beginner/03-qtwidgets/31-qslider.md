@@ -239,7 +239,7 @@ QSlider::handle:horizontal:pressed {
 
 咱们顺手记下默认值。不带参数的 QSlider 构造出来是垂直方向（qslider.cpp 第 253-255 行），要水平得显式传 Qt::Horizontal，默认范围 0 到 99，pageStep 10，tracking 默认开（qabstractslider.cpp 第 178-180 行）。正文行号都带出处，示例在 examples/advanced/03-qtwidgets/31-qslider-advanced/，Qt 内部实现指源码树里的 qslider.cpp 与 qabstractslider.cpp，style 侧的实现落在 qcommonstyle.cpp 与 qfusionstyle.cpp。
 
-## 拖拽中 sliderPosition 走在 value 前面，值落地有两条路
+### 拖拽中 sliderPosition 走在 value 前面，值落地有两条路
 
 QAbstractSlider 的私有数据里存着 value 与 position 两个数，构造初始化表里各占一位（qabstractslider.cpp 第 178-180 行）。咱们拖动手柄或按方向键，动的一直是 position，入口是 setSliderPosition（第 457 行），传入值当场夹进合法范围（第 460 行），其余动作都在这十来行里。
 
@@ -261,7 +261,7 @@ if (!down && d->position != d->value)
 
 tracking 开着，您在 sliderMoved 的槽里读 value()，拿到的东西与信号参数同值。tracking 关了才分出两截，拖拽中 value 停在上一次的旧值，松手才追上 position，双值机制的差别，全看 tracking 开不开。源稿叮嘱别在 sliderMoved 槽里拿 value() 当手柄当前位置，这个提醒只在 tracking 关闭时成立，照着默认行为记反而会记错。
 
-## 左键的默认差事是页步进，绝对跳转轮到中键
+### 左键的默认差事是页步进，绝对跳转轮到中键
 
 源稿把 “点击 groove，手柄中心跳到点击处” 当成点击的默认行为，咱们读 mousePressEvent（qslider.cpp 第 324 行起）就会看到按钮是分工的，哪个键干什么由 style hint 决定。绝对跳转键的 hint 叫 SH_Slider_AbsoluteSetButtons，默认给 Qt::MiddleButton，出处 qcommonstyle.cpp 第 5075-5077 行。页步进键的 hint 叫 SH_Slider_PageSetButtons，默认 Qt::LeftButton，出处第 5078-5080 行。笔者核对到这两行才对上，左键点 groove 走的是页步进分支，控件把点击处换算成 pressValue 与当前值比大小，选 SliderPageStepAdd 或 Sub，还 setRepeatAction 让按住连发，出处 qslider.cpp 第 348-365 行。中键按下才走绝对跳转，手柄中心一步到点击处，出处第 336-345 行。
 
@@ -280,7 +280,7 @@ triggerAction(SliderMove);
 
 想改交互曲线或限制范围，动手的位置在 mouseMoveEvent 里 setSliderPosition 之前，把换算结果夹好再交出去。您要是反过来，在 sliderMoved 或 valueChanged 的槽里 setValue，就会跟鼠标打架。mouseMoveEvent 每一步都按鼠标重算 position，tracking 又把 value 拉回 position（第 609 行），而 setValue 刚把 value 与 position 一起写过（第 505-511 行），下一步就被覆盖，滑块在拖拽中反复跳回。拖拽期间别用 setValue 改值，源稿警告的正是这层互相覆盖。
 
-## 刻度归 QStyle 画，QSS 到这里没了手
+### 刻度归 QStyle 画，QSS 到这里没了手
 
 QSlider::paintEvent 自己一笔都不画。它构造 QStyleOptionSlider，subControls 摆上 groove 与 handle，tickPosition 不是 NoTicks 才把 SC_SliderTickmarks 加进去，整包交给 QStylePainter 的 drawComplexControl，出处 qslider.cpp 第 282-293 行。刻度线长什么样、画多密，全是 style 的决定，QSS 能动 groove 与 handle 的外观，刻度线与标注文字没有入口，您试到这儿就该换路子了。
 
@@ -292,7 +292,7 @@ QSlider::paintEvent 自己一笔都不画。它构造 QStyleOptionSlider，subCo
 
 initStyleOption 始终把控件的 tickPosition 填进 option，出处 qslider.cpp 第 111 行，没设过刻度的滑条，这个字段就是 NoTicks。您在 QProxyStyle 里拿 opt.tickPosition != NoTicks 当画标注的条件，控件又忘了 setTickPosition，您的绘制就永远不会跑，界面上什么都看不出来。要让标注独立于系统刻度存在，判断条件换成自定义属性，或学示例只看自己的 m_tickRatios，出处 custom_tick_slider.h 第 63 行。
 
-## 反转是一对开关，一个管画与映射，一个管键盘滚轮
+### 反转是一对开关，一个管画与映射，一个管键盘滚轮
 
 invertedAppearance 与 invertedControls 都是 QAbstractSlider 的属性，声明在 qabstractslider.h 第 29-30 行，名字像一对，管的却是两摊事，咱们分开看。
 
@@ -304,7 +304,7 @@ invertedControls 只翻操作。键盘的左右、上下与翻页全按它选方
 
 只开 invertedAppearance 不开 invertedControls，画面反了、按键没反。您按右方向键，值在涨，手柄却朝画面的左边走，因为最大值那一端已经换到左边了，两头打架。真要反转就两个一起设，视觉与操作同步掉头。刻度不用操心，TicksAbove 与 TicksBelow 的方位是纯视觉，Fusion 直接读 tickPosition 不交换，出处 qfusionstyle.cpp 第 2538-2539 行，刻度线的值位置会跟着 upsideDown 翻转对齐手柄，出处第 2654 行，标 0 的线始终贴在最小值那一头。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QSlider 与 QAbstractSlider 都在 QtWidgets，链接 Qt6::Widgets 即可。
 

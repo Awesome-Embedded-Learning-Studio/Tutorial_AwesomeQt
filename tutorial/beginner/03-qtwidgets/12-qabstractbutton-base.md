@@ -246,7 +246,7 @@ bool hitButton(const QPoint &pos) const override
 
 笔者把真实项目里最容易把人问住的三类场面摆出来：自定义按钮点击后状态切换正常，外观却纹丝不动。一组 checkable 按钮要自动互斥，又不想引入 QButtonGroup。三态复选框切进切出 PartiallyChecked 时，信号怎么响、isChecked() 报什么，容易判断错。答案分别藏在 QStyle 协作绘制、autoExclusive 机制和 tristate 的包装方式里。本篇把四件事讲明白：checked 与 down 两个布尔怎么分工，QStyleOptionButton 怎么把状态交给 QStyle，三态在 QCheckBox 里怎么实现，autoExclusive 的互斥边界划在哪。
 
-## 释放不等于点击：checked 与 down 的分工
+### 释放不等于点击：checked 与 down 的分工
 
 QAbstractButton 内部维护两个独立的状态维度，`checked`（bool）与 `down`（bool）。`checked` 是持久状态，记按钮是否处于选中态。`down` 是瞬时状态，记用户此刻是不是按着不放。按钮的全部视觉表现都从二者的组合来。咱们顺着 qabstractbutton.cpp 把鼠标路径走一遍。
 
@@ -265,7 +265,7 @@ QAbstractButton 内部维护两个独立的状态维度，`checked`（bool）与
 
 `down` 还拖着 autoRepeat。开启 autoRepeat 后，基类在 `down` 为 true 期间启动一个内部定时器，按 autoRepeatDelay 与 autoRepeatInterval 的参数持续触发 clicked()，定时器的生命周期完全绑在 `down` 上，用户松开、`down` 变 false，定时器立刻停。反过来，咱们要是重写了 mouseReleaseEvent 又忘调基类，`down` 清不了零，autoRepeat 就停不下来。按下、松开两个事件的重写里，基类调用都不能省。
 
-## 手拼颜色不是正路：QStyleOptionButton 把状态交给 QStyle
+### 手拼颜色不是正路：QStyleOptionButton 把状态交给 QStyle
 
 入门篇写自定义按钮的 paintEvent，咱们用 isDown()、isChecked()、underMouse() 三个布尔手拼颜色来绘制。简单直接，能出效果，但完全绕过了 QStyle 系统，按钮在不同平台上的外观和行为就不统一了。
 
@@ -306,7 +306,7 @@ void paintEvent(QPaintEvent *) override
 
 标记不需要咱们自己画任何东西，填充 QStyleOptionButton 时设置正确，QStyle 就会自动处理。有个归属容易认错：Flat 是 QPushButton::setFlat 的机制，qpushbutton.cpp 的 initStyleOption 把 `d->flat` 填进 features。QToolButton 的扁平模式不走它，走的是 QStyleOptionToolButton 的 autoRaise。所以自定义按钮的外观和标准 QPushButton 对不上时，头一个要查的还是 features 和 state 有没有填对。
 
-### 一道调试题：点击前后画出来一个样
+#### 一道调试题：点击前后画出来一个样
 
 咱们看一段能编译能运行、效果却不对的 paintEvent，您先自己找找原因：
 
@@ -325,7 +325,7 @@ void paintEvent(QPaintEvent *) override
 
 毛病在缺 `isDown()` 的判断。用户按下按钮，按钮进入 down 状态，视觉上应该显示“按下”效果，这段代码只检查了 `isChecked()`，没有处理 `isDown()`。更要紧的是，对 non-checkable 的按钮，`isChecked()` 始终为 false，点击前后画出来的效果完全一样。修法是加入 `isDown()` 的判断分支，或者更正规地走上面 QStyleOptionButton 的路子，把状态交给 QStyle。配套示例 tri_state_button.cpp 的 paintEvent 里就留着按下反馈的三行 if 块，`if (isDown()) bgColor = bgColor.darker(130);`，咱们把这个分支注释掉重新编译：按住按钮，颜色不再变深，松开后状态照样切换。`down` 管瞬时的视觉反馈，`checked` 才是数据，做完实验再回头看两个布尔的分工，各自的分量就摸清了。
 
-## 第三态不在基类里：QCheckBox 在 checked 之上做包装
+### 第三态不在基类里：QCheckBox 在 checked 之上做包装
 
 咱们在基类里找不到 tristate 的概念，`checked` 本身只有 true/false，没有第三态的位置。第三态是 QCheckBox 在基类之上又包的一层，靠 `setTristate(bool)` 开启。开启后状态维度从 bool 升级为 `Qt::CheckState` 枚举，`Unchecked`、`PartiallyChecked`、`Checked` 三个值。
 
@@ -337,7 +337,7 @@ void paintEvent(QPaintEvent *) override
 
 配套示例干脆不用 QCheckBox，直接在 QAbstractButton 上自管三态，文件在 examples/advanced/03-qtwidgets/12-qabstractbutton-base-advanced/。界面是三个 TriStateButton（选项 A、B、C）排成一行，每个按钮下方一个状态标签，窗口底部一条汇总栏。咱们把 TriStateButton 的骨架数一遍：它自己维护一个 `Qt::CheckState` 成员，重写 `nextCheckState()` 实现点击循环，重写 `hitButton()` 把命中限定在圆形区域。往基类回写的地方在 `setCheckState()`，一句 `QAbstractButton::setChecked(state == Qt::Checked)` 把三态同步回 checked。映射规则是示例自己定的，只有 Checked 映 true，PartiallyChecked 映 false，跟 QCheckBox 那套“非 Unchecked 都映 true”正好相反，咱们别把两边混了。监听端在 main.cpp，状态标签和汇总栏接的是 TriStateButton 自定义的 `stateChanged(int)` 信号，跟 QCheckBox 那个废弃信号重名，归属是另一回事。咱们把两个实验各跑一遍：把 `nextCheckState()` 里 Unchecked 的分支改成直达 Checked，点击循环退化成两态，三个按钮的状态标签从三档变两档。再在 main.cpp 里对某个按钮直接 `setCheckState(Qt::PartiallyChecked)`，一步落进第三态。点击走循环、程序化直跳的边界，亲手摸一遍就清楚了。
 
-## autoExclusive 只认同一个 parent：轻量互斥的边界
+### autoExclusive 只认同一个 parent：轻量互斥的边界
 
 入门篇咱们用 QButtonGroup 管理互斥，那是正统方案。基类还留了一个轻量替代，`autoExclusive` 属性。咱们把某个按钮的 `autoExclusive` 设为 true，它被选中时就会自动取消同一 parent 下所有其他 `autoExclusive` 按钮的选中状态。
 
@@ -347,7 +347,7 @@ void paintEvent(QPaintEvent *) override
 
 autoExclusive 和 QButtonGroup 允许同时存在，但两套机制管同一件事，咱们以后读这段代码就得先猜互斥到底归谁管，维护成本凭空多出来。笔者的做法是二选一，不同时使用。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QAbstractButton 在 QtWidgets 模块，QStyle 绘制部分在不同桌面平台（Fusion、Windows Vista、macOS）上行为一致，像素级渲染效果随当前 Style 变化。
 

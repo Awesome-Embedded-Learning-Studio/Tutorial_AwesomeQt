@@ -400,7 +400,7 @@ int main(int argc, char *argv[])
 ## 进阶：HttpServer 进阶：中间件链、静态文件服务、身份验证
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们把 `QHttpServer` 的路由机制跑通了——注册几个 handler，GET 返回 JSON，POST 处理请求体。但如果你真的打算用 `QHttpServer` 做后端服务（比如给嵌入式设备提供 REST API、给桌面应用提供本地调试接口），马上就会遇到一堆工程化问题。
 
@@ -408,13 +408,13 @@ int main(int argc, char *argv[])
 
 `QHttpServer` 的设计比较轻量，它不像 Express.js 或 Django 那样有完整的中间件框架。但它提供了 `afterRequest` 钩子和灵活的路由匹配，足以让我们构建出中间件链的效果。这篇我们就用 Qt 的工具来搭一套「够用」的中间件体系。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.5+ 编写，需要 Qt6::HttpServer 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS HttpServer)` 引入。`QHttpServer` 底层依赖 `QTcpServer`，不需要额外的第三方库。本篇同时用到 `QJsonDocument`、`QJwt`（如果 Qt 版本支持）或手动 JWT 解析。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 路由匹配与 afterRequest 中间件模式
+#### 3.1 路由匹配与 afterRequest 中间件模式
 
 `QHttpServer` 的路由注册使用 `route()` 方法，支持路径模板和 HTTP 方法匹配。我们先回顾一下基本路由，然后看怎么用 `afterRequest` 实现中间件。
 
@@ -491,7 +491,7 @@ void setup_logging_middleware(QHttpServer* server)
 
 等一下，这里有个问题——`afterRequest` 的回调只接收 `QHttpServerResponse`，拿不到原始请求。这意味着你不能在 `afterRequest` 中根据请求路径做条件处理。这是 `QHttpServer` 当前设计的一个局限。如果需要「请求前拦截」（比如鉴权），需要用另一种方式——在路由 handler 的前面加一层检查函数。
 
-### 3.2 静态文件服务
+#### 3.2 静态文件服务
 
 `QHttpServer` 没有内置的静态文件服务功能（不像 Express.js 的 `express.static()`），但我们可以自己实现。核心是读取请求路径，映射到文件系统路径，然后返回文件内容。
 
@@ -553,7 +553,7 @@ QString guess_mime_type(const QString& path)
 
 静态文件服务在处理大文件时应该用流式响应而不是一次性读取整个文件到内存。不过 `QHttpServer` 的响应模型是一次性返回 `QByteArray`，不支持分块传输。对于大文件场景（视频、大 PDF），可能需要直接用 `QTcpServer` 手动实现 HTTP 响应，或者用 nginx 做前端代理来托管静态文件。
 
-### 3.3 JWT/Bearer Token 验证中间件
+#### 3.3 JWT/Bearer Token 验证中间件
 
 因为 `afterRequest` 拿不到请求对象，鉴权中间件不能用 `afterRequest` 实现。我们需要用「包装函数」模式——把每个需要鉴权的 handler 包装在一个检查 token 的函数里。
 
@@ -633,7 +633,7 @@ server->route("/api/protected", QHttpServerRequest::Method::Get,
 
 答案是 CORS 中间件应该在鉴权之前执行（通过 `afterRequest` 注入 CORS 头，`afterRequest` 在响应返回前执行）。同时 OPTIONS 预检请求不需要鉴权（浏览器自动发送的，不带 token），所以需要单独注册一个 OPTIONS handler 返回 200。
 
-### 3.4 CORS 预检请求处理
+#### 3.4 CORS 预检请求处理
 
 跨域请求中，浏览器会先发一个 OPTIONS 预检请求，询问服务器是否允许跨域。如果服务器不正确响应 OPTIONS 请求，前端的所有跨域 API 调用都会失败。
 
@@ -656,7 +656,7 @@ void handle_cors_preflight(QHttpServer* server)
 
 这个 OPTIONS handler 需要在其他路由之前注册，确保所有路径的 OPTIONS 请求都能被捕获。注意路径用 `"/<arg>"` 来匹配所有子路径。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是路径遍历攻击。前面代码里已经演示了防御方法，但这个问题值得再强调一遍。如果你用 `QHttpServer` 托管静态文件，永远不要直接把请求路径拼接到文件系统路径上。`QFile(docRoot + "/../../etc/passwd")` 这种路径在 Linux 上会成功打开文件。必须用 `QFileInfo::canonicalFilePath()` 做规范化后检查路径前缀。后果是攻击者可以读取服务器上的任意文件，包括配置文件、密钥文件等。
 
@@ -664,7 +664,7 @@ void handle_cors_preflight(QHttpServer* server)
 
 第三个坑是 `QHttpServer` 的路由匹配是按注册顺序的，先匹配到的先执行。如果你把静态文件的通配路由放在 API 路由前面注册，所有 API 请求都会被静态文件处理吞掉。解决方案是先注册具体路径（API 路由），最后注册通配路由（静态文件 fallback）。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个带身份验证的 REST API 服务器。我们要构建一个用户管理 API，包含登录、获取用户列表、创建用户三个接口。
 
@@ -674,7 +674,7 @@ void handle_cors_preflight(QHttpServer* server)
 
 提示几个关键点：密码不要明文存储，用 `QCryptographicHash::Sha256` 做哈希；JWT 的过期时间建议设为 1 小时；日志中间件可以用 `QElapsedTimer` 计算耗时。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QHttpServer](https://doc.qt.io/qt-6/qhttpserver.html) -- HTTP 服务器核心类
 

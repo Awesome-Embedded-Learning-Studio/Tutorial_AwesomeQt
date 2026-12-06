@@ -221,7 +221,7 @@ void resizeEvent(QResizeEvent *event) override
 
 平时拿现成控件，内容一超，滚动条自己冒出来自己消失，咱们不必过问。一旦要让两个区域联动、要继承它画自己的内容，细节就都摆到眼前了。咱们把最容易把人问住的三个场面摆出来：两个滚动区互相连了信号槽，滚动抖动，信号绕成了环。自定义 paintEvent 里画的东西位置不对，或者被滚动条挡住，分不清自己站在哪套坐标系里。滚动条策略一切换，界面跳一下，视口宽度悄悄变了。三个场面病根各不相同，本篇把四件事讲明白：信号环怎么断，视口坐标与内容坐标怎么换算，滚动条显隐怎么牵动视口宽度，重画的内容怎么靠缓存与 viewport()->update() 省下来。
 
-## 两个滚动区联动：信号环在 setValue 处断开
+### 两个滚动区联动：信号环在 setValue 处断开
 
 表格对比、对照查看、主从联动，经常要两个滚动区同步滚。思路不复杂，监听一个区域滚动条的 valueChanged，在槽里把值设给另一个区域。咱们要是把两边直接互连，麻烦就来了。A 的值变了触发 B 变，B 变了又反过来触发 A，信号绕成一个环。环倒不会无限转下去，笔者翻了 QAbstractSlider 的实现文件 qabstractslider.cpp，里面的 setValue 值没变它直接返回，valueChanged 根本不发，绕一圈碰到相同的值就停了。可这个环在某些边界条件下会让滚动不流畅，内容会抖。
 
@@ -257,7 +257,7 @@ connect(area_b->verticalScrollBar(), &QScrollBar::valueChanged,
 
 咱们跑一个实验。滚到中部，取消勾选 Synchronize Scrolling，左右两边各滚各的，互不牵扯。重新勾上，右面板立刻跳到左面板当前的位置。干这件事的是示例主窗口 sync_scroll_widget.cpp 里的 toggleSyncMode，它拿 setScrollValueSilently(m_leftArea->scrollValue()) 把两边拉回同一位置，同步恢复的头一步就是对齐。
 
-## 内容坐标加滚动偏移：translate 移的是画笔，裁剪留在原地
+### 内容坐标加滚动偏移：translate 移的是画笔，裁剪留在原地
 
 入门篇说过视口坐标从 (0,0) 开始，不包含滚动偏移。咱们把边界画准。视口坐标系的原点在视口左上角，x 向右增长，y 向下增长。内容坐标系的原点在内容左上角。滚动偏移量就是两个坐标系之间的位移，内容坐标 = 视口坐标 + scrollOffset。三套容易搅在一起的空间，咱们列成表：
 
@@ -293,7 +293,7 @@ void paintEvent(QPaintEvent *event) override
 
 咱们改一行看现象。sync_text_area.cpp 的 updateScrollBarRange 里，把 setRange(0, qMax(0, m_totalHeight - viewport()->height())) 的减法去掉，写成 setRange(0, m_totalHeight)，重新编译滚到底。最后一行继续上移滚出视口顶部，滚到最底时整个视口一片空白。滚动范围是内容高减视口高，多报了一个视口高，就多滚出一屏。看完记得改回去。
 
-## 滚动条出现，视口就变窄：策略切换牵动的是布局
+### 滚动条出现，视口就变窄：策略切换牵动的是布局
 
 咱们拿最常见的可折叠面板来说，面板一展开，内容溢出，要滚动条。折叠回去，内容收进视口，滚动条该藏起来。切换本身一句 setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff) 就够，容易漏的是副作用。滚动条占的空间是从 QAbstractScrollArea 的 rect 中扣除的，滚动条出现，视口变窄，滚动条隐藏，视口变宽。这一变化会触发 resizeEvent，咱们写在 paintEvent 里、依赖 viewport()->width() 的布局计算就自动重排。重排不是错，宽度突然变化时用户看到的界面跳一下，才是要您当心的地方。
 
@@ -319,13 +319,13 @@ void set_scrollbar_shown(QScrollArea *area, bool show)
 
 内容是一个 widget 时（QScrollArea 的用法），视口宽度的变化还多一层牵连。setWidgetResizable 默认 false，widget 不会自动放大填满视口。想让它随视口缩放、不需要滚动，设 true，它和子控件尺寸策略的交互咱们放到 [3.44 QScrollArea 进阶](44-qscrollarea) 展开。设了 true，widget 的最小大小约束（minimumSize）仍然生效，minimumWidth 大于视口宽度时 widget 照样被裁剪。本篇守在基类。
 
-### 一道场景题：切换策略后，滚动位置还在吗
+#### 一道场景题：切换策略后，滚动位置还在吗
 
 咱们的滚动区当前垂直策略是 AlwaysOff，内容高 2000 像素，视口高 400 像素。用户拿滚轮滚到了内容中间，此时把策略切成 ScrollBarAsNeeded，垂直滚动条出现了，视口变窄了。滚动条的 value 还是刚才滚到的值吗？答案是不一定。策略切换可能导致 Qt 内部重新计算滚动条的范围，value 可能被钳位到新的 maximum 之内。您要是把内容绘制挂在 value 上，切换策略后最好主动设置一次 value，确保位置正确。
 
 咱们拿示例复现场景的前半段，也就是策略还挂在 AlwaysOff、用户单靠滚轮滚到中部的那一段。在 SyncTextArea 构造函数末尾加一句 setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff)，重新编译，滚动条不见了，滚轮照样滚。原因是 wheelEvent 把滚轮事件直接转发给垂直滚动条，paintEvent 读的还是它的 value，底部位置百分比标签也照常更新。策略管的是显隐，滚动条对象和它的值一直都在。看完把新加的一行删掉，恢复原状。
 
-## 重活画进缓存：滚动一帧只是搬运像素
+### 重活画进缓存：滚动一帧只是搬运像素
 
 咱们继承 QAbstractScrollArea 做自定义控件，paintEvent 的调用频率不低，滚动时每一帧都来，resize 时也来。绘制逻辑重（渲染大量数据点、复杂图形）时，每次 paintEvent 都从头计算，瓶颈就出在这里。优化思路是把内容缓存进 QPixmap，内容数据变化时重新渲染缓存，滚动时把缓存里对应视口的区域贴到视口上，不重画。
 
@@ -358,7 +358,7 @@ void rebuild_cache()
 
 还有一对容易混的接口要您分清。viewport()->update() 只在视口区域触发重绘，update() 在整个 QAbstractScrollArea（包括滚动条区域）上触发重绘。绝大多数情况下咱们要前者，滚动条的重绘由 QScrollBar 自己管理，用不着咱们操心，调 update() 只换来不必要的滚动条重绘，浪费性能。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QAbstractScrollArea 在 QtWidgets 模块，示例在桌面平台行为一致，macOS 的 overlay 滚动条在视觉效果上可能与 Windows/Linux 有差异。
 

@@ -247,7 +247,7 @@ setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
 
 引用文件咱们交代清楚。主战场是 qmainwindow.cpp 与 qmainwindow.h（src/widgets/widgets），布局细节下探到 qmainwindowlayout.cpp 与 qdockarealayout.cpp，停靠部件的动作到 qdockwidget.cpp 里核对。配套示例是一只带双停靠区、F11 全屏与跨屏移动的演示窗口，完整玩法放结语。
 
-## 换中央部件：旧件被藏起来，排队销毁
+### 换中央部件：旧件被藏起来，排队销毁
 
 咱们直接读源码，setCentralWidget 全文只有这么几行：
 
@@ -268,7 +268,7 @@ void QMainWindow::setCentralWidget(QWidget *widget)
 
 菜单栏与状态栏是同一副脾气。menuBar() 与 statusBar() 都懒创建（第 463-473、545-553 行），头一次调用时 new 一只挂给自己，所以示例里那句 statusBar()->addPermanentWidget 您尽管放开手用，出处 main_window.cpp 第 39 行。setMenuBar 换栏时多一步人情（第 482-506 行），旧栏两只角上的 cornerWidget 会被搬到新栏，然后旧栏才 hide，setParent(nullptr) 打头，deleteLater 收尾。setStatusBar 与 setCentralWidget 同款处置，出处第 566-575 行。取回接口只有 takeCentralWidget 一只，takeMenuBar 与 takeStatusBar 压根没有，咱们把 qmainwindow.h 从头 grep 到尾确认过。真要收任意部件当菜单条，setMenuWidget（第 527-536 行）留了一条通道。
 
-## 四个停靠区与四只角：角落归谁，setCorner 说了算
+### 四个停靠区与四只角：角落归谁，setCorner 说了算
 
 咱们看 addDockWidget（qmainwindow.cpp 第 1026-1045 行），进门头一件事是区域校验，checkDockWidgetArea（第 933 行）逐项验参数，非法区域直接打回。取向由区域定死，上下两区 horizontal，左右两区 vertical。部件若已在布局里，removeWidget 把它摘出来重新放，区域确实变了就发一次 dockLocationChanged。示例的两只停靠部件就是这么进的门（main_window.cpp 第 162-168 行），左区 File Tree，右区 Properties。
 
@@ -276,7 +276,7 @@ void QMainWindow::setCentralWidget(QWidget *widget)
 
 咱们想让两只停靠部件叠着放，调 tabifyDockWidget（qmainwindow.cpp 第 1110-1113 行）就行，实现只有一行，转给布局，tabifiedDockWidgets 反过来问谁跟谁叠在一起，出处第 1125-1130 行。每只停靠部件出生时自带一只显隐开关，它就是下一节的主角。
 
-## 右键菜单是白送的：createPopupMenu 收编显隐开关
+### 右键菜单是白送的：createPopupMenu 收编显隐开关
 
 您右键点在主窗口上，contextMenuEvent（第 1387-1437 行）从点击处的子部件一路向上找，只认 parentWidget 是自己的 QMenuBar、QDockWidget、QToolBar 三类直接子级，鼠标落在停靠部件的内容区里则整场忽略。命中后调 createPopupMenu（第 1456-1500 行），findChildren 把停靠部件捞出来，滤掉不在布局里的，逐个 addAction(toggleViewAction())，工具栏同样待遇，中间一道分隔线。窗口里一只可显隐的部件都没有时返回 nullptr，空菜单在事件路径上直接 delete（第 1426-1436 行）。您想要自己的右键菜单，重写 createPopupMenu 返回新造的 QMenu 即可，所有权归调用方。
 
@@ -292,19 +292,19 @@ toggleViewAction->setText(fixedWindowTitle);
 
 您看它可勾选，文字取窗口标题，部件显隐时勾选态自动跟着走，出处是第 1653、1658 行的 setChecked。menuRole 是 QAction 的属性（qaction.h 第 52 行），管 macOS 上动作往应用菜单哪个槽位归位，跟 setWindowIcon 是两码事，后者的处理在平台层，不劳 QAction。
 
-## saveState 与 restoreState：布局的家当，钥匙是 objectName
+### saveState 与 restoreState：布局的家当，钥匙是 objectName
 
 saveState（qmainwindow.cpp 第 1206-1214 行）把工具栏与停靠部件的布局写进 QByteArray，开一只 QDataStream，流版本固定为 Qt_5_0，写入 QMainWindowLayout::VersionMarker 与您给的 version 号，剩下的序列化全由私有布局完成。识别每只部件的钥匙是 objectName，文档在第 1192-1194 行叮嘱过，重名会互相覆盖，所以 QToolBar 与 QDockWidget 每一只的名字，您都得亲自安排。四只角的归属也一并入袋，出处 qdockarealayout.cpp 第 2412、2447 行。restoreState（第 1233-1250 行）进门第一个动作是验货，数组为空返 false，VersionMarker 或 version 号对不上也返 false，而且布局原样不动，不存在半恢复。停靠部件创建得晚也不怕，restoreDockWidget 会给晚到的部件补状态，出处第 1055-1058 行。
 
 存取的常规搭配是 QSettings，窗口几何另有 QWidget 的 saveGeometry 与 restoreGeometry 一对，咱们本篇不抢 QWidget 的戏。54 篇的历史面板能停靠能隐藏，想让它重启后回到原位，靠的也是 saveState 与 restoreState 这一对存取。
 
-## setDockOptions 与 Mac 统一工具栏：一组开关加一只平台特例
+### setDockOptions 与 Mac 统一工具栏：一组开关加一只平台特例
 
 DockOptions 有六个值，咱们在 qmainwindow.h 第 47-54 行挨个数过。AnimatedDocks 0x01 管动画，AllowNestedDocks 0x02 管嵌套，AllowTabbedDocks 0x04 管叠放。ForceTabbedDocks 0x08 强制叠放，VerticalTabs 0x10 让标签竖排，GroupedDragging 0x20 允许整组标签一起拖。setDockOptions（qmainwindow.cpp 第 395-399 行）一行转给布局。有一处时机要留神，文档在第 388-392 行写明，这些开关只管停靠部件往哪儿落，不重排已有的部件，所以除了 AnimatedDocks 与 VerticalTabs 随时能改，其余几个应当在加停靠部件之前设好。setDockNestingEnabled 是 AllowNestedDocks 的别名（第 896-906 行），内部改的就是同一个开关位。
 
 setUnifiedTitleAndToolBarOnMac（第 1332-1362 行）在咱们这些非苹果平台上是一只空壳，整个函数体被 Q_OS_MACOS 宏关在门外，参数 Q_UNUSED，取值函数恒返 false。macOS 上它设 WA_NativeWindow 与 WA_TranslucentBackground，又调 QCocoaWindow 的 setContentBorderEnabled，把工具栏画进标题栏。文档还提醒 Qt 5 实现的两条限制，含 OpenGL 内容的窗口与可停靠工具栏都不推荐开。
 
-## sizeHint 不在自己手里，全屏切换里菜单栏也只是子部件
+### sizeHint 不在自己手里，全屏切换里菜单栏也只是子部件
 
 笔者在 qmainwindow.cpp 里 grep sizeHint，一处重写都没有。建议尺寸来自私有布局，QMainWindowLayout::sizeHint 拿 layoutState 的建议值，出处 qmainwindowlayout.cpp 第 2372-2381 行，再把状态栏的高度叠上去，宽度取两者较大：
 
@@ -326,7 +326,7 @@ minimumSize 同款算法（第 2383-2393 行）。您 resize 主窗口时的底�
 
 示例把 QMainWindow 的子部件当普通部件使。您按下 F11，事件在 keyPressEvent 里被拦下，出处 main_window.cpp 第 58-65 行，toggleFullscreen（第 87-104 行）进全屏前把 menuBar 与 statusBar 都 hide 掉，退回时 showNormal 再逐个 show 回来，几何信息用 m_normalGeometry 存取。跨屏移动走 moveToScreen（第 67-85 行），QGuiApplication::screens() 列表按 QAction 的 data 拿索引，目标屏的 availableGeometry 取到手，直接交给 setGeometry。屏幕菜单每次 aboutToShow 前重建（第 142-157 行），热插拔之后打开菜单见到的就是新清单。状态栏里的 QLabel 定时刷新屏幕信息（第 50-53 行），窗口当前在哪块屏，screen() 一问便知（第 108 行）。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

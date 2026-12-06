@@ -231,7 +231,7 @@ QTreeView 的 expanded(const QModelIndex &) 和 collapsed(const QModelIndex &) �
 
 引用文件咱们交代清楚：视图侧以 qtreeview.cpp 为主，模型基类补 qabstractitemmodel.h 与 qabstractitemmodel.cpp，代理层补 qsortfilterproxymodel.h 与 qsortfilterproxymodel.cpp，默认缩进补 qcommonstyle.cpp，表头默认值补 qheaderview_p.h。配套示例的完整玩法放在结语，正文引用文件名加行号。
 
-## 五个纯虚函数是模型的答卷，树形的钥匙在 internalPointer
+### 五个纯虚函数是模型的答卷，树形的钥匙在 internalPointer
 
 咱们直接继承 QAbstractItemModel 时，必须重写的函数有五个，index、parent、rowCount、columnCount、data，声明处 qabstractitemmodel.h 第 271-280 行。列表和表格模型好写，难就难在树形，难点集中在 index 与 parent 这对互逆换算上。
 
@@ -255,7 +255,7 @@ rowCount 这边拿到父索引就换回节点，数它的孩子，出处 tree_mo
 
 模型的根与视图的视觉根是两回事。setRootIndex 一进来就把表头的根索引同步过去，再走基类的实现，出处 qtreeview.cpp 第 225-231 行。视图只画 rootIndex 之下的内容，您把这个索引指到某个子树，界面上就只剩那棵子树，m_rootNode 里的数据一点没动。文件浏览器里“进入文件夹”的效果，用的正是它。
 
-## 排序的开关在视图，干活的在模型的 sort
+### 排序的开关在视图，干活的在模型的 sort
 
 setSortingEnabled 做三件事，出处 qtreeview.cpp 第 827-843 行：表头亮出排序指示，列头变得可点，再把表头的 sortIndicatorChanged 信号接到私有槽上。您点一下列头，调用链走到槽里，就一句话：
 
@@ -271,7 +271,7 @@ void QTreeViewPrivate::sortIndicatorChanged(int column, Qt::SortOrder order)
 
 程序化排序咱们走 sortByColumn，出处 qtreeview.cpp 第 2662-2673 行。它设好排序指示后，在未开排序或同列同序的情形下直接调 model->sort，其余情况等信号来分发。不想自己写 sort 也有出路，把活外包给代理，后面有一整节讲它。
 
-## expandAll 把整棵树铺进视图，大树要给视图留提示
+### expandAll 把整棵树铺进视图，大树要给视图留提示
 
 expandAll 的实现只有几行，出处 qtreeview.cpp 第 2731-2740 行，清空 viewItems，然后 layout(-1, true) 递归铺开整棵树。文档原文带着警告，模型项数多时这个函数要花不少时间。懒加载的树您更要当心，一口气全展等于把懒加载的设计整个绕过去。只想铺开几层的话用 expandToDepth（第 2819-2845 行），示例就用它展开前两层，出处 widget.cpp 第 149 行。
 
@@ -281,7 +281,7 @@ expandAll 的实现只有几行，出处 qtreeview.cpp 第 2731-2740 行，清�
 
 动画这边您别去找 setAnimationDuration，笔者翻遍 qtreeview.h 与 qtreeview.cpp，动画相关的公开接口只有 setAnimated 一个布尔开关，出处 qtreeview.cpp 第 864-870 行，没有时长可调。初始值也不是简单的 false，构造里按样式提示 SH_Widget_Animation_Duration 是否大于零来定，出处 qtreeview.cpp 第 3119-3121 行。
 
-## 列的排布交给 QHeaderView，QTreeView 已替您调过默认值
+### 列的排布交给 QHeaderView，QTreeView 已替您调过默认值
 
 表头是一只 QHeaderView，列怎么排布全归它管。有意思的是默认值分两层，咱们分开看。QHeaderView 裸用时相当朴素，整体 resize 模式 Interactive，列不可拖动换位，末列不拉伸，出处 qheaderview_p.h 第 65-75 行的初始化列表。而 QTreeView 构造里的 initialize 把表头调成了另一副样子，setSectionsMovable(true) 加 setStretchLastSection(true)，默认对齐靠左，出处 qtreeview.cpp 第 3112-3116 行。所以咱们开箱看到的树，列头可以拖住换位，末列自动吃掉剩余宽度。
 
@@ -289,7 +289,7 @@ expandAll 的实现只有几行，出处 qtreeview.cpp 第 2731-2740 行，清�
 
 列顺序有业务含义的场景，您记得关掉可拖动，setSectionsMovable(false) 一句的事，声明在 qheaderview.h 第 88 行。表头更深的门道，尺寸精度、隐藏列与保存恢复状态，[3.52 QHeaderView 进阶](52-qheaderview) 会展开讲，本篇不抢它的地盘。
 
-## 整行选中开箱即得，画笔的活才轮到委托
+### 整行选中开箱即得，画笔的活才轮到委托
 
 选中行为有个容易记错的默认。QAbstractItemView 的出厂值是 SelectItems，点哪个格子选哪个格子，出处 qabstractitemview.cpp 构造的初始化列表第 51 行。但 QTreeView 构造里的 initialize 把它改成了 SelectRows，顺带把选择模式定为 SingleSelection，出处 qtreeview.cpp 第 3108-3109 行。所以树默认就是整行选中，您什么都不用设。要退回格子级选中，您调 setSelectionBehavior 传 SelectItems，一行就够。
 
@@ -297,7 +297,7 @@ expandAll 的实现只有几行，出处 qtreeview.cpp 第 2731-2740 行，清�
 
 挂委托有两档，setItemDelegate 管整个视图，setItemDelegateForColumn 只管单列，声明在 qabstractitemview.h 第 104、194 行。分支箭头的默认绘制在 drawBranches，最终走 PE_IndicatorBranch 原语，出处 qtreeview.cpp 第 1877、1933 行，QSS 的 ::branch 选择器改的就是这一层的皮肤。示例用 setRootIsDecorated(false) 关掉默认分支，出处 widget.cpp 第 143 行，三角形全部自己画。您要是只需要整行选中，别学这么长，默认行为已经够了，示例的价值在于画笔完全归您时的写法。
 
-## QSortFilterProxyModel：过滤与排序加在中间一层
+### QSortFilterProxyModel：过滤与排序加在中间一层
 
 48 篇说过，树大了要真过滤，代理配 QTreeView 才是正路，现在兑现。接法三步，咱们一步步挂。代理的 setSourceModel 挂上您的模型，代理的 setFilterRegularExpression 设过滤正则，视图 setModel 挂代理。此后视图拿到的一切索引都是代理索引，咱们要回源模型就调 mapToSource，反向是 mapFromSource，出处 qsortfilterproxymodel.cpp 第 3278-3295 行，选择模型与持久索引的换算代理自动包办。
 
@@ -309,7 +309,7 @@ expandAll 的实现只有几行，出处 qtreeview.cpp 第 2731-2740 行，清�
 
 排序这边代理照样接活。视图点表头，sortIndicatorChanged 调的是代理的 sort，实现出处第 2513-2522 行。代理按 lessThan 重排，默认拿 sortRole（DisplayRole）的数据交给 isVariantLessThan 比较，出处第 3209-3218 行，您要自定义比较就重写 lessThan。dynamicSortFilter 默认开（第 220-222 行），源数据一变代理自动重排重滤。您写的模型一行不用改，排序过滤全在中间层消化。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。QTreeView 与代理都属于现成组件，链接 Qt6::Widgets 即可，自定义模型在 Qt6::Core。
 

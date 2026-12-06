@@ -195,13 +195,13 @@ QStackedWidget 去掉了导航层，只保留页面容器。这意味着你可�
 
 本篇引用以 qstackedlayout.cpp 为主，壳侧补 qstackedwidget.cpp 与 qstackedwidget.h，删除路径补 qlayout.cpp，继承链补 qframe.cpp。配套示例的完整玩法咱们放在结语，正文引用文件名加行号。
 
-## 壳与芯：QStackedWidget 的每一行都在转发
+### 壳与芯：QStackedWidget 的每一行都在转发
 
 继承链的头一行写在 qstackedwidget.h 第 16 行，QStackedWidget 继承 QFrame。它是 QFrame 后代这件事平时看不出来，默认 frameStyle 是 NoFrame 加 Plain，出处（qframe.cpp 第 20 行），边框一个像素都不画，但 setFrameShape、setLineWidth 和 QSS 的边框位都随时可用，[3.45 QFrame 进阶](../../legacy/advanced/03-qtwidgets/45-qframe-advanced) 咱们专门读它，这里挂链不展开。私有数据也顺着继承链走，QStackedWidgetPrivate 继承 QFramePrivate，成员只有一个布局指针，出处（qstackedwidget.cpp 第 12-18 行）。
 
 构造体里拢共几句话（qstackedwidget.cpp 第 108-118 行）：new 一个 QStackedLayout 装进自己，随后三句 connect，把布局的 currentChanged、widgetRemoved、widgetAdded 逐一转发过来，信号名一个不改。此后 addWidget、insertWidget、removeWidget、count 全是一行委托，机制本体都在布局那边。读它的法子是把壳当目录、把 QStackedLayout 当正文，咱们下面直接进正文。widgetAdded 是 6.9 新增的信号（第 92-100 行），页面动态增删的同步逻辑从此不必拿 indexOf 轮询。
 
-## 两扇门进同一间客厅：setCurrentWidget 验明在册，setCurrentIndex 静默返回
+### 两扇门进同一间客厅：setCurrentWidget 验明在册，setCurrentIndex 静默返回
 
 切换有两个入口。setCurrentWidget 在壳这边有独立守卫，indexOf 返回 -1 就发一句 qWarning 直接返回，警告原文是 “not contained in stack”，出处（qstackedwidget.cpp 第 220-228 行）。setCurrentIndex 没有这等待遇，越界索引走到布局里被 widget(index) 的 nullptr 挡回来，函数静默返回，一个字都不吭（qstackedlayout.cpp 第 277-280 行）。您调试时切页没反应，头一件事就是核对索引合法性。两扇门在 QStackedLayout::setCurrentIndex 汇合，setCurrentWidget 进来时，经布局的同名函数把指针换成索引，再进同一扇正门（第 349-357 行）。
 
@@ -225,7 +225,7 @@ next->show();
 
 焦点移交这段笔者停了半拍，它比想象中讲究。切换前记下窗口的焦点件，焦点原本落在旧页上的话，切完替它安排新家：头一个候选是新页的 focusWidget()（第 309-310 行），找不到就沿焦点链扫一圈，挑第一个能 Tab、可见、可用的件（第 313-318 行），再兜底给新页本体（第 323-324 行）。您做表单类页面，切页后焦点跟不跟手全看这一段。currentChanged 在末尾才发，参数是新索引（第 331 行）。
 
-## 增删页：索引怎么挪，删掉的页面归谁
+### 增删页：索引怎么挪，删掉的页面归谁
 
 addWidget 是 insertWidget 的别名，转手传列表长度（qstackedlayout.cpp 第 179-183 行）。insertWidget 的规则在第 199-220 行：索引越界按追加算，负数同样处理（第 203-205 行）。堆叠还是空的时候，新页直接走 setCurrentIndex 上位，出处（第 209-210 行）。已有当前页时，插进的位置不晚于当前索引，d->index 就抬一格，当前件不换人（第 212-213 行）。您靠 currentChanged 同步导航控件的话，插入页面不会打扰它，信号认部件换人，索引挪动不入它的眼。StackOne 下新页被 hide，一律 lower 垫底（第 214-216 行），末尾发 widgetAdded（第 218 行）。
 
@@ -235,7 +235,7 @@ widgetRemoved 带着删除前的索引发出（第 260 行），咱们自己写�
 
 所有权笔者单独核对过注释，removeWidget 不删除页面，父对象与父件都还是 QStackedWidget，想复用就自己 re-parent（qstackedwidget.cpp 第 163-177 行）。被删的页面几何停在旧位置、处于隐藏态，放着不管，它就以隐形孩子的身份留在堆叠件里，堆叠件析构时一并带走。想收回手动管理，removeWidget 之后补一句 setParent(nullptr)，这一步省不得。
 
-## StackingMode：StackOne 只亮一页，StackAll 全员可见当前页压顶
+### StackingMode：StackOne 只亮一页，StackAll 全员可见当前页压顶
 
 咱们从默认值记起，私有构造把 stackingMode 初始化成 StackOne，出处（qstackedlayout.cpp 第 21 行），只亮当前页是常态。StackAll 反过来，全部页面可见，当前页只是被 raise 压到顶（枚举文档第 516-521 行），属性注释给的场景是图形编辑器的叠层绘制，半透明画布盖在内容上（第 524-533 行）。布局的 setGeometry 按模式分叉（第 452-467 行）：StackOne 只把矩形给当前页，StackAll 给所有页同一个矩形。咱们顺带记一笔，insertWidget 的 hide 只在 StackOne 下执行（第 214-216 行），StackAll 里新页插进来不藏，直接以 lower 的姿态垫在底下候场。这也埋下动画一节的伏笔，隐藏页的几何是陈旧的，轮到您把它切上场才被摆正。
 
@@ -253,13 +253,13 @@ case StackOne:
 
 条件拿 currentIndex() 的返回值直接当布尔值，当前页恰好是 0 号时整个整理循环被跳过，所有页面留在可见状态。您拿 6.9.1 做实验，从 StackAll 切回 StackOne 会看到几页内容叠在一起晾着，可见性的整理得自己补一句循环。另外 QStackedWidget 没把 stackingMode 暴露成属性，头文件里查无此名（qstackedwidget.h），要调 setStackingMode 得从 layout() 取出布局再 static_cast<QStackedLayout*> 转过去，壳转发了一切，唯独漏了这一项。
 
-## sizeHint 取全体页的最大值，窗口不为切页跳动
+### sizeHint 取全体页的最大值，窗口不为切页跳动
 
 sizeHint 从 (0,0) 起步，逐页 expandedTo 取最大（qstackedlayout.cpp 第 416-432 行），某页某轴的 sizePolicy 是 Ignored，那一维按 0 计（第 425-428 行）。minimumSize 同理，取全页最大的 qSmartMinSize，出处（第 437-447 行）。后果您一用就能感到：切到小页面窗口不缩，布局谈判的底牌是最大那页，导航类界面不会切一次页跳一次尺寸。
 
 heightForWidth 有段源码注释值得念给您，它跳过 QLayoutItem，直接问 widget 本体，注释写明原因是 QWidgetItem::heightForWidth 对隐藏件会返回 -1，出处（第 493-505 行）。隐藏页照样参与高度计算，只是问法不同。反过来这也是约束，几页尺寸悬殊时堆叠件常驻最大页的地盘，想按当前页收缩，只能监听 currentChanged 自己重设尺寸策略，示例没做这一步，您扩展时可以补。
 
-## 滑动动画：遮蔽非 virtual 的 setCurrentIndex，演完回基类对齐
+### 滑动动画：遮蔽非 virtual 的 setCurrentIndex，演完回基类对齐
 
 给切换加动画，源稿的方向是对的，机制上有一处硬约束必须交代。setCurrentIndex 没有 virtual 修饰，就是普通槽（qstackedwidget.h 第 37-39 行），子类的同名函数只能算遮蔽，经基类指针或引用调用会绕过动画直达基类实现。您翻示例的类注释，这层后果写得很清楚，出处（slide_stacked_widget.h 第 32-36 行），注释同样写明 setCurrentWidget 没被遮蔽，直达基类实现，直接切不播动画，出处（文件头的类注释第 20-21 行）。
 
@@ -283,7 +283,7 @@ connect(group, &QParallelAnimationGroup::finished, this,
 
 还有一个时段性风险，机制依据在 setGeometry 那段。动画进行中窗口被拖宽，布局重新分派矩形，StackOne 只认当前页（第 452-459 行），滑到半路的旧页被一把拽回完整矩形、站回 (0,0)，新页仍按旧宽度滑入，两页叠在一起。示例没处理 resize，您把时长压在两三百毫秒重合概率就小得多，要彻底处理就在 resizeEvent 里停动画、重摆几何、再续播。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，widgetAdded 信号要 6.9 起才有。QStackedWidget、QStackedLayout 与 QPropertyAnimation 同在 QtWidgets，链接 Qt6::Widgets 即可。
 

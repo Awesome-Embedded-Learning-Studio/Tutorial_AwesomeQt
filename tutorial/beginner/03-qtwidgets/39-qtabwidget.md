@@ -198,7 +198,7 @@ tabs->setTabEnabled(2, false);  // 禁用"高级"标签页
 
 咱们把默认状态照源码记一遍。构造走 QTabWidgetPrivate::init，页面堆叠建在前面，对象名 qt_tabwidget_stackedwidget，标签栏随后落地，对象名 qt_tabwidget_tabbar，并且 setDrawBase(false)，出处（qtabwidget.cpp 第 190-218 行）。标签位置由构造里的样式提示决定，问的是 SH_TabWidget_DefaultTabPosition，North 保底，焦点代理也设给了标签栏，出处第 213-216 行。正文引用以 qtabwidget.cpp 为主，标签栏侧补 qtabbar.cpp，绘制与样式表侧补 qcommonstyle.cpp、qstylesheetstyle.cpp 的行号。
 
-## 一根标签栏加一个堆叠页，连接全收在 setTabBar 里
+### 一根标签栏加一个堆叠页，连接全收在 setTabBar 里
 
 壳里的组合关系，咱们从 setTabBar 读起。它把几路连接一次配好：QTabBar::currentChanged 接到私有槽 showTab，tabMoved 接到 tabMoved，tabBarClicked 与 tabBarDoubleClicked 原样中继，tabCloseRequested 只在 tabsClosable 已开时中继，出处（qtabwidget.cpp 第 711-736 行）。
 
@@ -218,7 +218,7 @@ setTabBar 本身是 protected，您想换成自定义的标签栏子类，机会
 
 setTabEnabled 是又一处双写，标签栏那侧管视觉与点击，页面控件那侧挨个 setEnabled，出处（qtabwidget.cpp 第 524-530 行）。禁用标签只是点不进去，页面还躺在堆叠里，全禁用时窗口照样显示其中一页，咱们在官方文档 setTabEnabled 的说明里能读到原话。
 
-## 关闭按钮是内置的 tabButton，点击只发信号
+### 关闭按钮是内置的 tabButton，点击只发信号
 
 setTabsClosable(true) 之后您点关闭按钮没动静，原因在链路终点。QTabWidget::setTabsClosable 转发给标签栏，再把 QTabBar 的 tabCloseRequested 中继成自己的同名信号，出处（qtabwidget.cpp 第 1023-1036 行）。
 
@@ -236,13 +236,13 @@ setTabsClosable(true) 之后您点关闭按钮没动静，原因在链路终点�
 
 源稿还有一处误传，咱们当场纠正。图标大小在 QTabWidget 上有公开的 setIconSize，属性挂在头文件里，实现是转给内部标签栏，出处（qtabwidget.cpp 第 1286-1304 行）。示例里写的 tabBar()->setIconSize(QSize(20, 20)) 与它等价，出处（closable_tab_widget.cpp 第 47-48 行），注释也写明了两条路等价。
 
-## 拖拽重排整套在 QTabBar 手里
+### 拖拽重排整套在 QTabBar 手里
 
 setMovable 在 QTabWidget 这边只有一行转发，出处（qtabwidget.cpp 第 1053-1056 行）。拖拽的实现，笔者把鼠标的按下与移动两个处理函数连起来读了一遍：按下时记下 dragStartPosition，位移的曼哈顿距离超过 QApplication::startDragDistance 才算开始拖，出处（qtabbar.cpp 第 2154-2156、2172-2177 行）。拖动过程中标签带着 dragOffset 跟手挪，松手才落位。
 
 落位之后的联动在 moveTab。它重排内部列表并 emit tabMoved，出处（qtabbar.cpp 第 2087-2092 行），QTabWidgetPrivate::tabMoved 收到后，在 QSignalBlocker 里对堆叠页做一次 remove 加 insert，让页面顺序跟上标签，屏蔽信号是为了不给您塞多余的中继，出处（qtabwidget.cpp 第 771-777 行）。顺序只活在内存里，重启就丢，想跨重启保住顺序，得您自己写进设置。
 
-## 溢出的两条路，滚动按钮或省略号
+### 溢出的两条路，滚动按钮或省略号
 
 标签一多，咱们就得在长个儿与滚动之间选一边。usesScrollButtons 的默认值问样式提示 SH_TabBar_PreferNoArrows，出处（qtabbar.cpp 第 397-398 行）。
 
@@ -250,7 +250,7 @@ setMovable 在 QTabWidget 这边只有一行转发，出处（qtabwidget.cpp 第
 
 文字放不下归 elideMode 管。默认值同样问样式，common style 给 ElideNone，出处（qcommonstyle.cpp 第 5276-5278 行）。您一旦调过 setElideMode，用户标志 elideModeSetByUser 置位，之后样式变更也不再覆盖您的选择，出处（qtabbar.cpp 第 2510-2511、2458-2459 行）。示例里显式设了 Qt::ElideRight，超长标题右侧出省略号，出处（closable_tab_widget.cpp 第 41 行）。
 
-## 位置、四角与自动藏栏
+### 位置、四角与自动藏栏
 
 setTabPosition 看着管方向，咱们读实现只看到两步，存位置，折算成标签栏的 shape，出处（qtabwidget.cpp 第 960-1008 行）。East 与 West 的竖排文字，旋转的活儿不在标签栏手里，它发生在 common style 的 CE_TabBarTabLabel，East 转 90 度、West 转 -90 度，出处（qcommonstyle.cpp 第 1972-1997 行），您拿两侧页签对比着看，转向刚好相反。入门篇把竖排描述成图标在上、文字在下，与旋转出来的长相不同，竖排的呈现随样式走，您以本机样式为准。
 
@@ -262,7 +262,7 @@ tabBarAutohide 转发给标签栏的 autoHide，标签数不超过 1 时整根�
 
 几何的重算节奏咱们也看了一眼。setUpLayout 在控件不可见时只标一个脏位就返回，等 showEvent 或 resizeEvent 再补算，出处（qtabwidget.cpp 第 784-797、955-958 行）。所以咱们在构造期连着 addTab 一串页面，布局活儿被攒着，显示那一刻一次算清。
 
-## documentMode 连拨了一串开关
+### documentMode 连拨了一串开关
 
 咱们把 setDocumentMode 的实现数了一遍，它连着调了标签栏的一串接口：setDocumentMode、setExpanding 取反、setDrawBase 同步开，出处（qtabwidget.cpp 第 1370-1377 行）。
 
@@ -270,7 +270,7 @@ expanding 默认是 true，标签会摊开占满空位，documentMode 把它关�
 
 外框一去，标签栏和页面容易糊在一起，您可以用 QSS 给 QTabWidget::pane 补一条顶线，示例就是这么处理的，出处（closable_tab_widget.cpp 第 43-45 行）。macOS 上 documentMode 会贴着原生样式走，跨平台验收时别拿某一个平台的效果当标准，要么统一开、要么统一关，再拿 QSS 兜住差异。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QTabWidget 与 QTabBar、QStackedWidget 同在 QtWidgets，链接 Qt6::Widgets 即可。
 

@@ -239,7 +239,7 @@ void MainWindow::updateWindowMenu()
 
 入门篇 MDI 基础 把 addSubWindow、级联平铺、subWindowActivated 的基本接法过了一遍，写一个能跑的多文档骨架确实够用。可咱们把 MDI 往真实项目里搬，麻烦跟着就来了。用户在子窗口里敲了半小时文字，手滑点了关闭按钮，挂了 `WA_DeleteOnClose` 的窗口连同它包着的编辑器一起销毁，内容一点找回的余地都没有。窗口菜单想跟着活动窗口同步，`subWindowActivated` 的槽函数里拿到的指针却可能是马上要析构的。子窗口最大化之后，主窗口菜单栏的两个角上还会突然多出一个图标和三个按钮。本篇把三件事补上：closeEvent 的 accept 与 ignore 分岔怎么接保存确认，subWindowActivated 的触发时机怎么防，子窗口最大化后菜单栏被接管是怎么回事，最后回答一个架构问题，多文档的活儿什么时候根本不该用 MDI。
 
-## 关闭可以否决：保存确认落在 accept 与 ignore 的分岔上
+### 关闭可以否决：保存确认落在 accept 与 ignore 的分岔上
 
 入门篇提过 `Qt::WA_DeleteOnClose`，挂上它子窗口一关就销毁。销毁本身没什么不对，问题是它不问内容同不同意。您往子窗口里放的是一个文本编辑器，就得在真正关闭之前拦下关闭事件，给用户一次保存确认的机会。咱们假设自己写了一个 QMdiSubWindow 子类，就叫 EditorSubWindow（虚构的教学类名，配套示例里没有这个类，示例选了哪条路下文交代）。拦的位置是重写它的 `closeEvent(QCloseEvent *event)`，在函数里检查内容有没有未保存的修改，有就弹对话框让用户选保存、放弃还是取消：
 
@@ -272,7 +272,7 @@ void EditorSubWindow::closeEvent(QCloseEvent *event)
 
 配套示例选的是内容控件一层，咱们直接看 MdiChild::closeEvent 的写法，文件在 examples/advanced/03-qtwidgets/10-mdi-advanced/mdi_child.cpp。它检查自己的 `isModified()`，有修改就弹一个“放弃/取消”二选一的确认框，默认按钮是取消。QMdiSubWindow 保持原装不子类化，整个程序只会有一次弹窗。
 
-### 一道调试题：警告框弹了，窗口照关不误
+#### 一道调试题：警告框弹了，窗口照关不误
 
 咱们看一段有问题的关闭处理，您先自己找找原因：
 
@@ -289,7 +289,7 @@ void EditorSubWindow::closeEvent(QCloseEvent *event)
 
 咱们把毛病找出来了，就在最后一行的无条件 `event->accept()`。警告框弹了，可不管用户看完是什么反应，窗口都会被关掉，那个框完全成了摆设。正确写法是按用户的选择分别走 accept 或 ignore，配套示例 mdi_child.cpp 的 closeEvent 就是标准形状，Discard 分支 accept，其余一律 ignore。
 
-## subWindowActivated 的触发时机：激活在前，销毁在后
+### subWindowActivated 的触发时机：激活在前，销毁在后
 
 入门篇咱们拿 subWindowActivated 更新状态栏和窗口菜单，进阶要把它的三个行为特性看准，不然槽函数里迟早出事。咱们把表现和对策摆成表：
 
@@ -328,7 +328,7 @@ void MdiManager::onSubWindowActivated(QMdiSubWindow* subWin)
 
 连发一条的麻烦在耗时操作。您触发关闭所有子窗口（示例“文件”菜单里的“关闭所有”）时，槽函数里要是有重建复杂窗口列表一类的重活，关闭过程中会被反复执行。惯用的挡法是关闭前设一个标志位，槽函数见到标志直接返回，等 closeAllSubWindows 返回后再清掉标志，手动补一次刷新。
 
-## 子窗口最大化：图标进了菜单栏左角，按钮进了右角
+### 子窗口最大化：图标进了菜单栏左角，按钮进了右角
 
 咱们从现象看起。只要 QMdiArea 所在的顶层窗口是一个菜单栏可见的 QMainWindow，不必非得是中央控件，子窗口一最大化，观感就换了一副样子：子窗口自己的标题栏收起来，窗口图标出现在主窗口菜单栏的最左角，最小化、还原、关闭三个按钮出现在最右角，主窗口的标题也改写成“主窗口标题 - [子窗口标题]”的格式。点左角的图标弹出的是子窗口的系统菜单，还原、移动、大小、最小化、最大化、关闭六项都在里面，双击图标等于关闭。
 
@@ -338,7 +338,7 @@ void MdiManager::onSubWindowActivated(QMdiSubWindow* subWin)
 
 真要拦下接管，路子有两条。一条是给 QMdiSubWindow 带上 `Qt::CustomizeWindowHint` 一类的自定义窗口标志。实现里只有在没带任何自定义标志时，才会自动补上系统菜单、最小化最大化按钮那一整套标准标志，您一带 CustomizeWindowHint，系统菜单标志不再自动补，菜单栏左角的图标就没了来处。代价是子窗口标题栏上的图标菜单和按钮也一起没了。另一条是干脆不用最大化，`showFullScreen()` 配自定义标题栏，观感自己说了算。
 
-## MDI 还是标签页：从“要不要并排”问起
+### MDI 还是标签页：从“要不要并排”问起
 
 QMdiArea 自带一个 TabbedView 模式，`setViewMode(QMdiArea::TabbedView)` 一调，子窗口以标签页形式展示。顺着这个模式，咱们来掂量一个架构问题，多文档的界面，什么时候用 MDI，什么时候用 QTabWidget。判断就问一句，子窗口之间需不需要对比查看、互相重叠、自由拖拽。需要，MDI 是唯一选择，QTabWidget 同一时刻只显示一个标签页，做不到两个文档并排。不需要，只是“同时打开多个文档，一次看一个”，QTabWidget 更轻，交互也更符合当下习惯。
 
@@ -354,7 +354,7 @@ TabbedView 是个折中。底层仍然是 QMdiArea 的子窗口管理机制，�
 
 最后劝您一句，别因为“觉得 MDI 功能更多”就上 MDI。MDI 的生命周期管理和信号处理复杂度远高于 QTabWidget，没有并排和拖拽的需求，这些复杂度全是白背的。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QMdiArea 与 QMdiSubWindow 都在 QtWidgets 模块，示例可在任何支持 Qt6 的桌面平台上编译运行。
 

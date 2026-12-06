@@ -471,7 +471,7 @@ Window {
 ## 进阶：物理进阶：关节约束、力与冲量、射线检测
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们把 QtQuick3D Physics 跑通了——DynamicRigidBody 掉到地上弹几下，StaticRigidBody 当地面，Collision 碰撞触发信号。但这些只是物理引擎最基本的能力。真正做物理交互场景的时候，我们需要更精细的控制手段。
 
@@ -479,13 +479,13 @@ Window {
 
 QtQuick3D Physics 的底层是 PhysX，NVIDIA 的物理引擎。Qt 对 PhysX 做了一层 QML 友好的封装。我们在 QML 层面操作的 `PhysicsBody`、`Joint`、`PhysicsWorld`，最终都会映射到 PhysX 的 `PxRigidDynamic`、`PxJoint`、`PxScene::raycast`。理解了这个映射关系，查阅 PhysX 文档也会更顺畅。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.4+ 编写，需要 Qt6::Quick3DPhysics 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS Quick3DPhysics)` 引入。QtQuick3D Physics 依赖 RHI 后端，支持 OpenGL、Vulkan、Metal、Direct3D。注意 Qt 6.4 之前的版本没有 Quick3DPhysics 模块，如果你用的是 Qt 6.2/6.3，需要升级。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 动态物体与静态物体——PhysicsBody 配置进阶
+#### 3.1 动态物体与静态物体——PhysicsBody 配置进阶
 
 入门篇我们用过 `DynamicRigidBody` 和 `StaticRigidBody`，但没深入讲它们的配置参数。进阶篇必须把这些参数吃透，因为后续讲关节和力的时候，物体的质量、质心、阻尼参数直接影响物理行为。
 
@@ -521,7 +521,7 @@ DynamicRigidBody {
 
 答案是后者。`StaticRigidBody` 完全不参与动态碰撞响应，即使你移动了它的位置，碰撞检测也不会更新。而 `isKinematic: true` 的 `DynamicRigidBody` 会正确地推开其他动态物体。
 
-### 3.2 关节约束——HingeJoint、SliderJoint、FixedJoint
+#### 3.2 关节约束——HingeJoint、SliderJoint、FixedJoint
 
 关节（Joint）是物理引擎中约束两个物体相对运动的机制。QtQuick3D Physics 提供了三种关节：铰链关节 `HingeJoint`（绕一个轴旋转）、滑轨关节 `SliderJoint`（沿一个轴滑动）、固定关节 `FixedJoint`（保持相对位置不变）。
 
@@ -594,7 +594,7 @@ FixedJoint {
 
 关节的一个关键注意事项是：`bodyA` 可以是 `StaticRigidBody`，这种情况下相当于把关节的一端固定在世界坐标系中。门的铰链就是这种——门框不动，门绕门框转。
 
-### 3.3 施加力与冲量——applyForce、applyImpulse、applyTorque
+#### 3.3 施加力与冲量——applyForce、applyImpulse、applyTorque
 
 关节约束是「被动约束」，让物体按照规则运动。但有时候我们需要「主动」给物体施加力。比如：发射炮弹的推力、爆炸的冲击波、旋翼的升力。
 
@@ -634,7 +634,7 @@ DynamicRigidBody {
 
 还有一个容易忽略的参数——`position`。当你不指定 `position` 时，力施加在质心上，只产生线性加速度。如果力施加在偏离质心的位置上，会产生力矩，让物体同时旋转。这就是为什么你推门的时候推门把手比推门轴容易——力臂更长。
 
-### 3.4 射线检测——PhysicsWorld::rayCast
+#### 3.4 射线检测——PhysicsWorld::rayCast
 
 射线检测是物理引擎中非常重要的查询工具。它从空间中一点沿某个方向发射一条不可见的射线，检测射线与碰撞体的交点。用途极广：射击检测（子弹命中）、鼠标拾取（点击 3D 物体）、视线检测（AI 是否能看到玩家）、地面检测（角色是否站在地面上）。
 
@@ -718,7 +718,7 @@ function test_cast() {
 
 问题可能出在几个地方。首先检查场景中是否有碰撞体——射线只和有 `collisionShapes` 的物体碰撞。其次检查物体的 `collisionShapes` 是否正确设置了 `extents` 或 `radius`。最后检查物体是否启用了碰撞（`sendTriggerReports: false` 的物体不参与射线检测）。最常见的坑是忘了给物体加 `collisionShapes`。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是关节连接的两个物体必须有碰撞形状。这是很多人容易忽略的。`HingeJoint` 连接 `bodyA` 和 `bodyB` 时，两个物体都必须有 `collisionShapes` 属性。如果其中一个物体没有碰撞形状，PhysX 会报错或直接忽略关节。有些版本的 Qt 不会在控制台打印明确错误，只会看到关节不生效。解决方案是确保所有参与关节的物体都有碰撞形状，即使是「不可见」的物体也必须加一个小的 `SphereShape` 或 `BoxShape`。
 
@@ -726,7 +726,7 @@ function test_cast() {
 
 第三个坑是射线检测在 QML 中是同步执行的，高频调用会卡主线程。如果你在每帧的 `onFrameDone` 中都做射线检测，物理模拟帧率会显著下降。射线检测本身很快（PhysX 的空间索引优化得很好），但如果你同时对大量射线做检测，开销会累积。建议只在确实需要的时候（比如鼠标点击事件）做射线检测，不要在每帧的更新循环中滥用。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个简易物理沙盒。我们要做一个包含以下交互的 3D 场景。
 
@@ -736,7 +736,7 @@ function test_cast() {
 
 提示几个关键点：门的铰链用 HingeJoint 连接到门框上，设置合理的角度限制；炮弹发射需要将屏幕坐标转换为 3D 射线方向，再用 applyImpulse 施加冲量；鼠标悬停高亮用每帧做一次射线检测（但注意性能，不要检测过多射线）。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · DynamicRigidBody](https://doc.qt.io/qt-6/qml-qtquick3d-physics-dynamicrigidbody.html) -- 动态刚体的完整属性和方法列表
 

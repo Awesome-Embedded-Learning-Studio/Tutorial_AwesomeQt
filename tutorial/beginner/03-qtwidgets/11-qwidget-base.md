@@ -231,7 +231,7 @@ window->setWindowFlags(Qt::FramelessWindowHint);
 
 绕不开的时候，最常见的场面是 WA_TranslucentBackground 明明设了，窗口却不见踪影，内容区整个透掉，桌面直接露出来。咱们可能会问，属性不就是开个开关吗，怎么开了之后窗口像没跑起来一样。答案藏在三处，paintEvent 的绘制责任、几个属性之间的联动、窗口标志的配合。本篇把四件事讲明白：WA_TranslucentBackground、WA_NoSystemBackground、WA_OpaquePaintEvent 三个属性怎么分工，无边框窗口的拖动怎么用鼠标事件自己接管，setAttribute 反复调用的开销在哪，WindowFlags 和 WA_* 属性之间怎么互相牵制。
 
-## 半透明不是单开关：三个 WA_* 属性的分工与联动
+### 半透明不是单开关：三个 WA_* 属性的分工与联动
 
 `Qt::WA_TranslucentBackground` 管的是总开关，它告诉 Qt，这个窗口要支持半透明，窗口的某些区域可以半透明或完全透明，让底下的其他窗口透过来。不设置它，Qt 会拿默认的不透明背景色把窗口填满。设置之后，这层填充没有了，窗口里画什么，由咱们在 `paintEvent` 里用带 alpha 通道的 QColor 主动绘制。半透明最终要靠操作系统的合成器把多层窗口混在一起，Windows 上是 DWM，macOS 上是 Quartz，Linux 上是各桌面环境的合成器，在禁用合成器的 Linux 窗口管理器上，半透明可能不生效。还有一层要当心，单独设 WA_TranslucentBackground 可能不够，怎么个不够法，咱们在后面的调试题里亲手复现一遍。
 
@@ -241,7 +241,7 @@ window->setWindowFlags(Qt::FramelessWindowHint);
 
 这个承诺还有另一面要您留意，设了它，paintEvent 就必须真的覆盖每一个像素。要是咱们的 paintEvent 只重绘局部，比如只更新一个小矩形，没被重绘的区域会保留上一帧的残影，控件看起来像有噪点或拖影，每帧都在闪。所以纪律是两条，半透明窗口不设 WA_OpaquePaintEvent，设了它的控件必须整面重绘，做局部更新（比如拿 `event->rect()` 裁剪绘制区域）的控件不要设。
 
-### 一道调试题：属性设了，窗口却不见了
+#### 一道调试题：属性设了，窗口却不见了
 
 咱们看一段能编译能运行、效果却不对的代码，您先自己找找原因：
 
@@ -265,7 +265,7 @@ void paintEvent(QPaintEvent*) override
 
 这类问题编译器帮不上忙，属性设了，代码能跑，唯独观感不对，咱们只能回到机制里找原因。配套示例 frameless_widget.cpp 的构造函数把三件事一次做齐，setWindowFlags(Qt::FramelessWindowHint)、setAttribute(Qt::WA_TranslucentBackground)、setAttribute(Qt::WA_NoSystemBackground)，paintEvent 里再用带 alpha 的颜色画圆角背景，这是完整可用的组合。
 
-## 标题栏没了，拖动得自己接：从 mousePressEvent 到事件穿透
+### 标题栏没了，拖动得自己接：从 mousePressEvent 到事件穿透
 
 `Qt::FramelessWindowHint` 入门篇用过去掉标题栏和边框。去掉的同时，窗口也拖不动了，系统搬窗口的入口跟着标题栏一起没了，实际项目里，咱们得自己把它接上。
 
@@ -298,13 +298,13 @@ void mouseMoveEvent(QMouseEvent* event) override
 
 鼠标事件这块还有一个属性常用于覆盖层，`Qt::WA_TransparentForMouseEvents`。设置它之后，鼠标事件不再送达这个控件，直接传递给它下面的控件，仿佛它不存在。做 overlay 时特别顺手，比如一个半透明的信息提示浮在主界面上方，咱们不希望它拦截鼠标点击，设上 `setAttribute(Qt::WA_TransparentForMouseEvents)` 就行。它只管鼠标事件，键盘事件不受影响。
 
-## setAttribute 不是免费调用：位掩码后面连着平台插件
+### setAttribute 不是免费调用：位掩码后面连着平台插件
 
 `setAttribute()` 每次调用都有成本。咱们每改一个 `WA_*` 属性，Qt 内部要做几件事，更新 `QWidgetPrivate` 中的属性位掩码，判断属性变更要不要触发布局或重绘，涉及窗口系统层面的变更（比如 WA_TranslucentBackground）时，还要调用平台插件更新原生窗口的属性。所以在每一帧的 paintEvent 或定时器回调里频繁切换 `WA_*` 属性，开销是可观的，不只是 CPU 计算，还可能让窗口被反复重建。
 
 一个典型的反面案例是穿透模式切换。有人想用 timer 回调交替调用 `setAttribute(Qt::WA_TransparentForMouseEvents, true)` 和 `setAttribute(Qt::WA_TransparentForMouseEvents, false)`，让控件周期性地穿透和拦截。每切一次就触发一次属性更新和重绘通知，高频定时器下就是明显的性能问题和界面闪烁。正确的做法是咱们在初始化时一次性设好所有属性，运行时不要修改。确实需要动态切换鼠标穿透，考虑用 `setMouseTracking()` 和事件过滤器配合条件判断来实现，别反复调 setAttribute。
 
-## 标志与属性互相牵制：WindowFlags 与 WA_* 的联动
+### 标志与属性互相牵制：WindowFlags 与 WA_* 的联动
 
 咱们不能把 WindowFlags 和 `WA_*` 属性当两套互不相干的开关用，某些 WindowFlags 会隐式触发 `WA_*` 属性的变更，反过来，某些`WA_*` 属性也要特定的 WindowFlags 配合才生效。
 
@@ -317,7 +317,7 @@ void mouseMoveEvent(QMouseEvent* event) override
 | Qt::WindowStaysOnTopHint + WA_ShowWithoutActivating | 标志让窗口始终位于最上层，属性让 show() 不触发激活，浮动通知要置顶又不抢焦点时缺一不可                 |
 | Qt::Tool + WA_MacAlwaysShowToolWindow               | macOS 上 Tool 窗口随应用失焦自动隐藏，做常驻浮动工具面板时要设这个属性保持始终可见，其他平台上没有效果 |
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QWidget 在 QtWidgets 模块，半透明效果依赖各平台合成器，示例在 Windows 10+、macOS 12+、主流 Linux 桌面环境下均可编译运行。
 

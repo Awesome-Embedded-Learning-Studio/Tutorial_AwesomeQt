@@ -291,7 +291,7 @@ void closeEvent(QCloseEvent *event) override
 
 笔者摆一个多数人都碰过的落差。入门篇的 setHtml 加 toPlainText，够您做一个能读写 HTML 的窗口，可需求一走到调字体、插表格、嵌列表、全文高亮这一带，就处处别扭：API 都认识，下手时却不知道该改树的哪一层。根子在 QTextDocument 的结构没进脑子，本篇按结构、格式类、光标选区、搜索替换的顺序把这几层过一遍。
 
-## 树才是正文：frame、block 与 fragment
+### 树才是正文：frame、block 与 fragment
 
 QTextDocument 内部是一棵树，咱们从上往下数。顶层是 rootFrame，document()->rootFrame() 拿到它，frame 下面还能套 frame，frame 里住着 block，block 里住着 fragment。frame 负责圈区域，表格这类嵌套排版就落在这层，它的子类下文单说。block 对应一个段落，以换行符分界。fragment 是 block 里格式一致的最小文本段，一段话里出现三种字体，它就有三个 fragment。
 
@@ -316,7 +316,7 @@ for (auto it = root->begin(); it != root->end(); ++it) {
 
 示例把结构这件事做成了看得见的东西。状态栏一路显示光标的段落号和文档的段落总数，实现在 rich_text_navigator.cpp 的 updateStatusBar，238 行起用 blockCount 与 characterCount。您跑起示例，点一次插入富文本按钮（169 行的 insertRichText，插一张 2x2 表格），段落总数比肉眼数的多出五个：四个单元格各占一个 block，还有一块是表格落脚的普通块（插入片段首尾的 `<br/>` 把它折了出来），树的形状当场数出来了。
 
-## Format 类各管一层：字符、段落、表格互不越权
+### Format 类各管一层：字符、段落、表格互不越权
 
 | Format 类 | 管哪一层 |
 | ---- | ---- |
@@ -344,7 +344,7 @@ setAnchor(true) 只把文字标记成锚点，QTextEdit 不会替您响应点击
 
 这里咱们要当场说清 setHtml 的脾气。它把整棵文档树推倒重析，之前用光标摆好的格式、表格、列表全部随之消失，一次 setHtml 就是一次整篇重写。想往现有内容里塞一段 HTML，走光标的 insertHtml()，在指定位置插入，周围格式原样保留。示例两种都有：loadSampleContent 在 116 行用 setHtml 装载演示内容，插入按钮在 180 行用 insertHtml 往光标处塞表格。您做个对照实验，把 116 行的 setHtml 紧跟着复制一份再调一次（换成另一段 HTML），跑起来只见第二段，第一段的演示内容连同格式一起没了。再点一次插入按钮对照着看，insertHtml 塞进来的表格落在光标处，周围的字一个都没动。
 
-## position 与 anchor：选区的形状由光标两端决定
+### position 与 anchor：选区的形状由光标两端决定
 
 QTextCursor 内部是两个整数位置，咱们挨个看。position 是活跃端，光标所在。anchor 是另一端，选区的固定脚。两端重合就是一个插入点，分开了才有选区。您用 movePosition 配 KeepAnchor，挪的只有 position，anchor 留在原地，选区随之成形，示例的选中行按钮就是这么拼的（rich_text_navigator.cpp 第 148 行的 selectLine，StartOfLine 配 MoveAnchor，EndOfLine 配 KeepAnchor）。懒一点的场合 select() 更省事，BlockUnderCursor 整段，WordUnderCursor 整词，140 与 157 行各有一枚按钮伺候。
 
@@ -352,7 +352,7 @@ QTextCursor 是值类型，随手复制不会惊动编辑器，改动要 setText
 
 anchor 可以大于 position。用户从右往左划选区，position 在前 anchor 在后，内容照样能取（selectedText() 按文档顺序提取选区文本，与划动方向无关），可拿 position() 当起点算偏移的代码，在反向选区上就算错了。要起止位置走 selectionStart() 与 selectionEnd()，比自己拿 qMin qMax 现算稳。再补一个会拦住人的细节，selectedText() 里的段落分隔以 U+2029 形式回来，直接拿它跟纯文本比对会落空。验证的法子现成，您在 selectBlock（140 行）里补一行打点，把 cursor.selectedText() 打出来，选中含多段的内容，输出长度比肉眼数的字符多，多出来的就是段间的 U+2029。
 
-## find 与 ExtraSelection：高亮、大小写与倒序替换
+### find 与 ExtraSelection：高亮、大小写与倒序替换
 
 不动文档就能给一片文字上色，靠的是 ExtraSelection，一组带格式的光标，setExtraSelections 一次给齐。咱们看示例的 performSearch，实现从 rich_text_navigator.cpp 第 189 行起：
 
@@ -387,7 +387,7 @@ find 另有一组 QRegularExpression 的重载，用之前有一件事要想清�
 
 替换顺着同一套光标走。find 返回的 cursor 已经选中目标，insertText() 就地替换。替换全部必须从文档末尾往开头 FindBackward 倒着来，正向边替换边改文档长度，后面的位置全跟着偏。您把示例的搜索栏补成完整的查找替换吧，查找下一个、查找上一个、替换、全部替换，再加一枚大小写复选框，高亮列表在关键词变动时整批重算，全部替换按倒序的路子走，做完这套东西能直接搬进自己的项目。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QTextEdit 在 QtWidgets，QTextDocument、QTextCursor 与全部格式类都在 QtGui，链接 Qt6::Widgets 一并带上，示例可在 Linux、macOS、Windows 桌面平台编译运行。
 

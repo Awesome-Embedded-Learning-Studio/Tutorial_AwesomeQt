@@ -239,7 +239,7 @@ tableView->setItemDelegateForColumn(2, new DateDelegate(this));
 
 咱们把最容易把人问住的几个场面摆出来。视图上配好了 InternalMove，条目却拖不动。openPersistentEditor 开出来的编辑器不知道什么时候被销毁，指针拿在手里心里没底。十万条数据直接装进模型，内存和启动时间都吃不消。场面各不相同，病根也各不相同，本篇把四件事讲明白：InternalMove 的拖拽排序属性怎么配、移动靠模型哪些方法完成，持久编辑器的生命周期由谁管，虚拟列表怎么让视图只加载看得见的行，最后看 setViewport 怎么把默认视口换成 OpenGL。
 
-## InternalMove 拖拽排序：框架在视图手里，数据搬运在模型手里
+### InternalMove 拖拽排序：框架在视图手里，数据搬运在模型手里
 
 QAbstractItemView 内置了一套完整的拖拽框架，咱们不必自己处理 QDrag 和 dropEvent，把属性配好，视图就能自动处理拖拽排序。要配的属性有四个，setDragDropMode、setDefaultDropAction、setDragEnabled、setAcceptDrops。setDragDropMode 定方向，取值列成表：
 
@@ -266,7 +266,7 @@ listView->setDefaultDropAction(Qt::MoveAction);
 
 配套示例把拖拽做成了能跑的工程，文件在 examples/advanced/03-qtwidgets/15-qabstractitemview-base-advanced/，可执行文件 15-qabstractitemview-base-advanced。窗口上半部分是 DragDropListView，drag_drop_list_view.cpp 的构造函数里，模型填了 10 个 Task 条目，每个条目的 flags 显式补上 Qt::ItemIsDragEnabled 和 Qt::ItemIsDropEnabled，拖与放的许可同样记在条目的 flags 上。四行属性之后还有一句 setDropIndicatorShown(true)，拖动时插入位置会画出一条指示线。咱们跑一个实验，把 setDragEnabled(true) 和 setAcceptDrops(true) 两行注释掉，重新编译，拖拽照常工作，因为 InternalMove 已经把两个开关带开了。看完把注释去掉，恢复原状。
 
-## 持久编辑器：进度条常驻单元格，生命周期交给视图
+### 持久编辑器：进度条常驻单元格，生命周期交给视图
 
 默认情况下，视图里的编辑器是临时的，用户双击单元格，编辑器弹出，编辑完成或取消后关闭销毁。有些场景要的偏偏是常驻，进度条、复选框、颜色选择器得一直显示在某个单元格上，这时用 `openPersistentEditor(const QModelIndex &index)`。视图收到调用，通过委托的 createEditor 为指定索引创建一个编辑器，之后不会在编辑完成时自动关闭，编辑器会一直存在，直到咱们调用 closePersistentEditor，或者索引对应的行被移除。
 
@@ -280,7 +280,7 @@ for (int row = 0; row < model->rowCount(); ++row) {
 
 持久编辑器的数据同步由视图自动处理，模型数据变化时，视图调用委托的 setEditorData 更新编辑器的显示。反方向，用户在编辑器里改了值，编辑器要把新值送回模型，标准控件如 QProgressBar、QCheckBox，Qt 内部的委托机制会处理同步。自定义编辑器就得自己动手了，咱们在编辑器值变化的信号里手动调用 model->setData(index, newValue)。委托的 createEditor、setEditorData、setModelData 各自承担什么，[3.3 Model/View 进阶](03-model-view) 讲过分工，本篇只看视图一侧的协作。
 
-### 一道调试题：removeRow 之后，那一行的持久编辑器去哪了
+#### 一道调试题：removeRow 之后，那一行的持久编辑器去哪了
 
 咱们看一段代码，先自己想一遍再往下读：
 
@@ -296,7 +296,7 @@ model->removeRow(3);
 
 示例的下半部分是下载面板，演示的就是常驻进度条。main.cpp 里 6 个文件条目各带一个初始进度，PersistentEditorDelegate 装在列表上，createEditor 返回一个 0 到 100 的 QProgressBar，setEditorData 从 DisplayRole 读值设给进度条，setModelData 把进度条的 value 以 EditRole 写回，updateEditorGeometry 让进度条正好盖住单元格。循环给每一行 openPersistentEditor 之后，进度条全部常驻。咱们点 Simulate Download Progress 按钮，槽函数挑一个没到 100 的任务，model->setData 把它推进 5 到 20。setData 一调用，dataChanged 跟着发出去，视图自动调 setEditorData，对应的进度条往前走。模型到编辑器方向的同步，按钮一点就能看见。想亲眼看行删除的偏移，在按钮的槽里加一行 model->removeRow(0)，重新编译再点，头一行的进度条连着条目一起消失，后面的进度条整体上移一行，就是索引自动重映射的样子。看完把新加的一行删掉。
 
-## 虚拟列表：rowCount 报已加载的行数，滚到底再要一批
+### 虚拟列表：rowCount 报已加载的行数，滚到底再要一批
 
 模型里躺着上万条甚至上百万条数据时，咱们把全部数据装进 QStandardItemModel 走不通，内存消耗太大，初始化也慢。QListView 配合自定义模型可以做虚拟列表，模型的 rowCount 只报已加载的行数，视图滚动到已加载部分的底部，再向模型要下一批，数据只在实际用到时才进内存。
 
@@ -366,7 +366,7 @@ data 方法必须做到 O(1)，这是虚拟列表的性能底线。咱们要是�
 
 在大模型下，特别是用了 canFetchMore/fetchMore 的虚拟列表，目标行还没被加载时（rowCount 还没到那一行），scrollTo 会失败，它无法滚动到一个不存在的行。咱们要么在 scrollTo 之前循环调用 fetchMore，直到目标行被加载，要么封一个跳转函数，目标 row 大于等于 rowCount 时先补数据再滚动。
 
-## setViewport：默认视口可以整个换掉
+### setViewport：默认视口可以整个换掉
 
 QAbstractScrollArea 提供了 `setViewport(QWidget *)`，允许咱们用自定义的 QWidget 替换默认的视口控件。用到的地方不多，特殊场景下正好合适，需要一个带 OpenGL 渲染能力的视口时，用 QOpenGLWidget 换掉默认 QWidget，需要一个自带双缓冲的自绘控件当视口时，也从这里换。
 
@@ -393,7 +393,7 @@ public:
 
 使用 setViewport 时有几件事要您当心。setViewport 适合在构造函数中调用一次，不要反复调用，旧视口是直接删掉的，换来换去只是白折腾。新视口的 parent 会被自动设置为 QAbstractScrollArea，不需要咱们手动设置。新视口的大小由 QAbstractScrollArea 自动管理，不要手动 resize 它。绘制要落在 viewport() 上，QPainter 开在 viewport() 而不是 this 上，换了自定义视口之后更容易忘。为什么是 viewport() 而不是 this，坐标系与滚动偏移怎么换算，[3.14 QAbstractScrollArea 基类进阶](14-qabstractscrollarea-base) 里讲过完整的过程。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QAbstractItemView 在 QtWidgets 模块，拖拽部分涉及 QDrag/QMimeData，持久编辑器部分涉及委托的 createEditor/destroyEditor，虚拟列表部分涉及 QAbstractItemModel 的 canFetchMore/fetchMore 机制，所有内容在桌面平台上行为一致。
 

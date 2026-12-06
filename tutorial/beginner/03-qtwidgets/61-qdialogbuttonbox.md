@@ -355,7 +355,7 @@ mainLayout->addWidget(buttonBox);   // 按钮盒自然大小
 
 引用文件咱们交代清楚。主战场是 qdialogbuttonbox.cpp 与 qdialogbuttonbox.h（src/widgets/widgets），私有结构下探到 qdialogbuttonbox_p.h。标准按钮到角色的映射表不在本文件里，它住在 QtGui 一侧的 QPlatformDialogHelper 源码里，文件名 qplatformdialoghelper.cpp。配套示例是一只设置对话框，Ok 与 Cancel 两只标准按钮加 Help 与 Apply 两只自定义按钮，完整玩法放结语。
 
-## 角色表是按钮盒的户口，标准按钮只是快捷方式
+### 角色表是按钮盒的户口，标准按钮只是快捷方式
 
 咱们从户口数起。ButtonRole 在 qdialogbuttonbox.h 第 27-41 行，一共十个值。第 28 行有条注释，要求它与 QMessageBox 的同名枚举，以及 QPlatformDialogHelper 的同名枚举，保持同步。每个角色点击后拿到什么信号，咱们整理成表，判定出处是点击分发函数的 switch，qdialogbuttonbox.cpp 第 888-901 行。
 
@@ -399,7 +399,7 @@ mainLayout->addWidget(buttonBox);   // 按钮盒自然大小
 
 标准按钮的文案也不是写死的字符串。createButton 造按钮时，qdialogbuttonbox.cpp 第 306-389 行，文字取自平台主题的 standardButtonText，第 371 行，图标看样式开关 SH_DialogButtonBox_ButtonsHaveIcons，第 373-374 行。连快捷键，都向平台主题要一份 standardButtonShortcut，出处第 384-386 行。所以同一只 Ok 在中文环境跑出来就是中文文案，语言切换事件到来时 retranslateStrings 挨个重取，出处第 427-434 行，触发点在 event 的 LanguageChange 分支，第 1065-1067 行。构造函数有四个，咱们数过，qdialogbuttonbox.h 第 83-87 行，带 StandardButtons 的重载最终都汇到 createStandardButtons，按位从 FirstButton 扫到 LastButton 逐个造，出处 qdialogbuttonbox.cpp 第 417-425 行。
 
-## 顺序是平台说了算，角色只管排队
+### 顺序是平台说了算，角色只管排队
 
 同一份代码，Ok 在 Windows 上站在 Cancel 左边，到 macOS 上就站到右边，这不是谁的失误。按钮盒初始化布局时，向样式要一个 SH_DialogButtonLayout，initLayout 里，qdialogbuttonbox.cpp 第 141 行。拿到的是五选一，WinLayout、MacLayout、KdeLayout、GnomeLayout、AndroidLayout，枚举在 qdialogbuttonbox.h 第 74-81 行。真正用来排队的角色顺序数组住在 QtGui 一侧，qplatformdialoghelper.cpp 第 50-85 行的 buttonRoleLayouts。咱们把水平方向的两副队列原文摆出来对比。
 
@@ -428,7 +428,7 @@ MacLayout 还有个变档，咱们接着看。layoutButtons 开头检查 Accept�
 
 设计上咱们把角色给对就行，顺序交给平台。真要全平台统一顺序，SH_DialogButtonLayout 是从 style() 取的样式提示，第 141 行，自定义样式重写它就能换队列。笔者没在生产环境验证过，只告诉您机制存在，不敢替您下断言。
 
-## 点击分发：clicked 打头，便利信号按角色补发
+### 点击分发：clicked 打头，便利信号按角色补发
 
 点击分发的源码，咱们直接摆出来。函数名 handleButtonClicked，出处 qdialogbuttonbox.cpp 第 872-903 行。
 
@@ -457,7 +457,7 @@ clicked 打头发出，便利信号随后按角色补发。YesRole 与 AcceptRol
 
 buttonRole 的实现朴素，第 698-709 行，挨个角色队列扫过去，扫到就返回，藏起来的按钮去 hiddenButtons 备份表里查。咱们接着就讲藏起来是怎么回事。
 
-## addButton 与 removeButton：接手、换队、只摘不删
+### addButton 与 removeButton：接手、换队、只摘不删
 
 addButton 有三个重载，各管一摊，出处 qdialogbuttonbox.h 第 93-95 行。文字版 addButton(text, role) 造一只新 QPushButton 归按钮盒所有，指针还给您，图标与提示随您设置，出处 qdialogbuttonbox.cpp 第 790-802 行。指针版 addButton(button, role) 接手现成按钮，进门做一次 removeButton 再重新入队，同一只按钮想换角色不必拆盒重装，出处第 771-781 行。角色值越界时，文字版与指针版都会 qWarning 然后拒收，出处第 774-777、793-796 行。
 
@@ -465,7 +465,7 @@ addButton 有三个重载，各管一摊，出处 qdialogbuttonbox.h 第 93-95 �
 
 removeButton 与 clear 一个只摘不删，一个整排删。removeButton 手动移除，按钮不删，setParent(nullptr) 加断开信号，按钮交还给您自己管，出处第 712、733-750 行。clear 才整排 delete，出处第 644-658 行。还有第三种退出方式是隐藏，构造函数装了一只事件过滤器，第 119-135 行，按钮收到 HideToParent 时退出角色队列，角色记进 hiddenButtons，ShowToParent 时按记录回队，出处第 923-938 行。所以 setVisible(false) 只让按钮离队待命，buttonRole 照样答得出它的角色，出处第 708 行。
 
-## 默认按钮：头一只 AcceptRole 自动上位
+### 默认按钮：头一只 AcceptRole 自动上位
 
 类文档写明了规则，qdialogbuttonbox.cpp 第 108-113 行。您没设默认按钮时，按钮盒显示时会把头一只 AcceptRole 按钮设为默认，这么做是为了跨平台保住同一个默认身份。实现在 ensureFirstAcceptIsDefault，出处第 998-1044 行。咱们找到两个触发点，一个是按钮盒自己的 Show 事件，第 1061-1063 行，另一个是藏起来的 AcceptRole 按钮重新显示，出处第 936-938 行。
 
@@ -478,7 +478,7 @@ firstAcceptButton->setDefault(true);
 
 后面第 1031-1043 行的注释解释了一段焦点公案。对话框里的 QPushButton 默认 autoDefault 为真，焦点一进按钮盒就会被头一只按钮抢走默认身份，源码的对策是连 setFocus 一起安排。咱们读这段注释能带走的是，autoDefault 抢焦点是真的，遇到焦点莫名跳到按钮上的现象，到这里找答案。排版收尾还有一条链子，layoutButtons 按版面顺序挨个 setTabOrder，并把默认按钮设为按钮盒的焦点代理，出处第 285-299 行。
 
-## 方向、居中与换装
+### 方向、居中与换装
 
 setOrientation 传同方向直接返回，换方向才 resetLayout 重建布局对象，QHBoxLayout 与 QVBoxLayout 就地互换，出处第 629-637 行，initLayout 第 142-150 行。垂直按钮盒咱们平时少用，向导侧栏这类场景才出场，排队逻辑不变，数组换垂直那副，qplatformdialoghelper.cpp 第 88 行起。
 
@@ -486,7 +486,7 @@ setOrientation 传同方向直接返回，换方向才 resetLayout 重建布局�
 
 setStandardButtons 是推倒重来，旧的整排销毁，新的从头造，出处第 823-832 行。运行时换按钮组前，您手里存的旧 button(Ok) 指针全部作废，要重新取。样式变化走 changeEvent 的 StyleChange 分支，新样式传播给每只标准按钮并重排，出处第 973-991 行。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

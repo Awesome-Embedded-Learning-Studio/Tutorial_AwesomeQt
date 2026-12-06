@@ -545,19 +545,19 @@ ApplicationWindow {
 ## 进阶：C++/QML 进阶：类型系统与 QML 模块注册
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们用 `qmlRegisterType` 手动注册 C++ 类型到 QML，能跑但不够现代——每次加一个类型就要写一行注册代码，还得手动指定模块名、版本号、QML 中可用的类型名，维护起来很容易漏。Qt 6 给了一套基于宏 + CMake 的声明式注册机制：你在 C++ 类上加 `QML_ELEMENT`，在 CMake 里用 `qt6_add_qml_module` 把它打包成 QML 模块，构建系统会自动生成 `qmldir` 和类型注册代码。这套机制不光简化了注册流程，还提供了 `QML_SINGLETON`（全局单例）、`QML_UNCREATABLE`（只暴露枚举和常量，不让 QML 实例化）等精细控制手段。
 
 另外一个绕不开的实战场景是 C++ `QAbstractListModel` 驱动 QML `ListView`。QML 的 `ListView` 本身不持有数据——它需要一个 model，而 C++ 侧实现 `QAbstractListModel` 是最灵活也最常用的方案。这篇我们把类型注册、单例、不可实例化类型、`QAbstractListModel` 完整实现、以及 `Q_INVOKABLE` 线程安全注意事项一口气拆干净。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.2+ 编写，核心依赖 `Qt6::Qml` 和 `Qt6::Quick` 模块。`qt6_add_qml_module` 是 Qt 6.2 引入的 CMake API，如果你还在用 Qt 5.15 的老式 `qmlRegisterType`，建议迁移到新方案。CMake 最低版本要求 3.16，推荐 3.21+ 以获得更好的 QML 模块支持。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 QML_ELEMENT / QML_SINGLETON 与 qt6_add_qml_module
+#### 3.1 QML_ELEMENT / QML_SINGLETON 与 qt6_add_qml_module
 
 `QML_ELEMENT` 宏的用法非常简单——在 C++ 类声明中加上它，这个类就会被自动注册为 QML 类型。`QML_SINGLETON` 则把类注册为单例，QML 中直接通过类型名访问，不需要创建实例。这两个宏定义在 `<QQmlEngine>` 或 `<QtQml/qqml.h>` 中，不需要额外 include 特殊头文件，Qt 6 以后它们被统一收拢到 `<QtQml>` 模块。
 
@@ -631,7 +631,7 @@ Window {
 
 不需要任何 `AppConfig { ... }` 实例化——`QML_SINGLETON` 保证了全局只有一个实例。
 
-### 3.2 QML_UNCREATABLE——只暴露枚举和常量
+#### 3.2 QML_UNCREATABLE——只暴露枚举和常量
 
 有时候我们有一组枚举或常量需要在 QML 中使用，但不希望 QML 侧创建这个类的实例。比如一个定义了一堆状态码的工具类，它只有静态成员和枚举，实例化毫无意义。`QML_UNCREATABLE(reason)` 就是干这个的：
 
@@ -669,7 +669,7 @@ Text {
 
 答案是：只要 `LogLevel` 和 `Logger` 在同一个 `qt6_add_qml_module` 的 URI 下，QML 就能正确解析 `LogLevel.Info`。但如果 `LogLevel` 被注册到另一个模块或者忘记注册，QML 引擎会在加载时报 `LogLevel is not defined`——因为 QML 是按 import 的模块来查找类型的。
 
-### 3.3 QAbstractListModel 完整实现供 QML ListView 驱动
+#### 3.3 QAbstractListModel 完整实现供 QML ListView 驱动
 
 QML 的 `ListView` 需要一个 model 提供数据。对于简单场景可以用 `ListModel`，但数据来源是 C++ 侧（网络请求、数据库、文件系统等）时，我们就需要实现 `QAbstractListModel` 的三个核心方法：`roleNames()`、`data()`、`rowCount()`。
 
@@ -760,7 +760,7 @@ ListView {
 
 注意一个细节：如果模型的底层数据在运行时会动态变化（增删行），必须调用 `beginInsertRows` / `endInsertRows` 或 `beginRemoveRows` / `endRemoveRows`。直接修改 `m_contacts` 然后期望 ListView 自动刷新是行不通的——Qt 的 Model/View 机制依赖这些通知函数来驱动视图更新，跳过它们等于视图完全不知道数据变了。
 
-### 3.4 Q_INVOKABLE 的线程安全注意事项
+#### 3.4 Q_INVOKABLE 的线程安全注意事项
 
 `Q_INVOKABLE` 宏让 QML 可以直接调用 C++ 方法。但这里有一个很容易忽略的线程安全问题：QML 引擎的所有 UI 操作都在主线程（GUI 线程）上执行，当你从 QML 中调用一个 `Q_INVOKABLE` 方法时，这个方法也在主线程上运行。如果你的 `Q_INVOKABLE` 方法内部执行了耗时操作（网络请求、文件 IO、大量计算），整个 UI 会卡住。
 
@@ -786,7 +786,7 @@ signals:
 
 另外，如果你的 `Q_INVOKABLE` 方法会被工作线程间接调用（比如信号槽连接到了一个工作线程的信号），你需要自己保证方法内部的线程安全——`Q_INVOKABLE` 本身不提供任何线程保护。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 `Q_DECLARE_METATYPE` 遗漏导致信号参数传递失败。当你的 C++ 类用 `Q_PROPERTY` 或信号传递自定义类型（非 Qt 内置类型）到 QML 时，必须用 `Q_DECLARE_METATYPE` 注册这个类型。如果你定义了一个 `struct Contact { QString name; QString phone; }` 并在信号中传递 `Contact` 参数，但没有 `Q_DECLARE_METATYPE(Contact)`，编译可能不报错，但运行时信号发射后 QML 侧的 handler 收到的参数是 `undefined`。原因在于 Qt 的元类型系统不知道如何序列化和传递这个类型。解决方案是在头文件末尾加上 `Q_DECLARE_METATYPE(Contact)`，并在 `main()` 函数中调用 `qRegisterMetaType<Contact>()`（后者主要用于跨线程的 queued connection，纯同线程场景 `Q_DECLARE_METATYPE` 就够了，但加上不会有副作用，属于防御性编程）。
 
@@ -794,7 +794,7 @@ signals:
 
 第三个坑是 `QAbstractListModel` 的 `data()` 方法中对 `index` 参数的边界检查遗漏。很多初学者的实现只检查了 `index.row() < rowCount` 但忘了检查 `index.isValid()`。当 ListView 在模型为空时或者动画过渡期间请求越界索引，传入的 `index` 可能是无效的，不检查就直接访问底层数据容器会触发越界访问，轻则显示垃圾数据，重则直接 crash。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目：C++ 驱动的任务清单应用。我们要做一个基于 QML ListView 的任务列表，数据由 C++ 侧的 `TaskModel`（继承 `QAbstractListModel`）提供。
 
@@ -802,7 +802,7 @@ signals:
 
 提示几个关键点：`TaskModel` 的 `setData()` 方法需要同时发出 `dataChanged` 信号；添加任务用 `beginInsertRows` / `endInsertRows` 包裹；`Priority` 枚举类需要 `Q_ENUM` 宏才能在 QML 中使用字符串名称查找。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · qqmlintegration.h](https://doc.qt.io/qt-6/qqmlintegration-h.html) -- QML_ELEMENT / QML_SINGLETON / QML_UNCREATABLE 宏定义
 

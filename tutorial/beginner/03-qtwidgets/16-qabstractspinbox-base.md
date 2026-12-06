@@ -223,7 +223,7 @@ protected:
 
 平时拖现成控件，数值越界有钳位，箭头顶到头自己变灰，咱们不必过问。一旦要定制输入，细节就都摆到眼前了。咱们把最容易把人问住的几个场面摆出来。fixup 重写了，却一次也没被调用过。角度选择器做成了循环步进，359 度时上箭头却灰了。textFromValue 里加了单位后缀，控件的值莫名其妙归了零。按键按下去没反应，也没有任何提示。场面各不相同，病根也各不相同，本篇把四件事讲明白：validate 与 fixup 在编辑收尾时怎么接力，stepBy 的边界行为与 stepEnabled 的箭头状态怎么配，wrapping 把循环步进包成了什么样，textFromValue 与 valueFromText 的双向一致性怎么守。讲完循环、进显示与解析之前，键盘、滚轮与 setAccelerated 的步进入口顺路数一遍，那一层全在基类手里。
 
-## validate 与 fixup：编辑收尾时的两段接力
+### validate 与 fixup：编辑收尾时的两段接力
 
 入门篇见过 validate 的三个返回值，Acceptable、Intermediate、Invalid。咱们拿一张表把三态在编辑收尾时的待遇放回桌上：
 
@@ -283,7 +283,7 @@ Invalid 的输入其实在更早的环节就被拦下了。基类构造时给内
 
 配套示例正是照分工写的，HexSpinBox 的源文件是 hex_spin_box.h 与 hex_spin_box.cpp，在 examples/advanced/03-qtwidgets/16-qabstractspinbox-base-advanced/ 下，可执行文件 16-qabstractspinbox-base-advanced。HexSpinBox 继承 QAbstractSpinBox 而不是 QSpinBox，自己拿 quintptr 存值。它的 validate 里，空输入与超出范围的数返回 Intermediate（用户正在清空、越界可钳位），混进非十六进制字符才返回 Invalid。咱们跑一个实验：程序启动值 0x00FF00A0，范围顶到 0x00FFFFFF。把光标点到文本末尾，按一个 F，文本变成 0xFF00A0F，越界了，Intermediate 放它进去。按 Enter，fixup 把它钳到 0xFFFFFF，下方标签同步成十进制 16777215。再把 validate 里越界那支 Intermediate 改成 Invalid，重新编译按同一个 F，字符进不去了，按键无声无息。Intermediate 与 Invalid 的分界，亲手按一遍就有体感。看完把改动改回去。
 
-## stepBy 的边界：钳位归自己，箭头听 stepEnabled
+### stepBy 的边界：钳位归自己，箭头听 stepEnabled
 
 入门篇重写 stepBy 做过对数步进，进阶要回答的是边界问题，步进后的值超出 [minimum, maximum] 范围会怎样。这件事只在一个地方处理：QAbstractSpinBox::stepBy 把候选值交给私有函数 bound()，由它钳回 [minimum, maximum]，步进量再大，值也不会越界。QSpinBox 连 stepBy 都没有重写，用的就是基类这一份。一旦咱们重写了 stepBy，bound() 那套钳位就被整个绕开，范围处理落到自己手里。角度选择器要的还不是钳位，是循环，359 再往上回 0，0 再往下到 359：
 
@@ -323,7 +323,7 @@ protected:
 
 配套示例把两件活都自己扛了。HexSpinBox 的步进不看 singleStep，看光标位置，光标落在哪个十六进制数位上，一步就走那一位的权重，个位 ±0x1，十位 ±0x10，光标停在 0x 前缀上则走最高位。值与范围都是自己存的 quintptr，所以 stepBy 里防溢出钳位、stepEnabled 里拿 m_value 与 m_min、m_max 比大小禁箭头，全没依赖基类。咱们再跑一个实验：把 main.cpp 里的 setHexValue(0x00FF00A0) 改成 setHexValue(0x00FFFFFF)，重新编译，窗口一出来上箭头就是灰的，值正好顶在边界上，下箭头照常可用。看完把值改回去。
 
-## wrapping：官方给的循环步进开关
+### wrapping：官方给的循环步进开关
 
 循环未必要咱们自己写。QAbstractSpinBox 一直带着 setWrapping(bool) 属性，Qt 4 时代就有，比 Qt 4.2 才引入的 setAccelerated 资历还老。wrapping 为 true 时，步进到最大值再步进会回到最小值，反过来也一样。前面手动重写 stepBy 实现循环的做法就未必必要了，直接设置 wrapping：
 
@@ -335,13 +335,13 @@ spinBox->setWrapping(true);  // 359 + 1 = 0，0 - 1 = 359
 
 wrapping 的底层就在 QAbstractSpinBox::stepBy 那条链上：候选值交给私有函数 bound()，没开 wrapping 时它做钳位，开了之后换成回绕，大于 maximum 设为 minimum，小于 minimum 设为 maximum。开 wrapping 还顺带改了 stepEnabled 的默认行为，两个方向永远放行，箭头不再因顶格变灰，上一步手写 stepEnabled 的活儿也省了。但它的管辖范围值得咱们看清，wrapping 只影响通过步进按钮、键盘方向键或滚轮触发的值变化，不影响用户在输入框中直接键入的数字。键入的路径归 validate 与 fixup 管，validate 给不出 Acceptable 时 fixup 就会来修正，与 wrapping 无关。步进与键入两套机制各管各的，互不打架。
 
-### 一道行为分析题：wrapping 开着，键入 100 落到几
+#### 一道行为分析题：wrapping 开着，键入 100 落到几
 
 咱们把边界串起来做一道题。一个 QSpinBox，范围 [0, 59]，wrapping 为 true，singleStep 为 1，当前值 58，validate 按 DegreeSpinBox 的写法自定义过了，可解析但越界的文本返回 Intermediate。点一次上箭头，值变成 59。再点一次，值变成 0。此时用户直接在输入框中输入 100 然后按 Enter，最终值是多少？您先自己想一遍再往下读。答案是 fixup 会被调用，100 超出范围，validate 返回 Intermediate，fixup 把 100 钳位到 maximum 即 59，最终值是 59。wrapping 只影响 stepBy，不影响 validate 与 fixup 的钳位逻辑，步进的循环与键入的收拢是两条独立的路。自定义 validate 是必要前提，这里得点明：内置的 validate 对 [0, 59] 里的 100 返回 Invalid，第三个 0 根本敲不进框，题目里那个 100，只有在本篇这种自定义写法下才会出现。
 
 咱们翻配套示例的构造函数，里面有一行 setWrapping(false)，注释写着不使用 wrapping，靠 stepEnabled 控制箭头状态。示例的范围顶在 0x00FFFFFF，要的是值到顶就禁掉上箭头，循环跳回 0 不是这套界面要的行为。要不要 wrapping 由业务定，基类把两条路都留好了。
 
-## 键盘、滚轮与加速：步进入口全在基类手里
+### 键盘、滚轮与加速：步进入口全在基类手里
 
 stepBy 的 steps 参数从哪来，咱们平时未必细想。笔者翻了 qabstractspinbox.cpp 的 keyPressEvent 与 wheelEvent，入口全部由基类接好，子类一步都不用操心：
 
@@ -357,7 +357,7 @@ stepBy 的 steps 参数从哪来，咱们平时未必细想。笔者翻了 qabst
 
 按住不放的体验另有一个开关。setAccelerated(true) 开启加速，按住上箭头或下箭头不放，按住方向键等它自动重复也一样，步进的频率会越来越快。笔者在 timerEvent 里看到算法：重复定时器每走一次，间隔按当前重复率的 5% 缩短，最短压到 10 毫秒。注意加速改变的是步进密度，每一步的步长不变，别指望 singleStep 越滚越大。在大范围里翻数值时开着它很省手指，这个属性从 Qt 4.2 就有。
 
-## textFromValue 与 valueFromText：显示与解析必须互逆
+### textFromValue 与 valueFromText：显示与解析必须互逆
 
 显示与解析是另一对搭档，textFromValue 把内部值转成显示文本，valueFromText 把显示文本解析回内部值。咱们把归属说清，两个虚函数不在 QAbstractSpinBox 上，QSpinBox 持有 int 版本，QDoubleSpinBox 持有 double 版本，基类自己没有。直接子类化 QAbstractSpinBox 的控件想用同样的思路，就得像配套示例那样自己写一对私有函数，在 lineEdit() 的 editingFinished 里手工同步。
 
@@ -385,7 +385,7 @@ double valueFromText(const QString &text) const override
 
 多单位温度转换是这两个函数的典型用武之地，咱们把设计要点摆出来：内部始终以摄氏度存值，textFromValue 按当前单位换算并格式化，valueFromText 按当前单位反向换算，单位切换时 setValue 重新设值触发显示更新，步进与验证再按当前单位各自生效。textFromValue 的花式格式化，动态单位、度数符号这类 suffix 做不到的玩法，连同自定义 valueFromText 时 prefix/suffix 的剥离边界，[3.29 QSpinBox 进阶](../../legacy/advanced/03-qtwidgets/29-qspinbox-advanced) 里展开。QDateTimeEdit 的日期时间编辑归 [3.30 QDateTimeEdit 进阶](../../legacy/advanced/03-qtwidgets/30-qdatetimeedit-advanced)。各有分工，本篇不重复。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QAbstractSpinBox 在 QtWidgets 模块，验证部分涉及 QValidator 的三个状态与 QAbstractSpinBox 的保护方法，自定义子类化需要重写 stepBy、validate、fixup 等虚函数，所有内容在桌面平台上行为一致。
 

@@ -304,7 +304,7 @@ void accept() override
 
 引用文件咱们交代清楚。主战场是 qinputdialog.cpp 与 qinputdialog.h（src/widgets/dialogs），数字输入那头的夹紧算法下探到 qspinbox.cpp 与 qabstractspinbox.cpp（src/widgets/widgets）。配套示例是四只按钮各开一种输入模式的演示窗口，完整玩法放结语。
 
-## 五只静态函数取消时回什么，各有各的脾气
+### 五只静态函数取消时回什么，各有各的脾气
 
 有一件最容易想当然的事，咱们当场定下来。用户点了 Cancel，函数返回什么？答案不统一。getText 与 getMultiLineText 回一个空 QString，出处第 1152-1156 行。getInt 回初值，也就是调用方传进来的默认数，出处第 1245-1249 行。getDouble 同款回初值（第 1294-1298 行），getItem 回打开时选中的条目（第 1350 行）。这就带来一个共同点，用户取消与用户原样确认初值，回的东西一模一样，所以判断到底确认没有，ok 指针是唯一靠得住的凭据。另有一处小分寸，getItem 的 current 传越界了，items.value(current) 回空串（第 1334 行），对话框还能正常开，只是默认什么都不选。
 
@@ -312,7 +312,7 @@ void accept() override
 
 签名咱们逐个参数过一遍，有两处值得停。getDouble 的 decimals 默认值是 1，出处 qinputdialog.h 第 145 行。您要输两位小数，比如 3.14，decimals 得显式传成 2，默认只给到一位。更别扭的是 step，它挤在参数表末尾、排在 flags 后面（第 146 行），想给 getDouble 调步长，中间的 ok 与 flags 得一齐显式给出，参数摆在这个位置是历史演进留下的。getItem 那边，editable 的默认值是 true（第 135 行）。笔者手头的旧笔记就把它记成了 false，核对头文件才改过来。您要的效果是只能从列表里选，false 必须自己传。getText 的签名里另带了 echo 模式（第 126 行），拿密码的场景一行就够。
 
-## setInputMode：五只输入控件按需创建，换模式只是一次布局换位
+### setInputMode：五只输入控件按需创建，换模式只是一次布局换位
 
 InputMode 枚举只有三个值，TextInput、IntInput、DoubleInput，出处 qinputdialog.h 第 51-54 行。那列表选择算什么模式？咱们看私有实现的判据，useComboBoxOrListView() 只问一句，combo 里有没有条目，出处 qinputdialog.cpp 第 169 行。您调 setComboBoxItems 塞进条目，chooseRightTextInputWidget 就把输入件换成下拉框或列表（第 744-745 行），inputMode() 报回来的仍是 TextInput。列表选择没有独立枚举，它是 TextInput 模式的一个分支。
 
@@ -320,7 +320,7 @@ InputMode 枚举只有三个值，TextInput、IntInput、DoubleInput，出处 qi
 
 换模式的事，咱们跟 setInputWidget 走一遍（第 320-359 行）。布局里旧的输入件摘下来藏好，新的插进同一格亮出来，textValue 同步过去。您调 setInputMode(IntInput)（第 509-537 行），出现的是带校验的子类 QInputDialogSpinBox（第 66 行），QDoubleSpinBox 那边同样有子类接上，出处第 101 行。子类多做了什么，正是下一节的主角。
 
-## 数字模式：Enter 会被拦下，OK 键跟着合法性变灰
+### 数字模式：Enter 会被拦下，OK 键跟着合法性变灰
 
 QInputDialogSpinBox 给 QSpinBox 补了一层校验逻辑，类注释把意图写在了明处（第 60-65 行）。咱们看 keyPressEvent（第 86-93 行），用户按 Return 或 Enter 时，若当前输入不合法，事件不再往下传，一句 `setProperty("value", property("value"))` 把显示值拉回上一个合法值。您在整数框里手输越界数字再敲回车，看到数字被顶回去，就是这一句在干活。
 
@@ -328,7 +328,7 @@ QInputDialogSpinBox 给 QSpinBox 补了一层校验逻辑，类注释把意图�
 
 确认那一下还有一层讲究。done(int result)（第 1086-1110 行）里，三种带 Selected 后缀的信号只在 result 非零时发出，用户确认了才发，取消不发。Changed 与 Selected 两族信号的分工在这儿划清，咱们做非模态用法时，收尾靠 Selected 最稳。
 
-## 范围与精度：setValue 一律被夹紧，小心的是调用顺序
+### 范围与精度：setValue 一律被夹紧，小心的是调用顺序
 
 有一种流传的说法，程序里 setIntValue 塞一个越界值，对话框会原样显示。笔者拿源码核了一遍，不成立。setIntValue 转给 QSpinBox 的 setValue，出处 qinputdialog.cpp 第 768-773 行。干活的一句在 QAbstractSpinBoxPrivate::setValue 里，头一句就是 value = bound(val)，咱们在 qabstractspinbox.cpp 第 1755-1761 行核对过，越界值在入口被夹到范围内。
 
@@ -338,7 +338,7 @@ QInputDialogSpinBox 给 QSpinBox 补了一层校验逻辑，类注释把意图�
 
 属性函数还有个顺手的小动作容易绊人。setTextValue 进门头一件事就是 setInputMode(TextInput)，出处第 657-671 行，setIntValue 与 setDoubleValue 也各自切回自己的模式，出处第 771、879 行。您前一句 setIntValue(8080)，后一句 setTextValue 给文本，模式已经被切回 TextInput，整数面板根本没上过场。咱们排代码时把模式类调用放在最前面，这些小动作就影响不到结果。
 
-## TextInput 的定制：validator 走 findChild，看清它摸到的是谁
+### TextInput 的定制：validator 走 findChild，看清它摸到的是谁
 
 静态 getText 暴露的参数里有 echo 模式与输入法提示，没有 validator 的位置。想要正则校验，您得手动构造，再自己摸到内部的 QLineEdit。示例走的正是同一条路（examples/advanced/03-qtwidgets/63-qinputdialog-advanced/，input_dialog_demo.cpp 的 openTextDialog），设好模式与默认值之后，findChild<QLineEdit*>() 把验证器挂上去。
 
@@ -346,7 +346,7 @@ findChild 的一步您得知道它在摸谁。ensureLayout 保证对话框自家
 
 多行文本咱们顺带收进来。UsePlainTextEditForTextInput 选项，出处 qinputdialog.h 第 46 行，把输入件换成 QPlainTextEdit，getMultiLineText 的实现靠的就是设它，出处 qinputdialog.cpp 第 1190-1191 行，没有为多行单开模式。选项集里另有一只 NoButtons，文档注明可以拿来做“活对话框”（第 582 行），按钮排藏起来，值一变就发 Changed 信号，配后文的 open 正好成套。
 
-## getItem：可编辑下拉与列表视图，谁上场由一处分支决定
+### getItem：可编辑下拉与列表视图，谁上场由一处分支决定
 
 下拉与列表共用一份数据。咱们看 ensureListView，造列表时直接 setModel(comboBox->model())，出处第 282 行，单选、禁编辑（第 280-281 行）。您不选任何条目，OK 是灰的（第 356-357 行），选中一行后，currentRowChanged 把 OK 点亮，出处第 438-443 行。
 
@@ -354,11 +354,11 @@ findChild 的一步您得知道它在摸谁。ensureLayout 保证对话框自家
 
 可编辑模式还带出返回值上的一处细节。setComboBoxText 找不到列表里的对应项时，只有可编辑才 setEditText（第 389-397 行），用户敲进来的自定义文本原样进了 textValue。您拿返回值去 indexOf 查索引，列表外的值查回来是 -1，后续拿 -1 当索引用就出事了。咱们老实用字符串本身，或者查到 -1 就单走一条自定义分支。
 
-## open()：按槽函数签名自动挑信号，关窗自动断连
+### open()：按槽函数签名自动挑信号，关窗自动断连
 
 静态函数用 exec 堵着等结果，QInputDialog 另备了一条非模态的路。open(receiver, member)（第 1028-1035 行）连接前要拿 signalForMember 挑信号（第 46-56 行），槽的第一个参数是 QString 就接 textValueSelected，是 int 接 intValueSelected，是 double 接 doubleValueSelected，没有参数就接 accepted。对话框关闭时，done 会自动拆掉连接（第 1104-1109 行）。咱们做工具栏上点一下弹窗改一个值的交互，挑信号与断连两件手工活，全都省了。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

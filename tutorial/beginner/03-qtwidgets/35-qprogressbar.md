@@ -255,7 +255,7 @@ auto *thread = QThread::create([progressBar]() {
 
 默认值照 34 篇的样子记下。不带参数构造，minimum 0、maximum 100，value 却是负 1，出处 qprogressbar.cpp 第 47-53 行，对齐左对齐，textVisible 为真，orientation 水平，invertedAppearance 假，textDirection 取 TopToBottom，format 是 %p 加本地化的百分号。正文引用以 qprogressbar.cpp 为主，绘制下沉到 qcommonstyle.cpp 与 qfusionstyle.cpp，busy 动画的推进看 qstyleanimation.cpp 与 qwindowsstyle.cpp，动画事件的接收还查了 qwidget.cpp。笔者把这几个文件对着源稿断言逐条过了一遍，busy 驱动与 textDirection 两处偏得最远。
 
-## paintEvent 只递选项不落笔，文本的归属也在 style
+### paintEvent 只递选项不落笔，文本的归属也在 style
 
 咱们从 paintEvent 看起，整个函数就这么几行：
 
@@ -281,7 +281,7 @@ Fusion 的 label 还有个源稿没提的巧劲。它以进度指示器位置把
 
 textVisible 也不是承诺。属性文档写明它可能被 style 无视，Mac 平台样式从不画文本，出处 qprogressbar.cpp 第 338 行。枚举文档里“文本是否绘制取决于 style”的注脚还列着 CleanLooks、Plastique 这些 Qt4 时代的名字，出处第 185-187 行，现役主力只剩 Fusion，老注脚您别当现状读。
 
-## busy 动画：Fusion 自己挂动画对象，CommonStyle 系等您喂值
+### busy 动画：Fusion 自己挂动画对象，CommonStyle 系等您喂值
 
 setRange(0, 0) 进 busy，入门篇讲过用法，还说动画由内部定时器驱动，这句话得改口。进阶篇要回答的是动画由谁驱动，头一件要讲清的：QProgressBar 自身一个定时器都没有，笔者把 qprogressbar.cpp 从头翻到尾，QTimer、QBasicTimer 一个都找不到。动画要么由 style 挂在控件上的动画对象推，要么压根没人推。
 
@@ -291,7 +291,7 @@ QCommonStyle 的基础实现是另一个世界。busy 位置 x 取 progress 减 
 
 外部 QTimer 喂值的写法为什么能救场，咱们到 setValue 的早退条件里找答案：值相同就返回，越界且范围不是双零也返回，出处 qprogressbar.cpp 第 285-288 行。min 与 max 同为 0 时，条件里的 (d->maximum != 0 || d->minimum != 0) 整体为假，越界检查被短路，任何值都收下。示例的 animDriver 每 30 毫秒 setValue(value() + 1) 一直往上加也没事，底气就在这，出处 busy_bar_demo.cpp 第 94-98 行。busy 态下 text() 返回空串，出处 qprogressbar.cpp 第 432 行，%p、%v 一律不替换，递增的值在 CommonStyle 系里只当动画相位使。
 
-## reset 悄悄回卷，setValue 带着节流
+### reset 悄悄回卷，setValue 带着节流
 
 reset() 把值置为 minimum 减 1，minimum 恰好是 INT_MIN 时直接置 INT_MIN 防下溢，然后 repaint，出处 qprogressbar.cpp 第 225-233 行。整段没有 emit valueChanged，也没有无障碍更新。您拿 valueChanged 驱动的联动界面，在 reset 时全都不会跟着回零，这个静默回卷排查时容易漏。
 
@@ -301,13 +301,13 @@ style 对这个越界值早有防备。Fusion 画色块起手就拿 qMax(progres
 
 setValue 的另一面是节流。值真的变了才发 valueChanged，出处第 289-290 行，repaint 与否交给 repaintRequired 裁决，出处第 297-298 行，判据咱们挨个看：值与上次画的不同才有下文，到达 minimum 或 maximum 端点必重绘，文本可见且格式带 %v 必重绘，%p 要百分比变化至少一个点才重绘，都不满足时按凹槽像素密度算，值差换算超过一像素才重绘，出处第 108-142 行。paintEvent 末尾把 lastPaintedValue 记下，出处第 382 行。您高频 setValue 时进度条并不每拍都重画，节流在替您省帧。
 
-## setRange 的边界：传反了塌成单步，双零才是 busy
+### setRange 的边界：传反了塌成单步，双零才是 busy
 
 setRange 内部拿 qMax(minimum, maximum) 当新的 maximum，出处 qprogressbar.cpp 第 320-331 行。您把最小值写得比最大值还大，不会有任何警告，max 被抬平到 min，范围塌成单步。min 与 max 相等且非零时，text() 里 totalSteps 为 0，%p 直接给 100，行内注释写明是为了避开除零，出处第 444-449 行。
 
 当前值落在新范围之外就触发 reset，出处第 327-328 行，判定特意给 minimum 减 1 留了余量，回卷态不至于改一次范围又被重置一遍。您设负方向的范围也完全合法，totalSteps 用 qint64 装，出处第 436 行，setRange(-100, -50) 照常工作。setMinimum 会把 maximum 顶到不低于新 min，setMaximum 把 minimum 压到不高于新 max，出处第 244-247 与 265-268 行，两个单向闸门保证范围永远不倒挂。
 
-## 垂直、翻转与 textDirection：一个没人读的开关
+### 垂直、翻转与 textDirection：一个没人读的开关
 
 setOrientation 换掉方向标志，sizePolicy 没被您动过就顺手转置，接着重算 layout item margins，update 与 updateGeometry 收尾，出处 qprogressbar.cpp 第 468-481 行。min 与 max 不跟着换，方向只是画法的事。填充方向上，垂直条默认从下往上长，invertedAppearance 翻成从上往下。CommonStyle 家族把水平 RTL 布局与垂直都算 reverse，inverted 再取反，出处 qcommonstyle.cpp 第 1561-1563 行，色块从哪端起画由它定，出处第 1604-1605 行。Fusion 给垂直条上正负 90 度的旋转变换，inverted 决定转角方向，出处 qfusionstyle.cpp 第 1184-1193 行。咱们把两段变换的坐标各自推了一遍，两边对得上，默认都从底端长起。
 
@@ -315,13 +315,13 @@ setOrientation 换掉方向标志，sizePolicy 没被您动过就顺手转置，
 
 尺寸提示的来路也记下。宽取 max(9, PM_ProgressBarChunkWidth) 乘 7 加字符 0 的字宽乘 4，高取字体高加 8，垂直方向整体转置，末了过 style 的 sizeFromContents，出处 qprogressbar.cpp 第 388-399 行，chunk 宽默认 9，出处 qcommonstyle.cpp 第 4709-4710 行。垂直条的默认宽就是字体高加 8，和水平条的高度同源，横排竖排的文字都塞不下，窄是结构性的，要看得清就得您自己 setFixedWidth。
 
-## 换文字：重写 text() 比重写 paintEvent 轻
+### 换文字：重写 text() 比重写 paintEvent 轻
 
 轻路是重写 text()，虚函数声明在 qprogressbar.h 第 43 行。您返回什么，内置 label 就显示什么，对齐、位置、Fusion 的双色机制全不用您管。%p、%v、%m 的替换发生在默认 text() 里，出处 qprogressbar.cpp 第 441-453 行，重写之后这些占位符就跟您无关了。
 
 重路是重写 paintEvent。头一步把 event 透传给父类画好底，再起 QPainter 叠自己的内容，画家算法后画的压住前面画的，顺序反了文字会被底色整个盖掉。父类的形参没有名字也没人用，传 nullptr 不会出事，出处 qprogressbar.cpp 第 376 行，透传 event 仍是更体面的写法。示例的 OverlayTextBar 就是范本：算出填充宽度，clipRect 把白字限制在填充区内，出处 busy_bar_demo.cpp 第 31-58 行，ratio 在 range 不大于 0 时取 0，出处第 44-48 行，单步与 busy 状态下不至于除零。对比度只有自绘路径需要您自己操心，内置文本 Fusion 已经用双色两遍解掉了。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QProgressBar 在 QtWidgets，自绘用的 QPainter 在 QtGui，链接 Qt6::Widgets 即可。
 

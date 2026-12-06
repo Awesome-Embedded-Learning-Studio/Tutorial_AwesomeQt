@@ -276,7 +276,7 @@ void exportToPdf()
 
 引用文件咱们交代清楚。笔者主读 qabstractprintdialog.cpp 与它的头文件、私有头文件，平台实现是 qprintdialog_unix.cpp、qprintdialog_win.cpp 与 qprintdialog_mac.mm，打印范围那头还要借 qprinter.cpp 对证。入门篇走过的基本三步，造对话框、exec、accept 之后拿配置，本篇不重讲，配套示例是一只多页文本打印器，咱们把玩法放结语。
 
-## 搭档一体：对话框不存状态，状态住在 QPrinter 里
+### 搭档一体：对话框不存状态，状态住在 QPrinter 里
 
 咱们从最反直觉的一处讲起。您调 dialog.setPrintRange，这个值并没有存进对话框，函数体把它原样转给了打印机。
 
@@ -307,7 +307,7 @@ if (newPrinter) {
 
 范围的另一头咱们顺带对清。setFromTo 有个断言，from 大于 to 直接崩（第 205-206 行），而 QPrinter::setFromTo 的实现是清空页范围后仅在 from 与 to 都非零时才加入新范围，两个 0 等于整篇全打（qprinter.cpp 第 1415-1420 行）。setMinMax 则会顺手把 PrintPageRange 选项打开，出处同样落在基类实现（第 168-176 行）。示例里那句 setMinMax(1, 9999)，因此是一举两得。
 
-## 六个选项与两把开关：单翻一位还是整组替换
+### 六个选项与两把开关：单翻一位还是整组替换
 
 PrintDialogOption 的全集咱们直接从头文件数给您，PrintToFile 是 0x0001，PrintSelection 是 0x0002，PrintPageRange 是 0x0004，PrintShowPageSize 是 0x0008，PrintCollateCopies 是 0x0010，PrintCurrentPage 是 0x0040，全都写在 qabstractprintdialog.h 第 32-39 行。成员一共六名，0x0020 缺着位，这是历史遗留的空洞，您别去猜那里本来是什么。旧稿写的 DontUseSheet 在 Qt 6 的头文件里不存在，笔者全库检索过，没有这个枚举名。PrintRange 那边倒是四名成员，AllPages、Selection、PageRange、CurrentPage（第 25-30 行），旧稿只数了三个，漏掉的 CurrentPage，恰好是 Windows 原生对话框里支持得最完整的一个。
 
@@ -336,7 +336,7 @@ QAbstractPrintDialogPrivate()
 
 （qabstractprintdialog_p.h 第 37-43 行）三个平台的 QPrintDialogPrivate 都没有动过初值，所以您一只选项都不设，Unix 对话框照样亮着页码范围、逐份打印、打印到文件。咱们以源码为准，文档那句落后了。Qt 4 时代的 addEnabledOption 与 setEnabledOptions 在 Qt 6 全库无此函数，笔者只在一处文档示例片段里还见过它，您在网上资料里碰到了别往代码里抄。
 
-## 确认键走过的路：从按钮到写回打印机
+### 确认键走过的路：从按钮到写回打印机
 
 Unix 实现里，确认键并不是直接接 accept。按钮盒的 accepted 信号，接的是内部槽 _q_checkFields，咱们在 Unix 实现的第 634-638 行看到接线。它查两件事，一件是打印到文件的文件名是否可写、是否覆盖已有文件，另一件是 CUPS 下每张纸页数与奇偶页集不能同时设（第 1195-1244 行），全过才调 accept（第 856-862 行）。您在文件名框里填一个只读路径，对话框会弹警告并且不关，做检查的就是这段。
 
@@ -370,7 +370,7 @@ if (options.printAll->isChecked()) {
 
 Selection 这个值咱们要单独提醒。写回的只是 printRange 等于 Selection 这个事实，打印机并不知道用户选中了哪些内容，选区由谁提供，全靠应用自己实现。您若没提供选区打印的逻辑，用户选了 Selection，输出多半是空页。不支持选区的应用干脆别开 PrintSelection 选项，按钮藏掉比事后解释便宜。
 
-## 打印到文件：Unix 列表尾上的那一项
+### 打印到文件：Unix 列表尾上的那一项
 
 PrintToFile 选项在 Unix 上的样子，咱们追了一遍。选项开着时，打印机下拉列表的末尾会被追加一个分隔线和一个“Print to File (PDF)”条目（第 1077-1085 行），选中它，输出格式当场切到 PdfFormat，文件名输入框同时点亮（第 1134-1147 行）。xcb 平台下文件名还有个贴心默认值，取打印机的 docName 拼上 .pdf 后缀，docName 空就用 print.pdf（第 1318-1349 行）。
 
@@ -378,13 +378,13 @@ PrintToFile 选项在 Unix 上的样子，咱们追了一遍。选项开着时�
 
 Windows 与 macOS 走原生对话框，写回逻辑咱们也对了一遍。Windows 用系统的 PrintDlgEx，选项被翻译成 `PD_` 前缀的系统标志，没开 PrintSelection 就设 PD_NOSELECTION，没开 PrintToFile 就设 PD_DISABLEPRINTTOFILE，没开 PrintCurrentPage 就设 PD_NOCURRENTPAGE（第 64-93 行），用户点完打印，另一段函数把结果读回来，用的还是对话框自己的 setPrintRange 与 setFromTo（第 115-139 行），绕一圈终究写进打印机。范围填反了它还会弹“The 'From' value cannot be greater than the 'To' value”并让您重填（第 218-242 行），这层校验是 Unix 那边没有的。macOS 用 NSPrintPanel，咱们数下来 Qt 只翻译了两项，PrintPageRange 对应显示页码范围，PrintShowPageSize 对应纸张尺寸加方向加页面设置附件，份数永远显示，其余选项没人翻译（qprintdialog_mac.mm 第 212-218 行），类文档也写明，macOS 原生对话框不支持 setOptions，咱们在基类实现的第 294-297 行核到这句话。macOS 确认后的范围回读还有个自作主张的映射，from 是 1 且 to 是 INT_MAX，就改写成 AllPages（第 79-93 行）。
 
-## open 与 accepted 信号：不阻塞也能拿到打印机
+### open 与 accepted 信号：不阻塞也能拿到打印机
 
 exec 之外的另一条路咱们收尾讲。QPrintDialog 自己加了一个带打印机参数的 accepted 信号，done 里用单发连接把 QDialog 的 accepted 桥过去，信号参数就是配置好的打印机本身，出处是基类实现的第 365-383 行。配套还有一个 open 重载，您把接收者和槽传进去，对话框关闭时自动断连（第 394-401 行）。类文档还留了一句历史注脚，macOS 的 sheet 老用法已经撤掉，想要 sheet 的窗口模态观感，改用 open 就能拿到（第 299-301 行）。
 
 非阻塞的生命周期归您管，这是用 open 换灵活性的代价。对话框没有 parent 又没人 deleteLater，它就一直留在内存里。示例走的是最普通的 exec 流程，您想改造成 open，接 accepted(QPrinter*) 信号是最省事的接法，槽里拿到的指针，正是您传进构造函数的打印机。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 Qt 6.9.1 源码核对过。
 

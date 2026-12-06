@@ -264,7 +264,7 @@ QCalendarWidget QMenu {
 
 咱们把默认状态照源码记一遍。短星期名表头、周号列显示、周六周日红字、网格线关闭、可选范围从儒略日 1 到 9999 年 12 月 31 日，出处（qcalendarwidget.cpp 第 936-948、2115-2118 行），dateEditEnabled 在构造收尾被设为真，出处第 2166 行。正文引用以 qcalendarwidget.cpp 为主。
 
-## 星期表头住在模型第 0 行，QCalendarView 藏掉了自带的 QHeaderView
+### 星期表头住在模型第 0 行，QCalendarView 藏掉了自带的 QHeaderView
 
 咱们从内部表看起。RowCount 定为 6、ColumnCount 定为 7，另留 HeaderRow 与 HeaderColumn 都是 0，出处（qcalendarwidget.cpp 第 33-37 行），rowCount 与 columnCount 把首行首列算进去，对外是 7 行 8 列，出处第 827-839 行。星期表头与周号不走 QHeaderView，QCalendarView 的构造把自带的横向、纵向两个 header 都 setVisible(false)，出处第 1304-1315 行，表头行和周号列以普通单元格的身份住在模型里，走同一条委托绘制管线。
 
@@ -276,7 +276,7 @@ firstDayOfWeek 默认跟 locale 走，模型构造读的是 QLocale().firstDayOf
 
 gridVisible 默认关闭，setGridVisible 只是转发给视图的 setShowGrid，出处第 1310、2768-2775 行。您在格子里画了额外内容，就把它打开，边界感会好很多，示例构造里就是这么做的，出处（custom_calendar.cpp 第 33 行）。
 
-## paintCell 是唯一的绘制口子，选中态随 storedOption 进来
+### paintCell 是唯一的绘制口子，选中态随 storedOption 进来
 
 调用链笔者从头跟了一遍。视图绘制管线逐格调委托，QCalendarDelegate::paint 算出格子对应的日期，把 option 存进 storedOption，再把画笔、矩形、日期一起递给私有层的 paintCell，出处（qcalendarwidget.cpp 第 1678-1689 行），私有层的转发在第 1976-1980 行，公有虚函数 paintCell 在第 2281-2284 行接住。声明在 qcalendarwidget.h 第 118 行，它是 const 成员，覆写时签名别漏掉这个 const。
 
@@ -314,7 +314,7 @@ private:
 
 rect 的坐标系归内部视图管。QCalendarView 在布局里与导航栏是平级兄弟，出处第 2160-2163 行，矩形来自视图自己的绘制管线，导航栏与表头行都不用您手工扣除。源稿说 QSS 给导航栏加 padding 会让 rect 与可见区域错位、要用 clipRegion 验证，6.9.1 里找不到依据，删。
 
-## 日期格式压住星期格式，越界与非本月谁也拦不住
+### 日期格式压住星期格式，越界与非本月谁也拦不住
 
 咱们把合并的次序排开看。三套格式存在模型三个地方，表头格式一份，星期格式按星期存，日期格式按 QDate 存进 QMap，出处（qcalendarwidget.cpp 第 893-895 行）。formatForCell 把它们按固定次序往上叠，调色板打底，表头格式给表头格，星期格式按列对应的星期叠加，日期格式收尾，出处第 1078-1116 行。QTextFormat::merge 的规则是后来者赢，出处（qtextformat.cpp 第 940-963 行），同一格上日期格式压住星期格式，星期格式又压住表头格式，setHeaderTextFormat 文档里那句星期格式的前景背景压过表头，依据就在这一次序，出处（qcalendarwidget.cpp 第 2842-2845 行）。
 
@@ -324,7 +324,7 @@ rect 的坐标系归内部视图管。QCalendarView 在布局里与导航栏是�
 
 setDateTextFormat 直接写进 QMap，date 为 null 时清掉全部日期格式，传一个不设任何属性的空格式只是存了个空条目，视觉上恢复默认，条目本身还在，出处第 2908-2917 行。格式还能捎带 tooltip，data() 的 ToolTipRole 取的就是 fmt.toolTip()，出处第 1149-1150 行。示例里标记日期挂的 “已标记日期” 提示走的就是同一机制，您把鼠标悬上去就能看到，出处（custom_calendar.cpp 第 67 行）。
 
-## 钳位会连带改另一端，setDateRange 才是一次性的
+### 钳位会连带改另一端，setDateRange 才是一次性的
 
 模型侧的 setDate 把选中日期往范围里钳，出处（qcalendarwidget.cpp 第 1166-1173 行）。范围本身也会连带变形，咱们看模型侧的 setMinimumDate，您给一个高过当前 max 的日期，max 被直接抬到 min，setMaximumDate 反着来时 min 被压到 max，出处第 1206-1207、1219-1220 行，两头一交叉，可选范围悄悄退化成一个日期。
 
@@ -332,7 +332,7 @@ setDateTextFormat 直接写进 QMap，date 为 null 时清掉全部日期格式�
 
 范围外与可选性还牵着几处。您点范围外的格子没有反应，它的 flags 返回空，出处第 1159-1162 行，clicked 信号的文档也写明范围外不发，出处第 3056-3059 行。导航栏的月菜单按范围禁用条目，年份输入框的上下界跟着同步，出处第 1821-1833、2521 行。
 
-## objectName 是导航栏的定制入口，翻月交给现成的槽
+### objectName 是导航栏的定制入口，翻月交给现成的槽
 
 setNavigationBarVisible 只把 navBarBackground 一个子控件藏起来，出处（qcalendarwidget.cpp 第 3083-3090 行），sizeHint 重算时不再计入它的高度，出处第 2246-2247 行。想给导航栏换外观，里面的构件带着现成的 objectName，qt_calendar_navigationbar、qt_calendar_prevmonth、qt_calendar_nextmonth、qt_calendar_monthbutton、qt_calendar_yearbutton、qt_calendar_yearedit，出处第 1743、1804-1808 行，您拿 QSS 按名字打即可，视图自己叫 qt_calendar_calendarview，出处第 2120 行。
 
@@ -340,7 +340,7 @@ setNavigationBarVisible 只把 navBarBackground 一个子控件藏起来，出�
 
 键盘导航在视图的 moveCursor 里，左右一天、上下七天、PageUp 与 PageDown 翻月、Home 与 End 跳到月首月末，RTL 布局下左右翻转，出处第 1317-1373 行。dateEditEnabled 默认开着，日历有焦点时您敲数字，浮出一个 QLabel 套 QFrame 的编辑框，居中盖在控件上，1500 毫秒没有新输入就按框里的日期接受，出处第 613、636-637、667、671-674 行。开关落在 setNavigatorEnabled 上，往视图装卸事件过滤器，出处第 1714-1737 行，selectionMode 设成 NoSelection 时编辑框一并关闭，出处第 2951 行。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QCalendarWidget 在 QtWidgets，格式定制用的 QTextCharFormat 同在 QtWidgets，链接 Qt6::Widgets 即可。
 

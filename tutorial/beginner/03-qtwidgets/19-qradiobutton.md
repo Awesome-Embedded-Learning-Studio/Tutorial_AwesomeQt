@@ -252,7 +252,7 @@ QSS 美化 QRadioButton 时有一个容易被忽略的属性：`spacing`。`QRad
 
 笔者把三个容易把人问住的场面摆出来。同一排单选按钮进了非互斥的组，两个同时亮着，autoExclusive 与 exclusive 两个词都指着互斥，第一反应多半是再挨个 setAutoExclusive(false) 补一道保险，补了才发现是白补。设备列表运行时移除当前选中的按钮，checkedId() 变成 -1，拿它当索引用的后续逻辑当场落空。构造函数里 setChecked 设好默认选中，指望 idClicked 的槽刷新详情区，程序跑起来详情区空着，用户点一下才有内容。三个场面各有一套根因，本篇讲三件事：互斥的归属在源码里怎么分派，动态增删按钮时组与按钮的状态怎么分家，idClicked 与 idToggled 怎么分工、整数 ID 的映射怎么管。
 
-## 互斥归组管：进了 QButtonGroup，parent 的扫描轮不上
+### 互斥归组管：进了 QButtonGroup，parent 的扫描轮不上
 
 QButtonGroup 出厂就是互斥的，exclusive 默认为 true，组里同一时间只认一个选中。setExclusive(false) 一调，组这边撒手，不再取消任何人的选中。到这一步都直白，让您拿不准的是另一头：QRadioButton 的 autoExclusive 出厂也是 true，qradiobutton.cpp 的构造函数里一行 setAutoExclusive(true) 白纸黑字，[3.12 QAbstractButton 基类进阶](12-qabstractbutton-base) 讲过它的生效范围是同一个 parent。两个开关都开着，按钮又同 parent 又同组，互斥听谁的？
 
@@ -273,7 +273,7 @@ QButtonGroup 出厂就是互斥的，exclusive 默认为 true，组里同一时�
 
 配套示例第一个分区是动态设备选择器，咱们拿它把归属过一遍。开局传感器 A 选中，点传感器 B，A 自动熄灭，底部信息条的 checkedId 从 0 跳到 1。按一下“切换 Exclusive”按钮把组切到 OFF，再点传感器 A，A、B 同时亮着，checkedId 报 0，非互斥的组不取消旧选中，autoExclusive 又因为按钮进了组而整段不起作用。再点 A 一下，A 熄灭，单选按钮平时点了不能取消的限制跟互斥绑在一起，组不互斥，点一下选中项就把它点灭了。第二个分区把颜色与尺寸六个单选按钮摆进同一个容器，颜色三个进一个组，尺寸三个进另一个组。开局亮着的尺寸选项是“小”，点“大”，熄灭的是“小”，颜色那边的“红色”纹丝不动。六个按钮同一个 parent，光靠 autoExclusive 只能活一个，现在两组互不牵连，组成员身份把 parent 扫描挡在了外面。做表单时多个单选组共用一个容器是安全的，组本身就是界线。
 
-## 动态增删按钮：移除选中的那个，checkedId() 变 -1
+### 动态增删按钮：移除选中的那个，checkedId() 变 -1
 
 静态界面在构造函数里把按钮建齐、进组、连信号，一次完事。设备列表跟着上下线增减，模板列表跟着数据改，选项就得运行时动。动态添加不难，建 QRadioButton，addButton(radio, id) 进组，addWidget 进布局，配套示例用自增计数给每个新设备发 ID，从 0 起往上走，button(id) 随时按 ID 找回按钮。有一个细节值得您记着，新按钮如果在进组前就已经选中，addButton 见到组互斥、按钮又是选中态，会当场执行一次互斥，把组里原来的选中顶掉。想让新选项安静地进组，建它的时候别急着 setChecked。
 
@@ -307,7 +307,7 @@ void removeOption(int id)
 
 补选的写法有一处 ID 上的讲究。方案一里的 button(0) 是按 ID 找按钮，被移除的恰好是 0 号时它返回 nullptr，补选落空，界面停在无选中。配套示例换成 buttons().first()，取组内按钮列表的头一个，跟 ID 怎么分配脱钩，组里还有按钮就一定补得上。咱们把断点停在 removeButton 之后、补选之前，调试器里读 checkedId() 就是 -1，那个值真实存在过，只是被补选立刻盖掉了。信息条上您看到的是换号后的结果，从被移除的号换成剩余头一个的号。
 
-## idClicked 只认点击：程序设的默认选中，槽一次不进
+### idClicked 只认点击：程序设的默认选中，槽一次不进
 
 QButtonGroup 的信号成对出现，id 系列带整数参数，button 系列带按钮指针，触发条件两边同一套，qabstractbutton.cpp 的 emitClicked 里 idClicked 与 buttonClicked 挨着连发。入门篇推荐过 idClicked，一个整数就能定位选项，省下指针到业务的转换。id 还是 button 只决定参数形态，触发上的分别藏在 clicked 与 toggled 两个词之间，咱们列一张表：
 
@@ -322,7 +322,7 @@ QButtonGroup 的信号成对出现，id 系列带整数参数，button 系列带
 
 咱们自己给组接上四个信号探针（示例没接，idPressed、idToggled、idReleased、idClicked 各写一行 connect），就能看一次完整点击的信号次序。传感器 A 选中时用户点了传感器 B，到的顺序是 idPressed(B)，然后 idToggled(A, false)、idToggled(B, true) 连着两条，再 idReleased(B)，最后 idClicked(B)。取消旧选中与设置新选中都发生在按下与释放之间。有一个对写槽有利的细节，在 idToggled(A, false) 的槽里读 checkedId()，拿到的已经是 B 的 ID，组在取消旧选中之前就把新选中记好了，中间不存在 checkedId() 报 -1 的空档，槽里尽管放心读。程序 setChecked 切换选中时，来的只有两条 idToggled，顺序同样是旧 false 在前、新 true 在后，pressed、released、clicked 一概没有。
 
-### 一道调试题：默认选中设好了，详情区却是空的
+#### 一道调试题：默认选中设好了，详情区却是空的
 
 咱们再看一段初始化代码，程序跑起来详情区一片空白，用户随便点一个选项它才出内容，您先自己找找原因：
 
@@ -366,7 +366,7 @@ qDebug() << group->button(25);  // r2
 
 配套示例第三个分区摆着选项 X、Y、Z，下面两条计数标签分别连 idClicked 与 buttonClicked。程序启动时选项 X 顶着 setChecked 设的默认选中，两条计数都是 0，程序设置的那次选中，clicked 系列不认。咱们点一下选项 Y，两条计数一起加一，一条报最后 ID，一条报按钮文字，同时到、参数各报各的。idClicked 与 buttonClicked 的差别到参数为止，触发上的区分度在 clicked 与 toggled 之间，选信号时先选系列，再挑参数。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QRadioButton 与 QButtonGroup 属于 QtWidgets 模块，互斥归属与信号次序这两件事都对照 qtbase（Qt 官方源码仓库，QtWidgets 就在其中）核过，示例可在任何支持 Qt 6 的桌面平台上编译运行。
 

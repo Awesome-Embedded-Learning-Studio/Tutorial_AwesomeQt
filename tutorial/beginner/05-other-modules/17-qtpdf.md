@@ -346,7 +346,7 @@ int main(int argc, char *argv[])
 ## 进阶：QtPdf 进阶：文本搜索、选中复制、书签导航
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们把 QtPdf 的基础跑通了——`QPdfView` 显示 PDF，`QPdfDocument` 加载文档，翻页和缩放都能正常工作。但如果你真的用它来做阅读器，马上就会发现缺一堆东西：想搜索某个关键词定位到对应页，想选中一段文字复制出来，想通过书签快速跳转到某个章节，想有个缩略图列表方便在大文档中导航。
 
@@ -354,13 +354,13 @@ int main(int argc, char *argv[])
 
 QtPdf 的底层是 PDFium——Chromium 项目中使用的 PDF 渲染引擎。Qt 把 PDFium 的能力封装成了 QML 和 C++ 双层 API。我们这篇主要讲 C++ API，因为搜索和选择的逻辑在 C++ 层面更清晰。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.4+ 编写，需要 Qt6::PdfWidgets 模块（包含 `QPdfView`）。纯 QML 项目可以用 Qt6::Pdf 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS Pdf PdfWidgets)` 引入。注意 Pdf 模块在 Qt 6 的某些配置下可能不默认安装，需要确认安装时勾选了 QtPdf 组件。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 全文搜索与高亮定位——QPdfSearchModel
+#### 3.1 全文搜索与高亮定位——QPdfSearchModel
 
 `QPdfSearchModel` 是一个标准的 Qt Model 类，它接管了 PDF 文档的全文搜索功能。你给它设定搜索关键词，它会在整个文档中搜索匹配项，以 Model 的形式暴露结果。
 
@@ -409,7 +409,7 @@ void jump_to_search_result(QPdfSearchModel* model, int row, QPdfView* view)
 
 搜索结果支持前向/后向遍历——常见的阅读器中「上一个/下一个」按钮就是这么实现的：维护一个当前结果索引，点上一个就减一，点下一个就加一，循环即可。
 
-### 3.2 文本选中与复制——QPdfSelectionModel
+#### 3.2 文本选中与复制——QPdfSelectionModel
 
 `QPdfSelectionModel` 管理 PDF 页面中的文本选中状态。它的工作方式和 `QItemSelectionModel` 类似——你设置选中区域，它维护选中状态，并提供获取选中文本的方法。
 
@@ -442,7 +442,7 @@ void copy_to_clipboard(const QString& text)
 
 最可能的原因是 PDF 文件中的文字是以路径（Path）形式存储的，而不是以文本（Text）对象存储的。扫描版 PDF 就是这样——文字是扫描图像，没有可提取的文本。这种情况下 `getAllText` 会返回空字符串。解决方案是使用 OCR 工具先将扫描图像转为文本。
 
-### 3.3 书签树导航——QPdfBookmarkModel
+#### 3.3 书签树导航——QPdfBookmarkModel
 
 `QPdfBookmarkModel` 把 PDF 文档中的书签（也叫大纲/目录/Outline）暴露成一个树形 Model。大多数正式的 PDF 文档都有书签——它就是 PDF 左侧那个可展开的目录树。
 
@@ -473,7 +473,7 @@ void setup_bookmark_model(QPdfDocument* document, QTreeView* tree_view)
 
 书签模型的加载也是异步的——`setDocument` 之后不会立刻有数据，需要等 `document` 的 `statusChanged` 信号表示文档加载完成后，书签模型才会填充数据。
 
-### 3.4 页面缩略图列表
+#### 3.4 页面缩略图列表
 
 缩略图列表是 PDF 阅读器的标配功能。实现思路很直接：对每个页面调用 `QPdfDocument::render()` 获取一个缩小版的 `QImage`，然后用 `QListView` + 自定义 Delegate 展示。
 
@@ -501,7 +501,7 @@ QImage render_thumbnail(QPdfDocument* document, int page, int thumbnail_width)
 
 缩略图列表的 Model 可以继承 `QAbstractListModel`，在 `data()` 中根据 `Qt::DecorationRole` 返回对应页面的缩略图 `QPixmap`。`QListView` 配合 `setIconSize()` 设置合适的缩略图大小就行。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 `QPdfDocument::load()` 是异步操作，紧接着调用 `pagePointSize()` 或 `getAllText()` 会返回无效数据。很多人在 `load()` 之后马上就开始渲染缩略图或获取文本，结果拿到全是空的。解决方案是必须等 `statusChanged` 信号中 `status()` 变为 `QPdfDocument::Ready` 之后才操作文档。加载失败时状态会变为 `QPdfDocument::Error`，也需要处理。
 
@@ -509,7 +509,7 @@ QImage render_thumbnail(QPdfDocument* document, int page, int thumbnail_width)
 
 第三个坑是缩略图渲染的内存占用。每个页面的缩略图虽然不大，但一个 500 页的文档如果全部缓存到内存，也是几十 MB 的 `QPixmap`。建议使用 `QPixmapCache` 设置一个合理的缓存上限（比如 50 MB），让 Qt 自动淘汰不常用的缩略图。同时不要在 Model 的 `data()` 中同步渲染缩略图——`data()` 在主线程执行，渲染一页可能需要几十毫秒，滚动的时侯会明显卡顿。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个功能较为完整的 PDF 阅读器。我们要基于 `QPdfView` 构建一个包含搜索面板、书签树、缩略图列表三个导航组件的阅读器。
 
@@ -519,7 +519,7 @@ QImage render_thumbnail(QPdfDocument* document, int page, int thumbnail_width)
 
 提示几个关键点：搜索高亮可以在 `QPdfView` 上叠加一层透明 Widget 来绘制；缩略图用 `QtConcurrent::run` 后台渲染；三个面板用 `QSplitter` 组织布局。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QPdfDocument](https://doc.qt.io/qt-6/qpdfdocument.html) -- PDF 文档加载、渲染、文本提取
 

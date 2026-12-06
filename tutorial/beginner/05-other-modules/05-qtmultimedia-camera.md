@@ -272,7 +272,7 @@ connect(QMediaDevices::instance(), &QMediaDevices::videoInputsChanged, this,
 ## 进阶：摄像头进阶：视频录制、帧处理、滤镜
 
 
-## 1. 前言 / 从「预览」到「处理」
+### 1. 前言 / 从「预览」到「处理」
 
 入门篇我们把 QCamera + QMediaCaptureSession 的基本预览流程跑通了——打开摄像头、显示预览画面、拍照保存。做视频通话预览或者扫码器的画面采集确实够用了。但如果你要做视频录制、实时帧处理（比如人脸检测、二维码识别）、或者给画面加滤镜，入门篇的那套方案就不够了。
 
@@ -280,13 +280,13 @@ Qt 6 的多媒体架构把功能拆得很细：QCamera 管设备、QMediaCapture
 
 这篇我们一起来把视频录制、QVideoSink 帧获取与处理、以及简单的实时滤镜这三个核心能力拆干净。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.4+ 编写，使用 C++17 标准和 CMake 3.26+ 构建系统。本篇依赖 Qt6::Multimedia 和 Qt6::MultimediaWidgets 模块。摄像头设备在 Linux 上使用 V4L2（确保用户有 `/dev/video*` 的访问权限），Windows 使用 DirectShow/Media Foundation，macOS 使用 AVFoundation。WSL2 环境下摄像头访问需要 USB 设备透传配置。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 视频录制——QMediaRecorder 的配置与控制
+#### 3.1 视频录制——QMediaRecorder 的配置与控制
 
 QMediaRecorder 负责把 QMediaCaptureSession 中的音视频流编码写入文件。它和 QCamera 通过 CaptureSession 连接——你在 session 上设置 recorder，session 自动把摄像头的视频帧送给 recorder。
 
@@ -369,7 +369,7 @@ private:
 
 录制器还有音频支持——如果你要录制带声音的视频，需要在 CaptureSession 上额外设置一个 QAudioInput 连接到麦克风。`captureSession.setAudioInput(audioInput)` 即可。
 
-### 3.2 QVideoSink——获取原始帧数据
+#### 3.2 QVideoSink——获取原始帧数据
 
 QVideoSink 是 Qt 6 多媒体架构中新增的关键组件。它从视频管线中「窃取」原始帧数据，让你能在应用层处理每一帧。这对于人脸检测、二维码识别、运动检测等需要逐帧分析的场景至关重要。
 
@@ -421,7 +421,7 @@ if (frame.map(QVideoFrame::ReadOnly)) {
 
 `map()` 把帧数据映射到 CPU 可访问的内存，`bits()` 返回数据指针。你需要知道帧的像素格式（`frame.pixelFormat()`）来正确解析数据。BGRA 和 NV12 的解析逻辑完全不同。如果你的处理逻辑只依赖 QImage，用 `toImage()` 更简单；如果追求极致性能，直接操作原始数据更快。
 
-### 3.3 实时滤镜——灰度化与边缘检测
+#### 3.3 实时滤镜——灰度化与边缘检测
 
 有了 QVideoSink 的帧获取能力，我们就可以实现实时滤镜了。基本流程是：获取帧 → 转 QImage → 应用滤镜 → 转回 QVideoFrame → 显示。
 
@@ -529,7 +529,7 @@ private:
 
 说实话，这种逐像素的 QImage 处理在高分辨率下性能很惨。一个 1280×720 的灰度化操作需要遍历 92 万个像素，在 CPU 上每帧可能要 10-20ms——加上 `toImage()` 的转换开销，帧率会从 30fps 掉到 10-15fps。更好的方案是用 GPU 着色器（QOpenGLShaderProgram）做图像处理，但这超出了本篇的范围。对于 640×480 或更低分辨率的场景，CPU 滤镜是可以接受的。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 QVideoFrame 格式兼容性。不同平台的摄像头输出不同的像素格式——Linux V4L2 通常输出 NV12 或 YUYV，Windows 可能输出 BGRA 或 NV12，macOS 输出 NV12。`toImage()` 会自动转换，但 `map()` + 直接访问需要你处理不同格式。如果你的滤镜代码只在特定平台上测试过，部署到其他平台可能因为格式不同而崩溃。
 
@@ -537,7 +537,7 @@ private:
 
 第三个坑是摄像头权限。macOS 和 Windows 10+ 都要求应用获取摄像头和麦克风权限。如果你的应用没有在 Info.plist（macOS）或 appxmanifest（Windows UWP）中声明权限，`QCamera` 会报告权限错误。Linux 上确保用户在 `video` 用户组中。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目：实时滤镜相机。打开摄像头显示预览画面，提供三个滤镜按钮（灰度、复古、边缘检测），点击切换滤镜。支持录制带滤镜效果的视频。支持截图保存当前画面（含滤镜）。
 
@@ -545,7 +545,7 @@ private:
 
 提示几个关键点：用 QVideoSink 获取帧，处理后送到另一个 QVideoSink 显示。录制时把处理后的帧送到 recorder 的管线。截图用 `QVideoFrame::toImage()` + `QImage::save()`。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QCamera](https://doc.qt.io/qt-6/qcamera.html) -- 摄像头设备管理，包含设备枚举和格式配置
 

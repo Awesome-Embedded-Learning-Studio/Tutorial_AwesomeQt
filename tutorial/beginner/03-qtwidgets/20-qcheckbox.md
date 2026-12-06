@@ -295,7 +295,7 @@ connect(treeWidget, &QTreeWidget::itemChanged,
 
 笔者把多层树里最容易把人问住的三个场面摆出来。想静默地给节点设状态，对 QTreeWidgetItem 调 blockSignals，编译器当场报错，树节点根本不是 QObject。点一个角色节点想全选，九个权限全亮了，角色节点却停在半选，算它状态的那次冒泡跑在子节点改完之前。用 blockSignals 把树的信号一挡到底做完批量更新，恢复后发现靠这些信号刷新的别处界面没了动静，block 期间被挡掉的不止 itemChanged 一个。三个场面各有一套根因，本篇讲四件事：父节点的状态怎么从子孙算出来，传播的次序怎么排，blockSignals 的正确对象与作用域怎么拿捏，深树频繁勾选时冒泡的开销怎么压下去。
 
-## 第三态是算出来的：子孙全亮，父节点才给 Checked
+### 第三态是算出来的：子孙全亮，父节点才给 Checked
 
 咱们回到规则本身。入门篇的两层联动里，全选框看子项，子项全亮给 Checked、全灭给 Unchecked、有亮有灭给 PartiallyChecked，一层的布尔值就够算。树一旦多出层次，PartiallyChecked 自己也成了输入：一个子节点可能因为它的子孙混合了选中和未选中，自己就处于半选，那么它算选中还是没选中？拿 bool 去套就翻车了。[3.12 QAbstractButton 基类进阶](12-qabstractbutton-base) 讲过第三态的来历，PartiallyChecked 在 isChecked() 眼里报 true，旧的 stateChanged 自 Qt 6.9 起废弃，由 checkStateChanged 接替，本篇的判断一律落在 Qt::CheckState 枚举上，Unchecked、PartiallyChecked、Checked 三个值，谁也不折算成 bool。
 
@@ -339,7 +339,7 @@ computeParentState(parent->child(i)) 这一行把递归带了下去：子节点�
 
 配套示例（examples/advanced/03-qtwidgets/20-qcheckbox-advanced/，可执行文件 20-qcheckbox-advanced）就是一棵 Administrator、Editor、Viewer 三个角色下挂三个模块、每个模块下挂 View、Edit、Delete 三个权限的树，咱们拿三个实验把规则摸实。勾选 Administrator，九个权限一次全亮，角色节点保持全选，这是全 Checked 才给 Checked。勾亮某个模块下的 View，它所在的模块当场变成半选，Administrator 跟着半选，半选沿路径一层层冒上去，Editor 与 Viewer 纹丝不动。这个半选只是勾亮那一刻的瞬时态，把 View 再取消，模块与 Administrator 又退回全灭。再做一个破坏性实验，把 onItemChanged 里 propagateToChildren 与 bubbleToParents 两行对调，重新编译后点一个此前一项未选的模块节点，三个权限全亮了，角色节点却空着，冒泡先跑，computeParentState 读到的还是传播前的全灭权限层，给角色算了个全不选。要是点之前那个模块已有亮着的权限，角色停的就是半选，同样是旧摊子算出来的。改回来，一切如常。
 
-## blockSignals 挡的是树，一挡就是全部信号
+### blockSignals 挡的是树，一挡就是全部信号
 
 防递归这头，入门篇给的办法是 m_updating 标志位，咱们在信号处理器入口查标志，正在更新就提前返回。小树里它工作得很好，但标志是处理器手工维护的一件全局状态，多线程或嵌套调用的场景下可能状态不一致。Qt 另有现成的工具，QObject::blockSignals(bool)，传 true 让对象停止发射一切信号，传 false 恢复。
 
@@ -374,7 +374,7 @@ updateAllParents(parent->parent()); // 同上
 tree->blockSignals(false);
 ```
 
-### 一道调试题：逐层挡信号的冒泡，窗口开在哪
+#### 一道调试题：逐层挡信号的冒泡，窗口开在哪
 
 咱们再看一段向上冒泡的实现，它在 itemChanged 的处理器里被调用，跑起来偶尔会重入，您先自己找找毛病：
 
@@ -393,7 +393,7 @@ void updateParentState(QTreeWidgetItem* parent)
 
 咱们把毛病定位到 unblock 的时机上。每一层递归都自己 block 再自己 unblock，unblock 一执行完，树就回到了可发信号的状态，而后面还有一整条递归路径要走。递归本身不改状态还好，路径上任何一层在 unblock 之后调了会改 checkState 的代码，itemChanged 立刻发射，处理器里没有防重入的判断，整条传播链重跑一遍，跑的过程中再有设值，就再进一次。修法是把挡信号的责任从每一层收拢到最外层入口，进了处理器先 blockSignals(true)，所有层全部做完再 blockSignals(false)，可发信号的窗口从头到尾就没开过。作用域的大小以一组联动为边界来定，向下传播加冒泡是一次不可分的更新，组内一次挡完，组外一概不挡，与前面说的最小作用域并不冲突，那里拦的是另一头，把与设值无关的动作圈进 block 区间，白闷掉别的信号。配套示例的 m_updating 加的正是同一道保险，只是它挡在处理器入口，连重入的机会都不给。
 
-## 深树频繁勾选：把子树遍历换成沿路径计数
+### 深树频繁勾选：把子树遍历换成沿路径计数
 
 树一深，咱们就得把冒泡的代价算一算。叶子节点每变一次，从它到根的路径上每个祖先都要重算状态，深度 N 的树一次变化带来 O(N) 级别的计算量。权限树、配置树通常毫无压力，怕的是文件系统完整目录树那种非常深的树，用户频繁切换叶子的选中状态，冒泡一次接一次，开销就攒起来了。
 
@@ -428,7 +428,7 @@ Qt::CheckState stateFromCache(const NodeCache& cache)
 
 缓存的收益在复杂度上看得清楚。逐层现算时，每到一个祖先都要把它的孩子各问一遍，深度 N、每个节点 M 个孩子的树，一次冒泡是 O(N * M) 的量级，换成缓存后每层只做 O(1) 的加减，整条路径 O(N) 收工。几千个节点的树，差别跑得出来。计数挂在哪儿，咱们也有现成的位置，QTreeWidgetItem 本身能存自定义数据，setData 塞一个 QVariant 进去，把 NodeCache 的两个整数装在里面随节点走，不用另开一张映射表。配套示例满打满算三十九个节点，直接现算就够快，缓存留给深树再上不迟。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QCheckBox 与 QTreeWidget 属于 QtWidgets 模块，QTreeWidgetItem 的身份与 itemChanged 的发射路径对照 qtbase 源码核过，示例可在任何支持 Qt 6 的桌面平台上编译运行。
 

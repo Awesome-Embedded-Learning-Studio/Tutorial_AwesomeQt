@@ -307,7 +307,7 @@ QCoreApplication::processEvents(
 
 引用文件咱们交代清楚。主战场是 qsplashscreen.cpp 与 qsplashscreen.h（src/widgets/widgets），paintEvent 的分发对照，要借 qwidget.cpp 一小段，渐变消隐的平台条件也写在 qwidget.cpp 的属性文档里。官方示例片段，咱们借自 Qt 源码树自带的 snippets 目录。入门篇走过的构造加 show 加 close 流程本篇不重讲，配套示例带渐变消隐与最小展示时长，完整玩法放结语。
 
-## 构造函数把旗标与居中都办妥了：咱们只管递图
+### 构造函数把旗标与居中都办妥了：咱们只管递图
 
 构造函数只有一行正事（qsplashscreen.cpp 第 99-103 行），递给 QWidget 的旗标，是 Qt::SplashScreen 加 Qt::FramelessWindowHint，再叠上咱们传入的 f（第 100 行）。也就是说无框加无边框装饰这套外观，是构造那天就定下的，f 只能往上叠。文档给 f 的建议只有一条值得您考虑，Qt::WindowStaysOnTopHint（第 96-97 行），让启动屏压住桌面上全部窗口。类文档同时给 X11 留了备用方案，有些窗口管理器不理会置顶旗标，替代做法是起一只定时器周期性调 raise()（第 57-59 行），拿轮询模拟置顶。
 
@@ -317,7 +317,7 @@ QCoreApplication::processEvents(
 
 高分屏的讲究就藏在 deviceIndependentSize 里，笔者把它翻出来给您看。这个尺寸是物理像素除以图自带的 devicePixelRatio，咱们递一张两倍分辨率的图并在图上设 dpr 为 2.0，窗口的逻辑尺寸与设计稿一比一，绘制时又开着 SmoothPixmapTransform（第 323 行，下一节讲它的出处），画面就是脆的。反过来递一张不带 dpr 的固定尺寸图，200% 缩放的屏幕上窗口按物理尺寸摆，画面被拉伸发糊。有流传说法称 QSplashScreen 会自动缩放大图，笔者在 setPixmap 的身体里没找到任何缩放路径，它只按图的 dpr 定窗口尺寸，图本身多大就画多大，缩放的准备得咱们自己做。
 
-## 上屏的路径：绘制由 event() 的 Paint 分支接管
+### 上屏的路径：绘制由 event() 的 Paint 分支接管
 
 咱们跟着一次重绘走一遍。QSplashScreen 重写了 event()（第 331-347 行），QEvent::Paint 被它拦下，转手交给私有类的 handlePaintEvent（第 336-337 行），QEvent::Show 也拦下，触发 waitForWidgetMapped，等自己真的映射到屏幕（第 339-340 行）。handlePaintEvent（第 319-328 行）开一只 QPainter，renderHints 里设了 SmoothPixmapTransform（第 323 行），画两笔：图不为空就画在原点（第 325-326 行），再调虚函数 drawContents（第 327 行）。层级就此定下，pixmap 在底，drawContents 画的内容在上，showMessage 的字也从这里画上去，所以它永远盖在图上。
 
@@ -327,7 +327,7 @@ repaint 的重写是另一处要紧改动（第 142-146 行）。QWidget::repain
 
 说到点击，mousePressEvent 的实现干净得很，一句 hide()（第 132-135 行），用户点一下启动屏就把它收走。类文档叮嘱鼠标处理要生效，启动期间得周期性调 QApplication::processEvents()（第 71-73 行），道理同前，没人处理事件，点击永远排不上队。repaint 里泵事件的另一面您也要留神，被处理的事件里若有回头再碰启动屏的，重入的口子比普通控件大，所以咱们在 drawContents 里只画图，不做任何会再触发重绘的动作。
 
-## showMessage：落笔的矩形四边各让五像素
+### showMessage：落笔的矩形四边各让五像素
 
 签名咱们看头文件（qsplashscreen.h 第 32-33 行），alignment 默认 Qt::AlignLeft，color 默认 Qt::black，私有类构造里 currAlign 也初始化成 AlignLeft，出处 qsplashscreen.cpp 第 276 行。showMessage 把三样存进私有成员（第 173-175 行），发出 messageChanged（第 176 行），再 repaint（第 177 行）。clearMessage 清空后同样发信号（第 199-204 行），文档写明此时的参数是空串。message() 从 5.2 起能把当前文字读回来（第 180-192 行）。
 
@@ -361,7 +361,7 @@ private:
 
 setProgress 里调 repaint 而非 update，讲究咱们也落在源码上。重写过的 repaint 自带一轮 processEvents（第 142-146 行），进度一推进，重绘当场发生，排队中的事件一并被处理，刷新不依赖事件循环转得多欢。旧稿对比两者时讲的是队列与同步的老话，没提这一句，笔者替您补上。
 
-## finish 等主窗口就位：消隐动画与最短时长咱们自己搭
+### finish 等主窗口就位：消隐动画与最短时长咱们自己搭
 
 退场有两个层次，咱们分头看。保守的一层是 finish(QWidget* mainWin)（第 236-244 行），主窗口还没有原生窗口句柄就 createWinId（第 239-240 行），然后交给 waitForWidgetMapped 轮询，等它真的可见，最后 close() 自己（第 243 行）。waitForWidgetMapped（第 206-229 行）的等法是泵事件、送投递事件、睡十毫秒，一圈圈转到 windowHandle 可见为止，默认一千毫秒超时。这一手防的是启动屏撤得比主窗口上屏还早，中间露出一瞬空白桌面。官方片段的收尾，咱们也见过，正是主窗口 show() 之后一句 splash.finish(&window)，见片段 main.cpp 第 21-24 行。
 
@@ -369,7 +369,7 @@ setProgress 里调 repaint 而非 update，讲究咱们也落在源码上。重�
 
 最短展示时长用 QElapsedTimer 保证。启动屏现身那一刻开始计时，加载收尾时核对差值，不够就 QTimer::singleShot 补足再起淡出。示例的补差算法咱们直接看（splash_demo.cpp 第 60-92 行）：四条加载消息按 600 毫秒一条排队，总时长按五个间隔算出 3000 毫秒，恰好等于 kMinimumSplashMs（splash_demo.h 第 55 行），差值为零，淡出从第 3000 毫秒起跑，时长 800 毫秒（splash_demo.cpp 第 103 行）。等待千万别用 sleep 凑，阻塞了事件循环，消息换不了字，动画也走不动，singleShot 让等待落在事件循环里，画面一直活着。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

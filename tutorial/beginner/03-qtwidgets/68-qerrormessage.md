@@ -200,7 +200,7 @@ QTextEdit 用于显示所有通过自定义消息处理器处理的消息，充�
 
 引用文件咱们交代清楚。主战场是 qerrormessage.cpp 与 qerrormessage.h（src/widgets/dialogs），全部行为拿这对文件就能对证。入门篇走过的构造与基本用法本篇不重讲，配套示例是拿 QSettings 在外面包了一层的持久化演示窗口，完整玩法放结语。
 
-## 抑制记在哪：两只 QSet 与一次 done()
+### 抑制记在哪：两只 QSet 与一次 done()
 
 私有类的家底，咱们列得出九样（qerrormessage.cpp 第 40-48 行）。控件有四件，一枚 QPushButton，一只 QCheckBox，一块 QTextEdit，一块 QLabel。状态也有几样，一只 std::queue<Message> 的待显队列，两只 QSet<QString>，名字分别是 doNotShow 与 doNotShowType，另有 currentMessage 与 currentType，一对 QString。有些资料把它讲成单个集合装消息文本，源码里是两只集合分工，一只按消息全文记，一只按 type 记，后面咱们挨个看它们的写入时机。
 
@@ -208,7 +208,7 @@ QTextEdit 用于显示所有通过自定义消息处理器处理的消息，充�
 
 还有一处细节咱们容易忽略，nextPending 每次翻出待显消息，都会把复选框重新勾回去（第 363 行）。用户刚对消息甲取消了勾选，乙再弹出来时，复选框又是勾着的。抑制只对当时显示的消息生效，您把它理解成按条记忆就好。
 
-## showMessage 的两道检查：入队一遍，出队一遍
+### showMessage 的两道检查：入队一遍，出队一遍
 
 咱们从单参数的 showMessage(const QString&) 看起，它只有一行身体，转调双参版本（第 380-383 行）。双参版本（第 398-406 行）开头就把消息交给 isMessageToBeShown 过目（第 343-347 行），该函数一行管三件事，消息非空，type 为空时查 doNotShow，type 非空时查 doNotShowType。任何一件不满足，函数当场返回，消息连队都排不上。过了检查的消息 push 进 pending（第 403 行），对话框不可见时 nextPending 翻出队头再显示。
 
@@ -216,19 +216,19 @@ QTextEdit 用于显示所有通过自定义消息处理器处理的消息，充�
 
 待显消息的结构也有旧说法，有些资料称 QErrorMessage 内部用链表挂待显消息。Qt 6.9.1 的源码里是 std::queue（第 44 行），文件顶上的 struct Message 也只有 content 与 type 两个 QString（第 35-38 行），咱们按眼前的代码讲，链表是老版本留下的说法。
 
-## type 参数：另一只集合，另一把钥匙
+### type 参数：另一只集合，另一把钥匙
 
 type 的语义，isMessageToBeShown 一行写尽（第 346 行）：type 为空按消息全文匹配，type 非空按 type 匹配。两只集合各管各的（第 45-46 行），互不串门。您给三条不同的网络错误挂上同一个 type，用户取消勾选其中一条，doNotShowType 里进的是那个 type 字符串，另外两条下次直接不弹。反过来全文匹配意味着“连接失败”与“连接失败。”是两把不同的钥匙，一个句号之差就是两条独立记忆，您要是给消息文案自动拼上时间戳，抑制永远追不上它。
 
 粒度的取舍咱们当场想清楚。type 太粗，语义不相关的错误共享一把钥匙，用户按掉一个，其余全被略过，太细则退化成全文匹配。按错误类别分 type 是比较稳的落点，示例与多数工程实践都这么干。混用会不会乱，结构上放心，两只集合各存各的，互不干扰，但哪条调用走了哪只集合要您自己心里有数，工程里统一策略比两头都用好维护。
 
-## 富文本载体：一块只读 QTextEdit
+### 富文本载体：一块只读 QTextEdit
 
 消息显示在 QErrorMessageTextView 里（第 93-113 行），它是 QTextEdit 的子类，构造即 setReadOnly(true)（第 98 行），尺寸提示 250 乘 75（第 110-113 行）。有些资料称 QErrorMessage 用 QLabel 显示消息、靠 QLabel 自动识别富文本，源码不这么写，nextPending 直接调 setHtml，行号在第 356-360 行。只有编译时定义了 QT_NO_TEXTHTMLPARSER，它才退到 setPlainText。消息一律按富文本渲染，您要是写了 <root> 这类裸片段，它会被当成标签吃掉，显示缺一块。不想吃富文本这亏，您就在组装消息时用 toHtmlEscaped() 转义后再交进来。
 
 qtHandler 的日志路径上倒有现成范本可学，jump 把日志原文经 Qt::convertFromPlainText 转成段落再拼富文本（第 205-206 行），换行与空白它替您料理好了。
 
-## qtHandler()：全局实例接住 qDebug 一家
+### qtHandler()：全局实例接住 qDebug 一家
 
 静态指针 qtMessageHandler 挂在文件里（第 154 行），咱们调 qtHandler() 时，实例还不存在就当场创建，挂上退出清理例程，把窗口标题设成 applicationName，再把 jump 装成消息处理器（第 329-338 行）。
 
@@ -236,17 +236,17 @@ jump 的身体值得咱们逐行看（第 190-223 行）。入口是一只 qScop
 
 生产环境用不用它，咱们想清楚再动手。类别过滤已经替您挡掉自定义类别，可默认类别里仍会有 Qt 内部的告警，弹给最终用户看多半是打扰。调试期没有控制台的场合它很顺手，发布版里把要紧的错误换成您自己调 showMessage，选择权留在手里。
 
-## 持久化：源码里一行 QSettings 都没有
+### 持久化：源码里一行 QSettings 都没有
 
 笔者把 qerrormessage.cpp 的 include 区与全文检索过，QSettings 根本没进场（第 4-25 行），两只集合随进程消亡。66 篇的 QFileDialog 是另一副做派，构造时读 QSettings、析构时写回，目录记忆由 Qt 代劳。QErrorMessage 把整件事留给咱们，公开接口咱们数得完，构造、析构、qtHandler，加上两个 showMessage（qerrormessage.h 第 21-33 行）。抑制集合读不出来，设置入口也没有。子类化也够不着，复选框藏在私有类里，done() 虽是虚函数（qerrormessage.h 第 32 行），您重写它同样拿不到勾选状态。
 
 所以跨重启的抑制，咱们把判定做在门外，调 showMessage 之前，用自己的键查一遍 QSettings，查过了才放行。键用什么，示例给出了答案，不用消息全文，用 err_file_not_found 这样的消息 ID 当键，文案改字不影响记忆。示例同时暴露了一个诚实的简化，它在弹出后立刻标记抑制（error_message_demo.cpp 第 121-126 行），没有等用户表态，真正的产品里您会把标记动作挪到用户明确选择之后。QErrorMessage 自带的复选框在这套方案里只是摆设，抑制判定全走外层，Qt 内部的集合与您的 QSettings 各记各的，互不打扰，外层说了算。
 
-## 图标与原生路径：QT_CONFIG(messagebox) 分支
+### 图标与原生路径：QT_CONFIG(messagebox) 分支
 
 构造里设置图标的动作，包在 QT_CONFIG(messagebox) 的条件编译里，出处是 qerrormessage.cpp 第 259-264 行，样式给的是 SP_MessageBoxInformation，信息级图标。私有类里另有原生对话框的走法（第 62-91 行），helperPrepareShow 组装 QMessageDialogOptions 时 setStandardIcon 给的却是 Critical（第 86-88 行），主文案换成 “An error occurred”（第 86 行），真消息挪进 informativeText（第 87 行），复选框状态也一并传给平台（第 89 行）。控件路径与原生路径给的图标级别不一致，您在不同平台看到的错误对话框，模样可能对不上，移植测试时值得留个心眼。模态默认值也交给平台，构造文档写明默认 window modality 依平台而定（第 229-233 行），macOS 上构造里直接设了模态，带父窗口就 WindowModal，没带就 ApplicationModal（第 240-242 行）。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

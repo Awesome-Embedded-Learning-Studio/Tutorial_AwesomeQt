@@ -186,7 +186,7 @@ thick->setMidLineWidth(1);   // 中间线 1 像素
 
 平时拿现成子类用，边框跟着应用风格走，咱们感觉不到它的存在。一旦继承 QFrame 或其子类做定制绘制，三个场面就会把人问住。咱们重写了 paintEvent，边框不画了。给卡片加 QGraphicsDropShadowEffect，阴影被父控件切掉一半。frameRect 和 contentsRect 谁套着谁，一算子控件的位置就露馅。三个场面各有各的病根，本篇讲明白四件事：边框到底由谁画，frameRect 与 contentsRect 怎么从属，卡片阴影为什么被裁、怎么留边，完全接管边框绘制时要注意什么。
 
-## 边框不是 QFrame 自己画的：paintEvent 只负责打包交货
+### 边框不是 QFrame 自己画的：paintEvent 只负责打包交货
 
 QFrame::paintEvent 的实现非常短，咱们翻开 qframe.cpp 就能数完，起一个 QStylePainter，调一次 drawFrame()。drawFrame 里构建一个 QStyleOptionFrame，initStyleOption 把 frameShape、lineWidth、midLineWidth 填进去，Shadow 转成 State_Raised 或 State_Sunken 状态位，最后 style()->drawControl(QStyle::CE_ShapedFrame, ...) 把绘制交给当前应用风格。具体落点咱们在 QCommonStyle 里也看得到，StyledPanel 分支转进 drawPrimitive(QStyle::PE_Frame)，Box 和 Panel 分支不经它，直接调 qDrawShadeRect、qDrawShadePanel，Shadow 取 Plain 时这两支都换成 qDrawPlainRect，画的是单色平边框。QFrame 自己不画边框，只负责打包交货，画笔始终在 QStyle 手里。
 
@@ -207,7 +207,7 @@ void MyFrame::paintEvent(QPaintEvent *event)
 
 要同时保住边框和自定义内容，做法是让基类 paintEvent 先跑，咱们再画自己的内容，并且收在 contentsRect 之内。contentsRect 是 frameRect 扣掉四周边框宽度之后的区域，顺序反了是边框压内容，画出去是内容压边框，两头都难看。
 
-## frameRect 套着 contentsRect：宽度折进了 contentsMargins
+### frameRect 套着 contentsRect：宽度折进了 contentsMargins
 
 frameRect 是 QFrame 整个控件的矩形，默认等于控件自身的 rect()。contentsRect 是去掉边框之后的内容区域，等于 frameRect 四周各扣一圈边框宽度。咱们拿手算对照一遍：
 
@@ -232,7 +232,7 @@ StyledPanel 不吃线性公式，宽度由当前风格报出来，换一个 QSty
 
 机制里还有一层值得看。qframe.cpp 里 updateFrameWidth 算完四边宽度，setFrameRect 转头就把它们写进了 QWidget 的 setContentsMargins，布局管理器随后拿到的 contentsRect 已经扣掉了边框。所以在 QFrame 里用布局放子控件，咱们只管把控件塞进布局，子控件自动落在边框内侧。手动 setGeometry 没有这层保护，子控件和边框重叠的错位都是这么来的。
 
-### 一道思考题：inner 落在哪、多大
+#### 一道思考题：inner 落在哪、多大
 
 咱们看一段配置代码，您先自己算一遍：
 
@@ -250,7 +250,7 @@ inner->setGeometry(frame->contentsRect());
 
 一步步推。Box 配 Raised，每侧边框带是 lineWidth 加 midLineWidth 再加 lineWidth，3 + 1 + 3 = 7，frameWidth() 报 7。contentsRect 因此是 (7, 7, 186, 86)，200 减两侧共 14 得 186，100 减 14 得 86，inner 拿到的正是它。您留意 contentsRect 返回的 x 和 y 是边框的偏移量，不从 (0, 0) 开始，要是图省事写 setGeometry(0, 0, contentsRect().width(), contentsRect().height())，inner 的左上角就和边框叠上了。要么整块用 contentsRect()，要么交给布局管理器自动约束。
 
-## 阴影卡片：效果画在控件 rect 外面，裁剪只认父控件的 rect
+### 阴影卡片：效果画在控件 rect 外面，裁剪只认父控件的 rect
 
 现代 UI 里卡片很流行，带圆角和阴影的容器面板，内容放在里面。QFrame 配合 QGraphicsDropShadowEffect 是常见方案，咱们把典型配置摆出来：
 
@@ -273,7 +273,7 @@ QGraphicsDropShadowEffect 在控件周围绘制一幅模糊的阴影图像，绘
 
 配套示例把两条路都做出来了，文件在 examples/advanced/03-qtwidgets/13-qframe-base-advanced/，可执行文件 13-qframe-base-advanced。窗口里摆着两排卡片，上排卡片 A、B 走手绘，下排卡片 C 走特效。两排用的都是 ShadowCard，示例里继承 QFrame 的自定义卡片类，一个类提供 Manual 与 DropEffect 两种模式。Manual 模式走手绘，构造函数设 NoFrame，paintEvent 里从贴着卡片的那圈矩形起，一层层向外铺 18 层半透明圆角矩形，层层叠上来之后越靠近卡片越暗，向外渐渐变淡，叠出柔和阴影，卡片本体和内容都收在预留的内边距里，阴影整体落在控件自己的 rect 内，父布局一点边都不用留。DropEffect 模式走特效，StyledPanel 配 blurRadius 20、offset (0, 6)，main.cpp 给卡片 C 所在的行留了 30 像素的左 margin，盖过 20 加 6 的外溢量。咱们做两个实验。把 main.cpp 里 effectRow（下排那一行）的 setContentsMargins(30, 10, 30, 10) 改成 (0, 10, 0, 10) 重新编译，卡片 C 左侧的阴影贴着窗口边缘被切齐，改回去又完整了。再把 manualRow（上排那一行）的 margin 也改成 0，卡片 A、B 的阴影纹丝不动，手绘的阴影不出自己的 rect，天生不怕裁。两条路的取舍，跑一遍就摸清了。
 
-## 完全接管边框：NoFrame 给自绘让路
+### 完全接管边框：NoFrame 给自绘让路
 
 要做渐变边框、虚线边框、带图标的边框，Shape 体系给不了，咱们可以自己构建 QStyleOptionFrame 调 drawPrimitive，也可以干脆全部自己画：
 
@@ -300,7 +300,7 @@ void GradientFrame::paintEvent(QPaintEvent *)
 
 自绘这条线还能走得更远。圆角边框的 QPainterPath 画法、把阴影缓存进 QPixmap 省掉重复绘制、卡片容器的布局细节，加上成套的组合示例，咱们都放在 [3.45 QFrame 进阶](../../legacy/advanced/03-qtwidgets/45-qframe-advanced)，本篇守住基类机制，样式细节那边接着展开。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QFrame 在 QtWidgets 模块，QPainter 与 QGraphicsEffect 来自 QtGui，QStyle::drawPrimitive 相关代码需包含 <QStyle> 和 <QStyleOptionFrame> 头文件，示例在桌面平台上行为一致。
 

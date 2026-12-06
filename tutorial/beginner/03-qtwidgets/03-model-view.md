@@ -174,7 +174,7 @@ QStandardItemModel 也可以和 QTreeView 搭配，因为 QStandardItem 支持�
 
 绕开便利类的路只有一条，继承 QAbstractTableModel，把数据留在自己的 struct 里，让 View 隔着一层虚函数来问。咱们把四个环节走完整：全套虚函数怎么写，数据变更通知有什么调用约定，QSortFilterProxyModel 怎么在不碰 Model 的前提下做排序过滤，最后用自定义 QStyledItemDelegate，把渲染和编辑拿到自己手里。
 
-## 六个虚函数：data() 按 column 和 role 分发，漏一个 role 就静默失效
+### 六个虚函数：data() 按 column 和 role 分发，漏一个 role 就静默失效
 
 大部分人第一反应是重写 `rowCount()`、`columnCount()` 和 `data()` 就完事。可一旦需要编辑、自定义表头或复选框，`setData()`、`headerData()` 和 `flags()` 也必须一并重写。咱们定义一个贯穿全篇的业务结构：
 
@@ -267,7 +267,7 @@ bool setData(const QModelIndex &index, const QVariant &value, int role) override
 
 配套示例在 `examples/advanced/03-qtwidgets/03-model-view-advanced/`，`cmake -B build && cmake --build build` 构建后运行。示例里的 TaskTableModel 管三列数据（任务名称、优先级、进度），比本篇的 Task 少一个完成状态列，复选框的功能在示例里没有落地，其余机制都在。咱们双击任务名称列，编辑框打开就带着当前名字，这是 `data()` 里 EditRole 分支的功劳。开场四条任务里，优先级 8 和 9 的两行带浅红背景，鼠标悬停还能看到整条任务的摘要提示。背景和提示两路都出自示例 TaskTableModel 的 BackgroundRole 和 ToolTipRole 分支，正文前面的 data() 片段没收录它们，您要看全就得翻示例源码。数字列的居中对齐则来自 TextAlignmentRole 分支，正文片段只给进度列设了居中，示例把优先级列也一起设了。
 
-## 变更通知是一份调用约定：改格子发 dataChanged，增删行走 begin/end
+### 变更通知是一份调用约定：改格子发 dataChanged，增删行走 begin/end
 
 改一个单元格，靠 `setData()` 里 emit 的 `dataChanged`。插入行、删除行是另一回事，行结构要动，View 得提前知道，必须用 `beginInsertRows/endInsertRows` 和 `beginRemoveRows/endRemoveRows` 函数对把变更包起来。咱们按固定三步走，begin 打头，中间改数据，end 收尾，一步都不能乱：
 
@@ -286,7 +286,7 @@ void addTask(const Task &task) {
 
 示例里有一组现成的对照实验。点“添加任务”，一条默认优先级 5、进度 0 的新任务当场出现在表格末尾，底部任务总数同步加一。总数标签连着 rowsInserted 和 rowsRemoved 信号，Model 每次增删行，标签都跟着刷新，变更通知的链路看得见。删多行也有一处值得您留意。示例的 View 连的还不是 Model 本身，中间隔着一层代理，下一节咱们细讲它，这里先借用它的一个接口，mapToSource 负责把代理里的行号换算回源模型的行号。main.cpp 把选中行的代理索引用它换回源模型行号，按降序排好再逐行删。删掉一行，排在后面的行号会整体前移，升序删到后面就删错行了，降序删把问题避开。
 
-### 一道调试题：编辑成功，界面纹丝不动
+#### 一道调试题：编辑成功，界面纹丝不动
 
 咱们拿一道调试题把 dataChanged 的分量验一遍。`setData` 写成下面这样，用户编辑了单元格，代码返回了 true，界面却纹丝不动，问题出在哪？
 
@@ -302,7 +302,7 @@ bool setData(const QModelIndex &index, const QVariant &value, int role) override
 
 答案：缺了 emit `dataChanged(index, index, {role})`。`setData` 返回 true 只表示“我接受了修改”，它不会自动通知 View，View 拿不到信号，自然继续画旧数据。咱们把缺掉的 emit 补回去，View 才拿得到通知。
 
-## QSortFilterProxyModel：排序过滤在中间层做，Model 一行不改
+### QSortFilterProxyModel：排序过滤在中间层做，Model 一行不改
 
 用户想按关键字搜索、按列排序，直接写进 Model 会让职责膨胀，咱们不想让数据类背上这些界面职责。QSortFilterProxyModel 是插在 Model 和 View 之间的代理层，自己不持有数据，只做筛选和重排序：
 
@@ -318,7 +318,7 @@ tableView->setModel(proxy);  // View 连 proxy
 
 示例的搜索框走的是另一条路。main.cpp 没有重写 filterAcceptsRow，用的是 Qt 自带的 `setFilterFixedString`，过滤列固定为第 0 列（任务名称列），大小写不敏感。咱们在搜索框里敲两个字，不匹配的行当场消失，清空搜索框，被滤掉的行又全部回来。示例代码里注释特意说明，setFilterFixedString 自己会触发重过滤，不用手动补 invalidateFilter()，手动补的场景属于咱们自己维护成员变量的自定义路线。再点一下表头，还能按列排序（setSortingEnabled(true)），排序同样不区分大小写。示例用的是原装代理，没有重写 lessThan，您点优先级列表头，走的就是前面 lessThan 段警告过的字符串比大小。示例数据里优先级都是个位数，字符串序和数值序暂时分不出差别，优先级一旦出现两位数，10 就会排到 2 前面。
 
-## 自定义 QStyledItemDelegate：渲染和编辑都拿到自己手里
+### 自定义 QStyledItemDelegate：渲染和编辑都拿到自己手里
 
 需要把某列渲染成进度条，或者用自定义控件做编辑器时，咱们就得继承 QStyledItemDelegate。四个核心虚函数各管一段：
 
@@ -356,7 +356,7 @@ void paint(QPainter *painter, const QStyleOptionViewItem &option,
 
 Delegate 的设计哲学是“按列定制”，只重写需要的列，其余列回退默认实现，示例的 ProgressDelegate 就是活例子，编辑相关的三个函数整段回退默认行为。装配也只针对一列，main.cpp 里 `tableView->setItemDelegateForColumn(2, progressDelegate)`，进度列从此画成带文字的原生风格进度条。咱们可以做两个实验。一是点住表头按优先级排一次序，进度条跟着各自的行移动。委托每次绘制都从 index 重新取数，排序把行挪到哪儿，进度条就跟到哪儿。二是把某一行选中，进度条所在的格子照样带高亮背景，底色出自 drawControl(CE_ItemViewItem)。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，内容分布在 QtCore（QAbstractTableModel、QSortFilterProxyModel）和 QtWidgets（QStyledItemDelegate、QTableView），原理对 QListView、QTreeView 同样适用。
 

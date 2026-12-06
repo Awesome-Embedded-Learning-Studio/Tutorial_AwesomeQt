@@ -372,7 +372,7 @@ int main(int argc, char *argv[])
 ## 进阶：TTS 进阶：SSML 标记语言与语音合成控制
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们用 `QTextToSpeech` 把文本转成语音了——`say("Hello World")`，它就念出来了。但入门篇只是最基础的「给文本出声音」。如果你真的要在应用中集成 TTS 功能（比如导航播报、无障碍阅读、语音助手），很快就会发现需要更精细的控制。
 
@@ -380,13 +380,13 @@ int main(int argc, char *argv[])
 
 这些精细控制都依赖 `QTextToSpeech` 的高级 API 和 SSML（Speech Synthesis Markup Language）标记语言。这篇把它们拆干净。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.5+ 编写，需要 Qt6::TextToSpeech 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS TextToSpeech)` 引入。TTS 引擎取决于平台：Windows 上使用 SAPI，macOS 上使用 NSSpeechSynthesizer，Linux 上使用 speech-dispatcher。不同平台可用的语音和功能支持程度有差异。某些 Linux 发行版需要额外安装 `speech-dispatcher` 和 `espeak-ng` 包。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 引擎选择与语言配置
+#### 3.1 引擎选择与语言配置
 
 `QTextToSpeech` 在 Qt 6 中支持多个 TTS 后端引擎。你可以通过 `QTextToSpeech::availableEngines()` 查询当前平台上可用的引擎列表，然后选择最适合的一个。
 
@@ -450,7 +450,7 @@ void configure_tts(QTextToSpeech* tts, const QString& engine_name,
 
 `setRate`、`setPitch`、`setVolume` 分别控制语速、音调和音量。它们的范围是 0.0 到 2.0，1.0 是默认值。`setRate(0.5)` 是半速，`setRate(1.5)` 是 1.5 倍速。`setPitch(0.8)` 是降低音调，`setPitch(1.3)` 是升高音调。
 
-### 3.2 SSML 标记控制语速、音调、停顿
+#### 3.2 SSML 标记控制语速、音调、停顿
 
 SSML（Speech Synthesis Markup Language）是 W3C 标准的语音合成标记语言。它用 XML 标签来精确控制语音合成的各个方面：停顿时长、语速变化、音调变化、发音纠正。`QTextToSpeech` 在 Qt 6.5+ 支持传入 SSML 格式的文本。
 
@@ -517,7 +517,7 @@ void ssml_examples(QTextToSpeech* tts)
 
 不是所有 TTS 引擎都完整支持 SSML。Windows SAPI 对 SSML 的支持比较好，Linux speech-dispatcher 的 SSML 支持则取决于后端引擎（espeak-ng 支持基本的 SSML，但某些高级标签可能被忽略）。如果你的应用依赖 SSML 的特定功能，需要在不同平台上测试兼容性。
 
-### 3.3 异步状态追踪——synthesize 信号
+#### 3.3 异步状态追踪——synthesize 信号
 
 `QTextToSpeech` 的语音合成是异步的。调用 `say()` 后，TTS 引擎在后台处理文本并播放音频。你可以通过 `state` 属性和 `stateChanged` 信号追踪合成和播放的进度。
 
@@ -572,7 +572,7 @@ void capture_audio_data(QTextToSpeech* tts)
 
 `synthesize()` 和 `say()` 的区别在于：`say()` 合成后直接播放，`synthesize()` 合成后通过信号输出音频数据但不播放。这让你可以做很多高级操作——保存为 WAV 文件、通过 RTP 协议发送给远程客户端、做实时音频分析等。
 
-### 3.4 多语言切换与发音人选择
+#### 3.4 多语言切换与发音人选择
 
 多语言 TTS 的核心挑战是：不同语言的文本需要用对应语言的语音来朗读，否则发音会非常奇怪（比如用中文语音读英文，或者反过来）。
 
@@ -639,7 +639,7 @@ multi_tts->speak_in_language("こんにちは世界", "ja");
 
 最可能的原因是 TTS 引擎不支持 SSML 的 `<break>` 标签。不同引擎对 SSML 的支持程度不同，有些引擎会忽略不支持的标签。在 Linux 上使用 speech-dispatcher + espeak-ng 时，某些版本的 espeak-ng 对 `<break>` 的支持不完整。解决方案是检查引擎的 SSML 支持文档，或者在需要停顿的地方把文本分成多段，用定时器控制间隔调用 `say()`。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 Linux 上没有安装 speech-dispatcher 导致 `QTextToSpeech` 构造失败。在 Ubuntu/Debian 上需要安装 `speech-dispatcher` 和 `espeak-ng` 包。如果你发现 `QTextToSpeech::availableEngines()` 返回空列表，或者构造后状态直接进入 `Error`，检查是否安装了这些依赖。另外 WSL2 环境下可能因为没有音频设备导致 TTS 完全无法使用——建议在物理机或虚拟机上测试。
 
@@ -647,7 +647,7 @@ multi_tts->speak_in_language("こんにちは世界", "ja");
 
 第三个坑是 SSML 文本必须以 `<speak>` 标签包裹，且必须是合法的 XML。如果你的 SSML 中有未转义的特殊字符（比如 `&`、`<`），XML 解析会失败，TTS 引擎会把整个文本当作普通文本朗读。解决方案是在拼接 SSML 时用 `QString::toHtmlEscaped()` 转义用户输入的文本，确保 SSML 结构完整。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个多语言新闻朗读器。应用从本地 JSON 文件中读取多条新闻（包含标题、正文、语言标签），用户选择一条新闻后用对应语言的 TTS 语音朗读。
 
@@ -657,7 +657,7 @@ multi_tts->speak_in_language("こんにちは世界", "ja");
 
 提示几个关键点：用 `QJsonDocument` 从文件加载新闻数据；按语言分组选择合适的语音；SSML 文本用 `QString` 拼接时注意 XML 转义；状态追踪用 `stateChanged` 信号。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QTextToSpeech](https://doc.qt.io/qt-6/qtexttospeech.html) -- TTS 核心类
 

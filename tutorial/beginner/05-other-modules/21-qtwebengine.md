@@ -525,7 +525,7 @@ int main(int argc, char *argv[])
 ## 进阶：WebEngine 进阶：自定义 URL Scheme、安全策略
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们让 `QWebEngineView` 跑起来了——加载 URL、执行 JavaScript、用 `QWebChannel` 做双向通信。但如果你想把 `QWebEngineView` 当作应用的 UI 引擎来用（不只是显示网页），很快就会遇到一堆问题。
 
@@ -533,13 +533,13 @@ int main(int argc, char *argv[])
 
 这些都是 QtWebEngine 提供的底层控制能力。它们在 Chromium 的 Content API 层面实现，给了你对浏览器引擎的精细控制。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.2+ 编写，需要 Qt6::WebEngineWidgets 和 Qt6::WebEngineCore 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS WebEngineWidgets WebEngineCore)` 引入。QtWebEngine 底层是 Chromium，编译需要较长时间，且在 WSL2 上可能因 EGL 支持问题无法运行——建议在 Windows 或 macOS 上开发和测试。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 自定义 URL Scheme——QWebEngineUrlSchemeHandler
+#### 3.1 自定义 URL Scheme——QWebEngineUrlSchemeHandler
 
 `QWebEngineUrlSchemeHandler` 允许你注册自定义的 URL 协议。比如你想在页面中用 `myscheme://data/config.json` 这样的地址来访问应用内部的资源，而不是通过 HTTP 从网络加载。
 
@@ -632,7 +632,7 @@ int main(int argc, char* argv[])
 
 Scheme 的 Flag 控制了它的行为：`SecureScheme` 表示这是一个安全协议（类似 HTTPS，允许访问 HTTPS-only 的 API），`LocalScheme` 表示本地协议，`LocalAccessAllowed` 允许本地页面访问。
 
-### 3.2 Content Security Policy 配置
+#### 3.2 Content Security Policy 配置
 
 Content Security Policy（CSP）是浏览器层面的安全策略，控制页面能加载哪些资源。在 QtWebEngine 中，你可以通过自定义 HTTP 响应头来注入 CSP。
 
@@ -663,7 +663,7 @@ public:
 
 不过要注意，CSP 头是通过 HTTP 响应头传递的。如果你用自定义 URL Scheme 加载页面，需要在 Scheme Handler 的 `requestStarted` 中设置 CSP 响应头，而不是在请求拦截器中。请求拦截器修改的是发出的请求头，不是收到的响应头。
 
-### 3.3 Profile 管理——持久化与 off-the-record
+#### 3.3 Profile 管理——持久化与 off-the-record
 
 `QWebEngineProfile` 管理浏览器的持久化数据：Cookie、LocalStorage、缓存、下载记录等。每个 `QWebEnginePage` 都关联一个 Profile，Profile 决定了数据是持久化到磁盘还是只存在内存中。
 
@@ -705,7 +705,7 @@ QWebEngineProfile* create_incognito_profile()
 
 持久化 Profile 适合主窗口——用户的登录状态、偏好设置在重启应用后保留。off-the-record Profile 适合隐私浏览或临时窗口——关闭后数据全部清除。一个应用可以有多个 Profile，每个 Profile 的数据完全隔离。比如你可以为「工作账号」和「个人账号」创建不同的 Profile，它们各自有独立的 Cookie 和 LocalStorage。
 
-### 3.4 请求拦截——QWebEngineUrlRequestInterceptor
+#### 3.4 请求拦截——QWebEngineUrlRequestInterceptor
 
 `QWebEngineUrlRequestInterceptor` 可以拦截所有从页面发出的网络请求，修改请求头或 URL，甚至直接阻塞请求。
 
@@ -765,7 +765,7 @@ void setup_interceptor(QWebEngineProfile* profile)
 
 答案是取决于情况。如果是资源加载请求（图片、脚本），页面通常不会察觉。如果是页面导航请求，地址栏的 URL 不会自动更新。拦截器是在网络层修改请求，不是在 UI 层。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是自定义 URL Scheme 必须在 `QApplication` 构造之前注册。Chromium 的 Scheme 注册是进程级别的，一旦 Chromium 初始化完成就不能再注册新 Scheme 了。如果你在 `QApplication` 构造之后调用 `QWebEngineUrlScheme::registerScheme`，会直接失败（某些版本会 crash）。解决方案是把 Scheme 注册放在 `main()` 函数的最前面，在创建 `QApplication` 之前。
 
@@ -773,7 +773,7 @@ void setup_interceptor(QWebEngineProfile* profile)
 
 第三个坑是 off-the-record Profile 不会被复用。每次 `new QWebEngineProfile()` 不传名称参数时，都会创建一个新的 off-the-record Profile。如果你为每个 `QWebEnginePage` 都创建了一个新的 off-the-record Profile，会导致大量的内存浪费。解决方案是复用同一个 Profile 对象——创建一次，所有需要的 Page 共享。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个使用自定义 URL Scheme 的离线 HTML 应用容器。我们要构建一个 Qt 应用，它从 Qt 资源系统中加载 HTML/CSS/JS 文件，通过自定义 URL Scheme `app://` 提供给 WebEngine。
 
@@ -783,7 +783,7 @@ void setup_interceptor(QWebEngineProfile* profile)
 
 提示几个关键点：Scheme 注册放在 `main()` 最前面；资源文件用 Qt 资源系统（.qrc）打包；off-the-record Profile 只创建一次并复用。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QWebEngineUrlSchemeHandler](https://doc.qt.io/qt-6/qwebengineurlschemehandler.html) -- 自定义 URL Scheme 处理
 

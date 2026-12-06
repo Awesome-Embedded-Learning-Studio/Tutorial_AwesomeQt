@@ -256,7 +256,7 @@ void highlightCurrentLine()
 
 笔者把落差摆在前面。appendPlainText 追加日志、setMaximumBlockCount 限行数、ExtraSelection 当前行高亮，入门篇这几样够您搭一个日志窗口。需求一走到代码编辑器，哪怕轻量的脚本编辑器，行号、括号、缩进这些问题立刻冒出来，大日志场景里淘汰机制的细节也值得从头捋一遍。本篇按下面的次序走，看看 block 布局给了咱们什么底子，再逐路看行号侧栏，然后是大日志的淘汰路径与代价，末尾收自动缩进与括号匹配。
 
-## 布局按 block 走，坐标换算是头一道关
+### 布局按 block 走，坐标换算是头一道关
 
 QPlainTextEdit 的文档里，一个段落就是一个 QTextBlock，全部 block 线性串成一条，没有 frame 嵌套也没有表格，排版代价跟着段落走，这正是它扛得住大文档的原因。咱们要做行号，手上需要三样东西，firstVisibleBlock() 给出视口里第一个可见的 block，blockBoundingRect() 给出 block 自身坐标系里的矩形（原点在 block 左上角），contentOffset() 给出滚动偏移。这三样全是 protected 成员，子类和友元才摸得着，示例把侧栏声明成编辑器的友元类（line_number_editor.h 第 28 行），根由就在这儿。
 
@@ -270,7 +270,7 @@ qreal viewportY = editor->blockBoundingRect(block).top()
 
 有两处容易想岔，咱们摆在前面说。头一个是空文档的 blockCount() 拿回来就是 1，官方属性文档写明这个默认值，侧栏算宽度时示例用 qMax(1, ...) 托住位数（line_number_sidebar.cpp 第 33 行）。另一个是 blockCount 数的是段落，自动换行把一段折成三行，计数还是 1，行号也是一段只画一个。编号落在折行块的哪条可视行上，由 drawText 怎么摆框说了算，示例拿整块高度当框高、配 AlignVCenter 垂直居中，您把窗口压窄造出一个折行段就能看见，编号落在中间的可视行上。官方 Code Editor Example 是另一种摆法，框高取 fontMetrics().height() 的单行高度，编号贴着段落首行。要拿折行后的可视行数，得问 block.lineCount()，折出来的这些可视行由 block 自带的 QTextLayout 排版，要细看单行的几何，问它。
 
-## 行号侧栏：三路联动各管一段，断光两路才露馅
+### 行号侧栏：三路联动各管一段，断光两路才露馅
 
 | 联动入口 | 在侧栏里承担什么 |
 | ---- | ---- |
@@ -309,7 +309,7 @@ while (block.isValid()) {
 
 这件事当场能验，实验分两步走。第一步，把 blockCountChanged 的连接注释掉，重新编译（line_number_editor.cpp 第 22 行），连敲回车把行数顶过 99，侧栏宽度照样从两位数长到三位数，笔者在离屏环境实测，视口左边距从 23px 长到 30px，此时 updateRequest 照样响、paintEvent 照样画，槽尾那道保险把宽度重算接了过去。第二步，把 onUpdateRequest 末尾的保险分支一并注释掉（第 68-70 行），再连敲回车把行数顶过 99，这回宽度才真停住，实测视口左边距恒在 16px，那是启动时文档还空着、按一位数算出来的值，此后再没有一路去重算它，行号过 99 之后三位数画不全，绘制右对齐，裁掉的是百位那一头，宽度停在几位数，超过的编号就只剩末几位。两步对照下来，blockCountChanged 与保险两道入口断一道另一道还顶着，断光两道才露馅。想更稳，宽度按当前位数加一预留，行数逼近 100 的时候就不会闪。
 
-## 大日志不卡：淘汰发生在哪一步，代价记在哪儿
+### 大日志不卡：淘汰发生在哪一步，代价记在哪儿
 
 setMaximumBlockCount 的基本用法入门篇过了，进阶咱们把剪裁的时机讲清楚。进入稳态（blockCount 已到上限）之后，appendPlainText 每追加一段，就从文档头退掉一段，淘汰逐段进行。它的内部走一条专门路径，把上限临时摘成 0，追加新段，再用一枚光标从文档头把出头的那块 removeSelectedText 掉，最后把上限挂回去，appendHtml 走的是同一条路径。滚动跟随也在同一条路径里做完，追加前视口停在底部，追加完滚动条自动拉到底，您往上翻着看历史，它就不打扰。打字这类其余编辑不走 append 的私有路径，由 QTextDocument 在每次编辑收尾时统一检查淘汰，同样从文档头删。
 
@@ -331,7 +331,7 @@ if (logView->blockCount() > logView->maximumBlockCount()) {
 
 从外面遍历文档，咱们有一句要嘱咐，存 QTextCursor 比存 position 整数稳当，光标随文档编辑自动调整位置，整数不会，淘汰一发生，全文的 position 整体前移。性能上还有一枚现成的开关，centerOnScroll 按官方文档的说法能让日志查看器更快，滚动量小了，追加的代价跟着小。
 
-## 缩进与括号匹配：一个拦按键，一个跟光标
+### 缩进与括号匹配：一个拦按键，一个跟光标
 
 QPlainTextEdit 不内置任何代码编辑功能，好在 block 模型与 QTextCursor 把地基打好了。QTextCursor 的选区与位置模型 3.23 刚讲过，这里不重讲，用着不熟的您回 3.23 补课。
 
@@ -364,7 +364,7 @@ const QChar after  = doc->characterAt(pos);       // 右邻是闭括号则向左
 
 边界顺带交代，pos 为 0 时您去摸 pos - 1，characterAt 给回空字符，匹配自然落空，程序不会崩，守卫还是写上，读代码的人一眼看到边界在哪。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QPlainTextEdit 在 QtWidgets，行号绘制用 QPainter（QtGui），链接 Qt6::Widgets 一并带上，示例可在 Linux、macOS、Windows 桌面平台编译运行。
 

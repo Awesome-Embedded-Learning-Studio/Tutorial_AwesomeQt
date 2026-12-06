@@ -208,7 +208,7 @@ QLCDNumber {
 
 默认值照 35 篇的样子记下。不带参数构造直接委托 QLCDNumber(5, parent)，出处第 295-298 行，init() 里落定的状态是 val 为 0、base 十进制、smallPoint 假、段样式 Filled、边框 Box 加 Raised，出处第 320-331 行，digitCount 默认 5，属性文档在第 351 行。正文引用以 qlcdnumber.cpp 为主，源稿的断言笔者逐条对着源码核过，三处推翻、几处补边界，都在下面各节里。
 
-## 溢出时画面停在旧内容上，value() 已经换了新值
+### 溢出时画面停在旧内容上，value() 已经换了新值
 
 display(double) 的实现咱们原样摆出来看：
 
@@ -231,7 +231,7 @@ d->val = num 排在溢出判断前面。您要是拿 value() 做联动，溢出�
 
 display(QString) 不做溢出检查，超长的字符串在 internalSetString 里被静默截断，smallPoint 关着取右端 ndigits 位，开着装满即停，出处第 685-689 与 705-706 行，overflow 信号在字符串路径上一次都不会响。您用字符串重载显示动态内容时，长度得自己把关。
 
-## digitCount 反过来决定精度，smallDecimalPoint 的省位只认字符串
+### digitCount 反过来决定精度，smallDecimalPoint 的省位只认字符串
 
 display(double) 的字符串来自 double2string，降精度的循环值得咱们盯着看：
 
@@ -258,7 +258,7 @@ int 路径的负号另有一套嵌位法。int2string 把 num 取过绝对值再
 
 digitCount 自身带着钳位，大于 99 警告并压到 99，小于 0 压到 0，出处第 360-372 行。警告文案里还留着 setNumDigits 这个改名前的老 API 名，您在控制台看到它，别去找一个当前版本里不存在的函数。
 
-## setMode 两行完成换制，intValue 与屏幕各算各的
+### setMode 两行完成换制，intValue 与屏幕各算各的
 
 咱们把 setMode 的实现看全，一共两行，d->base = m，接着 display(d->val)，出处第 470-475 行。base 换掉，拿存的 val 重显一遍，val 没动，您切完 Hex 再读 value()，报的还是 255.0。格式化交给 int2string，十六、十、八进制分别走 %*x、%*i、%*o，二进制分支自己拿缓冲区从低位往高位拼，出处第 122-150 行。
 
@@ -266,7 +266,7 @@ digitCount 自身带着钳位，大于 99 警告并压到 99，小于 0 压到 0
 
 display(QString) 喂进来的值走另一套语义，s.toDouble(&ok) 转得动就存，转不动存 0，出处第 565-574 行。您拿 “0xFF” 走 display(QString)，digitStr 里存的是原文，接着调 setMode，重显的是 val 里的 0，字符串画面被数值化显示顶掉。文档对这个重载写着 `disregards mode() and smallDecimalPoint()`，出处第 555-556 行，前半句与实现一致，后半句要打折扣，布局照样受 smallPoint 影响，点号照旧剥进位图。查溢出有现成的 checkOverflow 两重载，内部把 int2string 或 double2string 预演一遍看长度，出处第 427-449 行，您显示大数之前可以拿它探路。
 
-## SegmentStyle 落成两个标志位，默认值以代码为准
+### SegmentStyle 落成两个标志位，默认值以代码为准
 
 setSegmentStyle 的实现只有两行赋值，咱们直接看，d->fill 在 Flat 或 Filled 时为真，d->shadow 在 Outline 或 Filled 时为真，出处第 1142-1148 行。三档样式落成两个位的组合，Outline 只描边，Filled 填充加描边，Flat 只填充。绘制侧 drawSegment 里，fill 位管拿 fgColor 填多边形，出处第 863-987 行，shadow 位管拿 palette 的 light 与 dark 画明暗边线，出处第 999 行起，取色集中在第 846-856 行。
 
@@ -274,7 +274,7 @@ Outline 因此是只描边不填充的空心段，段内露出控件背景。QSS
 
 默认值有个文档与实现不一致的地方。无参构造的文档说段样式设成 Outline，出处第 288 行，可无参构造实际委托 QLCDNumber(5, parent)，出处第 295-298 行，init() 里设的是 Filled，出处第 329 行。您不带参数 new 出来的 LCD 是 Filled 的，文档那句当不了 6.9.1 的依据。
 
-## paintEvent 里没有 QStyle，段是从多边形画起的
+### paintEvent 里没有 QStyle，段是从多边形画起的
 
 咱们从 paintEvent 顺着往下走。起手画边框、开抗锯齿，shadow 位为真时把画笔平移半个像素，一像素宽的描边线才落在像素中心，出处第 661-674 行。往下 drawString 算格子，格距公式里装着 smallDecimalPoint 的全部布局影响，digitSpace 在 smallPoint 时取 2 否则取 1，每格步进是 segLen*(5+digitSpace)/5，出处第 745-750 行。开了 smallDecimalPoint，整排格距加宽，每格步进从 segLen*6/5 放宽到 segLen*7/5，段长上限跟着变小，单个数字并不挪位。属性文档也只说数字之间的空隙变宽，出处第 636-637 行。
 
@@ -284,7 +284,7 @@ drawDigit 收新旧两个字符，旧字符的段标成擦除、新字符的段�
 
 sizeHint 宽按每格 9 像素乘位数再加 10，smallDecimalPoint 关着时位数还要加一给点号，高固定 23，出处第 1164-1167 行。每格 9 像素是粗估，您要精确排版别指望它，自己 setMinimumSize。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QLCDNumber 在 QtWidgets，自绘话题涉及的 QPainter 在 QtGui，链接 Qt6::Widgets 即可。
 

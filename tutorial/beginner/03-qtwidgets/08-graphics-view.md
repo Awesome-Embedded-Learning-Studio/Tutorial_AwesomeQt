@@ -322,7 +322,7 @@ protected:
 
 入门篇图形视图基础 把 Scene/View/Item 三层架构跑通了，怎么添加标准图元、怎么在三层坐标系之间来回换算、怎么在 Scene 层拦截鼠标事件，都摸过一遍。需求只是画几个矩形椭圆摆一摆的话，那些存货确实够用。可一旦您要画一张带圆角和投影的节点卡片，要判断两个不规则图形碰没碰上，要在节点被拖走时让连线的端点跟上来，这些定制在标准图元上都找不到入口。精确轮廓要走 shape()，位置联动要走 itemChange()，都得继承 QGraphicsItem、自己实现虚函数才做得到。本篇咱们把四件事走完整：自定义 Item 的实现套路、基于 shape() 的碰撞检测、itemChange() 的状态拦截，以及 QGraphicsEffect 的视觉特效。
 
-## 继承 QGraphicsItem：两个纯虚必须写，两个默认实现值得重写
+### 继承 QGraphicsItem：两个纯虚必须写，两个默认实现值得重写
 
 QGraphicsItem 值得认真对待的虚函数有四个：boundingRect()、paint()、shape()、type()。前两个是纯虚函数，不实现连编译都过不了。后两个带默认实现，重写与否直接决定碰撞检测的精度和类型识别的成败。咱们把分工摆成表：
 
@@ -365,7 +365,7 @@ QPainterPath NetworkNode::shape() const
 
 type() 返回一个运行时类型 ID。惯例是咱们在子类里定义 enum { Type = UserType + 1 } 并返回它，其他代码就能拿 item->type() == NetworkNode::Type 做一次快速判断，再决定要不要 dynamic_cast。配套示例的 CustomShapeItem 走的是省事一路：type() 里直接 return UserType + 1，连 Type 枚举都没设。
 
-### 一道调试题：平时完全正常，setRotation(45) 之后四个角被裁掉
+#### 一道调试题：平时完全正常，setRotation(45) 之后四个角被裁掉
 
 咱们来看一段没留余量的写法：
 
@@ -386,7 +386,7 @@ void MyRect::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget 
 
 配套示例在 `examples/advanced/03-qtwidgets/08-graphics-view-advanced/`，`cmake -B build && cmake --build build` 构建后运行。裁剪这毛病当场就能复现：您把 custom_shape_item.cpp 里 boundingRect() 的 `const qreal pad = kPenWidth / 2.0 + kPadding;` 改成 `const qreal pad = 0.0;`，重新编译运行，图元的描边先薄一圈。再去 collision_scene.cpp 的 populateScene()，给里面创建矩形的局部变量 rect1 补一行 `setRotation(45)`，缺角就摆在那儿了。改回原值，一切如初。
 
-## collidingItems()：boundingRect 粗筛在前，shape() 精判在后
+### collidingItems()：boundingRect 粗筛在前，shape() 精判在后
 
 QGraphicsScene 和图元自己都提供了 collidingItems()，能查出一个图元和场景里哪些图元发生了碰撞。检测怎么走，咱们跟着看两步：第一步用 boundingRect 做快速排除，两个包围矩形不相交就肯定没碰上。第二步用 shape() 做精确判断，看两个 QPainterPath 有没有交集。两步走的意义也在这儿，粗筛便宜，先挡掉绝大多数不相干的组合，昂贵的路径相交判断只留给少数候选。
 
@@ -409,7 +409,7 @@ for (auto *item : colliders) {
 
 咱们还想看矩形近似有多离谱的话，就把 CustomShapeItem::shape() 的返回改成 `return QGraphicsItem::shape();`（基类默认实现），重新编译后再拖五角星靠近矩形：轮廓还没相碰，红色就亮了，包围矩形比星形大一圈，多出来的空当全被算成了碰撞。
 
-## itemChange()：ItemPositionChange 还能改值，ItemPositionHasChanged 只能收通知
+### itemChange()：ItemPositionChange 还能改值，ItemPositionHasChanged 只能收通知
 
 itemChange() 是 QGraphicsItem 的通用状态变化回调，位置、选中状态、可见性、父级关系的变化都会路过这里。change 落地之前，咱们就能把最终值改掉，工作模式是“拦截并修改”。
 
@@ -451,7 +451,7 @@ QVariant NetworkNode::itemChange(GraphicsItemChange change,
 
 要收到这些通知，标志位得先设好：位置变化需要 ItemSendsGeometryChanges，选中状态变化需要 ItemIsSelectable。标志没设，itemChange 对应的分支一次都不会进来。入门篇 3.8 已经把漏设标志的后果讲过，这里不重讲。配套示例里，设标志的地方是 CustomShapeItem 自己的构造函数（custom_shape_item.cpp 的 32-36 行），别去 CollisionScene 里找。ItemIsSelectable、ItemIsMovable、ItemSendsGeometryChanges 三个标志一次设齐，咱们照着抄就不会漏。
 
-## QGraphicsEffect：paint 一行不动，特效挂上去就有
+### QGraphicsEffect：paint 一行不动，特效挂上去就有
 
 视觉效果这块，Qt 给咱们预备了四个现成的 QGraphicsEffect 子类，投影、模糊、着色、透明度各管一样，咱们往图元上一挂就生效，paint() 一行不用改：
 
@@ -477,7 +477,7 @@ node->setGraphicsEffect(shadow);
 
 别在 Item 的所有权之外再叠一层管理：拿 std::unique_ptr 包住效果，图元析构先 delete 了一次，智能指针里剩下的就是野指针，轮到它析构就是二次释放。笔者一直照上面代码这么写，new 出来直接交给 setGraphicsEffect，不再多管。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，内容都在 QtWidgets 模块（QGraphicsView、QGraphicsScene、QGraphicsItem、QGraphicsEffect），链接 Qt6::Widgets 即可，渲染后端默认 raster，高 DPI 环境建议开启 setDevicePixelRatio 相关处理。
 

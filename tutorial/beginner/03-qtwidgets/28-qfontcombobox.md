@@ -239,7 +239,7 @@ fontCombo->setWritingSystem(QFontDatabase::Any);
 
 咱们把次序摆成这样，从出厂构造里那几样默认配置认起，跟着是 setFontFilters 的掩码检查与当前字体的去留，书写系统过滤为什么一换委托就哑，6.3 的官方口子与换委托的实操收尾。正文里的行号都带着出处，示例代码在 examples/advanced/03-qtwidgets/28-qfontcombobox-advanced/，Qt 内部实现指源码树里的 qfontcombobox.cpp、qfontcombobox.h 与 qfontdatabase.h。
 
-## 出厂就配好可编辑、单列模型与一枚私有委托
+### 出厂就配好可编辑、单列模型与一枚私有委托
 
 笔者把 6.9.1 的实现对着 27 篇过了一遍，咱们从构造函数认起，几步走完（qfontcombobox.cpp 第 398-419 行）。currentFont 开头就记下控件当前的 font，出处第 402 行，setEditable(true) 打开编辑（第 403 行），setModel 挂一枚 QStringListModel（第 405-406 行），setItemDelegate 装上自家的 QFontFamilyDelegate（第 407 行），视图顺手设了 uniformItemSizes（第 408-410 行），setWritingSystem(Any) 一调，第一轮填列表跟着发生（第 411 行）。
 
@@ -253,7 +253,7 @@ fontCombo->setWritingSystem(QFontDatabase::Any);
 
 弹窗宽度咱们也跟 27 篇对一下。27 篇说常规样式的弹窗跟控件自身 rect 同宽，QFontComboBox 在 event 里拦下 Resize，把弹窗窗口定宽成 min(控件宽 × 5/3, 屏幕可用宽)（第 529-539 行），弹窗比控件宽出一截。sizeHint 的宽度咱们也有数，按 14 个 m 字符的横向宽度来定（第 544-550 行）。
 
-## 过滤是两道掩码检查，等宽与比例共用一份判定
+### 过滤是两道掩码检查，等宽与比例共用一份判定
 
 setFontFilters 把掩码存进私有成员，跟着调 updateModel（第 480-485 行），整个过滤机制的正身就在 updateModel（第 286-349 行），咱们按顺序看。起步取 families(system)，system 是书写系统过滤（第 302 行），循环里头一步跳过私有家族 isPrivateFamily（第 309 行），再过两道掩码。
 
@@ -279,7 +279,7 @@ currentFont 的更新链也顺出来给您，选中文本变了走私有槽 curr
 
 程序运行时系统的字体库变了也不用您动手刷新，fontDatabaseChanged 已经接进 updateModel，出处第 416-417 行。
 
-## 书写系统过滤当场生效，状态寄存在私有委托身上
+### 书写系统过滤当场生效，状态寄存在私有委托身上
 
 setWritingSystem 的实现就两步，出处 qfontcombobox.cpp 第 442-449 行，把枚举写进委托的 writingSystem 成员，跟着当场调 updateModel。咱们改一处流传的说法，“过滤要等下一轮模型重建才生效”在这个版本站不住，setFontFilters 与 setWritingSystem 都是同步的，调完 model()->rowCount() 拿到的就是过滤后的数。两道过滤取交集，families(system) 头一轮按书写系统收，循环里的掩码再筛一遍，只要支持简体的等宽字体，setWritingSystem 一行，setFontFilters(MonospacedFonts) 一行，就到位。
 
@@ -291,7 +291,7 @@ setWritingSystem 的实现就两步，出处 qfontcombobox.cpp 第 442-449 行�
 
 示例面板的结构咱们顺一遍，书写系统下拉的选项，来自 QFontDatabase::writingSystems() 遍历，名字用 writingSystemName 取，出处 filtered_font_combo.cpp 第 120-135 行，切中的枚举从 currentData 取回，把 setWritingSystem 调上（第 141-151 行）。底部预览区拿 currentFont 设字体，示例文字按自带的书写系统映射表换（第 157-171 行）。装着默认委托的时候，这一套就是完整可用的书写系统过滤器，换成自定义委托之后，留给它的只剩预览区那一半还能动。
 
-## 定制显示走 6.3 的官方口子，换委托放到末档
+### 定制显示走 6.3 的官方口子，换委托放到末档
 
 列表行里名称的字体与右侧的示例文字，6.3 起都有官方接口改，不用动委托。setSampleTextForSystem 按书写系统换示例文字，setSampleTextForFont 按家族换，级别更高（第 552-599 行），setDisplayFont 给指定家族指定显示字体（第 601-610 行），三份表都由私有委托当场消费，名称字体头一步查 displayFontForFontFamily（第 210 行），示例文字从家族的映射查起，落空再落到书写系统的映射（第 256 行）。您只想给少数几个字体换个示例文案或换个显示字体，靠它们就够收工。
 
@@ -303,7 +303,7 @@ setWritingSystem 的实现就两步，出处 qfontcombobox.cpp 第 442-449 行�
 
 开销咱们一起算。每行 paint 现构 QFont，名称与示例各跑一次度量与文本布局，官方委托也这么干，没有做缓存（第 243-251 行），QFont 构造本身只是描述符，重在度量与排版。视图设了 uniformItemSizes（第 408-410 行），行高一致，滚动估算便宜。几百字体的机器现算扛得住，您真要往低端设备上塞长预览文本，再把字体对象与度量缓存起来不迟。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，示例文字与显示字体那组接口要求 Qt 6.3 起，QFontComboBox 与 QStyledItemDelegate 在 QtWidgets，QFontDatabase 在 QtGui，链接 Qt6::Widgets 即可。
 

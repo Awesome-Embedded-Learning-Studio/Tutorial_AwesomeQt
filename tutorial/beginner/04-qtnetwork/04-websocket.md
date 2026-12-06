@@ -258,7 +258,7 @@ connect(&server, &QWebSocketServer::newConnection, [&]() {
 ## 进阶：WebSocket 进阶：断线重连与心跳保活
 
 
-## 1. 前言 / 连接断了，然后呢？
+### 1. 前言 / 连接断了，然后呢？
 
 入门篇我们把 QWebSocket 和 QWebSocketServer 的基本流程跑通了——连接、收发文本/二进制消息、服务端多客户端管理。面向消息的协议确实比裸 TCP 舒服多了，不用操心粘包。但 WebSocket 的进阶战场在「连接可靠性」上。
 
@@ -266,13 +266,13 @@ WebSocket 建立在 TCP 之上，TCP 有的那些问题它一个也没少：网�
 
 所以生产级的 WebSocket 客户端必须做好两件事：心跳保活（防止被中间设备踢掉）和断线重连（断了之后自动恢复）。这一篇我们就来把这两个机制实现到位。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.2+ 编写，使用 C++17 标准和 CMake 3.26+ 构建系统。默认你已经掌握入门篇中 QWebSocket 的基本用法，包括 `open()`、`sendTextMessage()`、`textMessageReceived` 信号。本篇依赖 Qt6::WebSockets 模块，CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS WebSockets)` 引入。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 心跳保活——Ping/Pong 帧与定时器
+#### 3.1 心跳保活——Ping/Pong 帧与定时器
 
 WebSocket 协议本身定义了 Ping/Pong 控制帧（RFC 6455 opcode 0x9/0xA）。任何一方都可以发送 Ping，对方必须回复 Pong。这和 TCP 的保活机制类似，但有两个重要区别：第一，Ping/Pong 是应用层协议的一部分，会穿过所有代理和中间设备，比 TCP 的 SO_KEEPALIVE 更可靠；第二，Pong 响应是协议强制要求的，如果对方是合规的 WebSocket 实现，Pong 一定会回来。
 
@@ -369,7 +369,7 @@ private:
 
 心跳间隔的选择取决于你的部署环境。如果 WebSocket 连接穿过 Nginx 代理，Nginx 的 `proxy_read_timeout` 默认是 60 秒——超过 60 秒没有数据传输就会断开。所以心跳间隔必须小于代理的超时时间，30 秒是一个安全的选择。如果你的连接直接到应用服务器（没有中间代理），可以放宽到 60 秒甚至 120 秒。
 
-### 3.2 指数退避重连——从「暴力重试」到「优雅恢复」
+#### 3.2 指数退避重连——从「暴力重试」到「优雅恢复」
 
 TCP 进阶篇我们已经实现了基于指数退避的断线重连。WebSocket 的重连逻辑几乎一模一样，但有一个额外的问题需要处理：重连成功后，你可能需要恢复之前的订阅状态或重新发送认证信息。WebSocket 是无状态的——新连接就是新连接，服务端不知道你是之前那个客户端。
 
@@ -500,7 +500,7 @@ private:
 
 有几个设计细节值得说一下。第一个是 `intentionalDisconnect_` 标志——用户主动调用 `disconnectFromServer()` 时不应该触发重连。如果没有这个标志，每次用户主动断开后 1 秒就会自动重连上去，体验非常诡异。第二个是 `kMaxRetries = 20` 的上限——连续重试 20 次（间隔从 1 秒指数增长到 30 秒）总共约 10 分钟。如果 10 分钟都连不上，大概率是服务端配置错误或网络彻底断了，继续重试没有意义。第三个是重连成功后 `retryCount_` 和 `currentDelayMs_` 的重置——确保下次断线时从 1 秒开始退避，而不是延续上次的 30 秒间隔。
 
-### 3.3 大消息分帧发送
+#### 3.3 大消息分帧发送
 
 WebSocket 协议定义了消息分帧机制（continuation frame），允许把一条大消息拆成多个帧发送。QWebSocket 在内部自动处理了分帧重组——发送端调用 `sendBinaryMessage()` 传一个大 QByteArray，接收端收到的是完整的消息。你不需要手动分帧。
 
@@ -532,7 +532,7 @@ void sendChunkedMessage(QWebSocket *ws, const QByteArray &data,
 
 64KB 的块大小是一个比较安全的值——大部分 WebSocket 实现和代理都能流畅处理这个大小的消息，内存分配也毫无压力。
 
-### 3.4 WSS 安全连接——TLS 配置
+#### 3.4 WSS 安全连接——TLS 配置
 
 生产环境中 WebSocket 连接几乎都应该走 WSS（WebSocket Secure），即 TLS 加密的 WebSocket。URL 从 `ws://` 改为 `wss://`，QWebSocket 会自动处理 TLS 握手。
 
@@ -557,7 +557,7 @@ connect(ws, &QWebSocket::sslErrors,
 
 答案是 Nginx 的 `proxy_read_timeout` 默认值正好是 60 秒。它从最后一次收到代理上游的响应开始计时——如果你的 Ping 帧经过了 Nginx 代理，Nginx 会把它当作数据包并重置超时计时器。但如果 Ping 是服务端发出的，而客户端的 Pong 回复在到达 Nginx 之前就因为某种原因被吞了（比如上游链路中有另一个超时更短的代理），Nginx 就不会收到任何数据，60 秒后断开。解决方案是确保心跳间隔小于路径上所有代理的超时时间中的最小值，或者在 Nginx 配置中增大 `proxy_read_timeout`。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 `pong` 信号不触发。QWebSocket 的 `pong` 信号只有在「你主动发送了 Ping，然后收到了对应的 Pong」时才会触发。如果 Pong 是对端主动发来的（而不是回应你的 Ping），`pong` 信号不会触发。另外，如果连接已经断了但定时器还没停，`ping()` 调用会静默失败——不报错也不触发信号。所以在发送 Ping 前要检查 `ws_->state()`。
 
@@ -565,7 +565,7 @@ connect(ws, &QWebSocket::sslErrors,
 
 第三个坑是心跳定时器在线程模型中的位置。如果你的 QWebSocket 在主线程中使用（GUI 应用常见），心跳定时器的 `timeout` 信号也走主线程的事件循环。如果主线程被某个耗时操作（比如大文件解析）阻塞了，心跳发送和 Pong 接收都会被延迟，可能导致误判超时。解决方案是避免在主线程做耗时操作（用 QtConcurrent 或 moveToThread），或者把 WebSocket 和心跳管理放到独立的工作线程中。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目：实时消息推送客户端。我们要实现一个 WebSocket 客户端，具备心跳保活、自动重连和消息缓冲功能。
 
@@ -573,7 +573,7 @@ connect(ws, &QWebSocket::sslErrors,
 
 提示几个关键点：消息缓冲在 `sendTextMessage` 前先检查连接状态，断开时入队。重连成功的 `connected` 信号槽里遍历队列补发。RTT 从 `pong` 信号的 `elapsedTime` 获取。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QWebSocket](https://doc.qt.io/qt-6/qwebsocket.html) -- WebSocket 客户端完整 API，包含 ping/pong、SSL 配置和消息收发
 

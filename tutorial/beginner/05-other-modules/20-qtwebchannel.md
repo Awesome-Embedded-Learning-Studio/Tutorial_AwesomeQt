@@ -476,7 +476,7 @@ int main(int argc, char *argv[])
 ## 进阶：WebChannel 进阶：自定义传输层（非 WebEngine）
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们让 Qt WebChannel 跑起来了——用 `QWebChannel` 把 C++ 对象暴露给 `QWebEngineView` 中的 JavaScript，实现双向调用。但这有一个前提条件：你必须用 `QtWebEngine`。问题来了——`QtWebEngine` 是 Chromium 内核，编译时间巨长，二进制体积巨大（上百 MB），在某些嵌入式平台上根本跑不动。那能不能不用 `QtWebEngine`，直接用 `QWebChannel` 做跨进程甚至跨网络的 C++-JS 通信？
 
@@ -484,13 +484,13 @@ int main(int argc, char *argv[])
 
 这在实际项目中的应用场景很广：Qt 后端提供业务逻辑，前端用任意 Web 框架（React、Vue）开发 UI，通过 WebSocket + WebChannel 通信。后端不需要嵌入浏览器引擎，前端也不需要限制在 Qt 的 WebEngine 里。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.2+ 编写，需要 Qt6::WebChannel 和 Qt6::WebSockets 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS WebChannel WebSockets)` 引入。本篇不依赖 QtWebEngine。客户端可以是任何支持 WebSocket 的浏览器或运行时。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 传输抽象层——QWebChannelAbstractTransport
+#### 3.1 传输抽象层——QWebChannelAbstractTransport
 
 `QWebChannel` 的所有通信都通过 `QWebChannelAbstractTransport` 抽象类完成。这个类定义了两个核心接口：`sendMessage()` 用于发送消息到对端，`messageReceived` 信号用于接收来自对端的消息。
 
@@ -588,7 +588,7 @@ private:
 
 `m_channel->connectTo(kTransport)` 是核心调用——它告诉 `QWebChannel`：「有一个新的客户端通过这个传输层连接上来了，请开始通信」。`QWebChannel` 会自动通过这个传输层发送初始化消息，把所有注册的 C++ 对象的信息同步给客户端。
 
-### 3.2 C++ 对象暴露到 JavaScript
+#### 3.2 C++ 对象暴露到 JavaScript
 
 自定义传输层搭建好后，暴露 C++ 对象到 JavaScript 的方式和入门篇完全一样——用 `Q_PROPERTY` 暴露属性，`Q_INVOKABLE` 暴露方法，信号自动暴露。
 
@@ -718,7 +718,7 @@ socket.onopen = function() {
 
 注意 JavaScript 端需要加载 `qwebchannel.js`——这个文件在 Qt 的安装目录中可以找到（通常在 `qtbase/src/webchannel/` 或者 Qt 资源中），需要复制到前端项目中。
 
-### 3.3 双向信号/属性绑定
+#### 3.3 双向信号/属性绑定
 
 `QWebChannel` 的强大之处在于双向绑定——C++ 端的属性变化自动推送到 JavaScript，JavaScript 端设置属性自动同步回 C++。
 
@@ -730,7 +730,7 @@ socket.onopen = function() {
 
 最可能的原因是 `QWebChannel` 的方法调用是异步的——调用返回的并不是方法返回值，而是一个 `Promise`（在某些版本中）。如果你需要获取返回值，需要通过信号来传递结果。另一个可能的原因是忘记在 `QWebChannel` 的回调函数内访问对象——在 `new QWebChannel(socket, function(channel) { ... })` 的回调之外，`channel.objects` 还没初始化。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 `qwebchannel.js` 文件版本不匹配。`QWebChannel` 的通信协议在 Qt 不同版本之间有细微差异。如果你用 Qt 6.4 编译的后端，但前端加载的是 Qt 5.15 版本的 `qwebchannel.js`，可能会出现属性同步不工作、信号丢失等问题。解决方案是使用和后端 Qt 版本完全一致的 `qwebchannel.js`，从 Qt 安装目录中复制。
 
@@ -738,7 +738,7 @@ socket.onopen = function() {
 
 第三个坑是 WebSocket 传输层的消息格式必须是严格的 JSON。`QWebChannel` 的通信协议是基于 JSON 的，如果你的传输层在 JSON 外面包了一层格式（比如 `{"type":"webchannel", "data":{...}}`），`QWebChannel` 会解析失败。传输层的 `sendMessage` 必须直接发送 `QWebChannel` 传入的 `QJsonObject` 的 JSON 文本，`messageReceived` 也必须直接 emit 原始 JSON 对象，不能做任何格式转换。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个基于 WebSocket + WebChannel 的远程控制面板。后端用 Qt 实现，前端用浏览器打开 HTML 页面。
 
@@ -748,7 +748,7 @@ socket.onopen = function() {
 
 提示几个关键点：温度传感器用 `QTimer` 定时更新 `Q_PROPERTY`；LED 状态变化通过 `WRITE` 方法的 NOTIFY 信号推送；日志查看器用一个 `Q_INVOKABLE` 方法让前端请求历史日志，新的日志通过信号推送。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QWebChannel](https://doc.qt.io/qt-6/qwebchannel.html) -- WebChannel 核心类
 

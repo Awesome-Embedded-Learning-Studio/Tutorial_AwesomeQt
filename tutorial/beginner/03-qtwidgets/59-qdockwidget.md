@@ -280,7 +280,7 @@ addDockWidget(Qt::LeftDockWidgetArea, outlineDock);
 
 引用文件咱们交代清楚。主战场是 qdockwidget.cpp 与 qdockwidget.h（src/widgets/widgets），私有结构下探到 qdockwidget_p.h，布局序列化那一头 55 篇读过了，本篇挂链不重讲。配套示例是一只带三只停靠面板与布局持久化的演示窗口，完整玩法放结语。
 
-## 标题栏是布局里的一个角色，换它不必赔上拖拽
+### 标题栏是布局里的一个角色，换它不必赔上拖拽
 
 咱们去看出生记录。init()（qdockwidget.cpp 第 601-632 行）里两只 QDockWidgetTitleButton 一出生就挂进布局，objectName 一个叫 qt_dockwidget_floatbutton，另一个叫 qt_dockwidget_closebutton，出处第 608-617 行。角色表在 qdockwidget_p.h 第 142 行，Content、CloseButton、FloatButton、TitleBar 四个槽位，标题栏与内容件平起平坐，都是布局项。
 
@@ -305,7 +305,7 @@ bool hideButtons = nativeDeco || customTitleBar;
 
 会丢拖拽的场景只有一种，您在自定义栏里把鼠标事件吃掉了。文档另有两句叮嘱，标题栏得给有效的 sizeHint 与 minimumSizeHint（第 1839-1841 行），开着竖排特性时，还要在它自己的 resizeEvent 里查方向，出处第 1834-1837 行。
 
-## setFeatures：三只开关加一条竖排，关掉 Closable 连视图菜单一起哑
+### setFeatures：三只开关加一条竖排，关掉 Closable 连视图菜单一起哑
 
 枚举咱们在 qdockwidget.h 第 40-50 行挨个数过，DockWidgetClosable 0x01、DockWidgetMovable 0x02、DockWidgetFloatable 0x04、DockWidgetVerticalTitleBar 0x08，全零叫 NoDockWidgetFeatures。默认值不在头文件里，在 qdockwidget_p.h 第 83-84 行，前三只全开。
 
@@ -320,13 +320,13 @@ d->toggleViewAction->setEnabled((d->features & DockWidgetClosable) == DockWidget
 
 咱们再看 closeEvent（第 1589-1601 行），同款脾气，不可关闭的部件拒收关闭事件，但父主窗口已经隐藏时放行，不然应用都没法退出。变更通知叫 featuresChanged（qdockwidget.h 第 81 行）。closable 位变了且浮动带原生装饰时，还会重设一次窗口状态（第 1425-1433 行），让装饰上的关闭钮跟着增减。
 
-## setWidget：旧内容件只藏不删，换中央部件那套销毁这里没有
+### setWidget：旧内容件只藏不删，换中央部件那套销毁这里没有
 
 setWidget 只有一行（第 1394-1398 行），转给布局的 setWidgetForRole。您猜旧内容件什么下场？咱们看实现（第 407-424 行），旧件 hide 一句、removeWidget 一句，到此为止。removeWidget 删的是布局里的包装项，部件本体还挂在对象树上（qlayout.cpp 第 1297-1314 行）。
 
 对照 55 篇读过的 setCentralWidget，旧中央部件是 hide 加 deleteLater 排队销毁，一家人两种脾气。想把停靠部件的内容件换下来复用，setWidget 本身就是安全的，旧件藏在那里等您收走。新件走 addChildWidget，父挂对了就直接 show（第 415-418 行），widget() 取回的，也正是 Content 槽位上的部件（第 1377-1381 行）。
 
-## floating 切换：窗口旗标重设引发整场重开
+### floating 切换：窗口旗标重设引发整场重开
 
 咱们从 isFloating() 看起，它是 isWindow() 的内联，出处 qdockwidget.h 第 58 行，判定就这一句。setFloating（qdockwidget.cpp 第 1459-1463 行）转给私有实现（第 1468-1519 行），进门若正在拖拽就当场叫停（第 1472-1473 行），头一次拔出时把当前几何存进 undockedGeometry（第 1475-1478 行），从浮动 tab 组里单拔一只还要换父（第 1492-1497 行）。
 
@@ -338,7 +338,7 @@ setWidget 只有一行（第 1394-1398 行），转给布局的 setWidgetForRole
 
 Qt 6.9 还给咱们添了一对区域接口。setDockLocation（第 1880-1890 行）直接给部件指派停靠区，浮动中的部件下一次 setFloating(false) 会落到指定区，传 NoDockWidgetArea，等于 setFloating(true)。dockLocation（第 1899-1912 行）回读时浮动状态恒返 NoDockWidgetArea，头文件里它已经是带 NOTIFY 的属性（qdockwidget.h 第 28-29 行）。
 
-## 显隐、层级与尺寸：事件表接暗线，私有布局管算法
+### 显隐、层级与尺寸：事件表接暗线，私有布局管算法
 
 显隐的同步咱们到 event() 的 Hide 与 Show 分支里找（第 1647-1667 行），部件藏起来时 toggleViewAction 置未勾选并发 visibilityChanged(false)，亮出来时反向同步。Show 分支还多一道检查，几何的右下角要是落在屏幕可用区左上角之外，信号照样给 false（第 1657-1667 行），部件被挪到屏幕负坐标外时，isVisible() 与这个信号就分家了。叠进 tab 组的非激活页也发 false，文档第 1790-1801 行提醒过。
 
@@ -350,7 +350,7 @@ ZOrderChange 分支在第 1676-1687 行，管的是 tab 组里谁在上。部件
 
 开销单独有一份算法。minimumTitleWidth（第 436-462 行）把关闭钮浮动钮的 sizeHint、标题高与样式边距全加进去，Closable 或 Floatable 关掉就少算一只按钮，titleHeight 在第 464-477 行，对自定义标题栏取它 sizeHint 的垂边。您关掉特性，部件能缩到的最小宽度真的会跟着缩。主窗口那头来问底线时，还要经过 QDockWidgetItem 一层包装（第 570-576 行），内容件的最小值叠上标题栏开销才交出去。
 
-## 示例：持久化的整套流程装在一只窗口里
+### 示例：持久化的整套流程装在一只窗口里
 
 示例咱们走一遍（examples/advanced/03-qtwidgets/59-qdockwidget-advanced/，一只主窗口带三只停靠面板）。setupDockWidgets（main_window.cpp 第 64-121 行）造三只面板，三只都补了 objectName（saveState 的识别钥匙），第 113-120 行统一设 AllDockWidgetAreas，三特性全开，addDockWidget 进左区。View 菜单（第 123-136 行）收编三只 toggleViewAction，再挂一条 Reset Layout。
 
@@ -358,7 +358,7 @@ ZOrderChange 分支在第 1676-1687 行，管的是 tab 组里谁在上。部件
 
 saveState 与 restoreState 的机制 55 篇读过了，钥匙是 objectName。示例的早期版本在这里摔过一跤：三只面板都没设 objectName，序列化时写空名，qdockarealayout.cpp 第 1864 行的 qWarning 会替您提醒，恢复端拿名字认部件，三只无名部件各回各位就成了碰运气。现在的示例已把三句 setObjectName 补齐，出处 main_window.cpp 第 68、84、101 行。您把这三行注释掉再跑一轮持久化，warning 与错位就都回来了。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

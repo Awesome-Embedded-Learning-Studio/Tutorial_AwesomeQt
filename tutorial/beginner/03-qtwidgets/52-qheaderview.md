@@ -307,7 +307,7 @@ setHorizontalHeader(QHeaderView *header) 会替换掉 QTableView 默认的水平
 
 引用文件咱们交代清楚。表头本体读 qheaderview.cpp 与 qheaderview.h，私有默认值在 qheaderview_p.h，视图侧的接线落到 qtableview.cpp。配套示例是一只分组表头 GroupHeaderView，完整玩法放结语，正文引用文件名加行号。
 
-## 列号有两套，没人拖过列时连映射表都不建
+### 列号有两套，没人拖过列时连映射表都不建
 
 两套编号咱们说定。模型给列发的编号叫 logicalIndex，屏幕上排第几个叫 visualIndex，表头管的就是这两套编号的换算。有人想当然觉得表头随时维护着一张映射表，实现比这懒得多，也聪明得多：
 
@@ -323,7 +323,7 @@ if (d->visualIndices.isEmpty()) { // nothing has been moved, so we have no mappi
 
 查坐标咱们有三件套，sectionSize 问宽，sectionPosition 给内容坐标，sectionViewportPosition 给视口坐标，声明在 qheaderview.h 第 68-70 行。位置是内容坐标，视口坐标等于位置减 offset（qheaderview.cpp 第 678-697 行）。示例的分组表头就靠它们现算跨度，起点取首列的 sectionViewportPosition，宽度把组内各列 sectionSize 逐个加起来，出处 group_header_view.cpp 第 64-69 行。分组的记录用的是模型列号，用户一旦拖列换位，分组还指着旧列，视觉就错了，示例干脆 setSectionsMovable(false) 关掉换位，出处第 19 行。
 
-## 调宽模式五个值，Stretch 的分配算法值得读一遍
+### 调宽模式五个值，Stretch 的分配算法值得读一遍
 
 枚举咱们翻 qheaderview.h 第 40-47 行，Interactive 手动可拖，Stretch 平分剩余宽度，Fixed 固定不可拖，ResizeToContents 按内容算，Custom 只是 Fixed 的别名。全局 setSectionResizeMode 重置两个私有计数器，拉伸列数与按内容列数各归各（qheaderview.cpp 第 1231-1236 行），几何一变，私有侧靠计数决定要不要重排。单列版 setSectionResizeMode(logical, mode) 逐列增减计数（第 1264-1290 行），可以让一列 Stretch 配其余 Interactive。有一处例外，stretchLastSection 开着时，末列自己设的模式被无视（第 1256-1258 行的文档注释），这个属性出厂 false（qheaderview_p.h 第 70 行）。
 
@@ -342,7 +342,7 @@ if (numberOfStretchedSections > 0 && lengthToStretch > 0) {
 
 出厂尺寸有两个来路。defaultSectionSize 跟样式走，横表头问 PM_HeaderDefaultSectionSizeHorizontal，竖表头问 Vertical（第 4033-4042 行），您调 setDefaultSectionSize 就立起自定义标志，resetDefaultSectionSize 把裁定权交还样式，出处第 1581-1601 行。minimumSectionSize 出厂 -1，真取值时横表头按字体最宽字符加两倍 PM_HeaderMargin，竖表头按字高加边距（第 1613-1621 行），所有调宽模式都守住下限。
 
-## resizeSection 是唯一写入口，程序与拖动同一条路
+### resizeSection 是唯一写入口，程序与拖动同一条路
 
 您在代码里调 resizeSection，进来就被 qBound 夹在最小与最大尺寸之间（qheaderview.cpp 第 860-871 行）。列若正藏着，尺寸不进条目表，改存 hiddenSectionSize 映射（第 871-874 行），等它重见天日再放回去。末列若在被拉伸，尺寸记进 lastSectionSize（第 892-893 行），视口一变它接着吃剩余宽度。收尾 emit sectionResized（第 933 行），分组表头正是接它得知列宽变了，一接到就重绘（group_header_view.cpp 第 21-22、89-90 行）。
 
@@ -357,13 +357,13 @@ resizeSection(d->section, newsize);
 
 走起来也有门槛，mousePressEvent 要命中列间 handle 且该列模式是 Interactive，才进 ResizeSection 状态（第 2643-2670 行），Fixed 连 handle 都不认。手势拿按下时记下的 originalSize 加位移，再夹一次上下限，最后还是调 resizeSection。所以您接管 sectionResized 重算分组时，分不清这次调用来自代码还是手势，也不需要分，两条路在同一个函数会合。
 
-## 精度旋钮拧在表头，用在视图
+### 精度旋钮拧在表头，用在视图
 
 ResizeToContents 的精度出厂一千，出处 qheaderview_p.h 第 87 行，51 篇改准过百万行的老说法。旋钮咱们拧过三个档，正数就是最多考虑多少行，0 只看可见区，-1 全量（qheaderview.cpp 第 1315-1331 行）。
 
 有意思的地方笔者留到现在，表头自己不扫模型，算尺寸时它把问题转给所在视图的 sizeHintForColumn 或 sizeHintForRow（viewSectionSizeHint，第 4138-4144 行）。数行数的活落在 QTableView::sizeHintForColumn，循环里数到精度值就 break（qtableview.cpp 第 2499-2507 行起）。您重写视图的 sizeHintForColumn，旋钮就没了着力点，官方文档也写明了。
 
-## 隐藏列的尺寸有记忆，存在一张映射里
+### 隐藏列的尺寸有记忆，存在一张映射里
 
 头文件里的 hideSection 与 showSection，只是 inline 转手，出处 qheaderview.h 第 227-230 行，真活在 setSectionHidden。藏列那几行笔者抄在下面：
 
@@ -377,7 +377,7 @@ d->hiddenSectionSize.insert(logicalIndex, size);
 
 条目随后按 0 长计入总长（第 3754-3756 行），sectionSize 对隐藏列直接报 0（第 633-638 行），length() 因此不含隐藏列。showSection 时把存的尺寸放回去，查无此记录就用 defaultSectionSize 兜底，出处第 1033-1036 行。想问表头有没有藏列，sectionsHidden 查的就是映射空不空，出处第 1752-1757 行。51 讲过 QTableView 那批藏列函数全是转手到这层，模型侧的世界您去看，一个字都不改。
 
-## 箭头是显示件，排序的接线在视图手里
+### 箭头是显示件，排序的接线在视图手里
 
 showSortIndicator 出厂 false，出处 qheaderview_p.h 第 55 行。点击翻转的判定咱们翻 mouseReleaseEvent 看，门槛是 clickableSections 加按下同一列，并不检查箭头显示开关（qheaderview.cpp 第 2848-2851 行），翻转逻辑 flipSortIndicator 默认升序起跳，模型 headerData 里的 InitialSortOrderRole 能改每列的初值，出处第 3853-3883 行。
 
@@ -385,19 +385,19 @@ setSortIndicator 只改内部状态再 emit sortIndicatorChanged（第 1404-1438
 
 配套示例正好停在这个断层上。GroupHeaderView 自己开了箭头显示，出处 group_header_view.cpp 第 18 行，窗口却没调 setSortingEnabled，您点表头，箭头会翻，数据纹丝不动。补一句 tableView->setSortingEnabled(true)，接线一通，排序才接活。
 
-## saveState 存下整套状态，恢复时还会代发一次排序信号
+### saveState 存下整套状态，恢复时还会代发一次排序信号
 
 saveState 返回 QByteArray，里面是 QDataStream 序列化的私有数据，开头一个 VersionMarker 加版本号 0，出处 qheaderview.cpp 第 1808-1821 行。写进去的不止列宽，write 函数咱们数过（第 4199-4240 行），视觉映射、隐藏列的位图与尺寸记忆、总长、可拖可点、末列拉伸、两个计数器、默认与最小尺寸、对齐、全局调宽模式、每列条目、精度，全在。
 
 restoreState 依次尝试 Qt_5_0 与 Qt_6_0 两种流版本，标记对不上直接返回 false（第 1827-1858 行）。有一处行为您得心里有数，恢复完成时它 emit 一次 sortIndicatorChanged（第 1849 行），视图若已接着排序线，恢复状态当场触发一次排序，想只还原外观的场合记得留意时序。
 
-## offset 是表头自己的滚动刻度
+### offset 是表头自己的滚动刻度
 
 表头也会滚，咱们从总长看起。length() 给内容方向的总长（qheaderview.cpp 第 489-497 行），offset 出厂 0（qheaderview_p.h 第 52 行），setOffset 用 viewport()->scroll 挪内容，出处 qheaderview.cpp 第 423-441 行，setOffsetToLastSection 拿总长减视口尺寸，出处第 475-485 行。滚动条联动在私有 setScrollOffset，逐项滚动模式拿 setOffsetToSectionPosition 对齐到列起点，出处第 4163-4173 行。
 
 一个冷细节，拖动调宽顶到边缘触发自动滚动时，setOffset 会把鼠标光标反向顶回 handle 上（第 442-448 行），不然您拖着的列会从光标底下溜走。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。QHeaderView 在 QtWidgets，应用链接 Qt6::Widgets 即可。
 

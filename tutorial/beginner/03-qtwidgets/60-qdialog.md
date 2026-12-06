@@ -344,7 +344,7 @@ dialog->setWindowModality(Qt::WindowModal);
 
 主战场是 qdialog.cpp 与 qdialog.h（src/widgets/dialogs），私有结构下探到 qdialog_p.h，咱们引用文件交代清楚。模态属性的本体在 QWidget 一侧，咱们要借 QWidget 源码（qwidget.cpp）的两段代码作证。配套示例是 examples/advanced/03-qtwidgets/60-qdialog-advanced/ 的一只双按钮演示窗，完整玩法放结语。
 
-## exec：代码停在原地，事件照常分发
+### exec：代码停在原地，事件照常分发
 
 入门篇咱们写过那样的代码，new 一只对话框，exec 等返回值，按返回值分流。它到底停在哪。咱们去读 Qt 6.9.1 的 QDialog 源码（qdialog.cpp 第 549-589 行）。进门头一件事是查递归，同一只对话框 exec 两次，收到的是 qWarning 加 -1（第 553-556 行）。随后两行有点意外，exec 把 WA_DeleteOnClose 临时摘掉了（第 558-559 行），循环结束后再由它自己补 delete（第 586-587 行），删除时机收归 exec 一手管。
 
@@ -363,7 +363,7 @@ d->eventLoop = &eventLoop;
 
 您若拿 exec 写主流程，得清楚这一层循环里谁都能插队。exec 自己有 QPointer guard 兜底（第 569、577-578 行，对象没了直接返回 Rejected），业务对象可没这层保险，等待 exec 返回的调用方握着裸指针，就赌上运气了。文档把它列成劝退语，咱们没有理由不当真。
 
-## 三种模态粒度：谁被冻结，谁还活着
+### 三种模态粒度：谁被冻结，谁还活着
 
 咱们把枚举数一遍，qnamespace.h 第 1556-1560 行，NonModal、WindowModal、ApplicationModal 三档，冻结范围递进。NonModal 谁都不冻，WindowModal 冻父窗口链，ApplicationModal 冻整个应用的窗口。类文档第 226-230 行讲窗口级模态，只挡住对话框一系的父窗口，其余顶层窗口照常用，工具面板要保持可用的多窗口应用，选这一档。
 
@@ -371,7 +371,7 @@ d->eventLoop = &eventLoop;
 
 setModal(true) 是同一条通道的便捷写法（qdialog.cpp 第 1010-1013 行，一行 setAttribute），文档注明它等价于把 windowModality 设为 ApplicationModal（第 996-1008 行），而且 exec 不看 modal 属性，进门一律按模态弹（第 1004-1005 行）。您手动 setWindowModality(Qt::WindowModal) 再 show()，得到窗口级模态加非阻塞，主窗口冻着，代码继续跑。open() 内部走的就是这一档，下一节咱们看它怎么走。
 
-## open()：借来的窗口模态，收场还回去
+### open()：借来的窗口模态，收场还回去
 
 open() 的实现在 qdialog.cpp 第 509-526 行，咱们逐行看。当前模态不是 WindowModal 时，记下旧值（第 515-516 行），随后 setWindowModality(Qt::WindowModal)，顺手把 WA_SetWindowModality 摘掉（第 517-518 行），装作模态生来如此。然后 setResult(0) 清结果码（第 524 行），show() 完就返回（第 525 行），全程不起事件循环。
 
@@ -379,7 +379,7 @@ open() 的实现在 qdialog.cpp 第 509-526 行，咱们逐行看。当前模态
 
 结果不再从返回值拿，从信号拿。`open(QObject *receiver, const char *member)` 这个一次性回调重载，6.9 的 qdialog.h 里已经没有了，槽清单（第 51-56 行）仅剩无参 open，Qt 5 迁移过来的代码见着它，换成 connect 加 lambda 是正路。另有一句警告咱们要带上，qdialog.cpp 类文档第 249-251 行写着，open() 或 show() 弹的模态对话框别建在栈上，控制权立刻回到调用方，栈帧一散对话框就成了悬空对象。
 
-## accept、reject、done：三个信号的老家
+### accept、reject、done：三个信号的老家
 
 咱们看三个信号，accepted、rejected、finished(int)，声明在 qdialog.h 第 46-49 行，发放现场全在 done()。done(int r)（qdialog.cpp 第 608-626 行）开头走 QDialogPrivate::close，把 r 写进 rescode（第 122 行 setResult）并隐藏对话框，随后按 dialogCode() 分流（qdialog_p.h 第 93 行，它就是 rescode 的内联读法），Accepted 发 accepted，Rejected 发 rejected（第 618-622 行），收尾的是 finished(r)，带着原始参数（第 624-625 行）。您要是 done(3) 传自定义码，accepted 与 rejected 都不出声，只有 finished 应答。
 
@@ -387,19 +387,19 @@ open() 的实现在 qdialog.cpp 第 509-526 行，咱们逐行看。当前模态
 
 关闭时的删除也讲究顺序。WA_DeleteOnClose 的 delete 走 deleteLater，出处 qwidget.cpp 第 8594-8600 行，排进事件循环稍后执行，所以 accepted 槽跑的时候对话框对象还活着，取数据来得及。但排队终究要执行，您在槽里再开一只模态对话框或再跑一轮事件处理，删除就可能插进来。要跨过这段时间用数据，把数据拷出来，别攥对话框指针。
 
-## 按钮盒不会替您接线
+### 按钮盒不会替您接线
 
 有种流传的说法是，QDialogButtonBox 放进 QDialog，AcceptRole 的按钮点了自动调 accept()，不用 connect。笔者翻过 QDialogButtonBox 的源码，文件是 qdialogbuttonbox.cpp，没有那层自动接线。点击的路径在 handleButtonClicked（第 872-904 行），头一个发的是 clicked(button)（第 883 行），随后按按钮角色分流，AcceptRole 与 YesRole 发 accepted（第 891 行），RejectRole 与 NoRole 发 rejected（第 895 行），HelpRole 发 helpRequested（第 898 行）。到这一步，信号还停在按钮盒自己身上。
 
 那 QDialog 那头谁接。Qt 自家对话框全是手动连的，QFontDialog 与 QInputDialog 都写了 connect(buttonBox, &QDialogButtonBox::accepted, q, &QDialog::accept)，出处分别在 qfontdialog.cpp 第 283 行与 qinputdialog.cpp 第 216 行，QMessageBox 则走 clicked 逐钮分发，出处 qmessagebox.cpp 第 274 行。按钮盒的 show 事件里确实有事发生，但那是 ensureFirstAcceptIsDefault，出处 qdialogbuttonbox.cpp 第 1061-1062 行，实现在第 998-1043 行，把第一只 AcceptRole 按钮设为默认钮，与 accept 调用无关。所以您写自己的对话框，connect(buttons, &QDialogButtonBox::accepted, dlg, &QDialog::accept) 这一行得自己敲，忘了它，按钮点了对话框纹丝不动。按钮角色的整套系统，61 篇展开。
 
-## 示例：同一只对话框，两条取结果的路径
+### 示例：同一只对话框，两条取结果的路径
 
 示例咱们走一遍（examples/advanced/03-qtwidgets/60-qdialog-advanced/，主窗口两只按钮加一块日志区）。阻塞的一路（main_window.cpp 第 57-77 行）里对话框是栈对象（第 63 行），exec 返回（第 64 行）后还要读 name() 与 email()（第 68-69 行），栈对象此刻还活着，取数安全，这是 exec 顺手的地方。非阻塞的一路（第 79-112 行）换成 new（第 88 行）配 WA_DeleteOnClose（第 89 行），accepted 的 lambda 用 QPointer 捕获（第 94 行），槽里判了空再取数（第 96-103 行），最后 show() 立即返回（第 111 行）。
 
 咱们再看校验，它长在按钮转发上。UserInputDialog 把 OK 钮连到 validateAndAccept，出处 user_input_dialog.cpp 第 74-75 行，两栏输入有一栏空着就原样 return，对话框不关（第 83-88 行），两栏都有内容 accept 才被调到（第 90 行）。示例没有重写 accept()，靠的是按钮转发，与前面重写 accept() 的路线互为印证，两条都拦得住空输入。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

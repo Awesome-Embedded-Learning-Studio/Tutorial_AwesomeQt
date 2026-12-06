@@ -168,7 +168,7 @@ manualBtn->setStyleSheet(commandLinkStyle);
 
 笔者把这类按钮最容易把人问住的场面摆出来。想用 QSS 单独把 description 调深一档颜色或缩一号字，color 和 font-size 写上去都生效，可标题跟着一起变，选择器翻遍文档也找不到只对准 description 的写法。给按钮 setIcon 配了自定义图标，默认箭头当场消失，自定义图标顶上了它的位置，文字的起点还跟着挪。同一个页面摆几个 QCommandLinkButton，description 长短不一，按钮高度参差不齐。这些场面各有一套根因，本篇顺着绘制路径、description 布局、选型三件事把它们拆完。
 
-## 面板静息不画，悬停才补：分岔点在 CommandLinkButton 特性位
+### 面板静息不画，悬停才补：分岔点在 CommandLinkButton 特性位
 
 先把分岔点找准，它不在绘制元素的枚举上。普通按钮非 flat 时静息状态下画的同样是 PE_PanelButtonCommand，QCommandLinkButton 画的也是它，两个类在这枚元素上跑的是同一段代码。[3.17 QPushButton 进阶](17-qpushbutton) 聊 flat 的时候已经见过 PE_PanelButtonCommand 这名字，flat 按钮靠跳过它的背景绘制做出扁平感，当时看的是按钮怎么变干净，这回换个角度：QCommonStyle 的分支条件里，Flat 与 CommandLinkButton 两个特性位写进同一条“静息跳过面板”的判断，按下与选中面板照补，悬停补画单独认 CommandLinkButton，flat 按钮悬停时依旧没有面板。区别在这个位是谁置的，flat 要您手动 setFlat(true)，QCommandLinkButton 则在 initStyleOption 里给自己置上 CommandLinkButton 位，待遇生来就有。示例第三分区恰好有一枚普通 QPushButton 摆在命令链接按钮底下，咱们静息状态对一眼，普通按钮有边框面板，命令链接按钮只有文字和箭头悬在空白上，鼠标挪上去面板才补出来。
 
@@ -182,7 +182,7 @@ Linux 上没有 Windows 那套主题，Fusion 的处理就是上面说的共用�
 | Linux | Fusion 走 QCommonStyle 共用分支，静息无面板、悬停补画，标题粗体 9pt，description 同号同色 |
 | macOS | 默认 macos 插件，面板画法交回 QCommonStyle 共用分支，观感与 Linux 相近 |
 
-### QSS 够得着颜色字号，分不开两带文字
+#### QSS 够得着颜色字号，分不开两带文字
 
 绘制分岔定下了 QSS 的能力边界，只是边界的位置跟直觉不一样。QSS 可以覆盖面板的背景和边框（background-color 与 border 属性），color 与 font 属性也够得着文字：color 落进调色板的 ButtonText 角色，而 paintEvent 里标题和 description 读的恰恰是同一个角色，两带文字一起变色，字号同样两边一起动。真正够不着的是单独控制，description 的绘制在 QCommandLinkButton 自己的 paintEvent 里完成，不经过任何样式的绘制分支，QSS 没有一个子控件选择器能单独对准它。开篇第一个场面的根因在这里，您怎么换写法都绕不开，能落笔的位置只有两带共享的同一处。
 
@@ -199,7 +199,7 @@ btn->setStyleSheet(
 
 配套示例的第二分区摆着这套 QSS，写在 platform_style_demo.cpp 的 btnStyle 里，比上面的片段多补了边框、圆角与内边距（examples/advanced/03-qtwidgets/21-qcommandlinkbutton-advanced/，可执行文件与目录同名）。您把 btnStyle 里的 color 从 #0066CC 改成 #cc3300 重新编译，标题当场变色，description 跟着一起变，补一行 font-size 也一样两带同动。这个“分不开”正是能亲眼看到的真边界，边界不用背，看一眼就长在眼睛里。
 
-## description 是画出来的，也是量出来的：换行与 sizeHint 联动
+### description 是画出来的，也是量出来的：换行与 sizeHint 联动
 
 咱们说 description 的换行，它是自动的。文本超出按钮宽度时，绘制给 drawItemText 传了 Qt::TextWordWrap 加 Qt::ElideRight 的标志组，文字在按钮可用宽度内自动折行，放不下的行尾以省略号收场。换行本身省心，麻烦在换行牵动了尺寸：QCommandLinkButton 的 sizeHint 计算要考虑 description 的行数，三行描述就意味着按钮高度得容纳标题、间距和三行文字。运行时通过 setDescription() 修改描述长度，sizeHint 跟着变，按钮在布局里就自动重排，高度当场调整。
 
@@ -221,7 +221,7 @@ btn->setDescription("一段长到自动换行的描述文字……");   // 行�
 
 布局上还有一个细节跟图标位有关。QCommandLinkButton 构造时会向样式要一枚命令链接标准图标放进自己的图标位，Fusion 把这个请求映射成普通右箭头，Windows 上才由主题位图生成那枚更有引导感的箭头。图标位只有一个，您再调 setIcon() 设置自定义图标，默认箭头当场被顶掉，自定义图标顶上它的位置。文字的起点又按当前图标的宽度来算，换一枚窄图标，标题和描述会整体左移。开篇第二个场面的来路在这里。想省掉箭头腾出空间，一行 setIcon(QIcon()) 就够，这就是隐藏它的正式办法。想在示例里亲眼看一下，给 createNativeSection 里的 fullBtn 补一行 setIcon()，图标被替换、文字起点跟着挪，宽度差异一眼可见。
 
-## 选型就两条判据：描述文字要不要，平台一致要多少
+### 选型就两条判据：描述文字要不要，平台一致要多少
 
 平台差异和布局行为咱们都过了一遍，选型的问题就能落得干脆。判据是描述文字的必要性与平台一致性要求，两条定下来，选哪个基本不用犹豫：
 
@@ -249,7 +249,7 @@ setCursor(Qt::PointingHandCursor);
 
 咱们回到那个具体场景收个尾：安装向导的“选择安装方式”页面，完整安装、自定义安装、最小安装三项各配两三行描述，Windows 上原生风格确实好看，产品还要上 macOS。笔者的答案是先拿 QCommandLinkButton 加 QSS 把文字颜色和边框统一起来，macOS 上没有主题配色撑场面，观感朴素一截，能接受就收工，完全追求像素级一致的投入产出比通常不划算，真被设计卡住，再把自定义 widget 封装出来顶上。示例已经把前两种方案摆进了同一个窗口，第一种在 createNativeSection（原生），第二种在 createStyledSection（QSS 美化），第三种留给您动手，照本节的片段在 platform_style_demo.cpp 里拼一个 CommandOption 类，在示例窗口的构造函数里加一行 addWidget 摆进主布局，点谁就让 m_resultLabel 显示谁的文案，完成标准是三种实现同页共存、每种都能点出反馈。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QCommandLinkButton 属于 QtWidgets 模块，绘制路径涉及 QStyle 与 QCommonStyle，示例可在任何支持 Qt 6 的桌面平台上编译运行，原生命令链接外观仅 Windows Vista 及以上可用。
 

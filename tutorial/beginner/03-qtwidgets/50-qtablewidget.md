@@ -227,19 +227,19 @@ connect(tableWidget, &QTableWidget::currentCellChanged,
 
 引用文件咱们交代清楚。QTableWidget 侧，咱们主要读 qtablewidget.cpp 与 qtablewidget.h，setSpan 与尺寸调整的几个函数在 qtableview.cpp，QSS 的落点在 qstylesheetstyle.cpp，位于 widgets/styles 目录，官方冻结示例在 qtbase/examples 里，路径在 widgets/itemviews 下，名字叫 frozencolumn/。配套示例完整玩法放结语，正文引用文件名加行号。
 
-## 默认选中是格子级加扩展多选，树的默认搬过来不成立
+### 默认选中是格子级加扩展多选，树的默认搬过来不成立
 
 49 篇咱们验过 QTreeView 构造把选择行为改成 SelectRows，整行选中开箱即得。QTableWidget 没有这一步。它的两个构造只建内部模型，再调 QTableWidgetPrivate::setup，出处 qtablewidget.cpp 第 1873-1890 行，setup 只做信号接线，不碰选择（第 1601-1626 行），中间隔着的 QTableViewPrivate::init 也不碰，出处 qtableview.cpp 第 577-603 行。出厂值停在 QAbstractItemView 构造的初始化列表，SelectItems 加 ExtendedSelection，出处 qabstractitemview.cpp 第 50-51 行。笔者在本机拿 offscreen 模式建了一只三行三列的空表，行为打出来是 SelectItems，模式是 ExtendedSelection，与源码对上了。想要整行选中，您自己调 setSelectionBehavior(SelectRows)，Ctrl 加拖选的 Excel 手感，ExtendedSelection 本来就在位。
 
 编辑触发器倒是被动过一处。咱们翻 init 能看到，加了一句 AnyKeyPressed（qtableview.cpp 第 581 行），所以焦点在表格上时按一个可打印键就能进编辑，不必等双击。
 
-## setItem 在排序开着时会自己搬行
+### setItem 在排序开着时会自己搬行
 
 咱们从 QTableModel::setItem 读起，出处 qtablewidget.cpp 第 157-213 行。旧 item 被 delete，第 163-169 行，格子里的老物件不会留给您，想拿走就用 takeItem。排序开着、您设的又正是排序列时，代码走进有序插入，算出落点后 moveRows 把整行挪过去（第 180-207 行），这一步才是要紧处。填表时每 setItem 一次行就跳一次，填完的表行序已经不是您写的顺序了。
 
 排序的兜底还有一层，咱们看 QTableWidgetPrivate::dataChanged，它在数据变化时检查排序列，命中就 ensureSorted（qtablewidget.cpp 第 1707-1717 行），开排序之后连改一个数字都会引发重排。所以纪律是数据填完再 setSortingEnabled(true)，反过来写就要吃行序的亏。
 
-## cellChanged 与 itemChanged 是同一个出口的两个名字
+### cellChanged 与 itemChanged 是同一个出口的两个名字
 
 两组信号都声明在 qtablewidget.h 第 278-295 行，item 系带 QTableWidgetItem 指针，cell 系带行列号，您挑顺手的用。咱们追到实现里看，它们不是两件事，出口只有一个：
 
@@ -258,7 +258,7 @@ void QTableWidgetPrivate::emitItemChanged(const QModelIndex &index)
 
 表头 item 走的是岔路。咱们在 itemChanged 的实现里能看到，发现 item 是表头物件时，发的是 headerDataChanged（qtablewidget.cpp 第 784-793 行），所以行列表头的文字变化不进 cellChanged，监听表头得用 QHeaderView 的信号。
 
-## setCellWidget 放进真控件，所有权规则要读清楚
+### setCellWidget 放进真控件，所有权规则要读清楚
 
 setCellWidget 声明在 qtablewidget.h 第 248-249 行，咱们看实现，换成索引再调 QAbstractItemView::setIndexWidget，出处 qtablewidget.cpp 第 2319-2323 行。旧控件被 deleteLater（qabstractitemview.cpp 第 3332-3336 行），所有权整个交给表格，文档把话说得很直白，被替换的 QLineEdit 会被删掉。
 
@@ -266,11 +266,11 @@ setCellWidget 声明在 qtablewidget.h 第 248-249 行，咱们看实现，换�
 
 编辑相关咱们顺手说三个函数。editItem，openPersistentEditor，closePersistentEditor，都声明在 qtablewidget.h 第 242-246 行，实现都是换回索引再调基类，出处 qtablewidget.cpp 第 2244-2280 行。想给一列常驻编辑器，openPersistentEditor 配委托，比每格 setCellWidget 轻。
 
-## 表头也是 QTableWidgetItem，住在另一排数组
+### 表头也是 QTableWidgetItem，住在另一排数组
 
 表头的读取与设置，咱们用三个函数，horizontalHeaderItem，setHorizontalHeaderItem，takeHorizontalHeaderItem，声明在 qtablewidget.h 第 220-226 行。set 的时候 item 的 view 指针指到表上，take 的时候置回空（qtablewidget.cpp 第 2073-2096 行）。便利函数 setHorizontalHeaderLabels，内部就是逐列造 item 再 set。表头 item 与数据 item 分开存，所以表头也有一套 QTableWidgetItem 的本事，字体、对齐这些照设不误。
 
-## setSpan 的记录放在视图手里，插删行列会挪、排序不挪
+### setSpan 的记录放在视图手里，插删行列会挪、排序不挪
 
 setSpan 与 clearSpans 是 QTableView 的接口，咱们从声明看起，qtableview.h 第 80、83 行，QTableWidget 靠继承拿到，类声明见 qtablewidget.h 第 192 行。合并的记录存在视图私有侧的 spans 集合（qtableview_p.h 第 179 行），与模型里的 item 是两本记录，后面的行为差异全从这儿起头。
 
@@ -292,13 +292,13 @@ if (sp) {
 
 示例里两处合并咱们看写法。setSpan(0, 0, 2, 1) 把项目列的产品 A 和 B 竖着并成一块，setSpan(4, 6, 2, 1) 并备注列的产品 E 和 F（frozen_table.cpp 第 67、69 行）。被盖住的格子还在模型里，item(4, 6) 照常拿得到，示例还给它改了文字（第 71 行），只是不画。
 
-## 尺寸与皮肤：resizeRowsToContents 这几个函数，还有 QSS 的 ::item
+### 尺寸与皮肤：resizeRowsToContents 这几个函数，还有 QSS 的 ::item
 
 尺寸调整的四个函数，resizeRowToContents、resizeRowsToContents、resizeColumnToContents、resizeColumnsToContents，声明在 qtableview.h 第 93-96 行，咱们从全体版看起。全体版一句话完事，调的是 QHeaderView 的 resizeSections，参数给 ResizeToContents，出处 qtableview.cpp，行号第 3321-3328 行与第 3350-3357 行，单行单列版取两边提示的较大者，一边是委托给的内容，一边是表头给的，行号第 3307-3318 行与第 3336-3347 行，所以调完的列宽至少容得下表头文字。这几个函数要逐格向委托要提示，格子多时开销跟着涨，填完数据调一次就够，别挂在每个 cellChanged 里。
 
 QSS 侧咱们换个角度，QTableWidget::item 选择器改的是每个格子的皮肤，落点在 PE_PanelItemViewItem 原语，出处 qstylesheetstyle.cpp，第 4896-4900 行。行背景有一段兼容处理，同一行的底色借 item 的背景规则来画（第 4864-4886 行），所以给 item 设背景色就行。网格线的颜色归 gridline-color 属性管（第 692 行登记，第 5721 行接线）。
 
-## 冻结：叠第二只表格，父对象挂在哪决定它跟不跟着滚
+### 冻结：叠第二只表格，父对象挂在哪决定它跟不跟着滚
 
 QTableWidget 自己没有冻结接口。官方 Frozen Column Example 的路数是叠一只子视图盖在数据区上，仓库示例照着做了，但父对象的选择有一处值得咱们对照着学。
 
@@ -308,7 +308,7 @@ QTableWidget 自己没有冻结接口。官方 Frozen Column Example 的路数�
 
 还有一个便宜可捡。主表的行列表头本来就是 viewport 之外的独立控件（QTableViewPrivate::init，qtableview.cpp 第 577-603 行），天生不随视口滚，咱们要手工补的只有数据区里的行或列。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过，默认选中值另在本机 offscreen 模式实测对上。QTableWidget 属现成组件，链接 Qt6::Widgets 即可。
 

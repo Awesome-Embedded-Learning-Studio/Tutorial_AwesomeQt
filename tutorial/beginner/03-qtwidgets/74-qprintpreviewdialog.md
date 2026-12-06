@@ -267,7 +267,7 @@ QPageSetupDialog 在不同平台上的外观差异很大。在 Windows 上它是
 
 引用文件咱们交代清楚。笔者把打印支持模块里的 qprintpreviewdialog.cpp 与 qprintpreviewwidget.cpp 从头读到尾，预览引擎那头又借 qprinter.cpp 与 qpaintengine_preview.cpp 对证，行号全部对着 Qt 6.9.1 标注。入门篇走过的连接 paintRequested、exec 的基本套路不重讲，本篇从内部组装讲到预览生成的真实路径，再落到缩放实现与工具栏定制，配套示例是一只带水印开关的预览对话框，玩法放在结语。
 
-## 内部组装：一只 QPrinter 加一只 QPrintPreviewWidget
+### 内部组装：一只 QPrinter 加一只 QPrintPreviewWidget
 
 构造时传不传 QPrinter，走的分支咱们在 init 里都能看清。传了，QPrintPreviewWidget 直接拿它建出来，指针原样存下（qprintpreviewdialog.cpp 第 199-201 行）。没传，对话框自己 new 一只 QPrinter，默认落在系统默认打印机上，并记下 ownPrinter 标志（第 203-206 行）。析构时只删除自己造的 QPrinter，您传入的打印机由您自己管（第 681-688 行）。
 
@@ -287,7 +287,7 @@ QObject::connect(preview, SIGNAL(paintRequested(QPrinter*)), q, SIGNAL(paintRequ
 
 最外层的组装也顺路看清。对话框内部建了一只 QMainWindow 的派生类，它把 createPopupMenu 重载成返回空指针，免得用户右键点出工具栏菜单（第 47-52 行）。工具栏从适应宽度到打印按钮挨个摆好（第 232-282 行），预览控件当中央部件（第 297 行），主窗口随后被强制改成普通子部件挂进对话框（第 298-300 行）。窗口标题会拼上打印机的 docName（第 307-310 行）。还有一处联动咱们实测会碰到，打印机无效时 Page setup 按钮直接禁用，Windows 与 Apple 平台上输出格式不是原生打印时同样禁用，见第 312-317 行。咱们在没有配置打印机的环境里跑示例，这个钮多半是灰的。
 
-## 预览的每一页都是现打的
+### 预览的每一页都是现打的
 
 预览从哪来，咱们从对话框第一次显示跟起。setVisible 里有个只跑一次的分支，头一回显示时调 preview->updatePreview，分支在第 693-702 行。updatePreview 本体在第 758-768 行，它再调 generatePreview，函数体在第 355-377 行。generatePreview 就是预览的主流程，咱们把核心几行原文摆出来。
 
@@ -306,7 +306,7 @@ pictures = printer->d_func()->previewPages();
 
 哪些动作会让 paintRequested 再来一遍，笔者把源头数了一遍。对话框首次显示算一次。翻转 Portrait 与 Landscape 也算一次，工具栏的方向钮没有经过对话框的私有槽，直接接到预览控件的方向函数上（qprintpreviewdialog.cpp 第 374-375 行），一个接 setPortraitOrientation，另一个接 setLandscapeOrientation。它们落到 setOrientation，改完页面方向就调 generatePreview，函数在 qprintpreviewwidget.cpp 第 572-577 行。Page setup 对话框确认后同样走一遍方向更新，出处是第 570-587 行。点打印按钮时还会来一次，咱们下一节单独讲。所以您的绘制槽在一次预览里可能被叫好几回，绘制逻辑必须每次都从零画到尾。槽里要是往文件里追加内容或者累加全局计数，翻一次方向就多记一份，这类副作用得在入口处清干净。页面几何也得每次从参数给出的 QPrinter 上现读，方向刚被用户改过，缓存的旧矩形只会画错。
 
-## 点打印之后：同一段绘制代码再跑一遍
+### 点打印之后：同一段绘制代码再跑一遍
 
 工具栏的 Print 按钮接到 _q_print，咱们跟着它走一遍 Unix 的路径。它按需建一只 QPrintDialog，exec 等用户确认（qprintpreviewdialog.cpp 第 560-561 行）。用户点了接受，它才调 preview->print()，随后把对话框收下（第 562-568 行）。preview->print() 的函数体只有一行，就是再发一次 paintRequested，出处是 qprintpreviewwidget.cpp 第 582-587 行。源码里还留着一句注释，说本该复用生成好的页，实现没做，就在第 585 行。
 
@@ -314,7 +314,7 @@ pictures = printer->d_func()->previewPages();
 
 平台差异咱们也交代一句。Windows 与 Apple 上输出格式不是原生打印时，Print 按钮走的是导出 PDF 的路，弹文件保存框，后缀补上 .pdf，随后照样调 preview->print()。出处 qprintpreviewdialog.cpp 第 542-559 行。预览终究是记录下来的绘制命令在屏幕上重放，几何一致，设备渲染不完全一致，打印机的分辨率与色彩和屏幕有物理差别，版面照预览走，成色以打印机为准。
 
-## fitToWidth 与 fitInView：缩放的实现路径
+### fitToWidth 与 fitInView：缩放的实现路径
 
 工具栏的 Fit width 与 Fit page 两个钮都接进 _q_fit，咱们看槽里的转发。Fit page 走 fitInView()，Fit width 走 fitToWidth()，转发逻辑在 qprintpreviewdialog.cpp 第 470-477 行。这一对函数在预览控件那边都是一行的便利函数。
 
@@ -331,13 +331,13 @@ _q_fit 里的活分两条路，咱们对着源码看。FitToWidth 拿视口宽�
 
 手动缩放那一路咱们顺带看清。zoomIn 与 zoomOut 的默认系数是 1.1（qprintpreviewwidget.h 第 52-53 行）。实现那头把模式切成 CustomZoom，再乘上变换，出处是 qprintpreviewwidget.cpp 第 400-404 与 593-611 行。工具栏上的加减号钮带自动重复，间隔 200 毫秒（qprintpreviewdialog.cpp 第 284-294 行）。缩放下拉框预置了 12.5% 到 800% 的档位（第 224-226 行，表存的是两倍值、显示时再除回）。手输超界的值，验证器在 1 到 1000 的范围上拦（第 222 行），Intermediate 状态回车没反应，焦点移走时打回原值（第 101-105 行），qprintpreviewdialog.cpp 第 596-607 行的夹取只在别的路径兜底。
 
-## 视图模式与当前页
+### 视图模式与当前页
 
 视图模式枚举有三个成员，咱们在 qprintpreviewwidget.h 第 24-28 行里能数全。单页是 SinglePageView。对页是 FacingPagesView。总览是 AllPagesView。私有构造里默认 SinglePageView，缩放模式默认 FitInView，缩放系数 1（qprintpreviewwidget.cpp 第 147-152 行）。对话框工具栏的初始勾选与它对得上，Fit page 与单页显示是选中态，对应 qprintpreviewdialog.cpp 第 403-409 行。三个显示钮接到 _q_setMode，选总览时切 AllPagesView，把适应、翻页与页码框一并禁用（第 515-523 行），切回单页或对页再启用并重新适应（第 529-535 行）。setViewMode 那头，总览分支还会把缩放模式改成 CustomZoom，fitting 关掉（第 546-551 行）。
 
 总览的网格排布写在 layoutPages 里。纵向纸取列数为页数开方向上取整，横向纸向下取整，随后再补成偶数列，注释写明偶数列更好看（第 323-331 行）。对页模式固定两列，位置表多算一格，首页没有对页，注释也写明白了（第 332-345 行）。当前页怎么定，是滚动时算的，calcCurrentPage 拿视口与每页的重叠面积比大小，面积最大的那页胜出，打平取页码小的（第 257-275 行）。滚动条的 valueChanged 就接在这个槽上，连线在第 285-286 行。咱们拖着滚动条翻看，工具栏的页码框跟着变，动力就在这里。
 
-## 给工具栏塞自己的按钮
+### 给工具栏塞自己的按钮
 
 内部工具栏并没有藏进私有类，它是内部主窗口的子对象，主窗口又挂在对话框底下（qprintpreviewdialog.cpp 第 232-233 与 296-300 行），所以 findChild<QToolBar*>() 能把它找出来，addAction 就能加您自己的按钮。示例加的是一个可勾选的 Add Watermark 开关。
 
@@ -345,7 +345,7 @@ _q_fit 里的活分两条路，咱们对着源码看。FitToWidth 拿视口宽�
 
 依赖内部控件结构的做法要留余地。findChild 找不到就返回空指针，工具栏与预览控件的组装方式属于实现细节，大版本之间可能挪窝，判空加降级是您工程里该有的姿势，示例里 if (toolBar) 的判空就是这个意思。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 Qt 6.9.1 源码核对过。
 

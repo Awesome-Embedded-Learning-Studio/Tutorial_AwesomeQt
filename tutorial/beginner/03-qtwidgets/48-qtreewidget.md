@@ -234,7 +234,7 @@ connect(treeWidget, &QTreeWidget::itemClicked,
 
 引用文件咱们也交代清楚：以 qtreewidget.cpp 为主，私有结构补 qtreewidget_p.h 与 qtreewidget.h，排序开关补 qtreeview.cpp，比较函数补 qabstractitemmodel.cpp。配套示例的完整玩法放在结语，正文引用文件名加行号。
 
-## 壳里是一棵 item 树，QTreeModel 只做翻译
+### 壳里是一棵 item 树，QTreeModel 只做翻译
 
 咱们从构造读起。QTreeWidget 的构造函数里把一个私有类 QTreeModel 挂上基类，初始一列，出处 qtreewidget.cpp 第 2549-2553 行。您要是想沿用 47 篇那套 setModel 换自定义模型，路是堵死的：setModel 的重载里有一句 Q_ASSERT，断言文本明说换模型不被允许，出处第 3312-3315 行。
 
@@ -248,7 +248,7 @@ connect(treeWidget, &QTreeWidget::itemClicked,
 
 摘取的方向也值得看一眼。takeChild 摘下孩子后，view 指针沿子树逐个清空（第 1996-2013 行），takeChildren 干的是同一件事，只是整窝端走（第 2082-2113 行）。摘下来的项归您管，delete 也好，换棵树挂回去也好，模型不再过问。示例里 qDeleteAll 接住 takeChildren 的返回值再统一销毁，出处 widget.cpp 第 79-81 行，写法与源码语义正好咬合。
 
-## 展开箭头吃的是 policy，懒加载可以占位也可以亮指示
+### 展开箭头吃的是 policy，懒加载可以占位也可以亮指示
 
 分支画不画箭头，视图问的是模型的 hasChildren，而 QTreeModel 的答案就存在每个项身上。咱们看 switch，出处第 296-313 行：
 
@@ -273,7 +273,7 @@ case QTreeWidgetItem::DontShowIndicatorWhenChildless:
 
 expandItem 与 collapseItem 是给您准备的正面入口，实现里把项换成索引再走基类的 expand 与 collapse，进出都套一个 SkipSorting 守卫，那是 qtreewidget_p.h 第 131-138 行定义的 RAII 开关，防止展开收拢动作误触发延后排序（qtreewidget.cpp 第 3108-3126 行）。
 
-## currentItem 信号组，data 走两条存放路径
+### currentItem 信号组，data 走两条存放路径
 
 currentItemChanged 的源头，在 47 篇讲过的 selectionModel。咱们把构造里那批接线摘一段出来看，出处第 2565-2578 行：
 
@@ -295,7 +295,7 @@ expanded 与 collapsed 来自视图，dataChanged 来自模型，currentChanged 
 
 过滤咱们一句带过。QTreeWidget 没有内置的代理过滤，hidden 是项私有数据里的一位（qtreewidget_p.h 第 165 行），要搜索就得自己递归遍历 setHidden，子项命中时各级父项不能藏，否则命中的孩子跟着父项一起看不见。树大了要真过滤，QSortFilterProxyModel 配 QTreeView 是正路，那是 49 篇的地盘。
 
-## 开了排序，插入就变成延后的整树重排
+### 开了排序，插入就变成延后的整树重排
 
 排序的比较函数笔者对源码改准了一处，源稿说默认按字符串字典序，不对。operator< 取 view->sortColumn() 那一列的 DisplayRole，出处 qtreewidget.cpp 第 1834-1840 行，交给 QAbstractItemModelPrivate::variantLessThan，两侧都是数字类型才按数值比，其余一律退回 toString 加 localeAwareCompare，出处 qabstractitemmodel.cpp 第 827-837 行。所以数值序有前提：值得是 setData 存进去的 int 或 double，setText 存的是字符串，9 和 “10” 排起来是 “10” 在前，数字与文字混排也退回字符串比较，逐字节的字典序同样不是它的行为。
 
@@ -316,13 +316,13 @@ if (view->isSortingEnabled()) {
 
 clear 的对照咱们顺路说完。QTreeWidget::clear 把选择清掉再走模型的 clear，后者一对 beginResetModel 与 endResetModel 包住整棵树的删除（第 3137-3142、119-132 行），比逐个 takeTopLevelItem 便宜得多。删单个项倒是随时安全，析构函数自己从父项摘身并递归删掉孩子（第 1498-1541 行）。
 
-## setItemWidget 与树上的拖放
+### setItemWidget 与树上的拖放
 
 setItemWidget 是 setIndexWidget 的换皮，出处第 3008-3012 行，47 篇讲过的 index widget 机制原样生效。文档附的几条限制您记一下：它只放静态内容，动态内容该交给委托，widget 要开 autoFillBackground，否则模型数据和 widget 会叠着透出来，项得已在树里才有索引可挂，所有权归树（第 2987-3006 行）。
 
 拖放在树上多一层语义。默认 flags 自带拖与放，supportedDropActions 在模型默认之上补了 MoveAction，出处第 3211-3214 行。InternalMove 的 dropEvent 咱们读下来是亲手搬指针：把选中项 takeTopLevelItem 或 takeChild 取出，再按落点 insertChild 或 insertTopLevelItem 放回（第 3242-3305 行），搬的是 QTreeWidgetItem 本尊，孩子和数据跟着指针一起走，没有序列化还原那一层。不走 InternalMove 的普通放下则交给模型的 dropMimeData，row 与 column 都是 -1 时，它把落点解释成追加到该父项末尾（第 727-733 行）。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。QTreeWidget 与 QTreeWidgetItem 属 QtWidgets，链接 Qt6::Widgets 即可。
 

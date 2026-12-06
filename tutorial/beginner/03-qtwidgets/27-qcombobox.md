@@ -226,7 +226,7 @@ combo->setModel(model);
 
 咱们按这样的次序走，从弹出列表的构造认起，跟着是 showPopup 的定位与宽度，委托怎么从弹窗走上控件的脸面，模型换列与内置补全收尾。正文里的行号都带着出处，示例代码在 examples/advanced/03-qtwidgets/27-qcombobox-advanced/，Qt 内部实现指源码树里的 qcombobox.cpp、qcombobox.h、qcombobox_p.h、qcommonstyle.cpp 与 qcompleter.cpp。
 
-## 弹出的列表是顶层窗口，构造全在私有头里
+### 弹出的列表是顶层窗口，构造全在私有头里
 
 下拉的那扇列表，咱们按两件东西来认，QComboBoxPrivateContainer 当容器，直接继承 QFrame（qcombobox_p.h 第 179 行），里面装一枚 QComboBoxListView，QListView 的子类（第 46 行）。构造时窗口旗标给的是 Qt::Popup（qcombobox.cpp 第 479-481 行），它是浮在应用上的顶层窗口，不在布局里占位置，鼠标被它抓走，点视图之外它自己收起，收起的活归容器的 mousePressEvent，一律调 hidePopup（第 826-839 行）。容器外观还按风格分岔，菜单式风格（SH_ComboBox_Popup）上下装滚动小条，其余样式给 1 像素的边框（第 500-510 行）。
 
@@ -242,7 +242,7 @@ combo->setModel(model);
 
 收起这边也做了防重入，hidePopup 开头挂一枚 hidingPopup 标志，重入直接返回（qcombobox.cpp 第 2903-2910 行），容器没在显示就早退（第 2910-2911 行），菜单式风格带 SH_Menu_FlashTriggeredItem 时，被触发的项闪一遍高亮才收（第 2914-2947 行）。您在子类里连着调几次 hidePopup 也只收一遍，标志到函数出口才复位。
 
-## 屏幕边界检测默认两个方向都做，覆写 showPopup 换的是放置策略
+### 屏幕边界检测默认两个方向都做，覆写 showPopup 换的是放置策略
 
 流传很广的说法是，默认实现只查竖直方向，水平截断没人管，咱们对着 6.9.1 把这句改掉。showPopup 的定位段上来就拿弹窗左上角落在的那块屏幕可用区域（第 2678 行，popupGeometry 走 availableScreenGeometry，出处第 283-289 行），水平这边的处理在第 2757-2768 行做完，弹窗比屏幕宽就压到屏宽，右边缘出屏整体左移贴住屏幕右边，左边出屏同理贴回左边缘。
 
@@ -262,7 +262,7 @@ combo->setModel(model);
 
 弹窗自己加宽的情形只对菜单式风格开，showPopup 里把 computeWidthHint 与控件宽度的差值直接加到弹窗上（第 2744-2748 行），Windows 与 Linux 的常规样式轮不到。您手里要是选项又多又长的界面，AdjustToMinimumContentsLengthWithIcon 配 setMinimumContentsLength 是折中，宽度按字符数乘字宽加图标位定（第 387-392 行），模型多大都不影响这一趟计算。改 setSizeAdjustPolicy 的生效不绕路，实现里当场清掉 sizeHint 缓存，跟着再调 adjustComboBoxSize 与 updateGeometry，出处 qcombobox.cpp 第 1651-1660 行。
 
-## 委托只有一份，控件脸面走不走它是 6.9 的新开关
+### 委托只有一份，控件脸面走不走它是 6.9 的新开关
 
 QComboBox::setItemDelegate 的实现只有一行，转手调 view() 的 setItemDelegate，出处 qcombobox.cpp 第 2039-2046 行，itemDelegate() 返回的，也是弹窗视图的委托（第 2019-2022 行）。您把委托设上去，它就管着弹窗里的每一行，示例的三列绘制委托装上去，名称、编码、地区从同一行的 sibling 索引里取出来，行区域三等分各画各的（combo_item_delegate.cpp 第 36-44 行），行高在 sizeHint 里抬到 32，给三列留出垂直空间（第 67-74 行）。
 
@@ -280,7 +280,7 @@ else
 
 setLabelDrawingMode 一调，参数取 LabelDrawingMode::UseDelegate，出处 qcombobox.cpp 第 3654-3660 行，枚举与属性的文档块在第 3622-3646 行，里外都标着 \since 6.9，脸面与弹窗的绘制就统一到一份委托上。官方注释还提醒，UseDelegate 模式下得配一个合适的委托，样式给的默认委托未必画得动（第 3641-3644 行），6.9 之前的版本没有这枚开关，要统一就得覆写 paintEvent 自己走一遍这个分岔。有一处委托永远管不着，您把组合框设成可编辑之后，脸面的文本装在那枚 QLineEdit 里，显示、补全、校验都是它的地盘。
 
-## currentData 认的是显示列，跨列取数自己拼索引
+### currentData 认的是显示列，跨列取数自己拼索引
 
 setModelColumn 一趟把列号喂给三处，私有成员 d->modelColumn（qcombobox.cpp 第 3611 行），弹窗视图的 setModelColumn（第 3612-3614 行），可编辑时内置补全的 completionColumn（第 3615-3618 行），末尾一轮 setCurrentIndex(currentIndex())，把脸面文本刷成新列的值（第 3619 行）。行号不变，显示换列，咱们看取数的接口跟着怎么动。
 
@@ -292,7 +292,7 @@ currentData 的实现是 d->currentIndex.data(role)（第 2276-2280 行），那
 
 稳的写法是把列写显式。取别的列的数据一律 model()->index(currentIndex(), column) 自己拼索引，currentData 留给您确实要显示列数据的场合。示例的信息标签用的就是显式索引，城市、编码、地区三列各自 model->index(row, N)（main.cpp 第 111-113 行），显示列怎么换标签都不乱。setModel 还有一处连带效果，可编辑时新模型同时设给内置补全器（setModel 的注释在第 2066-2067 行），换数据源不用您再补一遍。
 
-## 内置补全默认行内完成，第二扇弹窗要您自己调出来
+### 内置补全默认行内完成，第二扇弹窗要您自己调出来
 
 您把 setEditable(true) 打开，控件里装进一枚 QLineEdit（第 1829-1831 行）。
 
@@ -312,7 +312,7 @@ setLineEdit 给它配默认补全器，咱们看配了什么：模型用组合�
 
 有两处咱们别跟着想漏，补全列表里选中一项走 completerActivated，照常 setCurrentIndex 并发 activated（第 207-233 行），焦点离开时 editingFinished 拿行编辑框的文本 findText，找得到就切过去（第 1343-1347 行），NoInsert 挡的是插入，按文本定位当前项它不管。查重的口径跟着补全器走，matchFlags 按补全器是否大小写敏感，决定加不加 MatchCaseSensitive，出处第 1309-1316 行。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QComboBox、QCompleter 与 QStyledItemDelegate 都在 QtWidgets，链接 Qt6::Widgets 即可，labelDrawingMode 一节要求 Qt 6.9 起的版本。
 

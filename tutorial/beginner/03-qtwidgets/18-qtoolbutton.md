@@ -173,7 +173,7 @@ toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
 笔者把三个容易把人问住的场面摆出来。方向按钮设了 setIcon，图标从头到尾不露面。您在 pressed 里发起网络请求，用户长按想弹菜单时，请求早已经出去了。给按钮 setText 改了个字样，action 状态一变，字样被拉回原样。三个场面各有一套根因，本篇讲三件事：箭头与图标在绘制层的归属，三种弹出模式下信号的触发时序，工具栏里 autoRaise 的来历与 action 对外观的接管。
 
-## 箭头压过图标：setArrowType 与 setIcon 只能活一个
+### 箭头压过图标：setArrowType 与 setIcon 只能活一个
 
 `setArrowType(Qt::DownArrow)` 让按钮画一个标准方向箭头，上、下、左、右四选一，做滚动区两端的调节按钮、绘图区的平移指示都靠它。它有个不写在使用说明里的脾气：跟 setIcon 谁也容不下谁。咱们要是两个都设，按钮上只有箭头，图标一次都不露面。
 
@@ -198,7 +198,7 @@ exportBtn->setPopupMode(QToolButton::MenuButtonPopup);
 
 配套示例顶部的工具栏摆着上、下、左、右四个方向按钮，点击后状态栏报出方向，日志区同步记一笔。咱们可以当场做个实验：给某个方向按钮补一行 setIcon，跑起来图标不露面，箭头照画。再把 setArrowType 那行改成 Qt::NoArrow，图标才出现。绘制的归属，两轮运行就看明白了。
 
-## 按下、按住、点箭头：三种弹出模式各走各的路
+### 按下、按住、点箭头：三种弹出模式各走各的路
 
 17 篇讲过 QPushButton 挂菜单的机制，按下触发的内部槽调 `menu->popup()` 异步弹出菜单，菜单抢走鼠标释放事件，clicked 凑不齐按下后原地释放的条件，从此沉默。QToolButton 的三种弹出模式，差别就在按下之后走哪条路。咱们把 DelayedPopup 的时序从头顺一遍。
 
@@ -228,7 +228,7 @@ MenuButtonPopup 把一个按钮划成两个区。咱们看箭头区，它单独�
 | InstantPopup | 按下即发，先于弹菜单 | 菜单立刻弹出，clicked 不触发 | 菜单已在屏上 |
 | MenuButtonPopup | 点主体发，点箭头不发 | 点主体 clicked 正常，点箭头弹菜单 | 主体按住不弹菜单 |
 
-### 一道调试题：DelayedPopup 的菜单迟迟不弹
+#### 一道调试题：DelayedPopup 的菜单迟迟不弹
 
 咱们再看一段代码，用户怎么按，菜单都不出来，您先自己找找原因：
 
@@ -248,7 +248,7 @@ connect(btn, &QToolButton::clicked, []() {
 
 配套示例把三种模式摆成了可以动手的对比，咱们挨个点过去。中央区域一排三个按钮，DelayedPopup 那个同时连着 pressed 与 clicked 两条日志探针。咱们快速点它，两条都落，pressed 在前。再按住一秒，pressed 那条落完菜单弹出，clicked 那条不会来。InstantPopup 那个点下去，菜单立刻弹出，日志里落一条 pressed。按下那一瞬它就发出了，驱动弹菜单的正是这一下，正文前面推的时序当场看得见。clicked 探针从头到尾不落，它的标注写着“不应出现”，动静与标注对得上。顶部工具栏的 History 按钮是 DelayedPopup 的实用版。咱们快速点它，撤销计数在日志里往上走。按住它，最近十条操作记录弹出来，菜单内容由 aboutToShow 在每次弹出前重建，咱们一次撤销都没做过时，看到的是一个禁用的占位项。旁边的 Export 按钮是 MenuButtonPopup 的实用版，点主体记一笔默认导出，点箭头弹出 PDF、PNG、SVG 三种格式，两类日志一眼分得开。
 
-## 进了工具栏就自动扁平：autoRaise 的来历与 action 的接管
+### 进了工具栏就自动扁平：autoRaise 的来历与 action 的接管
 
 QToolButton 一放进 QToolBar，边框和背景就没了，悬停时才浮一层轻高亮，工具栏按钮的标准长相。这件事不是 QToolBar 动的手，QToolButton 在 changeEvent 里处理父控件变化事件，发现新父控件是 QToolBar，就把 autoRaise 顶成 true，写在 qtoolbutton.cpp 里短短几行。工具栏代建的按钮（addAction 路径）出生时还另有一行显式的 setAutoRaise(true)，写在 qtoolbarlayout.cpp 里。您用 addWidget 把自己 new 的按钮放进去，父控件一换，同样自动变 true，两条路走到的是同一个结果。这是工具栏的视觉惯例，绝大多数情况下不必去改。
 
@@ -272,7 +272,7 @@ action->setText("另存为");
 
 还有一处跟 QToolBar 相关的范围问题值得说清，它要把入门篇 3.4 的说法收窄一步。入门篇讲过，工具栏设好 toolButtonStyle 后栏内按钮自动跟随，切换后所有按钮立即变样。这话对 addAction 代建的按钮成立，addWidget 放进去的自有按钮不在跟随之列。`setToolButtonStyle()` 与 `setIconSize()` 看着像管全工具栏，官方文档写得直白：样式只给以 action 形式添加的按钮，addWidget 放进去的 QToolButton，拿不到这个 button style。源码对得上，工具栏代建按钮时顺手把 toolButtonStyleChanged、iconSizeChanged 两个信号连到按钮上，addWidget 的自有按钮没被连上那两个信号。配套示例正好摆着现成的对照：Toggle Style 按钮是 addAction 代建的，点击在 IconOnly 与 TextBesideIcon 之间切换，变样的只有它自己。History 与 Export 是 addWidget 放进去的，切换对它们不生效。四个方向按钮没 text 也没 icon，从始至终只有箭头。您要让自己的按钮跟随工具栏风格，要么改用 addAction 交给工具栏代建，要么自己监听 toolButtonStyleChanged 与 iconSizeChanged，手动做同步。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17。QToolButton 属于 QtWidgets 模块，内容涉及 QToolBar、QMenu、QAction 与 QStyle 的协作，示例可在任何支持 Qt 6 的桌面平台上编译运行。
 

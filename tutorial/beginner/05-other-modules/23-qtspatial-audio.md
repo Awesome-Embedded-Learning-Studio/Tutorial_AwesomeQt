@@ -367,7 +367,7 @@ int main(int argc, char *argv[])
 ## 进阶：空间音频进阶：混响、距离衰减、头部追踪
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们把 Qt Spatial Audio 跑通了——`QSpatialSound` 放一个音源在 3D 空间中，`QAudioListener` 代表听者的位置，配合耳机可以感受到声音的方向感。但入门篇只是最基础的 3D 音频——声音定位正确了，但没有考虑环境因素。
 
@@ -375,13 +375,13 @@ int main(int argc, char *argv[])
 
 Qt Spatial Audio 模块提供了 `QAudioRoom` 来模拟房间声学效果，`QSpatialSound` 的距离衰减模型可以选择线性或对数，`QAudioListener` 支持设置位置和朝向。这篇我们逐个拆解这些参数。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.5+ 编写，需要 Qt6::SpatialAudio 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS SpatialAudio)` 引入。Qt Spatial Audio 底层使用 Ambisonics 技术实现 3D 音频，需要立体声耳机才能获得正确的空间效果（扬声器因为声道串扰会导致定位不准）。在 Linux 上可能需要 PulseAudio 或 PipeWire 作为音频后端。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 QSpatialSound——3D 音源定位与配置
+#### 3.1 QSpatialSound——3D 音源定位与配置
 
 `QSpatialSound` 是 3D 空间中的音源。它的核心属性是 `position`（音源在 3D 空间中的位置）、`rotation`（音源的朝向，对有方向性的声源有意义）、`volume`（音量）以及距离衰减参数。
 
@@ -433,7 +433,7 @@ void simulate_moving_source(QSpatialSound* sound)
 
 这段代码模拟一个从左到右飞过的音源。由于使用了空间音频，配合耳机会听到声音从左耳移到右耳——非常有沉浸感。
 
-### 3.2 距离衰减模型——线性与对数
+#### 3.2 距离衰减模型——线性与对数
 
 距离衰减决定了声音随距离变小的规律。Qt Spatial Audio 提供两种模型，选择哪一种直接影响听感的自然程度。
 
@@ -465,7 +465,7 @@ void configure_distance_models(QAudioEngine* engine)
 }
 ```
 
-### 3.3 QAudioRoom——房间混响效果
+#### 3.3 QAudioRoom——房间混响效果
 
 `QAudioRoom` 模拟了房间的声学效果。当音源和听者都在房间内部时，声音会经过墙壁反射产生混响（reverb）。不同大小、不同材质的房间混响特性不同——大理石大厅混响时间长，铺了地毯的小办公室混响几乎为零。
 
@@ -503,7 +503,7 @@ QAudioRoom* create_hall_room(QAudioEngine* engine)
 
 一个场景中可以有多个房间，音源和听者在不同房间中的效果不同。当听者不在任何房间内时（或者房间没有设置），声音是「户外模式」——只有直接路径的距离衰减，没有混响。
 
-### 3.4 QAudioListener——听者位置与朝向
+#### 3.4 QAudioListener——听者位置与朝向
 
 `QAudioListener` 代表听者（通常是玩家或摄像机）在 3D 空间中的位置和朝向。空间音频的计算以听者为参考点——所有音源的位置、方向都是相对于听者来渲染的。
 
@@ -538,7 +538,7 @@ void setup_listener(QAudioEngine* engine, Camera* camera)
 
 答案是听不到。`QAudioRoom` 的混响效果只在音源和听者都在房间内部时生效。如果只有音源在房间内，听者在房间外，音源的声音经过距离衰减后直接传到听者，不经过房间的反射计算。如果你需要模拟「从门外听到房间里的声音」，需要手动调整参数——在门外放一个低音量的音源模拟泄露的声音。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是空间音频必须用耳机才能获得正确的方向感。扬声器输出的左右声道会互相串扰——左耳能听到右扬声器的声音，右耳也能听到左扬声器的声音。空间音频依赖精确的左右声道隔离来实现方向感，扬声器无法提供这种隔离。如果你的用户反馈「感觉不到方向感」，先确认他们是不是在用扬声器。
 
@@ -546,7 +546,7 @@ void setup_listener(QAudioEngine* engine, Camera* camera)
 
 第三个坑是听者的 `setRotation` 需要每帧更新才能实现实时头部追踪，但频繁的信号/槽调用可能有性能开销。在每帧渲染循环中直接调用 `setPosition` 和 `setRotation` 比通过信号槽更高效。如果你在 QML 中使用空间音频，可以用 `PropertyBinding` 直接绑定听者位置到摄像机位置，性能足够好。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个 3D 音频场景演示。场景中有 4 个音源和 1 个听者，听者通过键盘 WASD 控制移动，QE 控制转向。
 
@@ -556,7 +556,7 @@ void setup_listener(QAudioEngine* engine, Camera* camera)
 
 提示几个关键点：`QAudioEngine::listener()` 获取听者对象；键盘事件用 `QKeyEvent` 处理，每帧根据按键状态更新位置和朝向；房间混响参数可以从大教堂预设开始调参。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · QSpatialSound](https://doc.qt.io/qt-6/qspatialsound.html) -- 3D 音源配置
 

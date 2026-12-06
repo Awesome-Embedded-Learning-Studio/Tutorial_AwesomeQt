@@ -230,7 +230,7 @@ connect(label, &QLabel::linkHovered, this,
 
 默认值照 33 篇的样子记下。不带参数构造出来，textformat 是 AutoText，出处 qlabel_p.h 第 106 行，textInteractionFlags 是 LinksAccessibleByMouse，出处第 108 行，openExternalLinks 为假，出处 qlabel.cpp 第 39 行，对齐默认左对齐垂直居中并展开制表符，margin 0、indent 负 1，出处 qlabel_p.h 第 110-112 行。正文行号都带出处，Qt 内部实现主要指 qlabel.cpp，交互事件下沉到 qwidgettextcontrol.cpp，AutoText 的判定函数在 qtextdocument.cpp 与 qtexthtmlparser.cpp，快捷键解析在 qkeysequence.cpp。笔者把这几个文件对着源稿断言逐条过了一遍，交互权限的默认值与 wordWrap 两处偏得最远，正文按源码改准。
 
-## AutoText 只查第一行，script 在元素表里且整段隐藏
+### AutoText 只查第一行，script 在元素表里且整段隐藏
 
 判定发生在 setText 里，结果记进 effectiveTextFormat，咱们后面看到的管线全由它定：
 
@@ -250,13 +250,13 @@ mightBeRichText 是一套快启发式，函数注释写明只保证常见情况�
 
 只查第一行是判定链最容易被忽略的性质，扫描在换行符处停，出处第 101-102 行。您把 `<b>` 写在第二行开头，AutoText 看不见它，整段按纯文本渲染，尖括号原样印出来。反过来，用户评论里出现 `<script>` 标签，script 在元素表里，出处 qtexthtmlparser.cpp 第 396 行，笔者数到它那一列的 displayMode 是 DisplayNone，解析成富文本后标签连同内容一起被藏掉。类文档把这事写在构造警告里，来源不可控的文本要么消毒要么显式 PlainText，出处 qlabel.cpp 第 81-87 行。查表失败的例子当场记一个，`1 < 2 > 0` 这串抽出的标签名是 2，表里没有，判回纯文本，含尖括号的算式不至于全误伤。格式枚举里还有 MarkdownText，填充函数会走 setMarkdown，出处第 1472-1475 行，AutoText 的判定不产出它，显式设才进得去。
 
-## 纯文本连 QWidgetTextControl 都不建，贵的都在富文本管线
+### 纯文本连 QWidgetTextControl 都不建，贵的都在富文本管线
 
 要不要建文本控件，咱们把判据摆进 needTextControl：文本标签且格式不是纯文本、flags 里带鼠标或键盘可选中、焦点策略不是 NoFocus，条件满足其一才建，出处 qlabel_p.h 第 62-68 行。纯文本加默认 flags 的 QLabel 一条都不占，control 是空指针。此时的绘制极省，paintEvent 直接把原文交给 style 的 drawItemText 画出去，出处 qlabel.cpp 第 1018-1027 行，测量也只有 QFontMetrics 的 boundingRect 一口气，出处第 588-598 行。
 
 换到富文本，路就重了。ensureTextControl 起手建 QWidgetTextControl 与 QTextDocument，关撤销、设默认字体，出处 qlabel.cpp 第 1534-1537 行，填充时 setHtml 整段解析，出处第 1469-1470 行，布局按文档来，出处第 1503-1526 行，绘制交给 control 的 drawContents，出处第 1016 行。sizeHint 的差异也落在这两套测量上：control 路径要 setTextWidth 或 adjustSize 把整个文档排一遍才拿得到尺寸，出处第 556-575 行，纯文本路径一个 boundingRect 就出。您在列表里铺的标签一多，用户输入又常带尖括号，AutoText 会把它们成批拖进重管线。能确定是纯文本的，就显式 setTextFormat(Qt::PlainText)。setTextFormat 自己也不神秘，改完标志位把旧文本清掉重走一遍 setText，出处第 1339-1350 行。
 
-## setBuddy 的快捷键长在文本的 & 上，换文本就重抓
+### setBuddy 的快捷键长在文本的 & 上，换文本就重抓
 
 setBuddy 把伙伴的 QPointer 存下来并挂上 destroyed 通知，文本标签路径再把旧 shortcutId 释放、置零、有新伙伴就重抓，出处 qlabel.cpp 第 1133-1156 行。快捷键从哪来，咱们到 updateShortcut 里看：
 
@@ -273,7 +273,7 @@ shortcutId = q->grabShortcut(QKeySequence::mnemonic(text));
 
 文本会流动，注册跟着走。setText 头一步经 clearContents 释放旧 shortcutId，末尾有 buddy 就重抓，出处第 269-271 与 1281-1284 行，您换掉的文本丢了 `&` 标记，快捷键当场失效且无任何警告。富文本不背这个锅，快捷键取自原始文本，与格式无关，出处第 1184 行，格式只决定显示端的处理，control 路径在文档解析后删 `&` 加下划线，出处第 1482-1496 行。一个标签的 buddy 槽位是单个 QPointer，后一次设置覆盖前一次，出处 qlabel_p.h 第 103 行。还有一条容易漏，setPixmap、setPicture、setNum、setMovie 的文档都注明会禁用 buddy 快捷键，出处 qlabel.cpp 第 305-306、348、369、1233 行，机制同样是 clearContents 里的释放。
 
-## 交互权限默认开着链接，选中态住在 QTextCursor 里
+### 交互权限默认开着链接，选中态住在 QTextCursor 里
 
 源稿把默认权限写成 NoTextInteraction，说鼠标点击选择拖拽全不响应。笔者在 qlabel_p.h 第 108 行翻到的初始化是 LinksAccessibleByMouse，属性文档同一句，出处 qlabel.cpp 第 660 行。默认的富文本标签里链接能点，linkActivated 能发，ensureTextControl 把 control 的同名信号转发给标签，出处第 1546-1547 行，富文本顺手打开 mouse tracking 给悬停用，出处第 263-264 行。纯文本默认也没有交互，来路在没建 control，判据回看上一节 needTextControl，与 flags 无关。
 
@@ -291,17 +291,17 @@ else
 
 openExternalLinks 为真时链接直接交给系统打开器，linkActivated 不再发，出处同段，属性文档还要求 flags 里带链接可访问，出处 qlabel.cpp 第 629-630 行。安全面就藏在这，href 来自文本、文本又来自用户时，本地路径与没审过的 scheme 都会原样送进 QDesktopServices，这类标签您别开 openExternalLinks，接 linkActivated 自己审。选中态全记在 control 的 QTextCursor 里，hasSelectedText 与 selectedText 直接问 textCursor，出处 qlabel.cpp 第 730-736 与 754-759 行，setSelection 也是摆 cursor 加 KeepAnchor，出处第 702-712 行。可选中还附带一份右键菜单，复制与复制链接由 contextMenuEvent 起，出处第 847-862 行，失焦时选区被清，出处第 881-893 行。
 
-## wordWrap 只拨一个对齐位，省略号得自己用 elidedText 截
+### wordWrap 只拨一个对齐位，省略号得自己用 elidedText 截
 
 源稿说 wordWrap 在宽度没定下来时不生效，文本仍画在一行。机制上站不住：setWordWrap 只把 align 里的 TextWordWrap 位拨上或拨下，出处 qlabel.cpp 第 436-445 行，updateLabel 顺手把 sizePolicy 切成 heightForWidth，出处第 1093-1099 行。宽度没人给时 sizeHint 自己挑目标，纯文本路径取平均字符宽乘 80 与最大允许宽里较小的一个，还可能再折半两回，出处第 588-598 行，control 路径走 adjustSize，出处第 564-565 行，折行时 minimumSizeHint 的宽取最长单词，行内注释写得分明，出处第 811 行。您看到的现象由此而来，折行标签在布局定宽前报的宽约是一行 80 字，它从不静默失效，只是 hint 的宽与您预期的不一样。
 
 省略号这块 QLabel 完全不管，qlabel.h 里没有任何 elide 接口，活归 QFontMetrics。elidedText 按给定宽返回已含省略号的串，出处 qfontmetrics.h 第 70 行，方向有 ElideLeft、ElideRight、ElideMiddle、ElideNone 四档，出处 qnamespace.h 第 190-193 行，文件路径类内容用 ElideMiddle 保两头。它是静态计算，窗口 resize 不会自动重截，您要么在 resizeEvent 里重算，要么认下这个限制。
 
-## setPixmap、setPicture、setMovie 分工不同，换内容就断快捷键
+### setPixmap、setPicture、setMovie 分工不同，换内容就断快捷键
 
 三种内容共用一张清空流程。clearContents 删 control、清文本、断动画连接，末尾释放 shortcutId，出处 qlabel.cpp 第 1266-1290 行，任何一次换内容都会头一步把 buddy 快捷键断掉，上一节的清单就是从这来的。setPixmap 把位图包进 QIcon 存下尺寸，出处第 308-318 行，开 scaledContents 时缩放结果进 QPixmapCache，避免每帧重缩，出处第 1055-1075 行。setPicture 按值存一份 QPicture，绘制用 drawPicture 回放，scaledContents 用 painter 的 scale 拉伸，出处第 1030-1052 行。setMovie 的所有权咱们要单独记，QPointer 存指针，文档明说不接管，出处第 1231 行，接着挂 resized 与 updated 两条连接，出处第 1246-1250 行，绘制时画 currentPixmap，出处第 975-981 行，动画跑起来后重画全靠信号推着走，出处第 1252-1255 行。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QLabel 在 QtWidgets，文本测量用的 QFontMetrics 在 QtGui，链接 Qt6::Widgets 即可。
 

@@ -226,7 +226,7 @@ connect(browser, &QTextBrowser::sourceChanged,
 
 咱们按这样的次序走，资源装载怎么收在 loadResource 一个覆写里，网络图片的异步回填怎么落地，接着是历史栈的结构与边界行为，链接点击的分流次序收尾。正文里的行号都带着出处，示例代码在 examples/advanced/03-qtwidgets/25-qtextbrowser-advanced/，Qt 内部实现指源码树里的 qtextbrowser.cpp 与 qtextdocument.cpp。
 
-## 覆写 loadResource，资源来源就归您管
+### 覆写 loadResource，资源来源就归您管
 
 咱们从默认行为看起。QTextBrowser 渲染文档要用到文档外面的东西，`<img>` 引用的图片、样式表、内嵌子文档都算，基类的默认实现把 name 当文件名处理（qtextbrowser.cpp 第 1138-1154 行），非绝对路径会在 searchPaths 属性列出的目录里找，找不到再去当前 source 所在的目录，读回来的是 QByteArray，本地文件与 qrc 资源都从这里走，官方注释还写明这个默认实现连 type 参数都不看。要从数据库、网络或任何自定义协议取资源，覆写 loadResource(int type, const QUrl &name)，type 标资源类型，取值是 QTextDocument::ResourceType，name 是资源自己的 URL，返回的 QVariant 按类型给，对应关系源码注释里有一张表（第 1131-1136 行）：
 
@@ -255,7 +255,7 @@ QVariant loadResource(int type, const QUrl &name) override
 
 流传的说法是，自定义 scheme 的资源有时会在 loadResource 之前被跳过，咱们对着源码把卡点找出来，scheme 白名单并不存在。文档本体走 setSource，装载入口无条件问一次 loadResource（第 291 行），拿回 QString 或 QByteArray 才交给 setHtml（第 344 行），`<img>` 这类文档内引用的请求从排版层转发进来（qtextedit.cpp 第 76-83 行的钩子把资源请求转给控件的 loadResource），两处都不认 scheme。真会把您拦住的是另外两处。一处是同 URL 短路，setSource 的装载条件是新旧 URL 去掉 fragment 之后不相等（第 289-290 行），同一个地址装第二遍不会重新装载，reload() 就为这事存在，它把 currentURL 暂清，回头再调一次 setSource（第 785-791 行）。另一处是 baseUrl 改写，文档装载时 baseUrl 被设成文档 URL 去掉文件名的部分（第 333-335 行），QTextDocument::resource 拿它把相对 src 解析成绝对 URL，出处是 qtextdocument.cpp 第 2152 行。所以自定义 scheme 放在文档内部的资源引用里没问题，文档本体的路径用本地文件，或者相对路径配 setSearchPaths（第 776-780 行），更省事。
 
-## 网络图片异步回填，addResource 站在查找链最前面
+### 网络图片异步回填，addResource 站在查找链最前面
 
 loadResource 是同步调用，排版等在那一行上，必须立刻返回 QVariant，网络请求偏偏是异步的，两头对不上。咱们通行的写法是占位图顶在前面，真图到了再回填：
 
@@ -283,7 +283,7 @@ QVariant loadResource(int type, const QUrl &name) override
 
 回填为什么生效，查找次序说了算。图片绘制时问的是 QTextDocument::resource。它头一环查 addResource 注入的 resources 表，出处是 qtextdocument.cpp 第 2153 行，跟着查内部缓存（第 2155 行），最后轮到 loadResource（第 2157 行）。addResource 存的永远排在最前头，真图一进表，之后每次绘制拿到的都是它。占位图的尺寸要跟真图对上，布局按装载那一刻拿到的图算尺寸，占住的那块不会因为您换了图自己改。QNetworkReply 用完必须 deleteLater，这里最容易漏，一次点击一张图，泄漏按点击数累积。
 
-## 历史栈是两根栈，导航方法自带保险
+### 历史栈是两根栈，导航方法自带保险
 
 历史在私有类里是两根 QStack<HistoryEntry>（qtextbrowser.cpp 第 87-88 行），stack 存浏览过的页面，forwardStack 存后退之后待前进的页面，每个条目记 URL，记文档类型，记 documentTitle，连横向纵向滚动位置也一起存（第 832-837 行）。backward、forward、home 在 Qt 6.9.1 里全带保险，backward 查 stack.size() <= 1 就返回（第 918 行），forward 查 forwardStack 为空（第 940 行），home 查记录的首页 URL 是否有效（第 960 行），官方注释把行为写明，没有上一页就什么都不做。流传很广的说法是空栈上调 backward() 直接崩溃，在这个版本站不住，咱们对着源码把这句改掉，直接调用不崩。
 
@@ -291,13 +291,13 @@ QVariant loadResource(int type, const QUrl &name) override
 
 您给浏览器配 Alt+Left 快捷键时，槽里查过 backwardHistoryCount() 再调 backward()，按钮的 enabled 交给 backwardAvailable 与 forwardAvailable 两条信号，两条路都通着，按钮和状态就永远跟栈对得上。示例的导航栏是现成的样板，按钮连的是带检查的 safeBackward 与 safeForward，出处是 custom_resource_browser.cpp 第 77-78 行，updateNavigationState 按两个 count 摆按钮与标签（第 270-285 行），sourceChanged 一发（qtextbrowser.cpp 第 371 行，装载收尾处）就刷新一遍（第 39-41 行），backwardAvailable 与 forwardAvailable 到来时也各刷一遍（第 46-49 行），两个信号都在压栈之后才发（qtextbrowser.cpp 第 840 与 844 行），一次导航之内按钮和标签就能走到位，不用等下一趟。
 
-## 中途 setSource，身后的历史就被清掉
+### 中途 setSource，身后的历史就被清掉
 
 历史栈的维护集中在 doSetSource 一处，出处见 qtextbrowser.cpp 第 814-851 行。装载前给当前页拍一张快照，装载后把栈顶换成快照本身（第 830 行），再把新页面压进 stack（第 838 行），然后处理 forwardStack，新 URL 恰好等于前进栈顶时只弹出前进栈的栈顶（第 842-844 行），其余情况整个清空（第 846-847 行）。这跟您熟悉的浏览器一致，停在 B 页点开 D，C 就从历史里消失了。要做阅读历史，想把完整轨迹留下来，就在 setSource 之前，用 historyUrl 与 historyTitle 把条目复制出来，放进自己维护的结构里。
 
 有一个误判从示例里冒出来，得当场说清。示例的第二页切换用的是 setHtml，出处是 custom_resource_browser.cpp 第 239 与 243 行，QTextBrowser 没有重载 setHtml，QTextEdit::setHtml 也不是虚函数，改文档绕开了 doSetSource，历史栈纹丝不动，您跑起来会看到底部标签的后退栈恒为 -1，上一节那个 stack.size() - 1 在空栈上算出来的就是它，后退按钮一直是灰的。机制没错，是装载方式没走历史入口。想让历史动起来，装载得走 setSource，文档本体照样可以出自 loadResource，setSource 装的 HTML 本来就从那里来（第 291 行），给覆写加一个 HtmlResource 分支，把 myapp://page1 与 myapp://page2 这样的文档 URL 也从内存里给出去，历史、后退、前进就全通了。home() 回的地址也是装载时记下的，首次装载时 home URL 还无效，记下的就是它（第 326-327 行）。
 
-## 链接点击的分流次序：openLinks 定全手动，openExternalLinks 只管绝对 URL
+### 链接点击的分流次序：openLinks 定全手动，openExternalLinks 只管绝对 URL
 
 咱们把 activateAnchor 的次序摆开，它是链接点击的统一入口（qtextbrowser.cpp 第 199-238 行）。openLinks 为 false 时只发 anchorClicked，发完就返回（第 211-213 行）。openLinks 为 true 时接着轮到 openExternalLinks，条件是它开着、URL 不属于 file/qrc 这类本地 scheme 且不是相对 URL（第 219-228 行），命中就交 QDesktopServices::openUrl 然后返回，这个 return 在 anchorClicked 发射（第 232 行）之前，信号没机会出。都没命中才发 anchorClicked，槽里没动文档的话，Qt 会自动 setSource 导航，出处见第 237 行。
 
@@ -314,7 +314,7 @@ openLinks(false) 站在入口第一道，openExternalLinks 那道根本到不了
 
 槽里改文档还有个顺带的效果。文档一变，contentsChanged 把 textOrSourceChanged 置位，置位函数在 qtextbrowser.cpp 第 111-115 行，连接在第 680 行，activateAnchor 发完 anchorClicked 查这个标志（第 234-235 行），置位就不再自动导航。您在槽里调 setSource 或 setHtml 接管之后，Qt 不会替您再导一遍，两边不打架。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QTextBrowser 在 QtWidgets，异步加载网络图片要补上 Qt6::Network，示例可在 Linux、macOS、Windows 桌面平台编译运行。
 

@@ -207,7 +207,7 @@ setCustomColor 是一个静态方法，它修改的是全局的自定义颜色�
 
 咱们把引用文件交代清楚。主战场是 qcolordialog.cpp 与 qcolordialog.h（src/widgets/dialogs），牵连的还有 qplatformdialoghelper.cpp 里的全局色库与各家平台助手。入门篇的 getColor 基本用法不重讲，63 篇讲过的 open 自动挑信号与断连不重讲，本篇只补 QColorDialog 自己的特性。配套示例是一块预览色板加九宫格预设色，完整玩法放结语。
 
-## getColor：一行调用的底气，是一只临时实例加一次 exec
+### getColor：一行调用的底气，是一只临时实例加一次 exec
 
 咱们直接看函数体（qcolordialog.cpp 第 2199-2215 行）。getColor 用 QAutoPointer 把 new 出来的对话框包住，标题非空才 setWindowTitle，接着 setOptions、setCurrentColor，然后 exec，收尾拿 selectedColor() 交差。默认标题不归它管，init 里拿 tr 造好的 Select Color，才是出厂标题（第 1692 行）。QAutoPointer 意味着函数一返回对话框就销毁，实例是一次性的，您想留都留不住。
 
@@ -231,7 +231,7 @@ else
 
 还有一条更硬的边界：静态函数把实例的生命周期整个包走，咱们连对话框本体都摸不到，currentColorChanged 自然无处可连。要实时预览，自己构造实例是唯一的路。
 
-## 两根信号的分工：“正在挑”归 currentColorChanged，“定下了”归 colorSelected
+### 两根信号的分工：“正在挑”归 currentColorChanged，“定下了”归 colorSelected
 
 两根信号在头文件里挨着（qcolordialog.h 第 66-68 行），咱们还看到 currentColor 兼任属性，NOTIFY 挂的，就是 currentColorChanged（第 21-22 行）。自绘路径里它由 QColorShower 的 updateQColor 发出，新旧颜色不同才发（qcolordialog.cpp 第 1483-1489 行），再由 initWidgets 里的一根 connect，转接到对话框自己的信号上（第 1840 行）。原生路径也有，initHelper 把平台助手的同名信号接进来，出处第 1866-1872 行。两条路汇进同一根信号，GTK 助手的 notify::rgba 回调，就是这么把拖动中的颜色实时递出来的。出处 qgtk3dialoghelpers.cpp 第 201-204 行。
 
@@ -254,7 +254,7 @@ connect(dlg, &QColorDialog::colorSelected,
 dlg->open();                          // 窗体模态，不阻塞
 ```
 
-## Option 选项集：四枚开关，默认全灭，加晚了不算数
+### Option 选项集：四枚开关，默认全灭，加晚了不算数
 
 枚举本体在头文件（qcolordialog.h 第 26-31 行），咱们按位值排一张表，语义出处是枚举文档（qcolordialog.cpp 第 2103-2115 行）。
 
@@ -271,7 +271,7 @@ NoButtons 的官方用意是 live dialog，可按钮一没，接受就没了入�
 
 还有一处您留意：setOptions 对界面动手的前提是非原生路径（第 2088-2093 行），原生路径上 options 由 initHelper 转交给平台助手（第 1874 行），四枚开关里哪几枚生效，就得看各家助手认几枚了，下一节咱们挨家数。
 
-## 原生对话框：原生阵营比传说的窄，Windows 压根不走
+### 原生对话框：原生阵营比传说的窄，Windows 压根不走
 
 默认态度写在 init 里，原话是 use the native dialog if possible，判据是平台助手造不造得出来（qcolordialog.cpp 第 1694-1695 行）。否决清单在 canBeNativeDialog（第 1915-1925 行）：AA_DontUseNativeDialogs、WA_DontShowOnScreen、DontUseNativeDialog 选项，任何一条命中就回到自绘。清单末尾还有一条拿类名比对识别子类（第 1928 行），您要是继承 QColorDialog，原生资格就没了。
 
@@ -279,19 +279,19 @@ NoButtons 的官方用意是 live dialog，可按钮一没，接受就没了入�
 
 原生与自绘之间还留着一条切换通道，咱们试试中途切换。对话框已经显示，补 DontUseNativeDialog 也来得及，setOptions 检测到这枚选项就把原生助手撤下，转手 initWidgets 造出自绘界面（qcolordialog.cpp 第 2084-2087 行）。反方向的交接也有讲究，setCustomColor 与 setStandardColor 的文档都注明，macOS 原生对话框上用不了它们，要用，就配 DontUseNativeDialog，两处文档在第 529-531 行与第 551-553 行。
 
-## open()：接线只认 colorSelected，模态是窗体级
+### open()：接线只认 colorSelected，模态是窗体级
 
 QColorDialog 自己的 open(QObject*, const char*) 是字符串式接法（qcolordialog.cpp 第 2182-2189 行）：connect 把 colorSelected 接到您给的 SLOT 宏槽上，槽签名第一个参数得是 QColor，然后记下收件人，调 QDialog::open()。断线是自动的，done 收尾时把这笔连接断开再清空记录（第 2314-2319 行）。
 
 这里笔者要替 open 纠正一句流传的说法，63 篇顺嘴也叫过它非模态，这话一并收回：它不是非模态。QDialog::open 的实现，是把对话框调成 Qt::WindowModal，再 show（qdialog.cpp 第 509-526 行），调用线程不被阻塞，但父窗口照样被按住。想要一块不挡画布的自由取色面板，用 show() 配 NoButtons，生命周期您自己管。头文件里那行 using QDialog::open，出处 qcolordialog.h 第 50 行，把无参版本带了进来，两只 open 并存，别混。
 
-## 吸管与十六格色库：全局共享的两样配角
+### 吸管与十六格色库：全局共享的两样配角
 
 吸管按钮不是处处有，咱们看它什么时候才会被造出来。initWidgets 里 supportsColorPicking() 过了关，才会造出按钮（qcolordialog.cpp 第 1746-1757 行），判据是平台能力 ScreenWindowGrabbing，或者取色服务（第 1908-1913 行）。按钮文字拿 tr 出来，是 Pick Screen Color（第 1901-1902 行）。挑色期间对话框抢下键盘，按钮整排变灰（第 1645、1651-1657 行），旁边还实时报着光标坐标与 Press ESC to cancel 的提示（第 1661-1665 行），Windows 上另立一只一像素的透明窗口，专门接点击（第 1702-1705 行）。退出的方式有两种。点鼠标或回车，取光标下的颜色（第 2273-2278、2289-2292 行）。按 Esc，原路退回进吸管模式以前选中的颜色（第 2284-2287 行）。NoEyeDropperButton 这枚选项，就是给吸管按钮的隐身开关（第 2091-2092 行）。
 
 色库那头，咱们来数格子。自绘对话框左边的基本色六行八列，自定义色两行八列（第 1521-1525 行）。底层数据住在 QColorDialogStaticData 里，枚举值固定，CustomColorCount 是 16，StandardColorCount 是 6 乘 8，四十八格基本色开机就按 RGB 立方体填好，十六格自定义色全白等着（qplatformdialoghelper.cpp 第 239-255 行）。类文档把后果交代清楚：自定义颜色由所有颜色对话框共享，程序运行期内一直记得（qcolordialog.cpp 第 1956-1958 行）。咱们在设置页存过一色，画板里再开对话框，颜色还在原地。读写入口是一组静态函数，customCount 问格数，customColor 取色，setCustomColor 写色（qcolordialog.h 第 60-64 行）。界面上的 Add to Custom Colors 按钮也走这里，把当前颜色写进 nextCust 指的格子，再前进一步（qcolordialog.cpp 第 1882-1888 行）。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

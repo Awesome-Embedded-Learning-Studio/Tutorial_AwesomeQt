@@ -350,7 +350,7 @@ int main(int argc, char *argv[])
 ## 进阶：Remote Objects 进阶：自定义序列化与网络传输
 
 
-## 1. 前言
+### 1. 前言
 
 入门篇我们让 Qt Remote Objects 跑通了——两个进程之间共享对象状态，Source 端修改属性，Replica 端自动同步。但入门篇用的是本地连接（`QLocalServer`），所有通信都在同一台机器上。实际项目中，我们经常需要跨网络的进程间通信——比如一个嵌入式设备上的传感器进程把数据推送到 PC 端的监控界面。
 
@@ -358,13 +358,13 @@ int main(int argc, char *argv[])
 
 这篇就拆这两个问题：网络传输配置和自定义类型序列化。同时我们也会更深入地理解 Source 和 Replica 的角色区别——这不只是「服务端/客户端」那么简单。
 
-## 2. 环境说明
+### 2. 环境说明
 
 本文档基于 Qt 6.2+ 编写，需要 Qt6::RemoteObjects 模块。CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS RemoteObjects)` 引入。Qt Remote Objects 使用 `repc` 编译器处理 `.rep` 文件，需要在 CMake 中启用 `CMAKE_AUTOMOC` 或手动调用 `qt_add_repc_sources()` / `qt_add_repc_replicas()`。
 
-## 3. 核心概念讲解
+### 3. 核心概念讲解
 
-### 3.1 .rep 文件定义远程接口
+#### 3.1 .rep 文件定义远程接口
 
 `.rep` 文件是 Qt Remote Objects 的接口定义语言。它声明了远程对象的属性、信号和方法——类似于 IDL（Interface Definition Language）或 gRPC 的 `.proto` 文件。`repc` 编译器根据 `.rep` 文件生成 C++ 头文件，包含 Source 端的基类和 Replica 端的代理类。
 
@@ -411,7 +411,7 @@ qt_add_repc_replicas(sensor_client
 
 `qt_add_repc_sources` 为 Source 端生成基类（`SensorInterfaceSimpleSource`），你需要继承它并实现属性和 SLOT。`qt_add_repc_replicas` 为 Replica 端生成代理类（`SensorInterfaceReplica`），Replica 端通过它访问远程对象的属性和调用方法。
 
-### 3.2 Source 和 Replica 的角色区别
+#### 3.2 Source 和 Replica 的角色区别
 
 Source 和 Replica 的概念不仅仅是「服务端/客户端」。Source 是数据的拥有者和权威来源，Replica 是数据的副本和消费者。一个 Source 可以有多个 Replica，Source 端的属性变化会自动推送到所有 Replica。但 Replica 端对属性的修改不会自动同步回 Source——Replica 是单向同步的副本。
 
@@ -505,7 +505,7 @@ void setup_replica_client()
 
 注意 Replica 端的远程调用是异步的——`recalibrate()` 返回一个 `QRemoteObjectPendingReply`，真正的返回值通过网络传回来后才可用。这是因为 Remote Objects 底层是基于消息传递的，不能阻塞等待远程响应。
 
-### 3.3 网络传输配置——QRemoteObjectHost 和 QRemoteObjectNode
+#### 3.3 网络传输配置——QRemoteObjectHost 和 QRemoteObjectNode
 
 入门篇用的是本地传输（`QUrl("local:sensor")`），走 `QLocalServer`/`QLocalSocket`。进阶篇我们用 TCP 传输，走 `QTcpServer`/`QTcpSocket`。
 
@@ -535,7 +535,7 @@ void setup_replica_node()
 
 网络传输的底层是 `QIODevice`。Remote Objects 框架把 Source 的属性变化序列化成二进制消息，通过 TCP 发送给所有连接的 Replica。消息格式是 Qt 私有的二进制协议，不需要关心细节。
 
-### 3.4 自定义数据类型的序列化
+#### 3.4 自定义数据类型的序列化
 
 如果我们想在 `.rep` 文件中使用自定义的 C++ 类型（比如 `SensorData` 结构体），需要注册这个类型并告诉 Remote Objects 怎么序列化它。
 
@@ -589,7 +589,7 @@ void register_custom_types()
 
 最可能的原因是忘记调用 `qRegisterMetaTypeStreamOperators`。`qRegisterMetaType` 只注册了类型到元类型系统，但不注册序列化操作符。Remote Objects 需要通过 `QDataStream` 来序列化属性值，如果没有注册流操作符，序列化就会失败，Replica 端收到的是默认构造的空值。另一个可能的原因是 `operator<<` 和 `operator>>` 的字段顺序不一致——序列化和反序列化必须严格按相同顺序读写。
 
-## 4. 踩坑预防
+### 4. 踩坑预防
 
 第一个坑是 `.rep` 文件的修改不会自动触发重新编译。有时候你改了 `.rep` 文件（比如加了一个新的 PROP），但 CMake 没有检测到变化，不会重新运行 `repc`。结果是 C++ 代码还在用旧的接口定义，编译通过但新属性不存在。解决方案是在修改 `.rep` 文件后手动触发一次全量重新编译（`cmake --build build --clean-first`），或者 touch 一下生成的头文件。
 
@@ -597,7 +597,7 @@ void register_custom_types()
 
 第三个坑是 Replica 端在连接断开后不会自动重连。如果 Source 端的 Host 临时不可用（比如网络中断），Replica 端的 `QRemoteObjectNode` 不会自动重试连接。需要手动监听连接状态变化并在断开后重新调用 `connectToNode`。`QRemoteObjectNode` 有一个 `connectionToNodeChanged` 信号可以用来检测连接状态。
 
-## 5. 练习项目
+### 5. 练习项目
 
 练习项目是一个分布式温度监控系统。系统由两个进程组成：传感器进程（Source）和监控进程（Replica）。
 
@@ -607,7 +607,7 @@ void register_custom_types()
 
 提示几个关键点：`.rep` 文件定义传感器的接口（属性用自定义 `SensorData` 类型）；自定义类型需要 `Q_DECLARE_METATYPE` + `qRegisterMetaTypeStreamOperators`；Source 端用 `QRemoteObjectHost`，Replica 端用 `QRemoteObjectNode`。
 
-## 6. 官方文档参考链接
+### 6. 官方文档参考链接
 
 [Qt 文档 · Qt Remote Objects](https://doc.qt.io/qt-6/qtremoteobjects-module.html) -- 模块总览
 

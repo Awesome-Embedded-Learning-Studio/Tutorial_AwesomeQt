@@ -235,7 +235,7 @@ viewMenu->addAction(editBar->toggleViewAction());
 
 引用文件咱们交代清楚。主战场是 qtoolbar.cpp 与 qtoolbar.h（qtbase/src/widgets/widgets），溢出细节下探到 qtoolbarlayout.cpp 与 qtoolbarextension.cpp，区域与存档在 qtoolbararealayout.cpp，广播行为到 qmainwindow.cpp 核对。配套示例是一只窄窗时自动切换按钮样式的响应式工具栏（examples/advanced/03-qtwidgets/57-qtoolbar-advanced/），完整玩法放结语。
 
-## 溢出的箭头：装得下就展开，装不下才弹菜单
+### 溢出的箭头：装得下就展开，装不下才弹菜单
 
 工具栏宽度不够时右端冒出一只小箭头，不少资料把它笼统说成“折叠进菜单”。您到源码里看，箭头在这里有两种工作方式，切换的开关是 setUsePopupMenu，咱们直接读代码（qtoolbarlayout.cpp 第 96-118 行，摘录）：
 
@@ -266,7 +266,7 @@ if (!set) {
 
 还有个流传的说法要纠正。QToolBar 没有 overflow 信号，qtoolbar.h 第 90-98 行的信号表笔者逐行数过，一共八只，管动作的 actionTriggered，管属性变化的 movableChanged、allowedAreasChanged、orientationChanged，管样式的 iconSizeChanged、toolButtonStyleChanged，再加上管浮动的 topLevelChanged，以及管显隐的 visibilityChanged。想要“窄了就变紧凑”的效果，示例的做法是自己监听窗口尺寸，toolbar_demo.cpp 第 105-120 行按 500px 阈值把所有工具栏切成 IconOnly，不依赖任何溢出信号。
 
-## 每个 action 都有一只现做的 QToolButton
+### 每个 action 都有一只现做的 QToolButton
 
 addAction 的重载在 qtoolbar.h 第 56-61 行，一行 using QWidget::addAction 带上基类的，QToolBar 自己再补四只，纯文字、图标加文字、带接收者与槽指针的两种。您添加的 action 不会凭空显示，createItem 会替它现做一只 QToolButton，出处 qtoolbarlayout.cpp 第 677-721 行，咱们读包装普通 action 的分支（摘录）：
 
@@ -286,7 +286,7 @@ QObject::connect(button, SIGNAL(triggered(QAction*)), tb, SIGNAL(actionTriggered
 
 按钮 autoRaise、无焦点，起步样式直接取工具栏当前的 iconSize 与 toolButtonStyle，往后工具栏样式一变，每只按钮凭两条信号连接跟着换（第 705-708 行）。按钮的 triggered 统一汇流到 QToolBar::actionTriggered（第 710 行），您想统一监听整条工具栏的点击，只连 actionTriggered 就够。要拿到某只 action 背后的按钮，widgetForAction（qtoolbar.h 第 80 行）直接给指针。分隔符走另一条路，造的是 QToolBarSeparator，取向跟工具栏同步（第 692-697 行）。
 
-## addWidget 交的是 QWidgetAction，所有权各有其主
+### addWidget 交的是 QWidgetAction，所有权各有其主
 
 addWidget（qtoolbar.cpp 第 782-788 行）替您 new 一只 QWidgetAction 挂给工具栏，setDefaultWidget 之后 addAction，widget 的接管，由 QWidgetAction::requestWidget 落实。类文档写得直白，工具栏接管 widget 的所有权（第 771 行）。所以“必须手动传 parent 否则泄漏”这个担心可以放下，不传也不会漏。
 
@@ -307,7 +307,7 @@ if (widgetAction != nullptr && item->customWidget) {
 
 您自带的控件经 releaseWidget 归还，qwidgetaction.cpp 第 166-181 行里 defaultWidget 被 hide 加 setParent(nullptr)，父级清空，后续的生老病死回到您手里。工具栏自造的包装按钮与分隔符则被 hide，随后由 deleteLater 排队销毁，代码里就落在您看到的这两行上。另有一条纪律，同一只 QWidgetAction 不许同时进两处，actionEvent 的 ActionAdded 分支带着断言，原文是 “widgets cannot be inserted multiple times”，出处 qtoolbar.cpp 第 853-857 行。自动创建的那批 action 还会被重定父给工具栏，出处 qtoolbar.cpp 第 858-861 行。
 
-## 方向随区域翻转，拖拽与浮动由两个属性分管
+### 方向随区域翻转，拖拽与浮动由两个属性分管
 
 工具栏拖到左右两区会自己竖过来，这不用您操心，落位的时候 QToolBarAreaLayoutInfo::insertToolBar 就按区域调 setOrientation，出处 qtoolbararealayout.cpp 第 256-262 行。反过来手动调 setOrientation，文档警告主窗口管着时别用（qtoolbar.cpp 第 625-633 行），搬家请走 addToolBar 或 insertToolBar。
 
@@ -315,7 +315,7 @@ movable 与 floatable 各管一段，咱们分开看。movable 的默认值来�
 
 removeToolBar 的行为您记一手，qmainwindow.cpp 第 800-806 行，摘出布局加 hide，不销毁。重新 addToolBar 的路径笔者翻过，qmainwindowlayout.cpp 第 1541-1560 行没有任何 show 调用，藏着的工具栏加回来还是藏着的，得您亲手 show。
 
-## iconSize 与 toolButtonStyle：主窗口广播，显式设置压得住
+### iconSize 与 toolButtonStyle：主窗口广播，显式设置压得住
 
 同一窗口多条工具栏要风格一致，QMainWindow 靠广播。addToolBar 收编工具栏时，把主窗口当前的 iconSize 与 toolButtonStyle 推过去，同时连接 iconSizeChanged 与 toolButtonStyleChanged，往后您在主窗口上一改，条条工具栏跟着换（qmainwindow.cpp 第 740-745 行）。
 
@@ -323,13 +323,13 @@ removeToolBar 的行为您记一手，qmainwindow.cpp 第 800-806 行，摘出�
 
 示例走的是直设路线。setupUI 用 addToolBar 加进两条工具栏，出处 toolbar_demo.cpp 第 46、84 行。第 48 行显式设 TextBesideIcon，窗口一变窄，updateToolbarStyle 用 findChildren 挨条切样式（第 118-120 行），每只包装按钮再凭 createItem 里的信号连接跟着换。状态栏同时报出当前宽度与样式名（第 126-127 行），您拖动窗口就能看见阈值切换的瞬间。
 
-## toggleViewAction 出生自带，saveState 仍然认 objectName
+### toggleViewAction 出生自带，saveState 仍然认 objectName
 
 每条工具栏出生就带一只显隐开关。init 里 new QAction 挂给自己，可勾选，triggered 直连内部的 _q_toggleView，出处 qtoolbar.cpp 第 61-64 行。它的文字跟着 windowTitle 走（第 901-903 行），工具栏的 Show 与 Hide 事件里同步勾选态，顺带发一次 visibilityChanged，出处第 1016-1026 行。55 篇讲过的 createPopupMenu 右键菜单收编的就是它，咱们不重讲。
 
 存档这边咱们接着看，QMainWindow::saveState 的工具栏部分，交给 QToolBarAreaLayout::saveState 完成，出处 qtoolbararealayout.cpp 第 1217-1250 行。它按行序列化，每只工具栏写进 objectName 加一个字节，字节里的位分别记显隐与取向。objectName 为空时存档现场 qWarning（第 1240-1243 行），55 篇叮嘱过的命名纪律在这里同样生效。搬家也会影响溢出，ParentChange 事件会触发 checkUsePopupMenu 重估，出处 qtoolbar.cpp 第 1027-1029 行，箭头按新环境换工作方式。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 

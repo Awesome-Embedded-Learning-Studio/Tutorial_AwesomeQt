@@ -215,7 +215,7 @@ innerLayout->setSpacing(4);  // 网络配置组内控件间距更紧凑
 
 咱们把默认状态照源码记一遍。标题为空、标题左对齐、flat 关闭、不可勾选，私有位 checked 却是 true，出处（qgroupbox.cpp 第 176-188 行），尺寸策略用 QSizePolicy::GroupBox 这个专用档，出处第 187-188 行。正文引用以 qgroupbox.cpp 为主，绘制侧补 qcommonstyle.cpp 的行号，样式表侧补 qstylesheetstyle.cpp 的行号。
 
-## 勾选框是画上去的，没有一个真的 QCheckBox 对象
+### 勾选框是画上去的，没有一个真的 QCheckBox 对象
 
 咱们从绘制管线看起。paintEvent 的活儿很薄，建一个 QStylePainter，填一个 QStyleOptionGroupBox，再调 drawComplexControl 交给样式，出处（qgroupbox.cpp 第 278-284 行）。勾选框没有子控件身份，initStyleOption 只是把 SC_GroupBoxCheckBox 加进 subControls，把 State_On 或 State_Off 写进 state，出处第 80-86 行，实际下笔的是 common style 侧的 PE_IndicatorCheckBox，出处（qcommonstyle.cpp 第 3839-3845 行）。所以您在对象树上找不到它，findChild 按类型找 QCheckBox 永远拿回空指针。有个细节值得多看一眼，_q_setChildrenEnabled 上方的注释还在说 “except the qt_groupbox_checkbox”，源码里早就没这个对象了，注释留着旧世界的名字，出处（qgroupbox.cpp 第 618-621 行）。
 
@@ -225,7 +225,7 @@ QSS 的定制入口也在这里。样式表把 SC_GroupBoxLabel 映射成 ::titl
 
 标题文字的颜色另有一个样式提示口子。调色板没给 WindowText 设画刷时，initStyleOption 会去问样式提示 SH_GroupBox_TextLabelColor，把结果存进 option.textColor，出处（qgroupbox.cpp 第 88-91 行）。您自绘时想跟平台风格保持一致，读这个字段比硬编码颜色稳妥。
 
-## 取消勾选是挨个禁用子控件，您手动禁用的会保住
+### 取消勾选是挨个禁用子控件，您手动禁用的会保住
 
 setChecked 的路径咱们全程跟一遍。状态翻过来后，_q_setChildrenEnabled 遍历 children()，对每个子控件直接调 setEnabled(false)，出处（qgroupbox.cpp 第 601-616、622-639 行）。分组框自己不禁用，它得保持可用，不然下一次勾选就没人接了。您手动 setEnabled(false) 过的子控件另有保护，禁用方向上已经禁用的控件被跳过，启用方向上带着 WA_ForceDisabled 标记的也被跳过，出处第 629-635 行，勾选轮回几轮，您压住的那几个都不会被拉起来。
 
@@ -237,7 +237,7 @@ setChecked 的路径咱们全程跟一遍。状态翻过来后，_q_setChildrenE
 
 焦点不用担心。源稿说禁用后焦点留在原处、光标还在闪，笔者在 QWidget 这一层查了实证：禁用一个持有焦点的控件时，setEnabled_helper 会把焦点交给焦点链上的下一个可停靠目标，交不出去才 clearFocus，出处（qwidget.cpp 第 3407-3410 行）。挨个禁用的路径正好挨个走完这套交接，toggled 槽里再补 setFocus 属于多余的保险。
 
-## 标题里的 & 记号把焦点递给选中的单选按钮
+### 标题里的 & 记号把焦点递给选中的单选按钮
 
 setTitle 每次都重新抓助记符。标题变了就释放旧的快捷号，再拿 QKeySequence::mnemonic 解析标题抓新号，出处（qgroupbox.cpp 第 191-209 行）。触发时 event() 的 Shortcut 分支分两路，不可勾选的分组框走 _q_fixFocus 送焦点，可勾选的直接 click 切换再给自己 setFocus，出处第 291-302 行。同样一个 Alt 加字母，勾选与否行为完全两样，您做表单时得想清楚标题给谁用。
 
@@ -245,17 +245,17 @@ _q_fixFocus 的挑法，笔者把代码读了一遍：它沿着 nextInFocusChain
 
 标题对齐只有水平方向几档，setAlignment 改完触发重绘加几何重算，值经 initStyleOption 的 textAlignment 传给样式，出处第 260-266、72 行。想让标题靠右或居中就在这里设，垂直位置归样式管，您插不上手。
 
-## flat 只画顶部一条线，内容边距却停在旧状态
+### flat 只画顶部一条线，内容边距却停在旧状态
 
 flat 的外观变化发生在绘制原语那一层。PE_FrameGroupBox 看到 Flat 标记就只画顶部一条阴影线，非 flat 画整圈阴影矩形，出处（qcommonstyle.cpp 第 410-424 行）。子控件矩形同样看这个标记，flat 时 frameWidth 取 0、标题左右缩进取 0，非 flat 时标题上下边距写死为 8、frameWidth 取 PM_DefaultFrameWidth，出处第 4391-4403 行。flat 瘦身之后剩的就是顶部一条线，标题为空时线还在，分组框在视觉上只剩一根头发，您调试布局时别把它当成不存在的容器。这一段说的是 common 一系样式的行为，Fusion 把 PE_FrameGroupBox 整个换成边框贴图，不认 Flat 标记，Linux 默认就是 Fusion，flat 切过去画的是整圈圆角边框，您以本机样式实测为准。
 
 边距的更新有个反直觉的地方。内容边距由 calculateFrame 拿 SC_GroupBoxContents 算出来，一次写进 setContentsMargins，出处（qgroupbox.cpp 第 424-433 行），可 setFlat 只做 updateGeometry 加 update，不回头重算边距，出处第 494-502 行。运行时把 flat 切来切去，子控件区域还停留在算边距那一刻的形态，要等字体或样式变更触发 changeEvent 才重算，出处第 651-657 行。您真需要运行时切 flat，就自己调一把 setContentsMargins 把两种形态对齐，别指望它自动跟。
 
-## 标题宽度记在 minimumSizeHint 里
+### 标题宽度记在 minimumSizeHint 里
 
 QGroupBox 没有覆写 sizeHint，覆写的是 minimumSizeHint。标题文字宽度加一个空格宽度做底，checkable 再叠上指示器宽度与间距，高度取文字与指示器的较大者，出处（qgroupbox.cpp 第 451-469 行）。切换 checkable 同样牵动几何，两条路径都调了 updateGeometry，出处第 533、539 行，勾选框加进标题后最小尺寸跟着长。setTitle 本身也不轻，文字一变就 update 加 updateGeometry，布局系统跟着把脏标记往上冒，出处第 203-204 行，calculateFrame 也被顺带重跑，内容边距跟着标题走，出处第 201 行。您拿标题当状态栏用，一秒一改 “已启用 3/5” 式的计数，每秒都是一轮几何重算，紧凑布局里能感觉到。省事的办法是给分组框一个够宽的 setMinimumWidth，标题在宽度里怎么变，布局都懒得重排。
 
-## 接管 paintEvent 就接管了全部视觉
+### 接管 paintEvent 就接管了全部视觉
 
 默认那套 “标题嵌在边框线上” 的效果，咱们看它怎么实现。drawComplexControl 画框之前把标题矩形（勾选时连勾选框一起）从绘制区域里减掉，再带着裁剪区画 PE_FrameGroupBox，线遇到标题就断，出处（qcommonstyle.cpp 第 3790-3818 行）。示例里换成拿窗口背景色的小矩形压在边框线上，是同一视觉的另一条实现路，两条都走得通。
 
@@ -279,7 +279,7 @@ painter.drawText(titleBoundingRect, Qt::AlignCenter, title());
 
 initStyleOption 把标题、对齐、勾选状态、hover 全部填好，出处（qgroupbox.cpp 第 62-95 行），示例里边框颜色跟着 isChecked 分两态，读的就是 option.state 里的 State_On。接管之后 QSS 的 border 一类规则不再落地，那些规则靠 QStyleSheetStyle 在 drawComplexControl 里生效，您把绘制全揽下来，样式表就没口子可进了。微调边框颜色这类活能走 QSS 就走 QSS，想要圆角、渐变、标题背景条一类样式表表达不了的效果，再动手重写。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QGroupBox 在 QtWidgets，绘制侧的 QStyleOptionGroupBox 与 QStyle 同在 QtWidgets，链接 Qt6::Widgets 即可。
 

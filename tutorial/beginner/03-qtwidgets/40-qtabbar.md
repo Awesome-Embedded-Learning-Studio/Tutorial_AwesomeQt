@@ -211,7 +211,7 @@ setMovable 默认值为 false——也就是说标准 QTabBar 不允许拖动排
 
 本篇引用以 qtabbar.cpp 为主，枚举与默认值落在 qtabbar.h、qtabbar_p.h，样式侧补 qcommonstyle.cpp 与 qstylesheetstyle.cpp。配套示例的完整玩法咱们放在结语里，正文引用文件名加行号。
 
-## 删掉当前标签后谁上位，答案记在每个标签自己身上
+### 删掉当前标签后谁上位，答案记在每个标签自己身上
 
 咱们从 removeTab 删到当前标签的情形读起，私有数据里走一个 switch（qtabbar.cpp 第 1050-1064 行）。默认档就埋着头文件里，qtabbar_p.h 第 80 行写明 `selectionBehaviorOnRemove = QTabBar::SelectRightTab`，官方文档的同名属性说明也是原话。SelectRightTab 做的事是保位，`newIndex = qBound(d->firstVisible, index, d->lastVisible)`，把原索引钳在可见范围里按住不动（第 1057-1059 行）。
 
@@ -232,7 +232,7 @@ removeTab 还顺手把两侧控件 hide 加 deleteLater（第 1021-1031 行）�
 
 插入与删除对索引的扰动咱们一并记下。insertTab 插到当前标签前面时，currentIndex 抬一格（第 971-972 行），各标签的 lastTab 只要落在插入点之后，就跟着抬（第 990-992 行）。删到一根不剩，removeTab 直接 emit currentChanged(-1)（第 1074、1077 行），您在槽里要经得起负值。拖拽进行中删标签另有一道保险，removeTab 一开头就调 moveTabFinished，把拖拽收掉（第 1015-1016 行）。
 
-## 拖拽重排：跟手的是一张截图，过半才换一次位
+### 拖拽重排：跟手的是一张截图，过半才换一次位
 
 movable 打开后按下的链路 39 讲过，咱们补半句 39 没讲的。按下那一下选不选中听样式提示 SH_TabBar_SelectMouseType，按下即选中是默认，样式答 MouseButtonRelease 时按下只重绘，松手才切换（qtabbar.cpp 第 2147-2152、2338-2345 行）。
 
@@ -255,7 +255,7 @@ m_stackedWidget->insertWidget(to, page);
 
 from 与 to 是 moveTab 的实参，逐次相邻交换时它俩每回只差一位。顺序只活在内存的 tabList 里，重启即丢，39 讲过同一个事实，写进 QSettings 的活儿仍归您。
 
-## setTabButton 的地盘之争只往一个方向使劲
+### setTabButton 的地盘之争只往一个方向使劲
 
 内置关闭按钮落在哪个侧别由样式提示 SH_TabBar_CloseButtonPosition 定，39 讲过，本篇补方向。setTabsClosable(true) 遍历已有标签时会查关闭侧有没有人，被占就 continue 跳过，内置按钮不发给您占过位的标签，您的控件原样保留（qtabbar.cpp 第 2578-2586 行）。源稿说谁后调谁覆盖，读码只有单方向成立，另一个方向压根没有覆盖这回事。
 
@@ -265,7 +265,7 @@ from 与 to 是 moveTab 的实参，逐次相邻交换时它俩每回只差一�
 
 子类化的人还有两个现成的挂点，tabInserted 与 tabRemoved 是 protected 虚函数，默认空实现，insertTab 末尾调前者，removeTab 末尾调后者（qtabbar.h 第 161 行，qtabbar.cpp 第 999、1094 行）。您想在标签增删时同步外部数据结构，覆写它们比连接信号更贴身，参数就是现成的索引。
 
-## 溢出策略：expanding 摊开地盘，关掉滚动按钮改谈最小尺寸
+### 溢出策略：expanding 摊开地盘，关掉滚动按钮改谈最小尺寸
 
 独立使用 QTabBar 时您会看到标签自动摊满整行，来源是 expanding 默认 true，layoutTabs 的源码注释把这明写成 feature，标签会展开占满空位（qtabbar.cpp 第 433-441 行）。expanding 关掉后每个标签的 maximumSize 被封在 sizeHint（第 466-467、497-498 行），多余空位交给前后两个空槽吸收，分法听样式提示 SH_TabBar_Alignment 的，出处（第 425-430 行）。39 讲过 documentMode 会拨 expanding，独立使用时就您自己拨。
 
@@ -277,7 +277,7 @@ usesScrollButtons 的默认值问 SH_TabBar_PreferNoArrows（第 397-398 行）�
 
 elideMode 默认问样式拿 ElideNone，39 讲过。本篇补一句量尺的内部，minimumTabSizeHint 会把标签文字换成极限省略形态再量，ElideRight 时留头两个字加省略号，ElideMiddle 留首尾各一个（qtabbar.cpp 第 1523-1546、1551-1560 行），所以最小宽度天生跟着您选的省略方位走。示例显式设了 Qt::ElideRight，超长标题右侧出省略号（drag_reorder_tab_bar.cpp 第 36 行）。
 
-## shape 只折算造型，绘制链上有 tear 补台
+### shape 只折算造型，绘制链上有 tear 补台
 
 咱们看 setShape 的两步，存值加 refresh（qtabbar.cpp 第 879-886 行），四个方向各配圆角与三角两款，共八种造型。绘制的活儿几乎都在样式侧，paintEvent 里 drawBase 开着才画 PE_FrameTabBarBase 底座（第 1828 行），每个标签逐个走 CE_TabBarTab。
 
@@ -287,7 +287,7 @@ elideMode 默认问样式拿 ElideNone，39 讲过。本篇补一句量尺的内
 
 QSS 的可达面也宽，伪元素从 ::tab 到 ::scroller、::tear、::close-button，在样式表引擎里各有专位（qstylesheetstyle.cpp 第 208-241 行），CE_TabBarTab 同样被引擎接管（第 4441 行），您想换造型不必子类化。autoHide 在标签数不超过一时整栏藏掉，39 讲过，挂链。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，QTabBar 在 QtWidgets 模块，链接 Qt6::Widgets 即可。
 

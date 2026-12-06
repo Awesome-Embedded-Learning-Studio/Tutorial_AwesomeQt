@@ -191,7 +191,7 @@ QToolBox::tab {
 
 本篇引用以 qtoolbox.cpp 为主，内联重载补 qtoolbox.h，QSS 的落点补 qstylesheetstyle.cpp，与 QTabWidget 的对照补 qtabwidget.cpp。配套示例的完整玩法咱们放在结语，正文引用文件名加行号。
 
-## 标题列的真身：QToolBoxButton，跟 QToolButton 没有血缘
+### 标题列的真身：QToolBoxButton，跟 QToolButton 没有血缘
 
 名字相近的两类控件值得咱们花一段辨清。QToolBox 的标题栏不用 QToolButton，也不用 QTabBar，而是 qtoolbox.cpp 文件内私有的 QToolBoxButton，继承 QAbstractButton（第 25 行）。构造函数里它把背景角色设成 Window，尺寸策略 Preferred 配 Minimum，焦点策略 NoFocus（第 29-35 行），不抢键盘焦点算是它当导航栏的自觉。笔者把 QTabWidget 那边对照着翻了，标签列是公开类 QTabBar，qtabwidget.cpp 第 171 行持着指针，第 201 行 new 出来。QToolBox 没有等价物，标题按钮不导出，公共头文件里查无此类。
 
@@ -199,7 +199,7 @@ QToolBox::tab {
 
 找按钮的公共路子没有，tabButton 一类的接口不存在，您只能遍历 children 按类名认。源稿说遍历顺序和面板索引一致，咱们核对后发现只对追加式使用成立，按钮在 insertItem 被调时创建（第 319 行），children 列表排的是创建序，中段插入的新页落进页列表的 index 位置（第 340 行），按钮却造在列表尾巴上，按位置对号会错位。想要稳定对号，公开接口里 indexOf 换算比裸遍历靠得住。
 
-## addItem 是内联壳，insertItem 才是正身
+### addItem 是内联壳，insertItem 才是正身
 
 四个添加接口里只有带图标的 insertItem 有函数体，其余三个是头文件里的内联转发，addItem(widget, text) 就是 insertItem(-1, item, QIcon(), text)（qtoolbox.h 第 77-83 行）。索引语义由此定下，负一与越界一律落到队尾（qtoolbox.cpp 第 332-338 行），您传 999 与传 -1 同效。空指针直接返回负一，一个异常都不抛（第 310-311 行）。
 
@@ -218,7 +218,7 @@ c.sv->setFrameStyle(QFrame::NoFrame);
 
 中段插入走另一条分支，整个布局删掉重建，按钮与滚动区按新页序重新进 QVBoxLayout（第 340-341 行，relayout 本体在第 405-415 行），当前页的索引被挤动时，还会补一次 setCurrentIndex，把当前页校正回来（第 342-349 行）。收尾统一执行 button->show、updateTabs，再回调 itemInserted(index)（第 352-356 行），您想在页进页出时挂自己的逻辑，itemInserted 与 itemRemoved 两个虚函数，就是官方留的口子（第 691-705 行）。
 
-## 重复设当前索引静默早退，点当前页的标题没有信号
+### 重复设当前索引静默早退，点当前页的标题没有信号
 
 切换的正身咱们看摘录。
 
@@ -245,23 +245,23 @@ updateTabs 里藏着一段小机关，咱们翻出来看，当前页之后的标
 
 删页面有两条路。直接 delete 页面本体，destroyed 信号触发 _q_widgetDestroyed 清理（第 423-437 行），删的是最后一页时 currentChanged 发的是负一（第 439-441 行），删的是当前页则跳到 0 号（第 442-445 行）。removeItem 是温和版，页面被挪出滚动区重新认 QToolBox 当父对象，本体不删（第 453-463 行），返回后页面对象还在您手里，想彻底放手得自己 delete。
 
-## 逐项属性存在按钮身上，禁当前页会自动跳走
+### 逐项属性存在按钮身上，禁当前页会自动跳走
 
 setItemText、setItemIcon、setItemToolTip 三个接口长得像在维护一张表，实现却是挨个转发给按钮（第 587-618 行）。isItemEnabled 也一样，读的是按钮的 isEnabled（第 625-630 行）。setItemEnabled 的看点在禁用当前页时的一段接盘搜索，按钮本身的可用状态改完（第 551 行），循环向下一页一页试，向上同步折返（第 556-569 行），头一个可用页接盘成为新当前页。全员禁用时循环走空，原索引传回 setCurrentIndex，被同页早退挡下，禁用页继续挂着当前态。禁用后的标题收不到点击，反复点它没反应，您做可用性提示仍然是正事，只是提示的立足点是按钮关了门，别把它说成程序卡了。
 
 标题按钮自己的建议尺寸也有基准可查，sizeHint 里图标部分按 PM_SmallIconSize 计宽再补 2 像素间距，文字纵向另补 8 像素（第 149-159 行）。咱们翻了整份 qtoolbox.cpp，QToolBox 自己没有 sizeHint 重写，对外的建议尺寸由构造时建的 QVBoxLayout 聚合而来（第 264-265 行），隐藏的滚动区不占布局，高度主要看当前页。
 
-## QSS 的可达面：两个盒子与七个伪状态
+### QSS 的可达面：两个盒子与七个伪状态
 
 标题的绘制入口在 paintEvent，走 CE_ToolBoxTab 交给样式（第 202-209 行）。样式表接手后把它分成两个盒子，CE_ToolBoxTabShape 管背景边框，CE_ToolBoxTabLabel 管文字字体与调色，出处是 qstylesheetstyle.cpp 第 4321-4350 行，所以 QToolBox::tab 一条规则同时管到形状与字。伪状态笔者数了一遍，:selected 来自选中态（qtoolbox.cpp 第 174-175 行置 State_Selected），样式层把位置信息映射成 :first、:last、:middle、:only-one，邻接信息映射成 :next-selected 与 :previous-selected，出处是 qstylesheetstyle.cpp 第 2123-2139 行，数据源头在 initStyleOption，它填的 position 与 selectedPosition，正是映射要吃的数据（qtoolbox.cpp 第 184-199 行）。首尾标题加圆角、给当前页的邻页让一点空隙，这些活 QSS 都接得住。可达面的边界也摆在那里，图标永远画在文字左边，标题里塞不进第三个控件，布局结构 QSS 动不了，深度定制只剩子类化或换自绘方案。
 
 配套示例里的渐变标题就是照可达面写的（toolbox_demo.cpp 第 68-92 行）。这里有个容易想当然的边界，min-height 与 icon-size 写进 ::tab 都不生效，几何尺寸消费不了子规则（qstylesheetstyle.cpp 第 2627-2661 行只吃控件本体的规则），能落地的只有几样：background、border、padding，加上 font 与 color。您把 min-height 压到 20px 再跑，标题栏的高度纹丝不动，背景倒是立刻换色，这就是可达面的边界现场。
 
-## 想要过渡动画，blockSignals 拦不住切换
+### 想要过渡动画，blockSignals 拦不住切换
 
 源稿的动画思路是 QPropertyAnimation 驱动页面的 maximumHeight，切换瞬间完成这件事也属实，setCurrentIndex 里，隐藏与显示两步是无条件执行的（第 394-400 行）。收尾把最大值放回 QWIDGETSIZE_MAX，即 qwidget.h 第 921 行的 (1<<24)-1，确实必须，留在动画终值上的上限会拦住面板在窗口变大后的伸展。但源稿说可以用 blockSignals 阻止默认切换，笔者对着调用链核过，它拦不住。点击标题走 clicked 到 `_q_buttonClicked` 再到 setCurrentIndex（第 321、359-372 行），显隐切换在函数体里直接做，blockSignals 只能压住末尾那句 emit currentChanged（第 402 行），面板照样瞬间换。真要接管切换，官方没有留别的口子，子类化拦在 setCurrentIndex，或者干脆用一组自绘折叠面板替代 QToolBox。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，全部行为在 6.9.1 源码核对。QToolBox 属于 QtWidgets 模块，链接 Qt6::Widgets 即可。动画部分涉及 QtCore 的 QPropertyAnimation。
 

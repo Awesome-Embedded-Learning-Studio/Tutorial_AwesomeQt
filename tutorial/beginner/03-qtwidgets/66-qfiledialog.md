@@ -230,13 +230,13 @@ QString desktopDir = QStandardPaths::writableLocation(
 
 引用文件咱们交代清楚。主战场是 qfiledialog.cpp 与 qfiledialog.h（src/widgets/dialogs），界面骨架另有一份 qfiledialog.ui，讲预览面板时会用到。defaultSuffix 这类属性，本体在 gui 一侧的 qplatformdialoghelper.cpp。QFileDialogOptions 就定义在那里，讲保存场景时会下探一次。60 篇 QDialog 的 exec 模态语义本篇挂链不重讲，62 篇消息盒静态族的写法也不重讲。配套示例是一只四按钮演示窗口，完整玩法放结语。
 
-## 静态四兄弟：每一个背后都是一只完整的对话框
+### 静态四兄弟：每一个背后都是一只完整的对话框
 
 咱们从静态函数看起。getOpenFileName（qfiledialog.cpp 第 2085-2099 行）自己不干活，转手调 getOpenFileUrl（第 2128-2153 行），后者把参数装进一只 QFileDialogArgs，mode 填 ExistingFile（第 2140 行），接着 `QAutoPointer<QFileDialog> dialog(new QFileDialog(args))`，构造、exec、取 selectedUrls 的第一项，出了作用域指针自动销毁（第 2143-2153 行）。getSaveFileName 同一条流水线（第 2427-2441 行），只是 getSaveFileUrl 把 mode 换成 AnyFile，再补一句 setAcceptMode(AcceptSave)，两处出处是第 2482 行与第 2487 行。getExistingDirectoryUrl 填 Directory（第 2580-2592 行），getOpenFileNames 则走 getOpenFileUrls 收一串回来，出处是第 2195-2209 行与第 2240 行。
 
 所以静态函数与实例化的分野不在能力，静态函数内部造的就是一只完整实例，您传的 options 也从 args 构造函数原样进了 setOptions，出处是第 361-379 行。分野在生命周期：exec 一把就销毁，显示前调 setSidebarUrls 或 setProxyModel 的机会，静态函数不给您。还有一处默认值您留意，getExistingDirectory 的 options 实参默认是 ShowDirsOnly，出处见 qfiledialog.h 第 189-192 行，其余三兄弟默认空选项，示例里选择目录那个按钮显式传了 ShowDirsOnly 加 DontResolveSymlinks，等的就是这层差别。
 
-## 原生与内置：构造时就分岔，DontUseNativeDialog 当场换路
+### 原生与内置：构造时就分岔，DontUseNativeDialog 当场换路
 
 QFileDialog 构造时，咱们跟着私有类的 init（qfiledialog.cpp 第 2910-2956 行）看它开头做什么：向平台要一名助手，`nativeDialogInUse = platformFileDialogHelper() != nullptr`，要到了就走原生，内置控件一个不建，要不到才 createWidgets（第 2920-2922 行）。真到显示时 setVisible 再核一遍，canBeNativeDialog 放行就试原生，平台那边没铺好就 createWidgets 兜底，Qt 内置的一套当场建起来（第 858-887 行）。
 
@@ -244,13 +244,13 @@ canBeNativeDialog（第 694-708 行）的否决清单咱们数一遍：全局属
 
 DontUseNativeDialog 平时怎么设？setOptions 里专门有一段：选项里带 DontUseNativeDialog，就把 nativeDialogInUse 置 false，紧接着 createWidgets（第 778-780 行）。所以示例的调用顺序是对的，setOption(DontUseNativeDialog, true) 一调，内置控件当场建好，后面的 setSidebarUrls 才有落点。setOption 的文档也叮嘱在案，选项要在改其他属性或显示之前设，晚了某些属性就不生效了（第 715-729 行）。Option 枚举一共七项（qfiledialog.h 第 47-56 行），本篇讲到了 DontUseNativeDialog、ShowDirsOnly、DontResolveSymlinks 与 DontConfirmOverwrite，剩下三项是 ReadOnly、HideNameFilterDetails、DontUseCustomDirectoryIcons，您查文档能见到同款处理。
 
-## 双轨过滤：mimeTypeFilters 是 name filter 的翻译层
+### 双轨过滤：mimeTypeFilters 是 name filter 的翻译层
 
 nameFilter 一侧咱们从写入端看。setNameFilter 收一整串用 `;;` 隔开的过滤描述，切成列表再交给 setNameFilters（qfiledialog.cpp 第 1371-1373 行）。setNameFilters（第 1417-1435 行）把列表做一次 simplified 清洗，然后写进 options。有一处您记一下，name filter 是进了 options 的，原生对话框也拿得到，后面讲侧边栏时会形成对照。内置控件这一路才有动作：喂给 fileTypeCombo，HideNameFilterDetails 开着时只显示括号前面的名字（qt_strip_filters 第 1380-1397 行），最后 useNameFilter(0) 选中第一项（第 1439 行）。文档另有一句提醒值得带上，`*.*` 不跨平台，无扩展名的文件如 Makefile 在有的对话框里匹配不上，想表达任意文件就写 `*`（第 1403-1408 行）。
 
 mimeTypeFilters 一侧，setMimeTypeFilters（第 1565-1576 行）进门就把每个 MIME 类型交给 nameFilterForMime（第 1533-1545 行）：QMimeDatabase 查出 QMimeType，globPatterns 用空格连起来，comment 做显示名，拼成一条普普通通的 name filter，再调 setNameFilters。MIME 一侧没有自己的过滤引擎，它是站在 name filter 机制前面的翻译层，好处是扩展名清单不用您手抄，系统 MIME 数据库认得多少它就写出多少。文档里有个特例，application/octet-stream 翻出来就是 `All files (*)`，出处见第 1547-1562 行。副作用也写明了，调完 setMimeTypeFilters，nameFilters() 的返回值跟着变（第 1560-1562 行），两个接口读的是同一份名单。
 
-## defaultSuffix：过滤器不会替您补扩展名
+### defaultSuffix：过滤器不会替您补扩展名
 
 保存场景有个流传很广的误会：选了下拉里的 `Text files (*.txt)`，输入 notes，确认后拿到的路径自动带 .txt。笔者把内置实现的代码路径走了一遍，不补。您手输的名字走 typedFiles（第 1183-1217 行），它结尾把名单交给 addDefaultSuffixToFiles（第 1246-1271 行），而那个函数只认 defaultSuffix 属性，文件名里不含点才补一个点加后缀（第 1253-1255 行）。属性默认是空的，过滤器选了什么它一概不问。证据在 gui 一侧的 qplatformdialoghelper.cpp 第 410 行，QString defaultSuffix 默认构造为空。想补，自己 setDefaultSuffix 传 `txt`（第 1853-1857 行），文档说实参带前导点会被剥掉。
 
@@ -265,13 +265,13 @@ const QString path = QFileDialog::getSaveFileName(
 // path 不含点时按 selectedFilter 补齐后缀，比赌对话框的默认行为可靠
 ```
 
-## accept 的把关：文件不存在不关门，覆盖要问过您
+### accept 的把关：文件不存在不关门，覆盖要问过您
 
 内置实现的确认按钮按下后，accept（qfiledialog.cpp 第 2708-2797 行）按 FileMode 分三截把关。ExistingFile 与 ExistingFiles 一截：挨个查文件存在，不存在就弹 itemNotFound 的提示并且直接 return，对话框不关（第 2780-2790、2692-2700 行），您输错文件名想蒙混过去，窗是关不上的。选中的是个目录，它也不报错，当成导航钻进去（第 2791-2794 行）。AnyFile 一截管保存，目标已存在、又没开 DontConfirmOverwrite，就弹 itemAlreadyExists 问您要不要替换，QMessageBox 摆出 Yes 与 No，默认落在 No 上（第 2768-2776、2679-2690 行），替换要的是一次明确的 Yes。开了 DontConfirmOverwrite，问话整个跳过（第 2768 行）。Directory 一截最短，路径存在且真是目录就收下，不存在照旧 itemNotFound（第 2737-2751 行）。
 
 这三截都只管内置实现，原生对话框的确认行为归平台管，qfiledialog.cpp 的代码够不着。咱们把边界记下，跨平台测试时它就在差异清单的头几行里。
 
-## 侧边栏与预览：setSidebarUrls 在原生路上会被静默丢掉
+### 侧边栏与预览：setSidebarUrls 在原生路上会被静默丢掉
 
 对照来了。setNameFilters 写 options，原生拿得到，setSidebarUrls（第 401-406 行）只干一件事：内置控件在的时候把 URL 列表写进 qFileDialogUi->sidebar，nativeDialogInUse 为真时整个函数体直接跳过，一行警告都没有。sidebarUrls 同一套待遇，原生在用时返回一张空表（第 411-415 行）。原生助手那边也不是全无通道，helperPrepareShow 只有在 usingWidgets 的情况下才把侧边栏塞进 options（第 551-562 行），helperDone 在接受后把 options 里的写回控件（第 564-572 行），一来一回都建立在控件存在这个前提上。您把上头几段连起来读就明白，侧边栏是内置实现的私产，想在原生对话框上设置它，原生路径根本不读这些设置。
 
@@ -292,13 +292,13 @@ if (grid) {
 }
 ```
 
-## 上回逛到的目录：QSettings 里那份 QtProject/FileDialog
+### 上回逛到的目录：QSettings 里那份 QtProject/FileDialog
 
 有种说法是静态函数每次都从默认目录起步，想把上次的目录留下来得实例化自己存。笔者翻到的实情相反。私有类的 init 在构造时就读 QSettings（UserScope，组织名 QtProject，组名 FileDialog），把 lastVisited、viewMode、shortcuts、history 一并恢复（第 2910-2941 行，restoreFromSettings 第 2826-2861 行）。析构函数再调 saveSettings 写回，出处是第 373-378 行与第 2803-2824 行。而 lastVisitedDir 是一只进程级静态 QUrl（Q_GLOBAL_STATIC 在第 57 行，赋值点第 593、3960 行），同进程里几只对话框共享，跨进程重启靠 QSettings 续上。所以您什么都不传，弹出来的多半就是上回逛到的目录，程序重启了也一样。
 
 想要每次都从固定目录起步，办法是把 dir 实参传足，静态函数与构造函数都收这个参数（qfiledialog.h 第 159-165 行），或者实例化之后 setDirectory（qfiledialog.cpp 第 925 行）。再顺一句，saveSettings 记的键里还有 sidebarWidth 与 treeViewHeader（第 2803-2813 行），用户拖过的侧边栏宽度和列头布局它也存。存的位置不在您应用的 QSettings 里，Qt 把它们私底下记在 QtProject 名下。
 
-## 官方文档参考
+### 官方文档参考
 
 本篇基于 Qt 6.5+ / CMake 3.26+ / C++17，行为咱们在 6.9.1 源码核对过。
 
