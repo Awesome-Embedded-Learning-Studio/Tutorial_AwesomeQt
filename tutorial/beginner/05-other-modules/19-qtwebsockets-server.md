@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.19--QtWebSockets 服务端实战"
 description: "上一篇文章我们用 QtHttpServer 搭了一个 REST API，那套东西处理请求-响应模型绰绰有余。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

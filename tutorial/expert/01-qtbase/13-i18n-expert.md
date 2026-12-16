@@ -1,6 +1,10 @@
 ---
 title: QTranslator 与 QM 文件格式源码拆解
 description: tr 凭啥是静态的、context 是编译期类名还是运行期的、tr 找不到翻译返回空还是原文、translators 列表后装的为啥优先、installTranslator 去不去重、QM 文件开头那 16 字节到底是啥、消息查找是哈希表还是二分、translation 字段是 UTF-8 还是 UTF-16、复数 %n 怎么走、disambiguation 和 comment 啥关系、QTranslator 析构会不会自摘除——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

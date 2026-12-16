@@ -1,6 +1,10 @@
 ---
 title: 事件循环骨架——exec 与退出
 description: QCoreApplication::exec 栈上构造 QEventLoop 调 eventLoop.exec(ApplicationExec)；QEventLoop::exec 心脏是 while(!exit.loadAcquire()) 反复 processEvents(WaitForMore+EventLoopExec)；exit 用 storeRelease 置标志 + dispatcher->interrupt() 踹醒阻塞；ApplicationExec=0x80 / EventLoopExec=0x20 区分主循环/嵌套循环。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "QColumnView：多列级联视图"
 description: "前面我们用了两篇来聊 QTreeView——一个用缩进和展开/折叠来展示层级数据的经典树形控件。这种\"从左到右缩进\"的树形展示方式在 Windows 和 Linux 的文件管理器中几乎是标配。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

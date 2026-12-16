@@ -1,6 +1,10 @@
 ---
 title: QThread 源码拆解
 description: QThread 凭什么不是线程本身、run/exec 是什么关系、start 怎么经 pthread_create/CreateThread 把线程跑起来、QThreadData 这个每线程一个的身份包装了什么、started/finished 在哪个线程哪个时机发射、quit/exit 和协作式 requestInterruption 有什么区别、terminate 凭什么危险、QThread::create 怎么免去继承——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

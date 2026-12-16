@@ -1,6 +1,10 @@
 ---
 title: Qt 智能指针家族源码拆解
 description: QSharedPointer 的强+弱双引用计数怎么撑起共享那一支、QWeakPointer 凭啥不阻析构、weak 怎么原子地升级成 strong、QPointer 为啥只能跟踪 QObject 却永远升不成 QSharedPointer、QScopedPointer 的栈上 RAII、Qt6 的 deprecated 态度——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

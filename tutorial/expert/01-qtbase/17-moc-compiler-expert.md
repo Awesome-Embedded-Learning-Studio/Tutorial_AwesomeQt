@@ -1,6 +1,10 @@
 ---
 title: MOC 编译器原理——元对象代码生成
 description: Qt 6 MOC 工具的源码级拆解——runMoc 的三段式流水线（预处理嚼符号、parse 解析成 ClassDef 中间表示、generate 生成代码），generateCode 的四段输出（字符串池去重、UintData 数据表、staticMetaObject 七字段聚合、qt_metacall/qt_static_metacall/qt_metacast 函数体），以及 moc 产物与运行期 metacall 的对接。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

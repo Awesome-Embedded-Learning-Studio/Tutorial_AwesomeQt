@@ -1,6 +1,10 @@
 ---
 title: Qt 智能指针家族源码索引
 description: QSharedPointer 的 ExternalRefCountData 双计数（强+弱）、QWeakPointer 不阻析构与 weak→strong 升级、自定义 deleter 子类存储、QEnableSharedFromThis 回填、QPointer Qt6 实现（委托 QWeakPointer + strongref=-1 哨兵）、QScopedPointer 栈上 RAII、Qt6 deprecated 态度。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

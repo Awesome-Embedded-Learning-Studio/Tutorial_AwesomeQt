@@ -1,6 +1,10 @@
 ---
 title: 槽对象——函数指针顶替虚函数表
 description: QSlotObjectBase 一个函数指针加原子计数非虚设计（源码注释亲述动机）、Operation 三操作加 NumOperations 哨兵、QCallableObject 接 QFunctorSlotObject 的班（Compare 只认成员函数指针，lambda 落 Q_FALLTHROUGH）、connectImpl 与字符串版两条 UniqueConnection 判重路径、~Connection 经 destroyIfLastRef 销毁槽对象、SlotObjectGuard 发射期持引用。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

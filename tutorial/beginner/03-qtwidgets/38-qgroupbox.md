@@ -1,6 +1,10 @@
 ---
 title: "QGroupBox：分组框"
 description: "在 Qt 的控件体系里，QGroupBox 是最容易被忽视的一个。它不像 QPushButton 那样有点击交互，不像 QTableView 那样承载复杂的数据展示，也不像 QProgressBar 那样有动感的视觉效果。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

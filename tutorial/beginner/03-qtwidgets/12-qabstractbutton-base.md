@@ -1,6 +1,10 @@
 ---
 title: "QAbstractButton：按钮基类机制"
 description: "我们在 Qt 开发中几乎每天都要跟按钮打交道——QPushButton、QCheckBox、QRadioButton、QToolButton，这些控件看起来各不相同，但它们全部继承自同一个基类：QAbstractButton。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

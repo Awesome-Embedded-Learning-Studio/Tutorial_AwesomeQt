@@ -1,6 +1,10 @@
 ---
 title: "HTTP 通信"
 description: "到目前为止我们讲了 TCP 和 UDP，它们是传输层的协议，属于网络编程的底层操作。但在实际项目中，你大概率不需要直接操作 Socket——你需要的是更高层的协议，比如 HTTP。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: QObject 元对象系统源码拆解
 description: Qt 6 元对象系统的源码级拆解——从 d_ptr 的 PIMPL 布局，到 QMetaObject 的静态元数据表，再到 metacall 的总分发框架，把 Q_OBJECT 宏背后 moc 到底塞了什么，交代清楚。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

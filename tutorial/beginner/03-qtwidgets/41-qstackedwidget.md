@@ -1,6 +1,10 @@
 ---
 title: "QStackedWidget：堆叠页面控件"
 description: "QStackedWidget 是 Qt 里最\"低调\"的多页容器。它不像 QTabWidget 那样自带一排醒目的标签栏，也不像 QToolBox 那样有可折叠的分区标题——它什么导航控件都没有，就只是一堆 QWidget 叠在一起，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

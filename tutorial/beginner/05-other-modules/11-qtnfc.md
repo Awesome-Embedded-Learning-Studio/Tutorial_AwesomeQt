@@ -1,6 +1,10 @@
 ---
 title: "QtNFC 近场通信"
 description: "NFC（Near Field Communication，近场通信）在日常生活中出现的频率比很多人意识到的要高——门禁卡、公交卡、银行卡闪付、Android Beam（虽然已经废弃了）、NFC 标签贴纸，全都用的这套协议。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

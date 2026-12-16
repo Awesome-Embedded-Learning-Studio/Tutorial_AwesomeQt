@@ -1,6 +1,10 @@
 ---
 title: QMetaObject 静态元数据表
 description: QMetaObject 是每个类一个的只读静态表（struct），Data 七槽位固定布局，SuperData 双模式包装父类引用，Q_OBJECT 宏声明 staticMetaObject + 三个虚函数，moc 填 static_metacall 槽。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

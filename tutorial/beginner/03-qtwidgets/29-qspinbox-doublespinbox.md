@@ -1,6 +1,10 @@
 ---
 title: "QSpinBox / QDoubleSpinBox：数字步进框"
 description: "我们在前面两篇分别讲了 QComboBox（下拉选择框）和 QFontComboBox（字体选择下拉框）。这两个控件解决的是\"从有限候选集中选一个\"的问题。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

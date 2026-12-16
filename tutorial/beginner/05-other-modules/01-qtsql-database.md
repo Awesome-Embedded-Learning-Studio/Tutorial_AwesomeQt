@@ -1,6 +1,10 @@
 ---
 title: "QtSql 数据库连接与查询"
 description: "说实话，做应用开发做到一定程度，一定会撞上数据持久化这堵墙。你可以用文件、用 JSON、用 XML，但当你需要结构化查询、事务保证、并发读写的时候，这些方案统统不够看。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

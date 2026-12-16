@@ -1,6 +1,10 @@
 ---
 title: 对象树父子关系建立——setParent_helper
 description: setParent 公开方法只做 Q_D+Q_ASSERT(!isWidget) 转手 setParent_helper；setParent_helper 三段式（o==parent return / 旧父 removeAt+双标志发 ChildRemoved / parent=o 改指针 / 新父 append+双标志且非 widget 发 ChildAdded）；sendChildEvents/receiveChildEvents 是 QObjectData 基类的 1 bit 位域，QObjectPrivate 构造默认 true。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

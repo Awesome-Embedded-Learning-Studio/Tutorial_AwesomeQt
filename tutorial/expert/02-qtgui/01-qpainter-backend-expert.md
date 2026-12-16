@@ -1,6 +1,10 @@
 ---
 title: QPainter 后端架构——引擎归属、分发双轨与 widget 绘制链
 description: "QtGui 卷开卷深潜：QPainter::begin 的七道失败关卡与引擎归属、paintEngine 是纯虚函数设备负责创建而画笔只管接管、QImage 惰性缓存同一引擎跨 painter 复用、QPixmap 经两级转发本质是内部 QImage 的 raster 绘制、autoDestruct 恒假引擎所有权稳定归设备侧、单画笔协定只是一个 ushort 计数器加 sharedPainter 例外通道、非 extended 引擎吃脏标志惰性同步而 extended 走即时通知轨、四矩阵在 painter 侧合成 engine 对 window 与 viewport 不知情、widget 重绘由 UpdateRequest 驱动经 repaintManager 到 paintAndFlush 而 Paint 事件只是链路中段经 sendSpontaneousEvent 同步补发、QWidget::paintEngine 是打警告返回空指针的空壳、引擎真身是 backingstore 的 QImage、flush 与 rhiFlush 是并列二选一非失败回退、raster 引擎把光栅化拆成双路同产 QT_FT_Span 的 span 生产线、线程检查只存在于 debug 构建且只在 draw 里只警告不拦截，十几处常见说法与 6.9.1 源码逐一对质。"
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

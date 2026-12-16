@@ -1,6 +1,10 @@
 ---
 title: 原子引用计数操作
 description: QBasicAtomicInt、QtPrivate::RefCount 的 ref/deref 实现，memory ordering，静态对象标记（-1）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

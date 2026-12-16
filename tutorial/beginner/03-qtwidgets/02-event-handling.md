@@ -1,6 +1,10 @@
 ---
 title: "事件处理与传播"
 description: "在 Qt 中，几乎所有的用户交互和系统通知都是通过事件来传递的——鼠标点击是 QMouseEvent，键盘按下是 QKeyEvent，窗口大小改变是 QResizeEvent，定时器触发是 QTimerEvent。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

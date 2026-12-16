@@ -1,6 +1,10 @@
 ---
 title: "QScrollBar：滚动条"
 description: "我们在讲 QAbstractScrollArea 的时候提到过，QScrollArea 内部自动管理了一对 QScrollBar——当内容超出可视区域时，滚动条自动出现，用户拖动滚动条就能滚动内容。这套机制在绝大多数场景下够用了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

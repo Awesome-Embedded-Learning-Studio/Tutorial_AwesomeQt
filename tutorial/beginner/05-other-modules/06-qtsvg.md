@@ -1,6 +1,10 @@
 ---
 title: "QtSvg 矢量图形"
 description: "做 GUI 开发迟早会遇到图标模糊的问题。你画了一个 32x32 的 PNG 图标，在 1080p 屏幕上看着挺清晰，放到 4K 屏幕上或者高 DPI 缩放下就糊成马赛克了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

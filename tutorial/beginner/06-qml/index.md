@@ -1,6 +1,10 @@
 ---
 title: "06 · QML 现代界面"
 description: "Qt 的声明式 UI 框架。建议在学完 QtWidgets 后开始本模块。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

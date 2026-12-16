@@ -1,6 +1,10 @@
 ---
 title: "QTabBar：独立标签栏"
 description: "上一讲我们完整拆解了 QTabWidget——它把标签栏和页面区域打包在一起，用起来很方便。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

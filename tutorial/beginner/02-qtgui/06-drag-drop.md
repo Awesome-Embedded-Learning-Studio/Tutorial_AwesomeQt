@@ -1,6 +1,10 @@
 ---
 title: "拖放系统"
 description: "说实话，拖放这个功能在很多应用里看起来像是\"锦上添花\"，但真正做项目的时候你会发现它几乎是刚需。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

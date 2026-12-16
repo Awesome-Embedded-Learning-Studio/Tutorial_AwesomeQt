@@ -1,6 +1,10 @@
 ---
 title: "QOpenGLWidget 嵌入 OpenGL"
 description: "说实话，我一开始对在 Qt 里写 OpenGL 是有抵触心理的。QPainter 画各种图形不好吗，为什么要折腾 GPU？"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

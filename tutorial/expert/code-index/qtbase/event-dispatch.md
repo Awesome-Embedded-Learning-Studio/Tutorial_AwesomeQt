@@ -1,6 +1,10 @@
 ---
 title: 事件分发——dispatcher 抽象与 send/post 双路
 description: processEvents 是转发 wrapper；QAbstractEventDispatcher 把 processEvents/registerTimer/wakeUp/interrupt 全声明纯虚（平台后端实现）；notify 是分发总入口；sendEvent 同步直发不删事件；notifyInternal2 强制同线程规则；postEvent 异步入队+wakeUp；sendPostedEvents 取出后走 sendEvent 派发并 unique_ptr 删事件；priority 降序+等优先级 FIFO。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

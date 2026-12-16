@@ -1,6 +1,10 @@
 ---
 title: "变体与类型系统"
 description: "说实话，第一次见到 QVariant 的时候，我心里是拒绝的。C++ 是强类型语言，搞个什么都能装的容器，这不是开历史倒车吗？"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

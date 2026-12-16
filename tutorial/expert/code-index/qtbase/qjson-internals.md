@@ -1,6 +1,10 @@
 ---
 title: JSON 解析与 CBOR 内核源码索引
 description: Qt 6.9.1 源码中 QJsonDocument + QJsonPrivate + QCborContainerPrivate + 手写 Parser + Writer 的已验证证据——自 Qt 5.15 起 JSON 内部表示已是 QCborValue、手写递归下降解析器直接产 CBOR、QCborContainerPrivate 的 QSharedData 引用计数与 COW、QVariant 互转零拷贝中介、QJsonValue 把 Integer 合并进 Double 的 CBOR 副产物、死枚举与已删的二进制 API。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

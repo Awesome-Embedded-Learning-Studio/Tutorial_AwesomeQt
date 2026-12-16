@@ -1,6 +1,10 @@
 ---
 title: "QFileDialog：文件选择对话框"
 description: "到目前为止我们聊了很多对话框——QMessageBox 弹提示、QInputDialog 要输入、QColorDialog 选颜色、QFontDialog 选字体。这些对话框的共同特点是：它们操作的都是内存中的数据，不涉及文件系统。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: UNIX 分发器——eventfd、poll 一轮与 timer 表
 description: wakeUp 在 Linux 写 eventfd 值 1（pipe 写 0 字节是回退，wakeUps 原子位去重）、canWait 三条件（canWaitLocked 且未 interrupt 且 WaitForMoreEvents）、poll 超时是 QDeadlineTimer（timerWait 首个未激活 timer 剩余时间、无 timer 时 Forever、EINTR 按剩余重算）、pollfd 每轮现算、SocketNotifier 三槽 QHash 与 SockAct 两段接力（activated 发射点在 QSocketNotifier::event）、QTimerInfo 二分插入加 rotate 回插加 activateRef 防递归、CoarseTimer 主动对齐边界（5% 上限挤同一刻醒）、interrupt 置标志加 wakeUp。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

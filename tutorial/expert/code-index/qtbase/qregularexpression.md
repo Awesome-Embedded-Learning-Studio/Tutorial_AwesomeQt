@@ -1,6 +1,10 @@
 ---
 title: QRegularExpression（封装 PCRE2）源码索引
 description: QRegularExpression 隐式共享 QExplicitlySharedDataPointer、构造懒编译（首次 match/isValid 才编译 isDirty）、Qt 用 PCRE2 16 位宽 _16 接口不转 UTF-8（pattern.constData 直接传 PCRE2_SPTR16）、强制 PCRE2_UTF、PatternOption 值与 PCRE2 不同需 convertToPcreOptions 映射、JIT Release 默认开（Debug/macOS Rosetta 关）编译时自动 pcre2_jit_compile、Qt 用 pcre2_match_16 非 jit_match（内部自动检测 JIT）、JIT 栈 thread_local、match_context/match_data per-call、ovector 拷贝依赖 PCRE2_UNSET==-1、(?J) 重复命名 qWarning 放行不支持、线程安全三层（隐式共享+mutex+thread_local JIT 栈）、const 对象可跨线程并发 match、anchoredPattern 用 \A(?:...)\z、wildcard 默认文件路径 glob。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

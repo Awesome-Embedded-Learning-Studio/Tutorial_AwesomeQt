@@ -1,6 +1,10 @@
 ---
 title: "QPlainTextEdit：纯文本高性能编辑器"
 description: "上一篇我们花了整篇文章来拆解 QTextEdit 的富文本能力——QTextDocument 四层结构、QTextCursor 的光标操作、字符格式和段落格式。QTextEdit 确实强大，但它有一个绕不开的软肋：性能。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

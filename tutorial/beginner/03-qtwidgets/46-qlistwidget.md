@@ -1,6 +1,10 @@
 ---
 title: "QListWidget：便捷列表控件"
 description: "Qt 的 Model/View 架构把数据和显示分离得很好，但不可否认，当你只是想快速搞一个列表出来——显示几个选项、让用户点选、显示一些图标——直接上手 QStringListModel 加 QListView 那套东西确实有点重。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

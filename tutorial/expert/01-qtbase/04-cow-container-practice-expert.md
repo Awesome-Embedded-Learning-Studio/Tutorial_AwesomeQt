@@ -1,6 +1,10 @@
 ---
 title: COW 在 Qt 容器中的实战
 description: QString、QByteArray、QList 各自的 detach 触发点，const 与非 const 访问的性能差异，fromRawData 与 QVarLengthArray 的取舍。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

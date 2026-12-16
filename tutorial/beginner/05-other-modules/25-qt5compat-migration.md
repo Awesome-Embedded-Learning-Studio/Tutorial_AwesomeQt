@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.25--Qt5Compat 兼容层与迁移指南"
 description: "Qt 6 在 2020 年发布的时候做了一个非常大胆的决定：大量 Qt 5 时代的 API 被直接移除，不是标记为 deprecated 然后继续可用，而是从头文件里彻底删除了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

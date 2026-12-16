@@ -88,7 +88,22 @@ function hasContent(dir: string): boolean {
 export function buildSidebar(): DefaultTheme.Sidebar {
   const sidebar: DefaultTheme.Sidebar = {}
 
-  // 新结构（issue #35）：入门（旧入门+进阶合并，scripts/merge_legacy.py 生成）、Qt 源码分析（旧专家）
+  const chapterNames: Record<string, string> = {
+    '01': '第一个窗口', '02': '对象之间的协作', '03': '任务与程序结构',
+    '04': '字体、颜色与层次', '05': '可伸缩的窗口', '06': '选择控件',
+    '07': '输入与无障碍', '08': '窗口命令与对话框', '09': '文档与文件',
+    '10': '文本编辑与搜索', '11': '同一份数据的多种视图', '12': '从像素到画布',
+    '13': '样式与自定义控件', '14': '设计系统与动效', '15': '读懂桌面软件',
+    '16': '可中断的耗时任务', '17': '应对应用变化', '18': '测试、兼容与交付',
+    '19': '网络与 Web', '20': '设备与现场数据', '21': '数据库、报表与打印',
+    '22': '音视频与语音', '23': '从 Widgets 到 QML', '24': 'GPU 与三维图形',
+  }
+  sidebar['/gui/'] = scanDir(join(DOCS_ROOT, 'gui'), '/gui').map(chapter => {
+    const number = chapter.items?.[0]?.link?.match(/^\/gui\/(\d+)-/)?.[1]
+    if (!number) return chapter
+    return { ...chapter, text: `${number}　${chapterNames[number] ?? chapter.text}`, collapsed: true }
+  })
+
   const beginnerNew = join(DOCS_ROOT, 'beginner')
   if (hasContent(beginnerNew)) {
     sidebar['/beginner/'] = scanDir(beginnerNew, '/beginner')

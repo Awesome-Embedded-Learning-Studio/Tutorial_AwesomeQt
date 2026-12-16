@@ -1,6 +1,10 @@
 ---
 title: "C++ 与 QML 互操作"
 description: "前三篇教程里我们一直在 QML 的世界里打转——声明属性、绑定数据、摆控件、写布局。这些东西做纯展示型 UI 绰绰有余，但一个真实的桌面或嵌入式应用不可能只靠 QML 打天下。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

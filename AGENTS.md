@@ -38,16 +38,15 @@ qt_src/qt6.9.1/                                    Qt 6.9.1 源码（gitignore�
 - **踩坑必须写后果**：不只写错误做法，必须写清会造成什么后果（double free / vtable 错误 / 信号不触发 / 时序错乱等）。只写真碰到的坑，不编造。
 - **文档禁止完整可运行代码**：教程只给伪代码和关键片段，完整工程交 `src/examples/`。每个 `src/examples/` 工程最少五件套（`widget.h` + `widget.cpp` + `main.cpp` + `CMakeLists.txt` + `.gitignore`），且 `cmake -B build && cmake --build build` 直接成功。
 - **链接必须真实**：不编造 URL，宁可不贴也不瞎写。外部链接指向 Qt 官方文档并标 Qt 版本。
-- **文章五段结构**：前言 / 环境说明 / 核心概念讲解（含穿插随堂测验）/ 踩坑预防 / 练习项目 / 官方文档参考链接。
 - **构建 / 校验**：`pnpm install` → `pnpm dev`（热更新）/ `pnpm build`（分卷并行）；示例 `cmake -B build && cmake --build build`。
 
 ## 你来做什么？（按场景路由）
 
-| 场景 | 去哪 |
-|---|---|
-| 贡献文章 / 代码示例 / 实例库 | [CONTRIBUTING.md](CONTRIBUTING.md)（五段结构、五件套、PR 清单） |
-| 构建与校验命令 | `pnpm dev` / `pnpm build` / `cmake -B build && cmake --build build` |
-| 专家层源码查证 | 本地 `qt_src/qt6.9.1/`（不入库，gitignore） |
-| 死链检查 | `python3 scripts/document/check_links.py` |
+| 场景                         | 去哪                                                                |
+| ---------------------------- | ------------------------------------------------------------------- |
+| 贡献文章 / 代码示例 / 实例库 | [CONTRIBUTING.md](CONTRIBUTING.md)（五段结构、五件套、PR 清单）     |
+| 构建与校验命令               | `pnpm dev` / `pnpm build` / `cmake -B build && cmake --build build` |
+| 专家层源码查证               | 本地 `qt_src/qt6.9.1/`（不入库，gitignore）                         |
+| 死链检查                     | `python3 scripts/document/check_links.py`                           |
 
 > 本文件只描述项目规则与入口，不依赖任何私有配置。旧教程已归档到 `tutorial/legacy/`，新教程规划中（见 issue #35）。

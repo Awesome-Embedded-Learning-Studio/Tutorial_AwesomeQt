@@ -1,6 +1,10 @@
 ---
 title: "QTableView：Model 驱动表格视图"
 description: "上一篇我们聊了 QTableWidget，一个把 Model 和 View 合二为一的便捷表格控件。如果你只是想快速搞一个成绩单、配置参数表或者 CSV 预览面板，它确实够用。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

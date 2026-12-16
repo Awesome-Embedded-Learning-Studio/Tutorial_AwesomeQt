@@ -1,6 +1,10 @@
 ---
 title: "QUndoView：撤销历史视图"
 description: "之前我们接触过不少文本编辑、表格操作类的控件，在这些场景里，撤销（Undo）和重做（Redo）几乎是不可或缺的功能。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

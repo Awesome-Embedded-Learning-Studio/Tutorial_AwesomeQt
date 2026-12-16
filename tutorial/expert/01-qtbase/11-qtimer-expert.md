@@ -1,6 +1,10 @@
 ---
 title: QTimer 源码拆解
 description: QTimer 凭什么是软件定时器、start 怎么经 QObject::startTimer 在事件 dispatcher 上注册、到点怎么从 Timer 事件走到 timeout 信号、TimerType 三档（Precise/Coarse/VeryCoarse）精度差在哪、QBasicTimer 怎么绕过 startTimer 直接走 dispatcher、singleShot 内部那个 QSingleShotTimer 私有类到底干了什么——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

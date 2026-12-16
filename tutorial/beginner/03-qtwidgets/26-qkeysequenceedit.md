@@ -1,6 +1,10 @@
 ---
 title: "QKeySequenceEdit：快捷键录入控件"
 description: "我们在做桌面应用的时候，快捷键几乎是标配功能——Ctrl+S 保存、Ctrl+Z 撤销、Ctrl+C 复制，这些是所有桌面用户闭着眼都能按出来的肌肉记忆。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

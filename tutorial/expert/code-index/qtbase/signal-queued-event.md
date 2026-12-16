@@ -1,6 +1,10 @@
 ---
 title: 排队事件全链——参数从深拷贝到销毁
 description: queuedConnectionTypes 补查逐参数取 QMetaType、DIRECT_CONNECTION_ONLY 单个 static int 哨兵、QMetaCallEvent 的 Data 结构布局与 prealloc_ 三格小缓冲、queued_activate 组装（nargs 多 1 第 0 位返回槽）、接收线程 event case MetaCall 进 placeMetaCall 三路分流、semaphore 在基类析构放行、事件析构逐参数 destroy 闭环。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

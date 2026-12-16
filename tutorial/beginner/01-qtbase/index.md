@@ -1,6 +1,10 @@
 ---
 title: "01 · QtBase 核心模块"
 description: "Qt 的基石模块，涵盖 QObject 元对象系统、信号槽机制、字符串处理、容器、文件 I/O、多线程等核心知识。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

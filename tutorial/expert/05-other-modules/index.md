@@ -1,6 +1,10 @@
 ---
 title: "05 · 其他扩展模块（专家）"
 description: "深入 25 个扩展模块源码：数据库驱动插件机制、Charts 渲染流水线、Multimedia 平台后端、SVG 解析器、打印 PDF 引擎、Modbus PDU 协议栈、MQTT 帧编解码、BLE 栈封装、状态机执行引擎、3D ECS 架构等。共 25 篇。"
+current_status:
+  title: 章节规划中
+  detail: 您看到的是选题目录，正文尚未收录。
+  variant: draft
 ---
 
 

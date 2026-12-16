@@ -1,6 +1,10 @@
 ---
 title: 对象树与所有权源码拆解
 description: Qt 6 对象树的源码级拆解，覆盖 setParent_helper 三段式与双标志门控、~QObject 删子摘己的固定析构顺序、deleteChildren 手写循环防 double-free、deleteLater 投递 DeferredDelete、moveToThread 的对象树同线程约束，以及 QWidget 的 willBeWidget 快速分支。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "03 · QtWidgets 传统界面（专家）"
 description: "深入 QtWidgets 源码：布局尺寸分配算法、QApplication::notify 事件分发全流程、Model/View 解耦机制、QSS 解析与应用、控件渲染脏矩形与 Backing Store、对话框模态事件循环、主窗口 Dock 布局引擎、BSP 树碰撞检测、动画时间轴、MDI 子窗口管理，以及 64 个控件源码拆解。共 74 篇。"
+current_status:
+  title: 章节规划中
+  detail: 您看到的是选题目录，正文尚未收录。
+  variant: draft
 ---
 
 

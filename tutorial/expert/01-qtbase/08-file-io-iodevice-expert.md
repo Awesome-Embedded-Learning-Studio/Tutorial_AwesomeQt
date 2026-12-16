@@ -1,6 +1,10 @@
 ---
 title: QIODevice 与 QFile 源码拆解
 description: QIODevice 凭什么当所有 IO 类的基类、readData/writeData 为什么是纯虚、随机访问和顺序访问怎么分叉、QRingBuffer 缓冲的两条 read 路径、readyRead/bytesWritten 到底谁发射、QFile 是不是直接封装 fd、QSaveFile 凭啥原子写——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

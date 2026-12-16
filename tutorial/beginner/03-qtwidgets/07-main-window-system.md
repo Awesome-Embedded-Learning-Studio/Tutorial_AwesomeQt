@@ -1,6 +1,10 @@
 ---
 title: "QMainWindow 主窗口体系"
 description: "前面我们写的所有示例都是继承 QWidget 做主窗口，拉几个控件上去就完事了。对于一个只有两三个按钮的小工具来说，QWidget 完全够用。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

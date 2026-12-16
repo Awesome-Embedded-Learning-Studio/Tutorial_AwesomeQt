@@ -1,6 +1,10 @@
 ---
 title: "QTableWidget：便捷表格控件"
 description: "前面我们聊了列表控件（QListWidget/QListView）和树形控件（QTreeWidget/QTreeView），它们分别处理一维线性数据和层级树形数据。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

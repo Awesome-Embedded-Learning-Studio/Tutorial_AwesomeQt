@@ -1,6 +1,10 @@
 ---
 title: QTimer 源码索引
 description: QTimer 继承 QObject 的软件定时器地基、start→QObject::startTimer→dispatcher 注册链、event case Timer→timerEvent→timeout 派发、TimerType 三档（Precise/Coarse/VeryCoarse）与容差、stop/killTimer 注销、QBasicTimer 绕过 startTimer 直接走 dispatcher、singleShot 用 QSingleShotTimer 私有类。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

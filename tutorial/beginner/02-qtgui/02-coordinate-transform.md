@@ -1,6 +1,10 @@
 ---
 title: "坐标系与 QTransform 变换"
 description: "说实话，刚开始学 QPainter 的时候，我以为只要会画矩形和圆就够了。直到有一天我需要画一个旋转 45 度的指针仪表盘，我盯着屏幕上那根斜着的线，脑子里只有一个想法：难道我要手算每个点的坐标？"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "QToolBar：工具栏"
 description: "工具栏这个东西，新手写 Qt 的时候往往对它缺乏敬畏心——往 addToolBar 里塞几个 QAction 就完事了，和菜单栏操作一回事嘛。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

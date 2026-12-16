@@ -1,6 +1,10 @@
 ---
 title: QTranslator 与 QM 文件格式源码索引
 description: tr() 由 Q_OBJECT 的 QT_TR_FUNCTIONS 植入、tr 找不到翻译返回原文非空串、translate 遍历 translators 列表 prepend 故后装优先、installTranslator 不去重、QM 文件 16 字节随机二进制 magic（非可读串）、QM 无版本号字段 Qt5/Qt6 兼容、四子节 Contexts/Hashes/Messages/NumerusRules、context 查找哈希+桶线性、消息查找二分搜索预排序哈希数组（非哈希表）、ELF hash、getMessage 变长 TLV 精确匹配、translation 是 UTF-16 大端（非 UTF-8）sourceText 是 UTF-8、复数 NumerusRules 字节码虚拟机、disambiguation=comment 新旧名并存、Dependencies 链式查找、QTranslator 析构自摘除（QCoreApplication 不拥有）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: QVariant 源码拆解
 description: QVariant 凭什么装下任意类型（packedType 位域做的类型擦除）、小类型怎么内联在 24 字节联合体里省掉堆分配、QMetaTypeInterface 的函数指针虚表怎么驱动构造析构、setValue 与 value 的快慢两条路、convert 的三层回退查找链、Qt6 怎么把 QVariant 并入 QMetaType，以及 Qt5 升 Qt6 后 isNull 与 equals 的两处行为变化（breaking change），全部从源码里拆出来讲。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

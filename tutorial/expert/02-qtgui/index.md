@@ -1,6 +1,10 @@
 ---
 title: "02 · QtGui 绘图与图像（专家）"
 description: "深入绘图系统源码：QPainter 渲染后端与 QPaintEngine、QTransform 矩阵运算优化、QImage 像素格式与内存布局、字体引擎 HarfBuzz 集成、OpenGL 上下文管理、拖放平台 DnD 协议封装。共 6 篇。"
+current_status:
+  title: 源码分析更新中
+  detail: 您可以从章节目录打开已收录的文章。
+  variant: polishing
 ---
 
 

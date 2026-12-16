@@ -1,6 +1,10 @@
 ---
 title: "QWizard：向导对话框"
 description: "如果你用过任何桌面软件的安装程序，那你一定见过那种\"下一步……下一步……完成\"的多步骤对话框序列。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

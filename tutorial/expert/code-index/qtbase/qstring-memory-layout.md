@@ -1,6 +1,10 @@
 ---
 title: QString 内存模型与编译期视图
 description: QString 的类成员布局（无 SSO）、Data typedef/QStringPrivate 链、静态空对象 _empty、构造路径、容量管理（resize/reserve/squeeze）、QStringLiteral/_s/fromRawData 编译期视图、QStringView 不持有语义。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

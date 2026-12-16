@@ -1,6 +1,10 @@
 ---
 title: "安装 Qt6"
 description: "Qt 在线安装器与组件页的选择：Desktop 组件在三平台各自的工具链（MinGW / MSVC / GCC），CMake 与 Qt Creator 的取舍。坑的后果与根因：安装路径带空格、装了 Visual Studio 没勾 C++ 桌面开发工作负载、Linux 只装编译依赖不装 xcb 运行库、WSL2 里手写 DISPLAY。附清华 TUNA 镜像加速（--mirror 参数）与装完后的验证命令。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

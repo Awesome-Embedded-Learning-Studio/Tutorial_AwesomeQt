@@ -1,6 +1,10 @@
 ---
 title: "QRadioButton：单选按钮"
 description: "QRadioButton 是所有 GUI 框架里最\"看着简单但用起来有坑\"的控件之一。表面上看，它就是一个圆形的选择框——选中就填充一个小圆点，没选就空着。你把它往界面上放几个，同一组里只能选一个，完事。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

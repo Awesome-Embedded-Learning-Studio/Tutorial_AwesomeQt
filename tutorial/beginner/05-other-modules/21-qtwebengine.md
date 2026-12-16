@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.21--QtWebEngine 内嵌 Chromium 浏览器"
 description: "上一篇我们用 QWebEngineView 作为 QWebChannel 的前端容器，但当时没有深入讲 WebEngine 本身。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

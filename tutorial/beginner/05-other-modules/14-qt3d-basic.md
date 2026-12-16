@@ -1,6 +1,10 @@
 ---
 title: "Qt 3D 场景搭建"
 description: "说到 Qt 里的 3D 渲染，大部分人的第一反应是 QtQuick3D —— 那个在 QML 里写 View3D + Model 的方案。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

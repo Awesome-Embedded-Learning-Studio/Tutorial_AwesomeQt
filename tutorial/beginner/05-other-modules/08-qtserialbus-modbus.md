@@ -1,6 +1,10 @@
 ---
 title: "Qt Serial Bus Modbus 通信"
 description: "如果你做的是工业自动化、能源管理、楼宇控制这类领域的软件开发，Modbus 是一个绕不开的协议。它诞生于 1979 年，最初由 Modicon 公司（现在的施耐德电气）为 PLC 通信设计，至今仍然是工业现场最广泛使用的通信协议之一。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

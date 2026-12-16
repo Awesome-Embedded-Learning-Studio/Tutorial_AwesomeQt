@@ -1,6 +1,10 @@
 ---
 title: "IDE 配置"
 description: "VS Code、CLion、Qt Creator 三家 IDE 接上 Qt 工具链的方法。真正的配置只有两件事：告诉 IDE 用哪套编译器（VS Code 的 Kit / CLion 的 Toolchain / Qt Creator 的 Kit 三件套），再告诉它 Qt 装在哪（CMAKE_PREFIX_PATH，三家入口不同、填的是同一个值）。含智能提示自动注入、launch.json 调试配置、QString 的 pretty-printer、connect 日志开关与断点落点。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

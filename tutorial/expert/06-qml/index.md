@@ -1,6 +1,10 @@
 ---
 title: "06 · QML 现代界面（专家）"
 description: "深入 QML 引擎源码：绑定引擎表达式求值与依赖追踪、Controls 样式插件加载、C++/QML 类型注册与元对象桥接、动画引擎时间轴与渲染线程、组件编译器与 AOT、模型视图虚拟化与回收池、WorkerScript 独立 JS 引擎，以及 V4 JIT/GC 和 QQmlEngine 类型桥接 2 个专家专属章节。共 9 篇。"
+current_status:
+  title: 章节规划中
+  detail: 您看到的是选题目录，正文尚未收录。
+  variant: draft
 ---
 
 

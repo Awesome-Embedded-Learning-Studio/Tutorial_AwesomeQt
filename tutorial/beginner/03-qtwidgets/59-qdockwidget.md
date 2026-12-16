@@ -1,6 +1,10 @@
 ---
 title: "QDockWidget：可停靠浮动面板"
 description: "如果你用过 Qt Creator、Visual Studio、Eclipse 这类 IDE，或者 GIMP、Blender 这类专业工具，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

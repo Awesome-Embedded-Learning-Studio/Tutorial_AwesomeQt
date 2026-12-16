@@ -1,6 +1,10 @@
 ---
 title: "QtBluetooth 蓝牙"
 description: "蓝牙技术在消费电子领域已经无处不在——无线耳机、智能手环、车载系统、IoT 传感器，几乎所有带\"无线\"字样的外设都走蓝牙。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

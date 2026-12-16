@@ -1,6 +1,10 @@
 ---
 title: "QFontDialog：字体选择对话框"
 description: "上一节我们聊了 QColorDialog，用户选颜色用的。这一节轮到 QFontDialog——让用户选字体。这两个对话框在文本编辑器、绘图工具、排版软件中几乎总是成对出现：先选字体决定文字长什么样，再选颜色决定文字是什么颜色。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

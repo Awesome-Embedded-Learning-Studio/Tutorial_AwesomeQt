@@ -1,6 +1,10 @@
 ---
 title: 事件循环源码拆解
 description: Qt 6 事件循环的源码级拆解——从 QCoreApplication::exec 进 QEventLoop 的 while 心脏，经 processEvents 转发平台 dispatcher，到 notify/sendEvent 同步与 postEvent/sendPostedEvents 异步双路分发，再到 DeferredDelete 全链路、timerEvent 入口与事件过滤器双层拦截。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

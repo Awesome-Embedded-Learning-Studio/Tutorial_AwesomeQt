@@ -1,6 +1,10 @@
 ---
 title: "QPrintPreviewDialog：打印预览"
 description: "上一篇我们用 QPrintDialog 让用户选择打印机和配置参数，但用户在正式打印之前最想看到的是什么？是效果。打印消耗纸张和墨粉，如果打印出来的内容歪了、表格被截断、字体太大或太小、页码位置不对，用户只能扔掉重打。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

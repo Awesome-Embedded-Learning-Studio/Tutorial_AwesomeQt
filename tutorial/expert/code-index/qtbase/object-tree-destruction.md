@@ -1,6 +1,10 @@
 ---
 title: 对象树析构级联与 deleteLater
 description: ~QObject 尾部先 deleteChildren() 删子再 setParent_helper(nullptr) 摘己（子先于父）；deleteChildren 故意不用 qDeleteAll 而手写索引 for 循环（子析构可能删兄弟致 double-free），循环体先置 children[i]=nullptr 再 delete 防重入；deleteLater 去重(deleteLaterCalled)+postEvent(QDeferredDeleteEvent)；DeferredDelete 三种时机判定不满足则 re-post 不丢失。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

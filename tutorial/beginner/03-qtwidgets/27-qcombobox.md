@@ -1,6 +1,10 @@
 ---
 title: "QComboBox：下拉选择框"
 description: "我们做桌面应用开发的时候，\"让用户从一组预设选项里挑一个\"这种需求几乎是避不开的——选择所在城市、选择字体大小、选择导出格式、选择网络协议。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

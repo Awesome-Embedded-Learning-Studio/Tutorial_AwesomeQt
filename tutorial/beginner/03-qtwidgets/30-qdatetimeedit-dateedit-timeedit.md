@@ -1,6 +1,10 @@
 ---
 title: "QDateEdit / QTimeEdit / QDateTimeEdit：日期时间输入三件套"
 description: "我们在上一篇刚讲完 QSpinBox 和 QDoubleSpinBox，这两个控件解决的是\"用户输入一个数字\"的问题。但有一类数字输入场景非常特殊——日期和时间。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

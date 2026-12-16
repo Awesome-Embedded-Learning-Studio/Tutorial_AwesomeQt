@@ -1,0 +1,7 @@
+# word-tidy · .gitignore
+# 烘焙产物按需生成(workchop bake),不入库
+build/
+
+# Python
+__pycache__/
+*.py[cod]

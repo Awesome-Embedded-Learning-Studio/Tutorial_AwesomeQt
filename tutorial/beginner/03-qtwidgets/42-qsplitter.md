@@ -1,6 +1,10 @@
 ---
 title: "QSplitter：可拖动分割容器"
 description: "如果你用过任何一款代码编辑器——不管是 Qt Creator、VS Code 还是 Clion——你一定见过这种交互：窗口中间有一条可拖动的分割线，左边是文件树、右边是编辑区，用鼠标拽着那条线就能自由调节两侧的宽度比例。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

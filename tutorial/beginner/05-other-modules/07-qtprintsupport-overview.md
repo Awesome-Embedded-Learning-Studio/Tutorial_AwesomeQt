@@ -1,6 +1,10 @@
 ---
 title: "QtPrintSupport 打印体系概览"
 description: "在桌面应用开发里，打印功能经常被当成\"最后再加\"的需求。很多人的做法是——用 QTextDocument 或者 QTextEdit 自带的 print() 方法凑合一下，跑通了就算完事。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

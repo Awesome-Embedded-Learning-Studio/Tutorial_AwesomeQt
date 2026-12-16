@@ -1,6 +1,10 @@
 ---
 title: QIODevice 抽象基类与 QFile/QSaveFile 源码索引
 description: QIODevice 双继承与 OpenMode 标志、随机/顺序双模式与 seek 守卫、readData/writeData 纯虚契约、write 公共壳与 QFileDevice 写缓冲、QRingBuffer 缓冲与两路径 read、readLine 与 Text 模式、信号发射方（readyRead/bytesWritten 子类 emit、aboutToClose 自 emit）、QFile→QFileDevice→FileEngine 三层与平台 open 映射、QSaveFile 原子写四件套。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

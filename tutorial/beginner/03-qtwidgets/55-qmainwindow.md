@@ -1,6 +1,10 @@
 ---
 title: "QMainWindow：主窗口完整配置"
 description: "写 Qt 桌面应用写到一定程度，你会发现绝大多数项目的主窗口都是 QMainWindow。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "Model/View 架构入门"
 description: "我最早写 Qt 界面的时候，展示一列数据的方式特别粗暴——直接往 QListWidget 里面 addItem()，一个个塞字符串。如果数据源变了，就手动清空列表再重新塞一遍。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

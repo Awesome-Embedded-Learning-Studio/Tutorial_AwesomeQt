@@ -1,6 +1,10 @@
 ---
 title: 信号索引换算——signalOffset 与 originalClone
 description: signalOffset 沿 superdata 链逐层累加 signalCount、methodOffset 同构、索引换算是连接期预存加发射期相加（没有换算函数，direct 慢路径 4164 相加、queued 塞进事件由 placeMetaCall 在接收线程相加）、originalClone 把 moc 默认参数克隆方法回溯到原始声明（字符串版 connect 在 3012-3013 调用）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

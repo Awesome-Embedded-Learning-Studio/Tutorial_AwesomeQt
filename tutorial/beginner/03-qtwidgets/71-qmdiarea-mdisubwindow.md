@@ -1,6 +1,10 @@
 ---
 title: "QMdiArea / QMdiSubWindow：多文档界面"
 description: "如果你用过早期的 Windows 应用——Visual Studio 6.0、Microsoft Office 2003、Photoshop CS2——你一定记得那种多窗口的工作方式：主窗口里面嵌套着一堆子窗口，每个子窗口是一个独立的文档，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

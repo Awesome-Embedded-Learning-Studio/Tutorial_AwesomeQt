@@ -1,300 +1,301 @@
 ---
 title: "信号与槽"
-description: "Qt 对象间解耦通信的机制：信号是事件声明、槽是可调用目标，函数指针
-connect 自带编译期检查，跨线程自动排队投递。进阶部分拆五种连接类型、
-Lambda 捕获陷阱与连接生命周期管理。配套可跑示例在
-src/examples/beginner/01-qtbase/02-signal-slot-beginner/。"
+description: "connect 的速查表，外加几件常查的事：不带 context 的三参数 connect 在哪个线程里执行，自定义类型做排队连接的参数要不要登记，BlockingQueuedConnection 死锁前 Qt 说了什么，UniqueConnection 对 Lambda 管不管用。行为对照 Qt 6.9.1 源码，实测环境另标。"
+classes:
+  - QObject
+  - QMetaObject::Connection
+current_status:
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
 # 信号与槽
 
-一个按钮被点击之后，该让谁知道这件事？最直接的写法：让按钮持有窗口的指针，点击时直接调窗口的函数。能跑，但代价是两头互相知道——按钮得清楚"谁"会响应它，窗口也得知道按钮的类型，换个窗口按钮跟着改，换个按钮窗口跟着改。
+信号与槽是 Qt 对象之间发通知的办法。发通知的一方只声明发生了什么，谁在听、听完了做什么，它是不知道的。连接是由 `QObject::connect()` 建立的，您的槽可以是成员函数、Lambda 或者普通函数。这一页是按查用法的需要排的，第一次接触信号槽的话，笔者建议您从教材读起。
 
-Qt 的答案是信号与槽。按钮只说"我被点击了"，谁来听、听完做什么，它一概不知；窗口只说"我关心点击事件"。两边互不相识却能协作，中间的连接交给元对象系统，咱们只要告诉它"把这两个连起来"。
+## 速查表
 
-从回调函数过来的朋友可能会问：注册个回调不也能解耦？能，但解耦只是表层收益。信号槽真正值钱的地方是跨线程天生安全——参数打包、投递到目标线程、排队执行，这些 Qt 全包了；再加上自动断开（对象销毁连接跟着断）和一发多收。这些下文都会用到。
+`connect()` 的四种常用写法笔者列在下面，第三种的行为取自 `kernel/qobject.h:275–283`。
 
-其实笔者认为，信号槽的核心在于：发射者不需要知道接收者的存在。上一篇 [1.1 QObject 与元对象系统](01-qobject-meta-system) 把 Q_OBJECT 与对象树备好了课，本篇专心讲通信本身。
+| 写法 | 连接类型 | 连接随谁断 |
+| --- | --- | --- |
+| `connect(sender, signal, receiver, slot, type)` | 由 `type` 决定，默认 `AutoConnection` | 发送者或接收者，任一销毁 |
+| `connect(sender, signal, context, functor, type)` | 由 `type` 决定，默认 `AutoConnection` | 发送者或 context，任一销毁 |
+| `connect(sender, signal, functor)` | 写死 `DirectConnection`，context 就是 sender | 发送者销毁 |
+| `connect(sender, SIGNAL(...), receiver, SLOT(...), type)` | 由 `type` 决定 | 发送者或接收者，任一销毁 |
 
-## 信号与槽是什么：一个只声明，一个真干活
+四个写法里的 context 是连接挂靠的对象，它销毁了的时候连接就自动断开，您排队过去的调用也是在它所在的线程里执行的。
 
-信号（Signal）是一句"事件声明"——按钮被点击、滑块值变、数据加载完成，声明本身不含任何实现；槽（Slot）是一个可调用目标，成员函数、静态函数、Lambda 都行。信号一响，连到它的槽全部被调用。
+笔者把 `Qt::ConnectionType` 的五个值列在下面，分流的逻辑笔者标在了 `kernel/qobject.cpp:4090–4129`：
 
-```cpp
-class Counter : public QObject {
-    Q_OBJECT
+| 值 | 槽在哪个线程、什么时候执行 |
+| --- | --- |
+| `AutoConnection`，默认 | 发射时看接收者住不住在当前线程。住在就当场调用，不住就打包投到接收者线程的事件队列 |
+| `DirectConnection` | 一律在发射信号的线程里当场调用 |
+| `QueuedConnection` | 一律投到接收者线程的事件队列，等那个线程的事件循环来取 |
+| `BlockingQueuedConnection` | 投递方式同上，发射线程原地等到槽执行完才返回。两个对象在同一线程时卡死，见行为一节 |
+| `UniqueConnection` | 和上面任意一个按位或。同一对信号槽已经连过，就不再连 |
 
-public:
-    Counter(QObject *parent = nullptr) : m_value(0) {}
+笔者接着说 `QMetaObject::Connection`，它是 `connect()` 的返回值（`kernel/qobjectdefs.h:654–695`）：
 
-    void setValue(int value);
+| 成员 | 作用 |
+| --- | --- |
+| `operator bool` | 这条连接还成立吗 |
+| `QObject::disconnect(connection)`，这是 QObject 的静态函数 | 只断这一条，同一信号上的其他连接不动 |
+| 拷贝 | 拷贝指向同一条连接，拿拷贝去 `disconnect()`，断的是原件 |
 
-signals:
-    void valueChanged(int newValue);
-
-public slots:
-    void printValue() const {
-        qDebug() << "Current value:" << m_value;
-    }
-
-private:
-    int m_value;
-};
-```
-
-你在八竿子打不着的另一个类里定义槽、连上这个信号，照样工作——声明和定义完全分开，是这套机制松耦合的根源。signals: 这个关键字本质是 public（moc 预处理时会特殊对待），Qt 用它标记"这一段是信号"，属于约定成俗。
-
-这份约定生效有个前提：moc 真的处理了这个类。图省事不写 Q_OBJECT 的话，约定落空——不少人先写 signals 和 connect，想着"跑起来再补"，结果编译通过、信号永远连不上，因为没被 moc 处理的类，signals: 下面就是一串普通成员函数声明，怎么连都不响。继承 QObject 的第一件事就是加 Q_OBJECT，没有例外；根子（moc 的扫描机制）[1.1 篇](01-qobject-meta-system) 拆过了，这里不重讲。
-
-## connect：让编译器替咱们守门
-
-```cpp
-Counter counter;
-connect(&counter, &Counter::valueChanged,
-        &app,    &QApplication::quit);
-```
-
-counter 发射 valueChanged 时，app 的 quit 被调用。注意咱们没写参数类型——新式语法用函数指针，参数匹配检查交给编译器：信号带的参数槽收不下，直接编译失败。这种错在编译期报，比运行期崩友好太多。一次性的小逻辑不必单写槽函数，Lambda 直接上：
-
-```cpp
-connect(&counter, &Counter::valueChanged, [](int newValue) {
-    qDebug() << "Value changed to:" << newValue;
-});
-```
-
-今年都 Qt6 了，网上还能刷到大量 SIGNAL/SLOT 宏的老写法：
-
-```cpp
-// 请不要这样写了，求你了
-connect(sender, SIGNAL(valueChanged(int)),
-        receiver, SLOT(onValueChanged(int)));
-```
-
-宏语法没有上面那道编译期检查，错误全拖到运行期才爆。比如手一抖把 valueChanged 打成 valuChanged：编译通过，运行不报错，信号发了槽永远不来，排查起来能耗掉一下午，最后发现只是少了个 e。同样的拼写错误放在函数指针语法下，编译期直接报错，定位就在那一行。
-
-重载信号是这套语法唯一的小门槛。信号带重载时，`&X::signal` 这种取地址写法让编译器犯了难——同名的好几个，你指的是哪个？直接报编译错误。这里要补一点时代背景：Qt 5 时代常用信号几乎都带重载（比如 QComboBox::currentIndexChanged 同时有 int 和 QString 两个版本），Qt 6 把这批重载砍掉了，本仓验证环境（Qt 6.9.1 / 6.12）实测 QSlider::valueChanged、QComboBox::currentIndexChanged 都只剩一个签名，所以新代码很少撞上；带重载的信号仍然存在，比如输入补全的 QCompleter::activated，同时有 QString 和 QModelIndex 两个版本。用函数指针变量把地址取出来，或者 QOverload 显式指定，都行：
-
-```cpp
-// 错误：编译器无法确定是哪个重载
-connect(completer, &QCompleter::activated, [](const QString &text) {
-    // 编译错误！
-});
-
-// 正确方式一：显式指定函数指针类型
-void (QCompleter::*activatedString)(const QString &) = &QCompleter::activated;
-connect(completer, activatedString, [](const QString &text) {
-    qDebug() << text;
-});
-
-// 正确方式二：用 QOverload
-connect(completer, QOverload<const QModelIndex &>::of(&QCompleter::activated),
-        [](const QModelIndex &index) {
-    qDebug() << index.data();
-});
-```
-
-## 同步、异步与跨线程：谁来排队，Qt 说了算
-
-发射者和接收者同线程，默认同步——发射处阻塞到槽执行完，跟直接调函数没区别。跨线程时 Qt 自动转异步：发射立即返回，参数打包送到接收者线程排队执行。想显式控制也有：
-
-```cpp
-// 强制同步（直接调用）
-connect(sender, &Sender::signal,
-        receiver, &Receiver::slot,
-        Qt::DirectConnection);
-
-// 强制异步（排队执行）
-connect(sender, &Sender::signal,
-        receiver, &Receiver::slot,
-        Qt::QueuedConnection);
-```
+下面是笔者留下的组件，您可以切换连接类型，您也可以把接收者挪进工作线程再发射，看看槽走的是哪条路。
 
 <SignalFlow />
 
-下面这个小实验可以直接玩：切换连接类型，把接收者挪进工作线程，再点"发射信号"，看参数走哪条路。绝大多数场景让 Qt 自动判断就好，"自动"背后怎么认线程归属，是本页下方进阶部分和 [专家篇 1.02 源码拆解](../../expert/01-qtbase/02-signal-slot-internals-expert) 的主菜，这里只要求会用，机制细节留给后面两处。
-
-异步这一端有个容易被忽视的前提：排队执行靠的是事件循环在转。空口说不直观，咱们动手看：配套示例在 `src/examples/beginner/01-qtbase/02-signal-slot-beginner/`（`cmake -B build && cmake --build build` 跑起来，七段输出对应七种用法）。做个实验：示例 5 里等定时器的那行 `QCoreApplication::processEvents();` 注释掉再跑，程序卡死在示例 5——事件不派发，`QTimer::singleShot` 的回调永远不来，`timerDone` 永远不翻转，while 循环空转。排队调用能不能落地，取决于事件循环在不在转，这个实验比文字描述直观。
-
-跨线程还有一条 Qt 的硬规定：所有 GUI 操作必须在主线程。你在工作线程里直接 `label->setText("Done")`，可能崩、可能界面诡异、也可能暂时没事然后在某个不可预测的时刻出错——而且崩溃位置常常不在碰 GUI 的那一行，排查难度翻倍。正确做法就是用信号槽：工作线程发信号，主线程的槽更新 UI，跨线程排队 Qt 自动做。
+## 最小用法
 
 ```cpp
-// 错误：在工作线程中直接操作 UI
-void WorkerThread::run() {
-    label->setText("Done");  // 崩！
-}
+// 接收者是成员函数，四参数写法
+connect(spinBox, &QSpinBox::valueChanged, this, &SettingsDialog::applyFontSize);
 
-// 正确：使用信号槽让 Qt 自动跨线程
-class WorkerThread : public QThread {
-    Q_OBJECT
-signals:
-    void textChanged(const QString &);
-};
-
-// 连接到主线程的槽
-connect(worker, &WorkerThread::textChanged,
-        label, &QLabel::setText);
-```
-
-## Lambda 作槽：捕获的对象必须活到信号发射
-
-```cpp
-QSlider *slider = new QSlider(Qt::Horizontal);
-QLabel *label = new QLabel;
-
-connect(slider, &QSlider::valueChanged, [&](int value) {
-    label->setText(QString("Value: %1").arg(value));
+// Lambda 作槽，第三个参数是 context：this 销毁时连接自动断
+connect(spinBox, &QSpinBox::valueChanged, this, [this](int value) {
+    previewLabel->setText(QString::number(value));
 });
 ```
 
-`[&]` 把 label 的引用捕进来，直观好用，但问题也出在捕获上：捕获指针或引用时，得保证信号发射那一刻对象还活着。函数里 new 了个 QLabel、Lambda 捕获它的指针连上信号，函数返回后对象在别处被删，信号再发射时，Lambda 摸到的就是野指针——不然你会收获一个非常漂亮的 segfault。这种崩溃还是偶发的，取决于信号什么时候来、对象什么时候死，排查起来相当磨人。
+笔者把完整工程放在 `src/examples/beginner/01-qtbase/02-signal-slot-beginner/`，构建和运行的命令写在页尾的配套示例里。
 
-根子是连接的生命周期没人管，解法两条：connect 时把对象作为 context object 传进去，对象销毁连接自动断；或者用 QPointer 包装，访问前先验活。
+## 行为与后果
 
-```cpp
-// 思路一：用 context object
-QLabel *label = new QLabel;
-connect(slider, &QSlider::valueChanged, label, [label](int value) {
-    if (label) label->setText(QString::number(value));
-});
+本节的实测环境是 Qt 6.12.0、GCC 16.2.1、Linux，offscreen 平台（Qt 的离屏平台插件，您在屏幕上看不到它的窗口），编译的选项用的是 `-O2`，源码的行号笔者都取自 `qt_src/qt6.9.1/qtbase/src/corelib/kernel/`。
 
-// 思路二：用 QPointer
-QPointer<QLabel> safeLabel = label;
-connect(slider, &QSlider::valueChanged, [safeLabel](int value) {
-    if (safeLabel) safeLabel->setText(QString::number(value));
-});
+### 类里没写 Q_OBJECT，连接和发射都在编译期报错
+
+实测：笔者用函数指针连接了一个没有 `Q_OBJECT` 的类的信号，编译器报了 `static assertion failed: No Q_OBJECT in the class with the signal`。笔者在成员函数里 `emit` 这个信号的时候，链接器报的是 `undefined reference to NoMeta::boom(int)`。
+
+原因：笔者在连接的模板里找到了一条 `static_assert`，它要求的条件是信号的类带 `Q_OBJECT`（`qobject.h:250–251`）。信号的函数体是由 moc 生成的，moc 处理的只有带 `Q_OBJECT` 的类，所以发射的时候是找不到函数体的。笔者查到 `signals:` 这个关键字展开之后就是 `public`，`emit` 展开之后是空的（`qtmetamacros.h:43`、`qtmetamacros.h:47`、`qtmetamacros.h:51`），所以类外也能 `emit`。笔者实测在类外写 `emit s.pinged(7)` 是能编译的，槽收到了 7。
+
+后果：笔者看到旧文说过这样的类能编译通过，信号只是永远连不上的。按 6.9.1 的头文件，连接的这一步在编译期就被拦住了。
+
+处理：您继承了 QObject 的类，头一件事写上的就是 `Q_OBJECT`。
+
+### SIGNAL 和 SLOT 宏里写错名字，到运行时才知道
+
+实测：笔者拼错了槽名，运行时出的是 `QObject::connect: No such slot Receiver::tkae(int)`，`connect()` 返回了 `false`。笔者拼错信号名的时候，出的是 `QObject::connect: No such signal Sender::pingd(int)`。
+
+后果：笔者看到函数指针写法之下，同样的拼写错误是编译不过的，错在了哪一行编译器会直接指出来。
+
+处理：您的新代码用函数指针写法。要连的信号有重载的时候，您用 `QOverload<参数类型>::of(&类::信号)` 指明是哪一个。笔者核对了 6.9.1 的头文件，Qt 6 砍掉了 Qt 5 时代一批带重载的常用信号，比如 `QComboBox::currentIndexChanged` 只剩下了 `int` 版本，带重载的例子现在有 `QCompleter::activated`。
+
+### 不带 context 的三参数 connect，Lambda 一律在发射信号的线程里执行
+
+现象：您用 `connect(sender, signal, functor)` 连了一个 Lambda。您在另一个线程里发射信号的时候，Lambda 当场就在那个线程里执行了，它是不等主线程的。
+
+原因：笔者读了这个重载的实现，它把 sender 当成了 context，连接的类型写死成了 `DirectConnection`（`qobject.h:275–283`）。
+
+```text
+三参数 connect(sender, signal, lambda)，在别的线程里发射、join 之后立刻看: Lambda 已经跑过，跑在发射线程里
+四参数 connect，接收者住在主线程，在别的线程里发射后、跑事件循环之前: 槽被调 0 次
+跑一轮事件循环后: 槽被调 1 次，在主线程
 ```
 
-现在有一道随堂测验。思路一靠 context object 保安全，思路二靠 QPointer 验活——如果把捕获写成 `[&]`，而信号在函数返回之后才发射，这时 Lambda 里摸到的是什么？用自己的话说说两条思路分别在哪个环节把风险拦下来的。
+后果：您的 Lambda 里碰了界面对象的话，您就是在非主线程碰了界面。旧文说过的默认值是 `AutoConnection`，不过那仅仅对带接收者或者 context 的写法才成立。
 
-## 连接的生命周期
+处理：您的 Lambda 里要动界面的话，您就用带 context 的写法，context 传界面所在的窗口。
 
-连接不是永生的。发送者或接收者销毁，连接自动断——对象都没了，连接留着也没用。要手动管理时，connect 返回的句柄就是把手：
+### 接收者住在别的线程时，AutoConnection 自动排队
 
-```cpp
-QMetaObject::Connection conn = connect(sender, &Sender::someSignal, [](int value) {
-    // 一次性处理
-});
+原因：笔者读了发射时的分流，它会比较当前线程和接收者的线程（`qobject.cpp:4090–4097`）。接收者不在当前线程的时候，就走的是 `queued_activate()`（`qobject.cpp:4102–4105`）。
 
-// 处理完后断开
-disconnect(conn);
-```
+后果：排队靠的是接收者线程的事件循环在转。您的主线程卡在 `wait()` 一类阻塞调用里的时候，排给主线程的调用是一直不执行的。笔者实测主线程 `wait()` 返回了之后再跑一轮事件循环，排队的调用才到了。
 
-重构代码、临时屏蔽某条连接时用得上，其余时候交给自动断开就好。
+处理：您阻塞等待另一个线程的时候，就别让它往主线程排队了。
 
-## 进阶：工程级深度剖析
+### 自定义类型做排队连接的参数，不需要 Q_DECLARE_METATYPE
 
-上文把基本连接姿势都过了一遍——新式函数指针语法、Lambda 槽、多槽连接、基础断开。单线程、UI 逻辑简单的项目，这些够用了；但工程项目和 Demo 之间的差距就藏在剩下的两成里——多线程 BlockingQueuedConnection 死锁、Lambda 捕获已销毁对象导致的偶发崩溃、单元测试里信号验证不可靠。这一部分把 Qt::ConnectionType 每个枚举值拆干净，讲清 Lambda 捕获在信号槽语境下的真实陷阱，学会用 QMetaObject::Connection 做精确的连接生命周期管理，最后过一遍不同 connect 语法的性能差异。默认你已经摸过 QThread 的基本用法，并且对"事件循环是否在运行"这件事有感觉——下文会反复回到它；验证只依赖 QtCore，控制台程序就能跑。
+实测（Qt 6.12.0）：笔者把四种写法都试了一遍，连接都是有效的，槽都被调到了，没有出 `Cannot queue arguments` 的警告。四种指的是函数指针写法和字符串写法，再乘上参数类型的两种情况，一种是参数类型在类定义处有完整的定义，另一种是只有前置声明的。笔者还写了带 `Q_DECLARE_METATYPE` 的对照组，结果是相同的。
 
-### ConnectionType：五种连接方式的全部真相
+原因：笔者查到 moc 生成的元类型表给完整的参数类型直接建了接口，它是不要求 `Q_DECLARE_METATYPE` 的（`qmetatype.h:2648–2662`）。
 
-上文简单提过 AutoConnection 和手动指定连接类型的写法，现在把 `Qt::ConnectionType` 枚举的五个值全部拆开来看。搞错任何一个都可能导致难以排查的线程问题。
+后果：旧文要求读者始终写上 `Q_DECLARE_METATYPE`，并且要提前做 `qRegisterMetaType` 的调用。您多写两行是不会出错的，只是 Qt 6 不再要求了。
 
-Qt::AutoConnection 是默认值。信号发射时 Qt 检查发送者和接收者的线程亲和性（thread affinity），同线程则同步调用，不同线程则把调用打包成事件投递到接收者的事件队列。同一段代码在不同线程配置下行为完全不同——这是 Qt 信号槽最强大也最让人困惑的地方，上面的 SignalFlow 实验切一遍就能看到这种差别。
+处理：您看到 `QObject::connect: Cannot queue arguments of type ...` 的时候，再去查 Qt 为什么拿不到这个类型的元类型。笔者找到的打印位置是 `qobject.cpp:86–97` 和 `qobject.cpp:117–122`。排队连接在发射的时候遇到它，会把自己记成了只能直接调用，之后每次发射都直接放弃了调用（`qobject.cpp:3961–3974`），槽是不会被调到的。
 
-Qt::DirectConnection 强制同步调用，无视线程差异。性能最高也最危险——发射者在工作线程而槽操作 GUI，可能崩溃或画面错乱。除非你非常清楚自己在做什么，否则别碰它。
+### 同一线程里的 BlockingQueuedConnection，头里是一条警告，然后卡死
 
-Qt::QueuedConnection 强制异步。信号发射后立刻返回，槽在接收者线程事件循环中被调度。两个隐含要求：接收者线程事件循环必须在运行，且信号参数必须被 Qt 元类型系统识别（Q_DECLARE_METATYPE 注册），否则你会看到 "Cannot queue arguments of type xxx" 警告，槽永远不会被调用。
+现象：您把发送者和接收者放在了同一线程里，发射之后程序就不动了。stderr 上会出现的一行是 `Qt: Dead lock detected while activating a BlockingQueuedConnection: Sender is Sender(0x…), receiver is Receiver(0x…)`。程序是不会自己恢复的。
 
-Qt::BlockingQueuedConnection 和 QueuedConnection 一样投递到接收者队列，但发送者线程会阻塞等待直到槽执行完毕。让你像调用普通函数一样获取跨线程结果。但这个「等」字背后藏着致命陷阱，下一节专门讲。
+原因：笔者读了发射前的判断，Qt 判断了接收者住不住在当前线程，住的话就 `qWarning`，然后照常投递了事件，并在信号量上做了等待（`qobject.cpp:4107–4129`）。同一线程是没有机会处理这个事件的。
 
-Qt::UniqueConnection 防止重复连接。正常情况下同一对信号槽 connect 两次，槽会被调用两次。UniqueConnection 连接前检查是否已存在相同连接，有则跳过。大型项目初始化代码可能多次注册同一连接，不加 UniqueConnection 就会出现功能「正常」但槽被调用 N 次的诡异行为。注意 UniqueConnection 只对新式函数指针语法有效，旧式 SIGNAL/SLOT 宏中行为不可靠。
+实测：笔者用 `timeout 5` 包着跑，五秒之后进程就被杀掉了，退出码的值是 124。
 
-现在有一道思考题。用自己的话说说，BlockingQueuedConnection 和 QueuedConnection 的核心区别是什么？什么场景下你会选择 BlockingQueuedConnection 而不是 QueuedConnection？
+后果：笔者看到旧文说过没有错误提示，那是不对的，警告是有的，只不过警告的内容只有一行的长度。
 
-### BlockingQueuedConnection：正确用法与死锁陷阱
+处理：您用之前要确认 `sender->thread() != receiver->thread()` 在对象的整个生命周期内都成立，`moveToThread()` 之后您再确认一次。
 
-BlockingQueuedConnection 最典型的场景是：工作线程需要主线程执行操作并拿到返回值，比如弹出 QDialog 让用户确认。工作线程 emit 后阻塞，主线程处理完槽函数后工作线程解除阻塞继续。但如果你在同一个线程里使用它，结果就是死锁——发送者阻塞等待接收者处理事件，但接收者就是发送者自己，它在阻塞，根本没机会处理事件队列。死锁没有错误提示，没有超时机制，只能 kill 进程。
+### UniqueConnection 只对成员函数生效，对 Lambda 直接拒绝
 
-```cpp
-// 同一线程中——必死锁
-connect(sender, &Sender::signal,
-        receiver, &Receiver::slot,
-        Qt::BlockingQueuedConnection);
-```
+实测：笔者把成员槽用函数指针写法加 `UniqueConnection` 连了两次，触发了一次信号，槽被调了 1 次。字符串写法的结果也是 1 次。Lambda 加上 `UniqueConnection` 的时候，连接是无效的，警告的内容是 `QObject::connect(Sender, Receiver): unique connections require a pointer to member function of a QObject subclass`。
 
-变体更阴险：你按跨线程设计，但对象被 moveToThread 或父对象线程变更，运行时 sender 和 receiver 实际处于同一线程，死锁静悄悄发生。每次用 BlockingQueuedConnection，脑子里必须过一遍：`sender->thread() != receiver->thread()` 真的成立吗？
+原因：笔者看到函数指针路径查到槽不是成员函数的时候就拒绝了（`qobject.cpp:5287–5289`）。字符串路径同样是实现了去重的（`qobject.cpp:3617–3629`）。笔者还在头文件里找到了一条断言，它拦的是 Lambda 加 `UniqueConnection`，调试构建之下是会触发的（`qobject.h:265–267`）。
 
-### Lambda 捕获的深水区
+后果：旧文说过字符串写法之下 `UniqueConnection` 的行为不可靠，按 6.9.1 的源码笔者看到字符串路径也是实现了去重的。
 
-上文提过 Lambda 捕获野指针和 QPointer 的基本解法。这一节要把这个问题讲透，因为工程中 Lambda 捕获引发的崩溃远比你想的频繁。
+处理：您的 Lambda 要去重的话，您就把连接的句柄存下来，每次连接的时候判一下句柄还成不成立。
 
-最常见的陷阱：捕获裸指针。函数里 new 了一个 QObject，裸指针捕获到 Lambda 里连到长期存在的信号上。函数返回后对象被对象树析构或其他原因 delete，信号下次发射时 Lambda 访问的就是野指针。特点：开发机上好好的，到了客户那边偶发出现，因为信号发射时机和对象 delete 时机在不同环境下不一样。
+### Lambda 捕获的对象提前死了
 
-更深的陷阱是捕获引用。`[&]` 捕获栈上变量引用，Lambda 在函数返回后才被调用（异步信号、QTimer 延迟触发等），引用已指向被销毁的栈变量。Debug 模式可能不崩溃（编译器还没覆盖那块栈内存），Release 一优化栈空间复用，立刻随机值或崩溃。笔者在这里血压拉满过不止一次。
+实测：笔者用带 context 的写法做了对照，context 删除的前后各触发一次，Lambda 共被调了 1 次，删除之后就不再被调了。
 
-```cpp
-void setup_connection()
-{
-    QString config = load_config();  // 栈上局部变量
+后果：三参数写法是没有独立的 context 的。您在 Lambda 里捕获的别的对象被删了之后，连接却还是留着的，下一次发射摸到的就是野指针了。
 
-    // 危险：捕获了 config 的引用
-    connect(worker, &Worker::done, [&](const QString& result) {
-        qDebug() << config << result;  // config 已被销毁！
-    });
-}
-```
+处理：您把被捕获的对象当 context 传进去，或者您用 QPointer 包起来，调用的时候判一下它是不是空的。
 
-解决方案有两个路径。第一个是用值捕获 `[config]` 而不是引用捕获 `[&config]`——QString 隐式共享，拷贝代价很低。第二个是使用四参数 connect，让 context 对象管理 Lambda 的生命周期：
+### 接收者销毁之后，发送者照常发射
+
+实测：笔者删掉了接收者再发射，程序是没有崩溃的，连接随着接收者自动断开了。
+
+## 机制
+
+本节的路径笔者同样省略了前缀 `qt_src/qt6.9.1/qtbase/src/corelib/kernel/`。
+
+### 发射之后怎么分流
+
+笔者从发射时的分流看起，每条连接都是带着自己的类型的，发射的时候逐条判断（`qobject.cpp:4102–4105`）：
 
 ```cpp
-// 四参数 connect：this 析构时自动断开连接
-connect(worker, &Worker::done, this, [this](const QString& result) {
-    // this 被析构后连接自动断开，Lambda 不会再被调用
-});
+            if ((c->connectionType == Qt::AutoConnection && !receiverInSameThread)
+                || (c->connectionType == Qt::QueuedConnection)) {
+                queued_activate(sender, signal_index, c, argv);
+                continue;
 ```
 
-四参数 connect 是工程实践中最推荐的方式。第三个参数是 context 对象，当 context 被销毁时，这条连接自动断开。这比手动 disconnect 安全得多，因为它不会遗漏。
+笔者对这段的解读是：`AutoConnection` 是在这一步才决定走哪边的，依据是接收者的线程，并不是发射时所在的那个对象。
 
-### QMetaObject::Connection：精确管理连接生命周期
-
-connect 返回一个 QMetaObject::Connection 对象。如果你保存了这个对象，就可以在任意时刻精确断开这条连接，而不影响同一信号上的其他连接。
+笔者接着看 `BlockingQueuedConnection`，它的警告和等待是连在一起的（`qobject.cpp:4107–4108`、`qobject.cpp:4129`）：
 
 ```cpp
-QMetaObject::Connection conn = connect(src, &Src::signal, &dst, &Dst::slot);
-// ... 稍后 ...
-disconnect(conn);  // 只断这一条，其他连接不受影响
+            } else if (c->connectionType == Qt::BlockingQueuedConnection) {
+                if (receiverInSameThread) {
 ```
 
-这个能力在需要动态管理信号监听的场景中很有用——比如一个数据监控面板，用户可以选择关注哪些指标，关注时 connect，取消关注时 disconnect(conn)。如果没有保存 Connection 对象，你只能用 `disconnect(src, nullptr, nullptr)` 这种暴力方式断开 src 上的所有连接，或者用 sender/receiver/signal/slot 四参数的重载——但后者对 Lambda 槽无效。
+```cpp
+                semaphore.acquire();
+```
 
-### 不同 connect 语法的性能差异
+笔者对这两段的解读是：警告之后是没有 `return` 的，所以程序仍然卡在了 `acquire()` 上。
 
-99% 的应用场景用不到信号槽的性能差异，这部分给的是高频信号（每秒触发数万次的传感器数据信号之类）场景下的参考。
+### 函数指针写法怎么找到信号
 
-直接函数调用最快，没有额外开销。新式函数指针 connect（AutoConnection 同线程）次之，大约有 1-2 个间接寻址的开销。Lambda 槽和函数指针槽性能基本一致。旧式 SIGNAL/SLOT 宏语法最慢，因为需要在运行时做字符串匹配查找连接。UniqueConnection 检查重复也会引入额外开销，但只在 connect 时发生，不影响信号发射性能。
+笔者接着看连接建立的时候，发送者的元对象是怎样按函数指针反查出信号的编号的（`qobject.cpp:5240–5249`）：
 
-跨线程连接（QueuedConnection）的开销主要来自事件投递和参数序列化。信号参数必须被 QMetaType 识别，Qt 内部会做一次深拷贝（对于隐式共享类型如 QString 来说实际拷贝代价很低）。BlockingQueuedConnection 在 QueuedConnection 基础上增加了线程阻塞和唤醒的开销。
+```cpp
+    int signal_index = -1;
+    void *args[] = { &signal_index, signal };
+    for (; senderMetaObject && signal_index < 0; senderMetaObject = senderMetaObject->superClass()) {
+        senderMetaObject->static_metacall(QMetaObject::IndexOfMethod, 0, args);
+        if (signal_index >= 0 && signal_index < QMetaObjectPrivate::get(senderMetaObject)->signalCount)
+            break;
+    }
+    if (!senderMetaObject) {
+        qCWarning(lcConnect, "QObject::connect: signal not found in %s", sender->metaObject()->className());
+```
 
-### 踩坑预防
+笔者对它的解读是：应答的是 moc 生成的代码。字符串写法在连接建立的时候按名字查出编号，之后发射用的就是编号了（`qobject.cpp:4125–4126`），所以两种写法在发射阶段的差别是很小的。
 
-第一个是 BlockingQueuedConnection 同线程死锁。前面详细讲过了，但它实在太常见太致命，值得在踩坑预防里再强调一次。后果是程序永久死锁，无错误提示，无超时恢复，只能 kill 进程。每次使用 BlockingQueuedConnection 前必须验证 `sender->thread() != receiver->thread()` 在整个对象生命周期内都成立——不只是 connect 时成立，还要考虑 moveToThread 和父对象线程变更的情况。如果你的 API 需要暴露 BlockingQueuedConnection 能力，建议在 connect 后立刻做一次线程检查断言。
+### 排队连接拿不到参数类型时放弃调用
 
-第二个是 QueuedConnection 的元类型注册遗漏。跨线程信号如果参数类型没有被 QMetaType 识别，connect 本身不会报错（因为它不知道运行时参数是什么类型），但信号发射时你会看到 "Cannot queue arguments of type xxx" 警告，槽永远不会被调用。更阴险的是，如果信号有时在同线程发射（走 DirectConnection，正常工作），有时跨线程发射（走 QueuedConnection，静默失败），你会得到一个间歇性错误。解决方案是：自定义类型作为跨线程信号参数时，始终用 `Q_DECLARE_METATYPE(MyType)` 在头文件中注册，并在使用前调用 `qRegisterMetaType<MyType>()`。
+笔者还看了 `queued_activate()`，它第一次执行的时候解析参数的类型，解析不出来就把自己记成了只能直接调用的（`qobject.cpp:3961–3974`）：
 
-第三个是 Lambda 捕获 this 指针后对象被销毁。这在 Qt 开发中是最常见的崩溃来源之一。三参数 connect 的 Lambda 没有 context 对象，sender 被销毁时连接自动断开，但如果 Lambda 里捕获了其他对象的 this 指针，那个对象被 delete 后 Lambda 仍然会被调用。解决方案是用四参数 connect 并把被捕获对象的指针作为 context，或者用 QPointer 包裹捕获的 this 指针并在 Lambda 内判空。
+```cpp
+        argumentTypes = queuedConnectionTypes(m);
+        if (!argumentTypes) // cannot queue arguments
+            argumentTypes = &DIRECT_CONNECTION_ONLY;
+```
 
-### 练习项目：线程安全的事件总线
+```cpp
+    if (argumentTypes == &DIRECT_CONNECTION_ONLY) // cannot activate
+        return;
+```
 
-我们要实现一个简单的进程内事件总线，支持跨线程发布和订阅事件。
+笔者对它的解读是：警告只在第一次解析的时候出一次，之后每次发射都是在这里直接返回的。
 
-具体要求是：EventBus 类提供 subscribe(eventType, handler) 和 publish(eventType, data) 两个接口，subscribe 返回一个 Connection 对象支持取消订阅。handler 在订阅者所在线程执行（利用 QueuedConnection 的线程亲和性保证）。publish 可以从任意线程调用。完成标准是：主线程发布事件后工作线程的 handler 正确执行、handler 执行时所在线程与订阅时所在线程一致、取消订阅后 publish 不再触发 handler、多线程高频 publish 不崩溃。
+### 开销粗测
 
-提示几个关键点：用 QEvent::Type 或自定义事件类型区分不同事件，handler 用 Lambda + 四参数 connect 确保生命周期安全，内部用 QMetaObject::Connection 管理订阅关系。
+笔者在本机上做了一千万次取平均的粗测。直接调用成员函数的开销是 0.2 纳秒，函数指针连接的开销是 36.6 纳秒，字符串写法的连接是 22.6 纳秒。这些数字是随机器和 Qt 版本变的，您只看量级就够了：一次发射是几十纳秒，是一次普通函数调用的上百倍。字符串写法在发射阶段并没有更慢的迹象，名字到编号的匹配是只在 `connect()` 那一次发生的。
 
-## 官方文档参考
+## 配套示例
 
-文中代码与行为均在 Qt 6.2+ / C++17 验证；信号重载现状在 Qt 6.9.1 与 6.12 实测。Qt 5 迁移对照表见[环境搭建篇](../00-environment-setup/00-qt6-install)。
+两个都是控制台的程序，笔者各自单独构建过，构建目录放在工程目录的外面。
 
-[Qt 文档 · Signals & Slots](https://doc.qt.io/qt-6/signalsandslots.html) · 信号槽的官方完整说明，包含所有连接类型和高级用法
+入门示例是笔者跑过一遍的程序，它依次演示了七种用法。
 
-[Qt 文档 · QObject::connect](https://doc.qt.io/qt-6/qobject.html#connect) · connect 函数的详细重载列表和参数说明
+```bash
+cmake -S src/examples/beginner/01-qtbase/02-signal-slot-beginner -B build/signalslot-beginner
+cmake --build build/signalslot-beginner
+./build/signalslot-beginner/02-signal-slot-beginner
+```
 
-[Qt 文档 · Qt::ConnectionType](https://doc.qt.io/qt-6/qt.html#ConnectionType-enum) · 所有连接类型的枚举定义和说明
+笔者运行的输出抄在下面，线程的地址是每次都不一样的：
 
-[Qt 文档 · QMetaObject::Connection](https://doc.qt.io/qt-6/qmetaobject-connection.html) · 连接对象的生命周期管理
+```text
+========== Qt 信号槽基础示例 ==========
+Qt 版本: 6.12.0
+当前线程: QThread(0x61f1b12bb7d0, name = "Qt mainThread")
 
-[Qt 文档 · QPointer](https://doc.qt.io/qt-6/qpointer.html) · Qt 弱引用智能指针
+--- 示例 1: 基础信号槽连接 ---
+[槽函数调用] 值改变为: 1 (第 1 次)
+[槽函数调用] 值改变为: 2 (第 2 次)
+[槽函数调用] 值改变为: 0 (第 3 次)
 
----
+--- 示例 2: Lambda 表达式作为槽 ---
+[Lambda] 捕获到值变化: 1   (Lambda 调用次数: 1 )
+[Lambda] 捕获到值变化: 2   (Lambda 调用次数: 2 )
 
-日常开发里八成的信号槽场景，入门层的内容就够用了；多线程项目把进阶部分读扎实，能省掉大量深夜排查。想动手的，跑配套示例：把某条 connect 的参数改错，看编译器报什么；或按上文的实验把事件循环掐断，看程序卡在哪。下一篇 [1.3 字符串与编码](03-string-encoding)，讲 QString 和编码的常见陷阱。
+--- 示例 3: 一个信号连接多个槽 ---
+触发一次信号，三个槽都会被调用:
+[槽函数调用] 值改变为: 1 (第 1 次)
+[槽函数调用] 值改变为: 1 (第 1 次)
+[额外 Lambda] 也收到通知: 1
+
+--- 示例 4: 连接的管理与断开 ---
+[槽函数调用] 值改变为: 1 (第 1 次)
+断开连接后再触发信号:
+
+--- 示例 5: QTimer 定时器信号槽 ---
+[定时器] 单次触发 Tick 1
+
+--- 示例 6: 跨线程信号槽 ---
+[工作线程] doWork 在线程 QThread(0x7fffd7e564d0) 中执行
+[发射线程] 直接执行，收到: "工作完成！"
+[主线程] 排队收到: "工作完成！"
+
+--- 示例 7: Lambda 捕获类成员 ---
+
+========== 所有示例执行完毕 ==========
+```
+
+笔者对输出的说明是这样的。示例 6 的三行对应本页的两条行为，第二行来自三参数写法的 Lambda，它跑在了工作线程里，第三行来自以主线程对象为 context 的写法，主线程 `wait()` 返回了之后它才收到。示例 5 靠的是一行 `processEvents()` 来等定时器，按代码推断的话，您把那一行注释掉，程序就会停在示例 5 那里了。
+
+进阶示例是笔者也跑过一遍的程序，它演示了连接类型、跨线程同步、捕获和断开。
+
+```bash
+cmake -S src/examples/advanced/01-qtbase/02-signal-slot-advanced -B build/signalslot-advanced
+cmake --build build/signalslot-advanced
+./build/signalslot-advanced/02-signal-slot-advanced
+```
+
+笔者对它的说明是这样的。演示 1 用 `DirectConnection` 的时候，`doWork` 跑在了主线程里，和 Worker 所在的线程是不同的。换成了 `QueuedConnection` 之后，`doWork` 就跑在了 Worker 所在的线程里。演示 2 是跨线程的 `BlockingQueuedConnection`，主线程等槽执行完了才解除阻塞。演示 3 是裸指针捕获和 QPointer 捕获的对照。这个示例有三处是和本页对不上的。它的提示文字里写着无超时、无错误提示，不过警告其实是有的，您可以在行为一节看到。演示 4 和演示 5 的计数打印出来的值是 0，和它括号里的说明是不符的，这两块的示例代码是有问题的，Connection 句柄和 `UniqueConnection` 的行为请您以本页的实测为准。
+
+## 另见
+
+- [手册：QObject 与元对象系统](/beginner/01-qtbase/01-qobject-meta-system)，`Q_OBJECT` 和 moc 做了什么。
+- [手册：事件系统](/beginner/01-qtbase/07-event-system)，排队连接靠的事件循环。
+- [手册：多线程](/beginner/01-qtbase/09-multithreading)，线程和对象的归属。
+- [教程：一改字号，预览就变：第一次连接信号与槽](/gui/01-first-window/05-first-signal-slot)，`connect` 的头一个例子。
+- [教程：连接成员函数和 Lambda 时，谁还在引用局部变量](/gui/02-object-collaboration/06-lambda-captures)，捕获的寿命。
+- [教程：换一份文档，怎样撤掉旧连接又不影响其他窗口](/gui/02-object-collaboration/07-replace-connection-safely)，断开一条连接。
+- [教程：临时窗口的最后一次回调：QPointer 与延迟删除](/gui/02-object-collaboration/08-last-callback-after-delete)，回调赶上对象销毁。
+- [教程：从哪个线程发出信号，槽又在哪个线程执行](/gui/16-interruptible-long-tasks/06-which-thread-emits)，跨线程时槽所在的线程。
+- [教程：跨线程传一份自定义结果：QMetaType、复制成本与共享数据](/gui/16-interruptible-long-tasks/07-cross-thread-custom-result)，排队连接的参数怎么复制。
+- [源码分析：信号槽底层 activate 调用链](/expert/01-qtbase/02-signal-slot-internals-expert)，发射的完整调用链。
+- [源码分析：信号槽深度拆解——排队参数、无锁发射与 QML 桥](/expert/01-qtbase/18-signal-slot-deep-dive-expert)，排队参数的内部。
+- [文档（Qt 6）：Signals & Slots](https://doc.qt.io/qt-6/signalsandslots.html)，[QObject::connect](https://doc.qt.io/qt-6/qobject.html#connect)，[Qt::ConnectionType](https://doc.qt.io/qt-6/qt.html#ConnectionType-enum)，[QMetaObject::Connection](https://doc.qt.io/qt-6/qmetaobject-connection.html)，[QPointer](https://doc.qt.io/qt-6/qpointer.html)。

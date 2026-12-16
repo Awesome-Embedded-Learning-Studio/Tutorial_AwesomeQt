@@ -1,6 +1,10 @@
 ---
 title: "03 · QtWidgets 传统界面"
 description: "Qt 传统 GUI 模块，包含主题能力教程（布局、事件、模型视图、样式表等）和 64 个控件详解。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: 连接表——信号到槽的映射结构
 description: doActivate 从 ConnectionData 取 SignalVector 按 signal_index 取 ConnectionList；Connection 节点同时挂信号链(nextConnectionList)与 receiver 的 senders 链；connectImpl new Connection 经 addConnection 双向插链并分配递增 id。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

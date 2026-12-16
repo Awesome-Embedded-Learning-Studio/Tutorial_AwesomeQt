@@ -1,6 +1,10 @@
 ---
 title: "QFrame 作为分隔线的用法"
 description: "我们在前面第 13 篇已经系统地拆解过 QFrame 的边框系统——Shape、Shadow、lineWidth、midLineWidth 那一套。这篇不再讲理论，而是聚焦于 QFrame 在实际界面开发中最频繁的一个用途：充当分隔线。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

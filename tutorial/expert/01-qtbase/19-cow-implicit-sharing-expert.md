@@ -1,6 +1,10 @@
 ---
 title: 隐式共享（COW）机制原理
 description: Qt 6 隐式共享的源码级拆解——从原子引用计数到 detach 机制，覆盖 QArrayData 和 QSharedData 两条路线，附线程安全边界分析。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

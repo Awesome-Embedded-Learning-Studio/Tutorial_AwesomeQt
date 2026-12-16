@@ -1,6 +1,10 @@
 ---
 title: metacall 元调用分发框架
 description: QMetaObject::metacall 总入口做静态/动态二分，Call 枚举列出全部分支类型，moc 生成的 qt_metacall 沿继承链向上传并按 Call 类型 _id-=N 索引递减，qt_static_metacall 用 switch 跳转表 + IndexOfMethod 线性查找。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 
