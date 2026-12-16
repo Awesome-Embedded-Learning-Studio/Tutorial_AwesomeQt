@@ -1,6 +1,10 @@
 ---
 title: "从一次 HTTP 请求到结果页：QNetworkAccessManager 与请求寿命"
 description: "咱们在回环上起一个本地测试服务器，把一次 HTTP 请求从 get 发出、进度回报到对象释放的完整过程打印出来，再看窗口关闭时还没跑完的请求怎么收尾。"
+current_status:
+  title: 教材已成稿
+  detail: 第 19 章 · 第 1 节
+  variant: published
 ---
 
 # 从一次 HTTP 请求到结果页：QNetworkAccessManager 与请求寿命

@@ -1,6 +1,10 @@
 ---
 title: "把 C++ 阅读偏好交给 QML，明确谁拥有对象"
 description: "用 PreferencesBridge 把字号等偏好暴露给 QML，理清 CppOwnership 和 JavaScriptOwnership 下各归谁删。"
+current_status:
+  title: 教材已成稿
+  detail: 第 23 章 · 第 4 节
+  variant: published
 ---
 
 # 把 C++ 阅读偏好交给 QML，明确谁拥有对象

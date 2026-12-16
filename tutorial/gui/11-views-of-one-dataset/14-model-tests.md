@@ -1,6 +1,10 @@
 ---
 title: "用模型测试检查空表、越界索引和连续删除"
 description: "用 Qt Test 给 PhotoModel 配上三个用例，再请 QAbstractItemModelTester 守着每一次信号，空表和越界的答案都打印给您看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 14 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用模型测试检查空表、越界索引和连续删除

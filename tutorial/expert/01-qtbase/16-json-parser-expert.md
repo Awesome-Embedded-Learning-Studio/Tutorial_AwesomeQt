@@ -1,6 +1,10 @@
 ---
 title: JSON 解析与 CBOR 内核源码拆解
 description: Qt 6 QJsonDocument 的源码级拆解——自 Qt 5.15 起 JSON 内部表示已是 QCborValue、手写递归下降 Parser 直接产 CBOR、QCborContainerPrivate 的引用计数与 COW、QVariant 互转的零拷贝中介、QJsonValue 把 Integer 合并进 Double 的 CBOR 副产物、死枚举与已删的二进制 API，把 QJsonDocument 背后的 CBOR 内核一层层看明白。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

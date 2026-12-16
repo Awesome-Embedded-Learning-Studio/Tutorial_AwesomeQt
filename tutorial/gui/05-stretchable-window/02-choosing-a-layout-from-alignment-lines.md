@@ -1,6 +1,10 @@
 ---
 title: "从几条对齐线选择水平布局、垂直布局和网格布局"
 description: "咱们在线框稿上画出对齐线，让线来告诉您该用 `QHBoxLayout`、`QVBoxLayout` 还是 `QGridLayout`，每种选择都配一段编译过的最小代码和它打出来的真实几何。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从几条对齐线选择水平布局、垂直布局和网格布局

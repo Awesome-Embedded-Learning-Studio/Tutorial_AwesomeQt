@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Quick Controls 摆放表单，比较两种界面的布局方式"
 description: "用 GridLayout 加 TextField、Button、Label 摆一个阅读偏好表单，和 QFormLayout、QGridLayout 的写法对照。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 23 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Quick Controls 摆放表单，比较两种界面的布局方式

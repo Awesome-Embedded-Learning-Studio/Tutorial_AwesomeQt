@@ -1,6 +1,10 @@
 ---
 title: "从 tr() 到翻译文件：复数、快捷键和运行时切换语言"
 description: "咱们讲清什么时候该从 QStringLiteral 改用 tr()，走一遍 lupdate、翻译、lrelease 的流程，复数、快捷键和运行时切换的输出都跑给您看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 18 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 tr() 到翻译文件：复数、快捷键和运行时切换语言

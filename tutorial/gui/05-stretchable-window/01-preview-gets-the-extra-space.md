@@ -1,6 +1,10 @@
 ---
 title: "窗口拉宽以后，怎样让预览区多分到空间"
 description: "您拖动阅读器设置窗口的边框，看看多出来的宽度与高度被布局分给了谁，再用 `setStretchFactor` 把伸缩比例改成您说了算的，顺手弄明白换行为什么能救长说明文字。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 窗口拉宽以后，怎样让预览区多分到空间

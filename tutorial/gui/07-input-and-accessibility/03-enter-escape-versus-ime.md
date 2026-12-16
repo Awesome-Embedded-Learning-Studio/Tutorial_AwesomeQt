@@ -1,6 +1,10 @@
 ---
 title: "回车提交与 Esc 退出，和输入法选词冲突时怎么办"
 description: "您给对话框接上回车和 Esc 的日志，看清提交和退出的分派路径，再弄明白输入法组词的时候这一对键为什么归输入法管。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 回车提交与 Esc 退出，和输入法选词冲突时怎么办

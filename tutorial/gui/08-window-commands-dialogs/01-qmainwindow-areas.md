@@ -1,6 +1,10 @@
 ---
 title: "给阅读器分出正文区、工具区和状态区：QMainWindow"
 description: "咱们把阅读器从 QWidget 换成 QMainWindow，中央控件交给正文，菜单栏放命令入口，状态栏报短消息，再用它打开已有的设置窗口。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给阅读器分出正文区、工具区和状态区：QMainWindow

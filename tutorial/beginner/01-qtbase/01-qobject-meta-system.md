@@ -1,6 +1,10 @@
 ---
 title: "QObject 与元对象系统"
 description: "说实话，刚接触 Qt 的时候我最困惑的就是一件事：为什么写个类还要继承这个 QObject？而且还得加个 Q_OBJECT 宏？这不是给自己找麻烦吗？"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

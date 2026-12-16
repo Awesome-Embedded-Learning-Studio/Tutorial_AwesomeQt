@@ -1,6 +1,10 @@
 ---
 title: "给每份文档分配独立的撤销历史"
 description: "咱们给多标签编辑器的每份文档配一个 QUndoStack，用 QUndoGroup 让一条撤销命令跟着当前标签页走，并把每份文档的历史数打印出来核对。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给每份文档分配独立的撤销历史

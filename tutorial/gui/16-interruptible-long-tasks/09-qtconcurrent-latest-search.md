@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Concurrent 和 QFuture 收集结果，界面只显示最新的一次搜索"
 description: "用 QtConcurrent::run 与 QFutureWatcher 把搜索搬出界面线程，用请求编号判定结果的归属，实验打印每一次搜索结果的去向，并核对取消的真实边界。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Concurrent 和 QFuture 收集结果，界面只显示最新的一次搜索

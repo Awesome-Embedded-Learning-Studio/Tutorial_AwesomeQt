@@ -1,6 +1,10 @@
 ---
 title: "进度能不能算出来：QProgressBar、QProgressDialog 和等待反馈"
 description: "咱们把能算的进度放进状态栏，把算不出的交给忙碌指示，再给导入配一个带取消按钮的 QProgressDialog，看取消按下去之后到底发生了什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 进度能不能算出来：QProgressBar、QProgressDialog 和等待反馈

@@ -1,6 +1,10 @@
 ---
 title: "留白、QFrame 分隔线与 QGroupBox 分组框"
 description: "窗口里要划清两组边界的时候，您有拉大间距、画一条 `QFrame` 分隔线和立一个带标题的 `QGroupBox` 三种手段，咱们用打印出的几何看清每种手段占了多少地方、说了多少话。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 留白、QFrame 分隔线与 QGroupBox 分组框

@@ -1,6 +1,10 @@
 ---
 title: "为字体选择提供可读的样张：QFontComboBox 和 QLabel"
 description: "用 QFontComboBox 选字体，拿 QLabel 摆一段样张，看字体名的解析和样张尺寸与字体度量的关系。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 为字体选择提供可读的样张：QFontComboBox 和 QLabel

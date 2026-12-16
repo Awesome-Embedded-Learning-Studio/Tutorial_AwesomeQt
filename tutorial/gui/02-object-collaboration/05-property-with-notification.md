@@ -1,6 +1,10 @@
 ---
 title: "自定义一个带通知的属性：Q_OBJECT 与元对象编译器 moc"
 description: "咱们给 SettingsWindow 加一个带 READ、WRITE、NOTIFY 的 Q_PROPERTY，看预览的更新怎么走通知，再打开 moc 生成的文件看看它都写了什么，最后看漏写 Q_OBJECT 时编译器的报错。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 自定义一个带通知的属性：Q_OBJECT 与元对象编译器 moc

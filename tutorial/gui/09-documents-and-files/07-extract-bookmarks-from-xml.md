@@ -1,6 +1,10 @@
 ---
 title: "从一份很长的 XML 目录里逐项提取书签"
 description: "咱们用 QXmlStreamReader 沿着文件流往前读，书签一条条落进口袋，遇到没闭合的标签和非法字符也能把位置报出来。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从一份很长的 XML 目录里逐项提取书签

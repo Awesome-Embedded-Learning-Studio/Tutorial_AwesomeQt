@@ -1,6 +1,10 @@
 ---
 title: "QLCDNumber：液晶数字显示"
 description: "如果你用过老式的电子钟、计算器或者汽车仪表盘，一定对那种液晶风格的数字显示不陌生——七段数码管，每个数字由七条线段拼出来，有点工业仪表的味道。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

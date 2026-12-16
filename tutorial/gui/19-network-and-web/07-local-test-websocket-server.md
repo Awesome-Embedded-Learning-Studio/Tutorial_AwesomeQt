@@ -1,6 +1,10 @@
 ---
 title: "用 Qt WebSockets 写本地测试服务，模拟断线的另一端"
 description: "咱们在 127.0.0.1 上起一个 QWebSocketServer，按脚本给客户端推消息、断开，客户端按 RESUME 协议把离线欠的序号补齐，把上一篇的恢复逻辑当场验证一遍。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 19 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt WebSockets 写本地测试服务，模拟断线的另一端

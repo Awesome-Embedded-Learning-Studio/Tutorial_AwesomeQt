@@ -1,6 +1,10 @@
 ---
 title: "一份 Qt 样式表（QSS）影响了哪些子控件：选择器与状态组合"
 description: "咱们拿 grab() 取像素、拿 drawControl 摆悬停态，把一条 QSS 规则落在哪些子控件、哪些状态下逐个对出来。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 一份 Qt 样式表（QSS）影响了哪些子控件：选择器与状态组合

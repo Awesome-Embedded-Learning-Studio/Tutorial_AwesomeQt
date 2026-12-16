@@ -1,6 +1,10 @@
 ---
 title: "把常用操作留在 QToolBar，把短时反馈放到 QStatusBar"
 description: "咱们给阅读器摆上工具栏和状态栏，工具栏用图标加文字摆常用的命令，状态栏的消息带超时自己退场。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 把常用操作留在 QToolBar，把短时反馈放到 QStatusBar

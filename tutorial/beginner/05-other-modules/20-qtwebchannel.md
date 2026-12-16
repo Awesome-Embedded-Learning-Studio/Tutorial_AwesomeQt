@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.20--QtWebChannel Web 与 Qt 双向互通"
 description: "上一篇我们用 QWebSocketServer 搭了个聊天室，客户端用 JavaScript 通过 WebSocket 协议和服务端通信。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

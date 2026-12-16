@@ -1,6 +1,10 @@
 ---
 title: "用 QDir 和 QFileInfo 整理一批照片的文件名"
 description: "咱们拿 QDir 扫描样例目录、用 QFileInfo 拆路径分量，把空格和大小写乱掉的文件名整理成计划、预览一遍再动手改名。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QDir 和 QFileInfo 整理一批照片的文件名

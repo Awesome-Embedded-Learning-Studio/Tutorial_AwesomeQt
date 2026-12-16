@@ -1,6 +1,10 @@
 ---
 title: "按下后移出按钮，用户还有没有机会放弃操作"
 description: "您把按住的按钮拖出边界再松手，用日志放大 pressed、released、clicked 的每一步，看清 Qt 怎样给反悔留出退路。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 按下后移出按钮，用户还有没有机会放弃操作

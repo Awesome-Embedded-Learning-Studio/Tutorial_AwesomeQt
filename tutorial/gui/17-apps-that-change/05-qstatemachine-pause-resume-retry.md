@@ -1,6 +1,10 @@
 ---
 title: "用 Qt State Machine 表达暂停、恢复与失败重试"
 description: "咱们把上一篇的枚举状态图换成 ImportStateMachine 里的 QStateMachine，六个状态配八条转换，进入状态就打印名字，跑完开始、暂停、继续、失败、重试、完成的完整脚本，还记下机器异步启动教的一课。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 17 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt State Machine 表达暂停、恢复与失败重试

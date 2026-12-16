@@ -1,6 +1,10 @@
 ---
 title: "从 QTableWidget 的单元格迁到自定义表格模型"
 description: "咱们把一份 QTableWidget 摆的照片表格搬到 PhotoModel 上，迁移分四步走，记录散在格子里和住在结构里的取法对照着看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QTableWidget 的单元格迁到自定义表格模型

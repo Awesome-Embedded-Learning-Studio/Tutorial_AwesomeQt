@@ -1,6 +1,10 @@
 ---
 title: "中英文混排、缺字与字体替换"
 description: "做一个打印 inFont 的小实验，看字体合并怎样把缺字悄悄补上，NoFontMerging 怎样让缺字现形，再用 QFontDatabase 查一套字体支持哪些文字系统。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 中英文混排、缺字与字体替换

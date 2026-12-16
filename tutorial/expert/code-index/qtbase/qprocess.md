@@ -1,6 +1,10 @@
 ---
 title: QProcess 源码索引
 description: QProcess 继承 QIODevice 的不对称 IO 契约、ProcessState 三态（setProcessState 是 protected）、start→startProcess→startupNotification 调用链、Unix 用 vforkfd（非 posix_spawn）+ pidfd 收割、Windows CreateProcess+createProcessArgumentsModifier 钩子、MergedChannels 的 dup2/同句柄实现、forkfd 事件化死亡收割（无 SIGCHLD 处理器）、terminate/kill 跨平台语义不对称（Windows terminate 是 EnumWindows+WM_CLOSE）、errorOccurred 取代 error 信号、waitFor* 默认 30000ms、Windows CrashExit 的 NT STATUS 范围判定、startDetached double-fork+setsid。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

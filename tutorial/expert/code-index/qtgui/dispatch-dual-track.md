@@ -1,6 +1,10 @@
 ---
 title: 分发与状态双轨——即时通知与脏标志
 description: drawLines 四段式（extended 优先、updateState、emulationSpecifier 补偿、落虚函数）、QPaintEngine 纯虚恰 5 个默认实现 14 个、两级回退（drawEllipse 拆 path 或凸多边形、drawRects 双路）与 drawPath 默认空实现、fillPath 的换笔手法、状态同步双轨（extended 即时 penChanged/transformChanged 与非 extended 脏标志 updateStateImpl）、setPen 相等短路、四矩阵 painter 侧合成、viewTransform 纯 painter 概念、save/restore 引擎深参与、drawTextItem 默认退化成路径。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

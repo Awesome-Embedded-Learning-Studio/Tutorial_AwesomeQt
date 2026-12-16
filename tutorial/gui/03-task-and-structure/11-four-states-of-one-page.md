@@ -1,6 +1,10 @@
 ---
 title: "同一页的四张草图：空白、加载、正常和失败"
 description: "拿相册的图片列表当例子，咱们给同一页画四张草图，看每一张要替用户回答什么问题。"
+current_status:
+  title: 教材已成稿
+  detail: 第 3 章 · 第 11 节
+  variant: published
 ---
 
 # 同一页的四张草图：空白、加载、正常和失败

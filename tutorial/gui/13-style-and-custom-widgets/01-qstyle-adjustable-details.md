@@ -1,6 +1,10 @@
 ---
 title: "保留系统外观时，QStyle 还允许我们调整哪些细节"
 description: "咱们打印几组像素度量、样式提示和子控件矩形，再用 QProxyStyle 改一个度量，看系统外观的哪些旋钮可以单独拧。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 保留系统外观时，QStyle 还允许我们调整哪些细节

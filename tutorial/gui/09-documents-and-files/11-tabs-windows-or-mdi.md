@@ -1,6 +1,10 @@
 ---
 title: "多份文档放在标签页、独立窗口还是 QMdiArea 子窗口里"
 description: "咱们把三种多文档的排法摆在一起比过，然后动手把阅读器的中央控件换成 doc_tabs_，一个标签一份文档，关标签的检查沿用 maybeSave。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 多份文档放在标签页、独立窗口还是 QMdiArea 子窗口里

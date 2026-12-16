@@ -1,6 +1,10 @@
 ---
 title: "让桌面程序第一次打开 SQLite 数据库：Qt SQL 驱动与连接"
 description: "咱们把一份阅读进度表存进 SQLite 里，从驱动列表认起，注册连接、建表写入，再看三种最常见的打开失败各自长什么样。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 21 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 让桌面程序第一次打开 SQLite 数据库：Qt SQL 驱动与连接

@@ -1,6 +1,10 @@
 ---
 title: "QScrollArea：滚动区域容器"
 description: "我们写桌面应用时经常会遇到一个尴尬的情况：你精心设计了一个表单页面，二十几个输入框加上分组标题、说明文字、按钮，纵向一铺开直接超出了窗口的可视范围。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

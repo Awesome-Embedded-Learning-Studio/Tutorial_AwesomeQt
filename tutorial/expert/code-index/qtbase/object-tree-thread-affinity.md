@@ -1,6 +1,10 @@
 ---
 title: 对象树线程亲和与 QWidget 快速分支
 description: thread() 从 threadData 原子 loadRelaxed 取 thread.loadAcquire()；moveToThread 有父对象直接 qWarning(Cannot move objects with a parent) 返回 false（对象树必须同线程的铁律），widget 也不能搬；QObject protected 构造有 willBeWidget 快速分支——置真时直接裸写 parent+append 绕开 setParent 不发 ChildAdded；willBeWidget 跨模块由 QWidgetPrivate 构造体(qwidget.cpp:182)反向置位。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

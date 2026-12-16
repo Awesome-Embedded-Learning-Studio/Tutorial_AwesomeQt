@@ -1,6 +1,10 @@
 ---
 title: "大文本按行读，二进制按格式读：QFile 与两种数据流"
 description: "咱们拿 QTextStream 按行读两百行的文本，把空行和文件末尾分开认出来，再用 QDataStream 写读一份带版本号的二进制进度记录，看看字节序失配时它的沉默。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 大文本按行读，二进制按格式读：QFile 与两种数据流

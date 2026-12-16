@@ -1,6 +1,10 @@
 ---
 title: "从 QAbstractScrollArea 的视口理解内容坐标和可见范围"
 description: "分别看 QScrollArea 背后的 QAbstractScrollArea，弄清视口、内容坐标与视口坐标的换算，用打印出来的数字验证滚动值与可见范围的对应关系。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QAbstractScrollArea 的视口理解内容坐标和可见范围

@@ -1,6 +1,10 @@
 ---
 title: "超出一屏的设置项：QScrollArea 与 QScrollBar 的分工"
 description: "设置项多到一屏放不下时，把内容装进 QScrollArea 并让 widgetResizable 接管伸缩，弄清滚动条何时自动出现，也想清楚什么时候该回头重新组织页面。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 超出一屏的设置项：QScrollArea 与 QScrollBar 的分工

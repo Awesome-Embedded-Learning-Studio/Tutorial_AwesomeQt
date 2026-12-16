@@ -1,6 +1,10 @@
 ---
 title: "把翻译和平台插件带到没有开发环境的电脑上"
 description: "咱们用 lrelease 编出 .qm 翻译文件并加载它，再对齐三个部署工具各自拷什么、平台插件和翻译在目标机器上放哪儿，给出一套在干净环境里验证的步骤。"
+current_status:
+  title: 教材已成稿
+  detail: 第 18 章 · 第 10 节
+  variant: published
 ---
 
 # 把翻译和平台插件带到没有开发环境的电脑上

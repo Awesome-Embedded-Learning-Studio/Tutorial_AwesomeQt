@@ -1,6 +1,10 @@
 ---
 title: "单选按钮还是下拉框：QRadioButton 与 QComboBox 的可见选项"
 description: "咱们把同一组字体选项分别摆成单选按钮和下拉框，看选项摊开和藏起来的两种形态各适合什么场景，再用一个小工程确认互斥的信号与下拉的通知各自怎么走。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 单选按钮还是下拉框：QRadioButton 与 QComboBox 的可见选项

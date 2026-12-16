@@ -1,6 +1,10 @@
 ---
 title: "用 QTimer 合并连续输入，区分延迟搜索和定时刷新"
 description: "咱们拿一只单次定时器把连续敲进来的字符合并成一次搜索，再拿一只周期定时器做对照，用计数看清楚两种节奏各自在什么时候响。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QTimer 合并连续输入，区分延迟搜索和定时刷新

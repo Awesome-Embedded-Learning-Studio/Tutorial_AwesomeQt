@@ -1,6 +1,10 @@
 ---
 title: "给相册设计查找面板：浮层和侧栏的对照实验"
 description: "咱们给 photo-views 的相册窗口做浮层版和侧栏版两套查找面板，把两版都编译跑通，再按对照实验的协议请人试，量一量误选、收起面板和 Esc 后的焦点位置。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 15 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给相册设计查找面板：浮层和侧栏的对照实验

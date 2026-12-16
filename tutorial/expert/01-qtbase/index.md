@@ -1,6 +1,10 @@
 ---
 title: "01 · QtBase 核心模块（专家）"
 description: "深入 QtBase 源码：QObject 元对象系统拆解、信号槽 activate 调用链、QString 无 SSO 的源码证明与 COW 内存模型、容器隐式共享、QVariant 类型擦除、事件循环平台抽象、QIODevice 缓冲机制、QThread 平台封装，以及 MOC 编译器、信号槽深度拆解、COW 全解、事件循环深度源码等 4 个专家专属章节，另有对象树所有权源码拆解。共 21 篇。"
+current_status:
+  title: 源码分析更新中
+  detail: 您可以从章节目录打开已收录的文章。
+  variant: polishing
 ---
 
 

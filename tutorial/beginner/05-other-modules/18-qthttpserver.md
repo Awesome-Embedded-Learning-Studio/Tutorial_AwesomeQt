@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.18--QtHttpServer 嵌入式 HTTP 服务器"
 description: "说到 HTTP 服务器，大多数人第一反应是 Nginx、Apache、Express、Spring Boot 这些重量级方案。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

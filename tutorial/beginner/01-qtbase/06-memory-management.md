@@ -1,6 +1,10 @@
 ---
 title: "内存管理"
 description: "说实话，C++ 的内存管理是最让新手头疼，也最让老手翻车的部分。我自己刚学 Qt 的时候，没少在 new 和 delete 上栽跟头。要么忘了 delete 导致内存泄漏，要么同一个对象被 delete 了两次直接程序崩溃。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

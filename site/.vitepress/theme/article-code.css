@@ -10,14 +10,14 @@
    ================================================================ */
 :root {
   /* ── 代码卡 · Creator 浅色主题 ── */
-  --article-code-bg: #FFFFFF;        /* 编辑器纸面（IDE 面板白，浮在 #F3F3F1 站底上） */
+  --article-code-bg: #f2f4ed;
   --article-code-border: #DFDFDC;
-  --article-code-header: #F6F8F7;    /* 头部 tint：微绿灰，径向渐变晕进纸面 */
-  --article-code-accent: #1F8A55;    /* brand-2 深绿：徽章文字/焦点环 */
+  --article-code-header: #ebefe6;    /* 头部 tint：微绿灰，径向渐变晕进纸面 */
+  --article-code-accent: #145440;    /* brand-2 深绿：徽章文字/焦点环 */
   --article-code-badge: #EAF4EF;     /* 徽章底：Qt 绿 soft */
   --article-code-shadow: none;
   --article-code-number: #9BA79E;    /* 行号：Creator 的浅灰绿 */
-  --article-code-font: 'Cascadia Code', 'Cascadia Mono', ui-monospace, SFMono-Regular,
+  --article-code-font: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', ui-monospace, SFMono-Regular,
     Menlo, Consolas, 'Liberation Mono', 'Noto Sans Mono CJK SC',
     'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', monospace;
 }
@@ -47,7 +47,8 @@
   border-radius: var(--aq-radius-md);
   background: var(--article-code-bg);
   box-shadow: var(--article-code-shadow);
-  font-size: calc(0.75rem * var(--aq-font-scale, 1));
+  font-size: calc(0.96875rem * var(--aq-font-scale, 1));
+  --vp-code-font-size: 1em;
   line-height: 1.6;
 }
 

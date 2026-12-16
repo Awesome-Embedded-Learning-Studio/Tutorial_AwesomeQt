@@ -1,6 +1,10 @@
 ---
 title: 无锁发射——条带锁、快照与孤儿链
 description: 131 把地址哈希条带锁只归 connect 与 disconnect、doActivate 发射循环全程不持 sender 连接表锁（receiver 侧短暂加锁三处）、ConnectionDataPointer 快照加引用计数护表、removeConnection 摘链保留 nextConnectionList、orphaned 链延迟删除、cleanOrphanedConnections 四触发点、maybeSignalConnected 与 isSignalConnected 直查 SignalVector（Qt5 位图已删）、resizeSignalVector 八格对齐增长。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

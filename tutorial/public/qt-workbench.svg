@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 410" role="img" aria-labelledby="title">
+  <title id="title">运行 Qt 图形界面的显示器与嵌入式开发板</title>
+  <defs>
+    <linearGradient id="metal" x2=".5" y2="1">
+      <stop stop-color="#fffefa"/><stop offset=".55" stop-color="#b9c8c6"/><stop offset="1" stop-color="#edf0eb"/>
+    </linearGradient>
+    <linearGradient id="pcb" x2="1" y2=".4">
+      <stop stop-color="#359777"/><stop offset="1" stop-color="#116048"/>
+    </linearGradient>
+    <filter id="blur" x="-25%" y="-30%" width="150%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+    <g id="pin">
+      <path d="M0 0v-15" stroke="#9c672e" stroke-width="3.6"/>
+      <path d="M-.6 -1v-15" stroke="#ffda83" stroke-width="2"/>
+    </g>
+    <g id="row">
+      <use href="#pin"/><use href="#pin" x="9" y="-2.43"/><use href="#pin" x="18" y="-4.86"/>
+      <use href="#pin" x="27" y="-7.29"/><use href="#pin" x="36" y="-9.72"/><use href="#pin" x="45" y="-12.15"/>
+      <use href="#pin" x="54" y="-14.58"/><use href="#pin" x="63" y="-17.01"/><use href="#pin" x="72" y="-19.44"/>
+    </g>
+    <g id="usb">
+      <path d="M0 0l31 -8.37 25 14.75 -31 8.37Z" fill="url(#metal)"/>
+      <path d="M0 0v25l25 14.75v-25Z" fill="#829796"/>
+      <g transform="matrix(1 -.27 0 1 25 14.75)">
+        <rect width="31" height="25" fill="#c7d2cc"/>
+        <rect x="3" y="3" width="25" height="19" rx="2" fill="#172f31"/>
+        <path d="M5 9h21" stroke="#4a98be" stroke-width="5"/>
+        <path d="M3 14h25" stroke="#829796" stroke-width="2"/>
+      </g>
+    </g>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #led { animation: pulse 3.5s ease-in-out infinite alternate }
+        @keyframes pulse { to { opacity: .38 } }
+      }
+    </style>
+  </defs>
+  <g id="desk">
+    <path d="M25 325L346 230 510 305 179 401Z" filter="url(#blur)" opacity=".16"/>
+    <path d="M12 300L345 197 518 278V292L181 397 12 314Z" fill="#afbcaf"/>
+    <path d="M12 300L181 383V397L12 314Z" fill="#d7d9cc"/>
+    <path d="M12 300L345 197 518 278 181 383Z" fill="#e7e6d9" stroke="#bdc7ba"/>
+  </g>
+  <g id="monitor">
+    <path d="M61 291L324 205 389 240 147 315Z" filter="url(#blur)" opacity=".15"/>
+    <path d="M112 265l99 -30 42 20v7l-99 30 -42 -20Z" fill="#264137"/>
+    <path d="M112 265l99 -30 42 20 -99 30Z" fill="#69817a"/>
+    <path d="M155 212v53l19 9 34 -10v-58Z" fill="#29443c"/>
+    <path d="M174 226v48l34 -10v-52Z" fill="#48635a"/>
+    <g transform="matrix(1 -.31 0 1 51 108)">
+      <rect x="-7" y="-5" width="283" height="169" rx="9" fill="#749083"/>
+      <rect width="283" height="169" rx="8" fill="#183931"/>
+      <rect x="9" y="9" width="265" height="144" rx="3" fill="#cde2d7"/>
+      <rect x="24" y="22" width="235" height="118" rx="5" fill="#fffdf6"/>
+      <path d="M24 41H259" stroke="#b6cbbf"/>
+      <circle cx="35" cy="32" r="3" fill="#dfae5e"/><circle cx="46" cy="32" r="3" fill="#84ac98"/>
+      <rect x="35" y="51" width="60" height="78" rx="4" fill="#185d49"/>
+      <text x="48" y="94" fill="white" font-family="Arial,sans-serif" font-size="25" font-weight="bold">Qt</text>
+      <path d="M110 64H244M110 89H244M110 114H244" stroke="#d2dfd2"/>
+      <path d="M110 108L134 92 153 99 181 65 197 81 218 72 244 53V114H110Z" fill="#dbece0"/>
+      <path d="M110 108L134 92 153 99 181 65 197 81 218 72 244 53" fill="none" stroke="#187656" stroke-width="3"/>
+      <circle cx="181" cy="65" r="4" fill="#dda544"/>
+    </g>
+  </g>
+  <g id="board">
+    <path d="M172 313L373 259 463 309 256 367Z" filter="url(#blur)" opacity=".32"/>
+    <path d="M167 294L367 240 451 290 251 344V356L167 306Z" fill="#164337"/>
+    <path d="M251 344L451 290V302L251 356Z" fill="#0a5643"/>
+    <g transform="matrix(1 -.27 .8 .476 167 294)">
+      <rect width="200" height="105" rx="5" fill="url(#pcb)" stroke="#6bb496" stroke-width="2"/>
+      <path d="M14 32H54L80 58H152M14 39H49L76 66H160M34 84H62L113 33H174M57 89H94L153 30M20 55H42L73 86H165" stroke="#68b397" fill="none" stroke-width="1.6"/>
+      <g stroke="#e9bf70" stroke-width="4" fill="#123932">
+        <circle cx="10" cy="10" r="5"/><circle cx="10" cy="94" r="5"/>
+        <circle cx="189" cy="10" r="5"/><circle cx="189" cy="94" r="5"/>
+      </g>
+      <rect x="61" y="28" width="65" height="54" fill="#aac0a5"/>
+      <path d="M22 57H44M22 67H44M112 90H141" stroke="#dab574" stroke-width="5" stroke-dasharray="5 3"/>
+    </g>
+    <path d="M193 283l89 -24 13 8v9l-89 24 -13 -8Z" fill="#122b28"/>
+    <path d="M193 283l89 -24 13 8 -89 24Z" fill="#354a41"/>
+    <use href="#row" x="201" y="283"/><use href="#row" x="208" y="287"/>
+    <path d="M253 279l58 -16 36 22v10l-58 16 -36 -22Z" fill="#0b211f"/>
+    <path d="M253 279l58 -16 36 22 -58 16Z" fill="#304340" stroke="#50645f"/>
+    <path d="M278 279l25 -7 17 10 -25 7Z" fill="#667875"/>
+    <circle cx="267" cy="280" r="2" fill="#b7c9b7"/>
+    <path d="M329 251l42 -11 33 20v32l-42 11 -33 -20Z" fill="#859997"/>
+    <path d="M329 251l42 -11 33 20 -42 11Z" fill="url(#metal)"/>
+    <g transform="matrix(1 -.27 0 1 362 271)">
+      <rect width="42" height="32" fill="#cbd5d1"/>
+      <path d="M4 5H38V24H29V28H13V24H4Z" fill="#132e2b"/>
+      <path d="M9 10H34" stroke="#e4b957" stroke-width="5" stroke-dasharray="2 2"/>
+      <path d="M3 28H9M33 28H39" stroke="#92d740" stroke-width="3"/>
+    </g>
+    <use href="#usb" x="236" y="305"/><use href="#usb" x="277" y="294"/>
+    <circle id="led" cx="347" cy="309" r="4" fill="#ddff7f"/>
+  </g>
+</svg>

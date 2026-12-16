@@ -1,6 +1,10 @@
 ---
 title: "QFontComboBox：字体选择下拉框"
 description: "我们在上一篇把 QComboBox 的基本能力全部过了一遍——addItem、currentData、setEditable、setModel，该覆盖的都覆盖了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

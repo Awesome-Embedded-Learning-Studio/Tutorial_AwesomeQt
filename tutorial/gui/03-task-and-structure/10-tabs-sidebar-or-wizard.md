@@ -1,6 +1,10 @@
 ---
 title: "选项卡、侧边导航和逐步引导的取舍"
 description: "咱们用 QTabWidget、QStackedWidget 加侧栏和 QWizard 各搭一个最小示例，跑通了再拿任务长度和用户控制感来比它们。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 3 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 选项卡、侧边导航和逐步引导的取舍

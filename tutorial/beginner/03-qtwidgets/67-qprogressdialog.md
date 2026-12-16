@@ -1,6 +1,10 @@
 ---
 title: "QProgressDialog：进度对话框"
 description: "上一节我们聊了 QFileDialog，用户选完文件后下一步通常就是对文件做操作——读取内容、解析格式、写入磁盘、上传到服务器。这些操作如果耗时很短（几百毫秒以内），界面卡一下用户不会在意。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

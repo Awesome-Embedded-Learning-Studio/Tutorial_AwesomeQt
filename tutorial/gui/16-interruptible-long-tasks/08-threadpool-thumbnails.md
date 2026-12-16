@@ -1,6 +1,10 @@
 ---
 title: "用线程池生成缩略图，控制同时在读的文件数"
 description: "用 QThreadPool 复用工作线程生成整批缩略图，再用 QSemaphore 给同时打开的文件数设一个名额，实验打出线程与文件两条并发峰值。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用线程池生成缩略图，控制同时在读的文件数

@@ -1,6 +1,10 @@
 ---
 title: "QPrintDialog 选定的页码范围与 QPrintPreviewDialog 里的预览"
 description: "咱们把页码范围和份数设置进 QPrinter 再读回来对证，讲清对话框与预览各自的分工，并给一份在桌面环境亲手验证对话框的步骤。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 21 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # QPrintDialog 选定的页码范围与 QPrintPreviewDialog 里的预览

@@ -1,6 +1,10 @@
 ---
 title: spy 回调——调试工具安插的耳朵
 description: QSignalSpyCallbackSet 四个回调函数指针（字段 snake_case，住在私有头 qobject_p.h）、qt_register_signal_spy_callbacks storeRelease 写全局原子指针、doActivate 的调用顺序 signal_begin 每连接 slot_begin/slot_end signal_end、无人订阅短路时也成对调 begin 与 end、activate 三重载按回调集是否存在选 doActivate 模板分支。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

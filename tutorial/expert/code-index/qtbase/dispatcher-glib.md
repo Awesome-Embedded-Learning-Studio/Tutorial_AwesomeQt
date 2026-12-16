@@ -1,6 +1,10 @@
 ---
 title: glib 分发器——兄弟后端与默认判定链
 description: QEventDispatcherGlib 与 UNIX 版平级（同继承 QAbstractEventDispatcherV2）复用同一张 QTimerInfoList、等待主体是 g_main_context_iteration、四个 GSource（事件/socket/定时器/空闲）构造期创建并 attach、glib 版无 interrupt 标志位只调 wakeUp（serialNumber 加 g_main_context_wakeup）、版本阈值 glib 2.3.1（0x020301 编译期检查）、Linux 默认 dispatcher 判定链（编译宏 QT_NO_GLIB 与运行时同名环境变量分开、官方默认构建且无环境变量覆盖时 glib 优先）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: moc 三段式流水线与中间表示
 description: runMoc 三段式（preprocessed 嚼符号 → parse 解析 → generate 生成）；FunctionDef 用 isSlot/isSignal/isInvokable 等布尔标志位记录方法角色；ClassDef 持 superclassList/signalList/slotList/methodList/propertyList 是产物直接投影；generate 遍历 classList 对每个 ClassDef new Generator 调 generateCode。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

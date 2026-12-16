@@ -1,6 +1,10 @@
 ---
 title: "增删行或批量刷新后，怎样保留用户的选区"
 description: "把 beginInsertRows、beginRemoveRows 和 dataChanged 的范围写法做一遍实验，用 QPersistentModelIndex 追着记录走，看裸行号从哪一步开始指错记录。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 增删行或批量刷新后，怎样保留用户的选区

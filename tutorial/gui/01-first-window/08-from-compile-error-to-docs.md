@@ -1,6 +1,10 @@
 ---
 title: "从一条编译错误找到对应版本的 Qt 文档"
 description: "咱们故意弄出三条真实会发生的错误：漏 include、connect 参数类型对不上、漏写 Q_OBJECT 让字符串式 connect 在运行时失败。每条都贴本机真实报错，教您怎么从报错里的类名走到对应版本的 Qt 文档。"
+current_status:
+  title: 教材已成稿
+  detail: 第 1 章 · 第 8 节
+  variant: published
 ---
 
 # 从一条编译错误找到对应版本的 Qt 文档

@@ -1,6 +1,10 @@
 ---
 title: "动画还没结束就反向操作，从哪个位置继续"
 description: "咱们在动画过半时调 setDirection(Backward)、stop() 和 pause()，把三段实验的帧值打印出来，看清反向续接与从头重放的差别。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 动画还没结束就反向操作，从哪个位置继续

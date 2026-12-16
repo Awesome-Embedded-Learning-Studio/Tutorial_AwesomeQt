@@ -1,6 +1,10 @@
 ---
 title: "选中的是哪条记录：QAbstractItemView 与共享选择模型"
 description: "咱们把两个视图各自的选择模型换成同一份 QItemSelectionModel，在表格里选中一行看清单跟着亮，也把 current 和 selection 这对概念分开说清。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 选中的是哪条记录：QAbstractItemView 与共享选择模型

@@ -1,6 +1,10 @@
 ---
 title: "从 QTreeWidget 到 QTreeView，按需展开很深的目录"
 description: "亲手写一个按拍摄年份和月份分组的 PhotoTreeModel，年月照片三层懒加载，展开前后把节点数打印给您看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 12 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QTreeWidget 到 QTreeView，按需展开很深的目录

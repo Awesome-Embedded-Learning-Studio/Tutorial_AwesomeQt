@@ -1,6 +1,10 @@
 ---
 title: "QPrintDialog：打印对话框"
 description: "上一篇我们讲了 QPrinter 的页面配置和绘制流程，但有一个关键环节被故意跳过了：QPrinter 默认使用系统默认打印机，用户没法在运行时选择用哪台打印机、打几份、打哪几页。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

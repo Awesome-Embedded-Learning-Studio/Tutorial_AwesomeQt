@@ -1,6 +1,10 @@
 ---
 title: "用 UDP 发现局域网设备，处理丢失和重复的应答"
 description: "咱们在回环上做一轮设备发现，让应答丢一次、重两次，用超时重发和按设备名去重把发现序列跑出来。"
+current_status:
+  title: 教材已成稿
+  detail: 第 19 章 · 第 5 节
+  variant: published
 ---
 
 # 用 UDP 发现局域网设备，处理丢失和重复的应答

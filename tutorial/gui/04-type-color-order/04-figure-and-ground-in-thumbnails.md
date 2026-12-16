@@ -1,6 +1,10 @@
 ---
 title: "从缩略图中辨认选区：图形与背景的关系"
 description: "用 QListView 的 IconMode 摆一个缩略图阵列：选中色块怎样把照片从背景里抬成图形，对比不够时选区怎样融回背景，网格尺寸与间距的互斥也要亲手看一遍。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从缩略图中辨认选区：图形与背景的关系

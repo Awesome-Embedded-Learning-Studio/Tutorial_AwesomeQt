@@ -1,6 +1,10 @@
 ---
 title: 连接分流、跨线程投递与析构清理
 description: 四类连接发射期分流（Direct 快路径 / Auto+Queued 走 queued_activate 深拷贝 postEvent / BlockingQueued 信号量阻塞同线程死锁检测）；QMetaCallEvent 跨线程载体；~QObject 两类连接清理；重入保护两线 + Connection ref_=2 引用计数。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

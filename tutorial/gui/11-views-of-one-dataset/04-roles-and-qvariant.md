@@ -1,6 +1,10 @@
 ---
 title: "一条记录怎样提供文字、图标和排序值：数据角色与 QVariant"
 description: "咱们对同一格照片数据按不同角色各取一次，看看展示文字、悬停提示、对齐方式和排序用的原始值各走哪条通道，也把 QVariant 装过什么交代清楚。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 一条记录怎样提供文字、图标和排序值：数据角色与 QVariant

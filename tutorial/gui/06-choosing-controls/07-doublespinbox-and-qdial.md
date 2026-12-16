@@ -1,6 +1,10 @@
 ---
 title: "连续调节中的步长、精度和单位：QDoubleSpinBox 与 QDial"
 description: "把阅读器设置窗口里的行距交给 QDoubleSpinBox，把来回试的调节交给 QDial，看小数位、步长、前后缀和刻度各自管什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 连续调节中的步长、精度和单位：QDoubleSpinBox 与 QDial

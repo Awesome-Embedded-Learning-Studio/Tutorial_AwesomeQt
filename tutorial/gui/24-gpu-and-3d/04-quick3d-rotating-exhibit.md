@@ -1,6 +1,10 @@
 ---
 title: "选读 QML 基础后，用 Qt Quick 3D 摆放一件可旋转的展品"
 description: "三段 QML 摆出一件自转的木质展品，相机、灯光和轨道控制器各司其职，附一份 offscreen 沙盒里 View3D 拒绝渲染的如实记录和桌面验证的步骤。"
+current_status:
+  title: 教材已成稿
+  detail: 第 24 章 · 第 4 节
+  variant: published
 ---
 
 # 选读 QML 基础后，用 Qt Quick 3D 摆放一件可旋转的展品

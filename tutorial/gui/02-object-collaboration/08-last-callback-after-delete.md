@@ -1,6 +1,10 @@
 ---
 title: "临时窗口的最后一次回调：QPointer 与延迟删除"
 description: "用 QPointer 观察对象销毁后的指针状态，实验对比槽里直接 delete 发送者与 deleteLater 的差别，并把 Qt 的防护路径对回 6.9.1 源码。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 临时窗口的最后一次回调：QPointer 与延迟删除

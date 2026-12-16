@@ -1,6 +1,10 @@
 ---
 title: "允许用户重设快捷键：QKeySequenceEdit 与冲突提示"
 description: "咱们给阅读器加一个 QKeySequenceEdit 让用户录自己的键序，改键前扫一遍已有命令，遇上重复的就当面提示，并且不动原键。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 允许用户重设快捷键：QKeySequenceEdit 与冲突提示

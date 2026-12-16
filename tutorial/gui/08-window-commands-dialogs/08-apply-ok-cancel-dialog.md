@@ -1,6 +1,10 @@
 ---
 title: "给设置窗口加上应用、确定和取消按钮：QDialog 与 QDialogButtonBox"
 description: "咱们把设置窗口的基类换成 QDialog，请出 QDialogButtonBox 摆上应用、确定和取消三个按钮，把每个按钮被按下之后发生的事一件件交代清楚。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给设置窗口加上应用、确定和取消按钮：QDialog 与 QDialogButtonBox

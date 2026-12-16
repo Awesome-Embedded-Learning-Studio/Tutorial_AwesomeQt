@@ -1,6 +1,10 @@
 ---
 title: "按用户看到的字符移动光标，处理组合字符和表情"
 description: "咱们拿组合字符、代理对和零宽连接符把 QString::size() 与字素簇的计数摆在一起对比，再看 QTextBoundaryFinder 和编辑器的光标怎样按用户看到的字符走。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 按用户看到的字符移动光标，处理组合字符和表情

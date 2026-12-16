@@ -1,51 +1,26 @@
-/* ================================================================
-   AwesomeQt 设计令牌 ·「工作台」概念（2026-08 整站重设计）
-   整站 = 一个 Qt 桌面应用：IDE 界面灰纸面 + Qt 绿品牌。
-   亮：技术出版物的柔白纸面 / 碳黑字 / Qt 绿强调
-   暗：中性炭灰底 / 深色面板 / 亮绿强调
-   全站组件只引用变量，不硬编码色值。
-
-   样式分层（2026-09 对齐 tamcpp 精细度起）：
-   custom.css      —— 令牌 + 排版 + 布局宽度 + IDE chrome（本文件）
-   article-code.css—— 正文代码卡/折叠条/code-group（Creator 编辑器隐喻）
-   article-quote.css—— 正文引用块（概念批注隐喻）
-   正文元素专项打磨去对应文件，别往这里堆。
-   ================================================================ */
+/* 暖白纸面与墨绿标题，界面和正文共用黑体。 */
 :root {
-  /* ── 品牌色 · Qt 绿（亮）── */
-  --vp-c-brand-1: #148A52;
-  --vp-c-brand-2: #0D7041;
-  --vp-c-brand-3: #31A86A;
-  --vp-c-brand-soft: rgba(20, 138, 82, 0.09);
+  --aq-ink: #19382e;
+  --vp-c-brand-1: #145440;
+  --vp-c-brand-2: #106b50;
+  --vp-c-brand-3: #176448;
+  --vp-c-brand-soft: rgba(20, 100, 72, .09);
   --vp-c-brand: var(--vp-c-brand-1);
-
-  /* ── 背景 · IDE 界面灰（亮）── */
-  --vp-c-bg: #F7F8F6;
-  --vp-c-bg-soft: #EFF1EE;
-  --vp-c-bg-soft-up: #FAFBF9;
-  --vp-c-bg-elv: #FFFFFF;
-  --vp-c-bg-alt: #FFFFFF;
-  --vp-c-bg-mute: #E8EBE7;
-
-  /* ── 文字 ── */
-  --vp-c-text-1: #202421;
-  --vp-c-text-2: #505853;
-  --vp-c-text-3: #7A827D;
-
-  /* ── 分隔 / 边框 ── */
-  --vp-c-divider: #DDE1DC;
-  --vp-c-border: #CDD3CD;
-
-  /* ── IDE 家具 · 应用窗口件（标题栏/菜单栏/面板/状态栏）── */
-  --ide-titlebar-h: 28px;
-  --ide-titlebar-bg: #202622;
-  --ide-titlebar-text: #D9E0DB;
-  --ide-menubar-bg: rgba(247, 248, 246, 0.96);
-  --ide-panel-bg: #FFFFFF;
-  --ide-statusbar-bg: #202622;
-  --ide-border: #D5DAD5;
-  --ide-splitter: #C7CEC8;
-  --ide-tab-active: #148A52;
+  --vp-c-bg: #fcfaf5;
+  --vp-c-bg-soft: #f1f0e8;
+  --vp-c-bg-soft-up: #faf8f1;
+  --vp-c-bg-elv: #fffdf8;
+  --vp-c-bg-alt: #f6f4ed;
+  --vp-c-bg-mute: #e8ebe7;
+  --vp-c-text-1: #292e2b;
+  --vp-c-text-2: #516259;
+  --vp-c-text-3: #66746c;
+  --vp-c-divider: #dedfd4;
+  --vp-c-border: #cbd1c6;
+  --ide-panel-bg: var(--vp-c-bg-elv);
+  --ide-border: var(--vp-c-border);
+  --ide-splitter: #c7cec8;
+  --ide-tab-active: var(--vp-c-brand-1);
 
   /* ── 三层强调（feature 卡分色，避开品牌绿）── */
   --aq-c-eng-1: #C8843C;          /* 工程篇 · 琥珀 */
@@ -55,13 +30,13 @@
   --aq-c-dom-2: #3A47B0;
   --aq-c-dom-soft: rgba(79, 91, 213, 0.10);
 
-  /* ── CJK 字体栈 ── */
-  --vp-font-family: system-ui, -apple-system, 'Segoe UI', Roboto,
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑',
-    'Source Han Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --vp-font-family: Inter, 'Source Han Sans SC', 'Noto Sans CJK SC',
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
 }
 
 .dark {
+  --aq-ink: #deeee3;
   /* ── 品牌色 · Qt 绿（暗色提亮）── */
   --vp-c-brand-1: #52BF85;
   --vp-c-brand-2: #6FCF9C;
@@ -86,11 +61,7 @@
   --vp-c-border: #3C3C3C;
 
   /* ── IDE 家具 · 暗色 ── */
-  --ide-titlebar-bg: #101311;
-  --ide-titlebar-text: #BEC7C0;
-  --ide-menubar-bg: rgba(30, 33, 31, 0.96);
   --ide-panel-bg: #252926;
-  --ide-statusbar-bg: #101311;
   --ide-border: #3C3C3C;
   --ide-splitter: #3C3C3C;
   --ide-tab-active: #52BF85;
@@ -108,8 +79,7 @@
 :root {
   --aq-mono: var(--vp-font-family-mono, ui-monospace, SFMono-Regular, Menlo,
     Consolas, monospace);
-  --aq-reading-font: 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC',
-    STSong, SimSun, serif;
+  --aq-reading-font: var(--vp-font-family);
   --aq-radius-sm: 6px;
   --aq-radius-md: 8px;
 }
@@ -124,13 +94,14 @@
    档位只缩文字、不缩布局：侧栏/导航/右大纲/首页组件不消费该变量。 */
 .vp-doc {
   font-family: var(--aq-reading-font);
-  line-height: 1.95;
-  font-size: calc(1rem * var(--aq-font-scale, 1));
+  line-height: 1.9;
+  font-size: calc(1.125rem * var(--aq-font-scale, 1));
   letter-spacing: 0;
 }
 
 .vp-doc :where(h1, h2, h3, h4, h5, h6) {
   font-family: var(--vp-font-family);
+  color: var(--aq-ink);
 }
 
 .vp-doc h1 {
@@ -141,13 +112,13 @@
 
 @media (min-width: 768px) {
   .vp-doc h1 {
-    font-size: calc(36px * var(--aq-font-scale, 1));
+    font-size: calc(38px * var(--aq-font-scale, 1));
   }
 }
 
 .vp-doc h2 {
   line-height: 1.4;
-  font-size: calc(25px * var(--aq-font-scale, 1));
+  font-size: calc(26px * var(--aq-font-scale, 1));
   letter-spacing: 0;
 }
 
@@ -164,15 +135,15 @@
 
 /* p 行高用无单位值顶掉 VitePress 的 28px 定值，让行距跟字号一起缩放 */
 .vp-doc p {
-  line-height: 1.95;
-  margin-bottom: 1.3em;
+  line-height: 1.9;
+  margin-bottom: 1.05em;
 }
 
 /* 引用块正文字号机制已随视觉迁入 article-quote.css */
 
 .vp-doc th,
 .vp-doc td {
-  font-size: calc(14px * var(--aq-font-scale, 1));
+  font-size: calc(16px * var(--aq-font-scale, 1));
 }
 
 .vp-doc .custom-block p {
@@ -181,14 +152,14 @@
 
 /* Content Width
    文章布局以「剩余可用视口」为中心，而不是围绕整个屏幕的旧 VitePress
-   公式对称。宽屏下正文保持 800–900px，大纲只占导航所需宽度。 */
+   公式对称。宽屏下正文保持 约 800px，大纲只占导航所需宽度。 */
 :root {
-  --vp-layout-max-width: 100rem;
+  --vp-layout-max-width: 1440px;
 }
 
 .VPDoc .content-container.content-container,
 .VPDoc.has-aside .content-container.content-container {
-  max-width: 900px;
+  max-width: 840px;
 }
 
 @media (min-width: 1280px) {
@@ -197,19 +168,20 @@
   }
 }
 
-/* Code Blocks 的卡片化样式见 article-code.css（字号机制 calc(0.75rem×scale) 已随迁）。 */
+/* 行内标识符与正文共用行距。 */
 .vp-doc :not(pre)>code {
-  font-size: 0.78em;
+  font-size: 0.87em;
+  overflow-wrap: anywhere;
   padding: 0.15em 0.35em;
   border-radius: var(--aq-radius-sm);
 }
 
 /* Tables */
 .vp-doc table {
-  font-size: calc(0.78rem * var(--aq-font-scale, 1));
+  font-size: 1em;
   line-height: 1.6;
   border-radius: var(--aq-radius-md);
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .vp-doc table th {
@@ -538,7 +510,7 @@ kbd {
 
 /* ================================================================
    可拖拽抽屉侧栏 · ResizableSidebar（仅左栏，双击重置）
-   --vp-sidebar-width 由抽屉侧栏消费；右大纲固定 248px。
+   --vp-sidebar-width 由抽屉侧栏消费；右大纲固定 232px。
    宽度首屏防闪由 shared.ts head 内联脚本注入；组件运行时再读写 localStorage。
    ================================================================ */
 :root {
@@ -547,14 +519,14 @@ kbd {
 
 /* 右大纲栏(TOC)固定宽:右栏拖拽功能已砍，保持紧凑但不截断常见标题。 */
 .VPDoc.has-aside .aside {
-  width: 248px;
-  max-width: 248px;
+  width: 232px;
+  max-width: 232px;
   flex-shrink: 0;
 }
 
 .VPDoc.has-aside .aside-container,
 .VPDoc.has-aside .aside-curtain {
-  width: 216px;
+  width: 200px;
 }
 
 .rs-handle {
@@ -594,124 +566,28 @@ body.rs-resizing * {
   }
 }
 
-/* ================================================================
-   全视口抽屉侧栏（issue #20，2026-09）
-   桌面/平板不再常驻避让：撤销 theme-default 对 --vp-sidebar-width 的
-   全链路 padding 消费，侧栏统一回到移动端抽屉形态——平时收起在左缘外，
-   拉出后悬浮覆盖正文（不挤压内容，长标题自适应宽度也无害）。
-   开关：左缘窄条 SidebarRail.vue（≥960）+ VPLocalNav 菜单按钮（<1280）。
-   ⚠ 本段全部是对 theme-default scoped 样式的覆盖（双类写法补特异性，
-   依赖 custom.css 晚于组件样式加载），升级 vitepress 需回归本段。
-   ================================================================ */
-
-/* 1. 侧栏本体：四边留一道缝，作为覆盖正文的工具抽屉。 */
-.VPSidebar.VPSidebar {
-  top: calc(var(--vp-layout-top-height, 0px) + 10px);
-  bottom: 10px;
-  left: 10px;
-  width: calc(100vw - 20px);
-  max-width: 480px;
-  border-radius: var(--aq-radius-md);
-  border: 1px solid var(--vp-c-border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-}
-
-/* ≥960px 撤销常驻/居中容器宽，回到抽屉态（滑入滑出同移动端） */
-@media (min-width: 960px) {
-  :root:root {
-    /* 桌面常驻态会降为 25（低于遮罩 50），抽屉必须盖住正文与遮罩 */
-    --vp-z-index-sidebar: 60;
-  }
-
+/* 中等宽度沿用可拖动抽屉，桌面宽屏常驻目录。 */
+@media (min-width: 960px) and (max-width: 1279.98px) {
+  :root:root { --vp-z-index-sidebar: 60; }
   .VPSidebar.VPSidebar {
     width: var(--vp-sidebar-width);
-    opacity: 0;
     visibility: hidden;
     transform: translateX(-100%);
-    transition: opacity 0.5s, transform 0.25s ease;
+    transition: transform .2s ease;
   }
-
-  .VPSidebar.VPSidebar.open {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(0);
-    transition: opacity 0.25s,
-      transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
-  }
-
-  /* curtain 是常驻态把侧栏背景垫到顶栏下的补丁，抽屉模式用不上 */
-  .VPSidebar .curtain {
-    display: none;
-  }
+  .VPSidebar.VPSidebar.open { visibility: visible; transform: none; }
+  .VPContent.VPContent.has-sidebar, .VPLocalNav.VPLocalNav.has-sidebar { padding-left: 0; }
 }
 
-/* ≥1440px 常驻态会把内容推到居中线，撤销大留白 padding */
-@media (min-width: 1440px) {
-  .VPSidebar.VPSidebar {
-    padding-left: 32px;
-  }
-}
-
-/* 2. 遮罩：≥1280px theme-default 会整个隐藏遮罩，放开让点击外部可关闭 */
 @media (min-width: 1280px) {
-  .VPBackdrop.VPBackdrop {
-    display: block;
-  }
-}
-:root:root {
-  /* 默认 0.6 太重，抽屉是轻量浮层，压到 0.3 */
-  --vp-backdrop-bg-color: rgba(0, 0, 0, 0.3);
+  .Layout .sidebar-rail { display: none; }
+  .Layout .VPSidebar { top: var(--vp-nav-height); padding-top: 28px; padding-right: 20px; }
+  .Layout .VPSidebar .curtain { display: none; }
+  .Layout:has(.VPSidebar) .rs-handle { display: block !important; }
 }
 
-/* 3. 正文避让清零：侧栏不再占位，VPContent 恢复无侧栏的居中布局 */
-.VPContent.VPContent.has-sidebar {
-  margin: var(--vp-layout-top-height, 0px) auto 0;
-}
-
+/* 站名与导航在同一行，目录位于导航下方。 */
 @media (min-width: 960px) {
-  .VPContent.VPContent.has-sidebar {
-    padding-left: 0;
-  }
-}
-
-@media (min-width: 1440px) {
-  .VPContent.VPContent.has-sidebar {
-    padding-left: 0;
-    padding-right: 0;
-  }
-}
-
-/* 正文行宽由文首的 1320px 组合容器 + 900px 文章列统一控制。 */
-
-/* 超宽屏下用一列与 TOC 等宽的左侧平衡区，使 900px 正文的轴线
-   严格落在视口中央。TOC 仍在右侧，但不再把正文整体推向左边。 */
-@media (min-width: 1600px) {
-  .VPDoc.VPDoc.has-aside .container.container {
-    display: grid;
-    grid-template-columns: 248px minmax(0, 900px) 248px;
-    justify-content: center;
-    max-width: 1396px;
-  }
-
-  .VPDoc.VPDoc.has-aside .content.content {
-    grid-column: 2;
-    margin: 0;
-    min-width: 0;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  .VPDoc.VPDoc.has-aside .aside.aside {
-    grid-column: 3;
-    padding-left: 32px;
-  }
-}
-
-/* 4. 顶栏避让清零：logo 区从 absolute 叠在侧栏上方恢复回正常文档流 */
-@media (min-width: 960px) {
-  /* theme-default ≥960 让整条 navbar 透明、白底靠常驻侧栏+右侧 content-body 垫；
-     侧栏悬浮后没有东西垫底，logo 区透出页面灰底——navbar 自己给整条背景，
-     并撤掉 content-body 的垫底（避免双层） */
   .VPNavBar.VPNavBar:not(.home) {
     background-color: var(--vp-nav-bg-color);
   }
@@ -728,16 +604,16 @@ body.rs-resizing * {
     max-width: calc(var(--vp-layout-max-width) - 64px);
   }
 
-  .VPNavBar.VPNavBar.has-sidebar .title.title {
+  .VPNavBar.VPNavBar.has-sidebar .container > .title {
     position: static;
     padding: 0;
     width: auto;
-    height: auto;
+    height: var(--vp-nav-height);
   }
 
   .VPNavBar.VPNavBar.has-sidebar .content.content {
     position: static;
-    padding-right: 32px;
+    padding-right: 0;
     padding-left: 0;
   }
 
@@ -746,47 +622,13 @@ body.rs-resizing * {
   }
 }
 
-@media (min-width: 1440px) {
-  .VPNavBar.VPNavBar.has-sidebar .title.title {
-    padding: 0;
-    width: auto;
+/* 专注阅读保留字号和退出按钮，不改变读者保存的目录宽度。 */
+@media (min-width: 1280px) {
+  .Layout:has(.focus-toggle[aria-pressed="true"]) :is(.VPSidebar, .rs-handle, .VPDoc .aside) {
+    display: none !important;
   }
-
-  .VPNavBar.VPNavBar.has-sidebar .content.content {
-    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
-    padding-left: 0;
-  }
-
-  .VPNavBar.VPNavBar.has-sidebar .divider.divider {
-    padding-left: 0;
-  }
-}
-
-/* 文档页顶栏 logo（"AwesomeQt 教程"）收起：品牌已由 AppTitleBar（IDE 标题栏）
-   承载，navbar 再挂一行属于信息重复；且侧栏常驻时代它叠在侧栏上方、视觉有归属，
-   抽屉化后独占顶栏钉在左上角显得突兀（issue #20 改版反馈）。首页不动。 */
-@media (min-width: 960px) {
-  .VPNavBar.VPNavBar:not(.home) .title.title {
-    display: none;
-  }
-}
-
-/* 5. 本地导航条（960~1279 显示）：撤销侧栏避让，「菜单」按钮即抽屉开关 */
-@media (min-width: 960px) {
-  .VPLocalNav.VPLocalNav.has-sidebar {
-    padding-left: 0;
-  }
-}
-
-@media (min-width: 1440px) {
-  .VPLocalNav.VPLocalNav.has-sidebar {
-    padding-left: 0;
-  }
-
-  /* outline 下拉原本定位在常驻侧栏右侧，改回左缘 */
-  .VPLocalNavOutlineDropdown .items.items {
-    left: 32px;
-  }
+  .Layout:has(.focus-toggle[aria-pressed="true"]) .VPContent.has-sidebar { padding-inline: 0; }
+  .Layout:has(.focus-toggle[aria-pressed="true"]) .VPDoc .content { margin-inline: auto; }
 }
 
 /* ================================================================
@@ -800,88 +642,15 @@ body.rs-resizing * {
   color: var(--vp-c-brand-1);
 }
 
-/* ================================================================
-   IDE 工作台 chrome · 应用窗口件（标题栏/菜单栏/侧栏/大纲）
-   整站隐喻：网站 = 一个 Qt 桌面应用。VitePress 的 layout-top 条通过
-   --vp-layout-top-height 与导航/侧栏/正文全链自动避让（VP 1.6 原生机制，
-   VPNav/VPLocalNav/VPSidebar/VPDoc/VPHero 都消费该变量），无需手补粘性偏移。
-   ================================================================ */
-:root {
-  --vp-nav-height: 48px;                          /* Creator 风薄菜单栏 */
-  --vp-layout-top-height: var(--ide-titlebar-h);  /* 标题栏高度，全链避让 */
+:root { --vp-nav-height: 64px; }
+.VPNavBarTitle .title.title {
+  font: 700 24px Georgia, serif;
+  letter-spacing: -.8px;
+  color: var(--aq-ink);
+  border: none;
 }
-
-/* ── 应用标题栏（AppTitleBar 壳）：sticky 顶条，fixed 导航贴其下 ── */
-.ide-titlebar {
-  position: sticky;
-  top: 0;
-  z-index: var(--vp-z-index-nav);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: var(--ide-titlebar-h);
-  padding-inline: 12px;
-  background: var(--ide-titlebar-bg);
-  border-bottom: 1px solid var(--ide-border);
-  color: var(--ide-titlebar-text);
-  font-family: var(--aq-mono);
-  font-size: 11.5px;
-  user-select: none;
-}
-
-/* 移动端：本地导航条（返回顶部/目录）吸在标题栏之下 */
-.VPLocalNav {
-  top: var(--vp-layout-top-height, 0px);
-  padding-top: 0;
-}
-
-/* ── 菜单栏（VPNavBar 重皮）：QMenu 感的项 hover 矩形高亮 ── */
-.VPNavBar {
-  background-color: var(--ide-menubar-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.VPNavBar.has-sidebar .content-body,
-.VPNavBar .content-body {
-  border-bottom-color: var(--ide-border);
-}
-
-.VPNavBarTitle {
-  border-bottom: none;
-}
-
-.VPNavBarMenuLink {
-  border-radius: var(--aq-radius-sm);
-  transition: color 0.18s ease, background-color 0.18s ease;
-}
-
-.VPNavBarMenuLink:hover {
-  background-color: var(--vp-c-brand-soft);
-  color: var(--vp-c-text-1);
-}
-
-.VPNavBarMenuLink.active {
-  color: var(--vp-c-brand-1);
-}
-
-/* 搜索按钮 QLineEdit 化（薄菜单栏下原 55px 会溢出） */
-.VPNavBarSearch .DocSearch-Button {
-  height: 32px;
-  border: 1px solid var(--ide-border);
-  border-radius: var(--aq-radius-sm);
-  background: var(--ide-panel-bg);
-}
-
-.VPNavBarSearch .DocSearch-Button:hover {
-  border-color: var(--vp-c-brand-1);
-}
-
-.VPNavBarSearch .DocSearch-Button-Placeholder {
-  font-size: 12.5px;
-  color: var(--vp-c-text-2);
-}
+.VPNavBar .content-body { background: var(--vp-c-bg); }
+.VPNavBarMenuLink.active { color: var(--vp-c-brand-1); }
 
 /* ── 下拉菜单（VPFlyout/VPMenu）：边框面板 + 全行高亮 ── */
 .VPMenu {
@@ -953,14 +722,13 @@ body.rs-resizing * {
   font-weight: 600;
 }
 
-/* 侧栏长标题防溢出：.text 是 .item(flex) 的子项，VitePress 默认 min-width:auto
-   不收缩 + 无省略号，可拖窄侧栏时长中文标题会撑爆 .text→.item→溢出视口。
-   补 min-width:0 + ellipsis 优雅收口（照搬 TAMCPP）。 */
-.VPSidebarItem .text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.VPSidebar .group,
+.VPSidebar .VPSidebarItem .item > :is(.link, .text) { min-width: 0; }
+
+.VPSidebarItem .text.text {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 /* ── 右栏大纲：OUTLINE 面板化 ── */
@@ -979,6 +747,9 @@ body.rs-resizing * {
 }
 
 .VPDocAsideOutline .outline-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 5px;
   line-height: 1.55;
 }
 
@@ -1020,11 +791,6 @@ body.rs-resizing * {
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--ide-splitter) transparent;
-}
-
-/* ── 状态栏让位（StatusBar 组件 fixed 底条，别盖住页脚）── */
-.Layout {
-  padding-bottom: 26px;
 }
 
 /* ================================================================
@@ -1118,9 +884,8 @@ html {
 }
 
 @media (max-width: 767px) {
-  :root {
-    --ide-titlebar-h: 24px;
-  }
+  .VPNavBar .font-size-switcher { display: none; }
+  .vp-doc { font-size: calc(17px * var(--aq-font-scale, 1)); }
 
   .ide-wrap {
     padding-inline: 20px;

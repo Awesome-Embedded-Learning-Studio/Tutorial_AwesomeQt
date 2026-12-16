@@ -1,6 +1,10 @@
 ---
 title: "从磁盘字节到窗口文字：QByteArray、QString 与编码选择"
 description: "咱们拿同一句中文做出 UTF-8、带 BOM 的 UTF-8、Latin-1 和 GBK 四份文件，用 QStringDecoder 逐个解码，把乱码的两种长相和 hasError 的脾气看个明白。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从磁盘字节到窗口文字：QByteArray、QString 与编码选择

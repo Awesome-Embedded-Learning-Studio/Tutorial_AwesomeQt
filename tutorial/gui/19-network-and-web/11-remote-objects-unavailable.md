@@ -1,6 +1,10 @@
 ---
 title: "远端对象暂时不可用时，Qt Remote Objects 客户端显示什么"
 description: "咱们在同一进程里起源端和副本，把源端下线再上线，对着打印看 QRemoteObjectReplica 的状态序列，再把界面提示和退出前的拆解顺序安排好。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 19 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 远端对象暂时不可用时，Qt Remote Objects 客户端显示什么

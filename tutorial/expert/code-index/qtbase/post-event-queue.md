@@ -1,6 +1,10 @@
 ---
 title: postEventList 内部——状态字段、二分插入与防重入
 description: QPostEvent 仅 receiver/event/priority 三字段（marker 不存在）、QPostEventList 是 QList 子类带 recursion/startOffset/insertionOffset 三状态字段与内嵌 mutex、append/insert 私有化强制 addEvent、addEvent 队尾快路径加 upper_bound 二分（同优先级 FIFO 由等值区段后插保证）、防重入靠派发前置空 event 加 insertionOffset 栅栏、全局路径 i 别名 startOffset 与 CleanUp 批量 erase、removePostedEvents 派发中只置空不缩表、lockThreadPostEventList 随 moveToThread 重试。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

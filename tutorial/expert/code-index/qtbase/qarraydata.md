@@ -1,6 +1,10 @@
 ---
 title: QArrayData 容器共享数据头部
 description: QArrayData 的字段结构、ref_ 初始值、isShared() 与 needsDetach() 的判断差异、fromRawData 的 d=nullptr 视图。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

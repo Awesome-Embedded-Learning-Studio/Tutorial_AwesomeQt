@@ -22,9 +22,8 @@ interface Volume {
   urlPrefix: string
 }
 
-// 新结构（issue #35）：入门（旧入门+进阶合并，scripts/merge_legacy.py 生成到 tutorial/beginner）、
-// Qt 源码分析（旧专家搬到 tutorial/expert）。按模块分卷，跟旧版一样。
 const VOLUMES: Volume[] = [
+  { name: 'gui', srcDir: 'gui', urlPrefix: '/gui' },
   { name: 'new-beginner-00-env', srcDir: 'beginner/00-environment-setup', urlPrefix: '/beginner/00-environment-setup' },
   { name: 'new-beginner-01-base', srcDir: 'beginner/01-qtbase', urlPrefix: '/beginner/01-qtbase' },
   { name: 'new-beginner-02-gui', srcDir: 'beginner/02-qtgui', urlPrefix: '/beginner/02-qtgui' },
@@ -144,31 +143,10 @@ function writeManifest(manifest: Manifest) {
 
 // ── Config Generators ───────────────────────────────────────
 
-function generateVolumeConfig(vol: Volume, absSiteDir: string, absSrcDir: string): string {
+// 各卷直达页面也需要渲染导航和目录，避免客户端接管时与静态 HTML 不一致。
+function generateConfig(absSiteDir: string, absSrcDir: string, output: string): string {
   const relSrc = relative(absSiteDir, absSrcDir)
-  const relOut = relative(absSiteDir, join(BUILD_TMP, 'output', vol.name))
-  const vpDir = join(absSiteDir, '.vitepress')
-  const relShared = relative(vpDir, join(MAIN_VP, 'config', 'shared')).replace(/\\/g, '/')
-
-  // 共享配置（base / markdown 插件 / head / vite / vue / 主题基础项）统一来自 config/shared.ts。
-  // 这里只挂分卷专属字段（srcDir / outDir / ignoreDeadLinks）。改 markdown 插件只改 shared.ts 一处。
-  return `import { defineConfig } from 'vitepress'
-import { sharedBase, sharedMarkdown, sharedThemeBase } from '${relShared}'
-
-export default defineConfig({
-  srcDir: '${relSrc.replace(/\\/g, '/')}',
-  outDir: '${relOut.replace(/\\/g, '/')}',
-  ignoreDeadLinks: true,
-  ...sharedBase,
-  markdown: sharedMarkdown,
-  themeConfig: sharedThemeBase,
-})
-`
-}
-
-function generateRootConfig(absSiteDir: string, absSrcDir: string): string {
-  const relSrc = relative(absSiteDir, absSrcDir)
-  const relOut = relative(absSiteDir, join(BUILD_TMP, 'output', 'root'))
+  const relOut = relative(absSiteDir, join(BUILD_TMP, 'output', output))
   const vpDir = join(absSiteDir, '.vitepress')
   const relNav = relative(vpDir, join(MAIN_VP, 'config', 'nav')).replace(/\\/g, '/')
   const relSidebar = relative(vpDir, join(MAIN_VP, 'config', 'sidebar')).replace(/\\/g, '/')
@@ -245,7 +223,7 @@ async function buildVolume(task: BuildTask): Promise<string> {
   }
 
   mkdirSync(join(tmpSite, '.vitepress'), { recursive: true })
-  writeFileSync(join(tmpSite, '.vitepress', 'config.ts'), generateVolumeConfig(vol, tmpSite, volSrcDir))
+  writeFileSync(join(tmpSite, '.vitepress', 'config.ts'), generateConfig(tmpSite, volSrcDir, vol.name))
   symlinkDir(join(MAIN_VP, 'theme'), join(tmpSite, '.vitepress', 'theme'))
   symlinkDir(join(MAIN_VP, 'plugins'), join(tmpSite, '.vitepress', 'plugins'))
   symlinkDir(join(MAIN_VP, 'public'), join(tmpSite, '.vitepress', 'public'))
@@ -538,7 +516,7 @@ async function main() {
 
   const rootTmpSite = join(BUILD_TMP, 'site-root')
   mkdirSync(join(rootTmpSite, '.vitepress'), { recursive: true })
-  writeFileSync(join(rootTmpSite, '.vitepress', 'config.ts'), generateRootConfig(rootTmpSite, rootSrcDir))
+  writeFileSync(join(rootTmpSite, '.vitepress', 'config.ts'), generateConfig(rootTmpSite, rootSrcDir, 'root'))
   symlinkDir(join(MAIN_VP, 'theme'), join(rootTmpSite, '.vitepress', 'theme'))
   symlinkDir(join(MAIN_VP, 'plugins'), join(rootTmpSite, '.vitepress', 'plugins'))
   symlinkDir(join(MAIN_VP, 'public'), join(rootTmpSite, '.vitepress', 'public'))

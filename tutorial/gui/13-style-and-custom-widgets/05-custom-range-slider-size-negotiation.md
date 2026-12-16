@@ -1,6 +1,10 @@
 ---
 title: "自绘范围选择器的最小尺寸与布局协商"
 description: "咱们把 RangeSlider 的骨架搭出来，用打印出来的几何看 sizeHint 和 minimumSizeHint 怎样和布局讨价还价。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 自绘范围选择器的最小尺寸与布局协商

@@ -1,6 +1,10 @@
 ---
 title: 平台钩子与 GL 引擎——三家工厂与当代形态
 description: QPlatformIntegration 三个工厂（createPlatformPixmap 缺省 QRasterPlatformPixmap、createImagePaintEngine 缺省 nullptr 使 QImage 回落 raster、createPlatformBackingStore 纯虚由插件实现 xcb 三选一 Windows GDI 一选）、QOpenGL2PaintEngineEx 住 QtOpenGL 模块非插件（QOpenGLPaintDevice 按线程局部缓存创建、QOpenGLPaintEngine 类定义已死仅 qpainter.h 残留 friend 声明）、QPaintEngine::Type 枚举 17 常规成员加 User=50 到 MaxUser=100（User 区 qtbase 零使用，SVG 是原生枚举非 User 区）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

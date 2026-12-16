@@ -1,6 +1,10 @@
 ---
 title: "屏幕阅读器怎样读出控件的名字、用途和当前值"
 description: "咱们用 accessibleName、accessibleDescription 和标签的 buddy 关系补齐读屏的信息，再把它们读回来验证。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 屏幕阅读器怎样读出控件的名字、用途和当前值

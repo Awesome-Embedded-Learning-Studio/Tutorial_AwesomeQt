@@ -1,6 +1,10 @@
 ---
 title: QString 内存模型源码拆解
 description: Qt 6.9.1 的 QString 到底有没有 SSO、一个 QString 在内存里长什么样、写时复制的 detach 走哪三条路、QStringLiteral 凭什么不分配内存——把 QString 的内存模型从源码层面交代清楚。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "标题、正文和次要信息要相差多大"
 description: "用 QLabel 摆出一组层级样例，看 22、16、13、11 磅在屏幕上的真实像素，再对照平台规范想清楚层级靠档位还是靠孤立的数字。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 标题、正文和次要信息要相差多大

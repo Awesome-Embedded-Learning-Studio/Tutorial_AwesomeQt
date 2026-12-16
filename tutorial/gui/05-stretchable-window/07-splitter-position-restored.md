@@ -1,6 +1,10 @@
 ---
 title: "让用户调整两栏比例，重新打开时恢复 QSplitter 的分隔位置"
 description: "给相册窗口装上 QSplitter，把两栏比例的决定权交给用户，再用 saveState 与 restoreState 把分隔位置存下来，下次启动原样恢复。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 让用户调整两栏比例，重新打开时恢复 QSplitter 的分隔位置

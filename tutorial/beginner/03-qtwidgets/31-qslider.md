@@ -1,6 +1,10 @@
 ---
 title: "QSlider：滑动条"
 description: "前面几篇我们一直在讲各种输入框——QLineEdit 让用户输入文本，QSpinBox 让用户输入数字，QDateEdit 让用户选日期。这些控件有一个共同特征：用户需要精确地输入一个具体值。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

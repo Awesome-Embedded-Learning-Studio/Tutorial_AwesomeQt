@@ -1,6 +1,10 @@
 ---
 title: QPluginLoader 源码拆解
 description: QPluginLoader 凭什么不继承 QLibrary、instance() 到底每次 new 还是返回同一个、插件元数据是 JSON 还是 CBOR、QPluginLoader 加载时校验 iid 吗、不 load 能不能读 metaData、unload 真把 so 卸了吗、QFactoryLoader 怎么扫目录择优、版本兼容「minor 允许老不允许新」是什么规则、静态插件和动态插件符号差在哪——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

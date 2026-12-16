@@ -1,6 +1,10 @@
 ---
 title: "把一次连续拖动合成一步撤销，用 QUndoView 检查结果"
 description: "咱们给拖动命令写上 id 与 mergeWith，把一次拖动里的几十次挪动合成一步撤销，再用 QUndoView 把栈里的命令摆出来核对。"
+current_status:
+  title: 教材已成稿
+  detail: 第 10 章 · 第 9 节
+  variant: published
 ---
 
 # 把一次连续拖动合成一步撤销，用 QUndoView 检查结果

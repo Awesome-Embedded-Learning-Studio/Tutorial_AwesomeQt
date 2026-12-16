@@ -1,6 +1,10 @@
 ---
 title: "TCP 字节流里的消息边界与半条记录"
 description: "咱们在回环上让服务端把三条记录拼成一次写入、把一条记录写成两截，用长度前缀和 QByteArray 缓冲把粘包与半条记录的边界亲手切出来。"
+current_status:
+  title: 教材已成稿
+  detail: 第 19 章 · 第 4 节
+  variant: published
 ---
 
 # TCP 字节流里的消息边界与半条记录

@@ -1,6 +1,10 @@
 ---
 title: COW 边界情况与对比
 description: 空 QString 处理、fromRawData 视图、QVarLengthArray 对比、线程安全边界。
+current_status:
+  title: 源码索引已收录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: published
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "配置目录、缓存和临时文件各放在哪里"
 description: "咱们用 QStandardPaths 把配置、缓存、临时三类位置的路径打印出来，看看各自默认落在哪，再说说哪类数据进哪类目录、谁来清理它们。"
+current_status:
+  title: 教材已成稿
+  detail: 第 17 章 · 第 9 节
+  variant: published
 ---
 
 # 配置目录、缓存和临时文件各放在哪里

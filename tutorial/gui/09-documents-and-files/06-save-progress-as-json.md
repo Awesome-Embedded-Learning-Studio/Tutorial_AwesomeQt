@@ -1,6 +1,10 @@
 ---
 title: "用 JSON 保存阅读进度，遇到旧字段和坏数据时怎样恢复"
 description: "咱们把阅读进度写成一份 JSON 文件，读的时候给每个字段备好默认值，旧版程序写的文件和被截断的文件都有各自的去处。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 JSON 保存阅读进度，遇到旧字段和坏数据时怎样恢复

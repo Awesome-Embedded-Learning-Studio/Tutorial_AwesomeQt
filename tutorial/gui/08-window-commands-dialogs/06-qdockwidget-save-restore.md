@@ -1,6 +1,10 @@
 ---
 title: "QDockWidget 浮动、停靠和工作区恢复"
 description: "咱们给阅读器加一个书签停靠面板，试它浮动与停靠的用法，再用 saveState 与 restoreState 把整个工作区存下来、原样恢复。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # QDockWidget 浮动、停靠和工作区恢复

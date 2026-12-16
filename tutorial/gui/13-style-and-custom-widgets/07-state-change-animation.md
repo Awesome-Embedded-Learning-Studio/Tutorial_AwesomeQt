@@ -1,6 +1,10 @@
 ---
 title: "让状态切换有方向感：属性动画、时长与缓动曲线"
 description: "咱们用 QPropertyAnimation 驱动 RangeSlider 的 lower 属性，把五条缓动曲线的进度打印成数字对比，再用动画的中间帧核对值随时间的真实走向。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 让状态切换有方向感：属性动画、时长与缓动曲线

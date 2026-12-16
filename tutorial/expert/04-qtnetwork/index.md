@@ -1,6 +1,10 @@
 ---
 title: "04 · QtNetwork 网络编程（专家）"
 description: "深入网络模块源码：QAbstractSocket 十一态状态机、QUdpSocket 数据报平台封装、QNetworkAccessManager 可插拔后端与请求队列、QWebSocket RFC 6455 帧解析、SSL OpenSSL/Schannel 抽象层、QSerialPort POSIX/Win32 封装。共 6 篇。"
+current_status:
+  title: 章节规划中
+  detail: 您看到的是选题目录，正文尚未收录。
+  variant: draft
 ---
 
 

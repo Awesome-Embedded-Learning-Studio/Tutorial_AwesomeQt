@@ -1,6 +1,10 @@
 ---
 title: "连接成员函数和 Lambda 时，谁还在引用局部变量"
 description: "把设置窗口的 increaseFontSize 改写成 Lambda，从捕获列表出发弄清按值捕获与引用捕获的差别，并用实验看到引用捕获在函数返回后的真实后果。"
+current_status:
+  title: 教材已成稿
+  detail: 第 2 章 · 第 6 节
+  variant: published
 ---
 
 # 连接成员函数和 Lambda 时，谁还在引用局部变量

@@ -1,6 +1,10 @@
 ---
 title: "QPainter 绘图"
 description: "Qt是一个GUI框架，对吧。如果您是从一个标准路径（我是指，对着Console那个默认的控制台程序走过来的朋友），咱们以前学 C++ 的控制台程序，输出文字就 printf 搞定了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

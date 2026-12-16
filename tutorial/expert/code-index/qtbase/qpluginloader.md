@@ -1,6 +1,10 @@
 ---
 title: QPluginLoader 与 QFactoryLoader 源码索引
 description: QPluginLoader 继承 QObject（非 QLibrary 子类）持 QLibraryPrivate*、instance() 双层单例（QLibraryPrivate::inst QPointer 缓存 + 插件层 static QPointer）、Q_PLUGIN_METADATA 宏零展开由 moc 生成、Qt6 metadata 是 CBOR 编码（非 Qt5 JSON 文本）、iid 校验只在 QFactoryLoader（QPluginLoader 不校验）、CBOR 流式扫描不 dlopen 读 metadata、QFactoryLoader 三层缓存+PreventUnloadHint、版本兼容「minor 允许老不允许新」、同 key 择优「宁老勿新」、Qt5.7+ 默认 PreventUnloadHint 导致 dlclose 是 no-op、双计数器 libraryRefCount/libraryUnloadCount、静态插件 qt_static_plugin_##MANGLEDNAME。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

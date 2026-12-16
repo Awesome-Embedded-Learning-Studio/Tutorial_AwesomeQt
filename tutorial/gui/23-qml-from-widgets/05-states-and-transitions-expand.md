@@ -1,6 +1,10 @@
 ---
 title: "用状态与过渡表现预览区的展开和收起"
 description: "用 State 和 Transition 做预览区的展开动效，把中间帧的高度打印出来，和 QPropertyAnimation 的做法对照。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 23 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用状态与过渡表现预览区的展开和收起

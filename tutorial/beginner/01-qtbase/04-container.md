@@ -1,6 +1,10 @@
 ---
 title: "容器"
 description: "说实话，我刚从 STL 转过来的时候也有个疑问：为什么不用 std::vector 和 std::map？C++ 标准库不是挺成熟的吗？"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

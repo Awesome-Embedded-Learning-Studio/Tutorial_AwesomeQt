@@ -1,6 +1,10 @@
 ---
 title: "从 Qt 5 迁到 Qt 6：给 Qt5Compat 的临时用法找替代方案"
 description: "咱们把 QTextCodec 和 QRegExp 这样的 Qt 5 老写法在 Qt 6 里编起来，看 Qt5Compat 能顶住哪些，再逐个换成 QStringConverter 与 QRegularExpression 的原生写法。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 18 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 Qt 5 迁到 Qt 6：给 Qt5Compat 的临时用法找替代方案

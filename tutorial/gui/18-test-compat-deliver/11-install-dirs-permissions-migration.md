@@ -1,6 +1,10 @@
 ---
 title: "Windows 与 Linux 的安装目录、用户权限和升级后设置迁移"
 description: "咱们核对两种平台的安装位置与普通用户的写权限，看 QSettings 在各家把设置写到了哪儿，再亲手做一次升级后的设置迁移实验。"
+current_status:
+  title: 教材已成稿
+  detail: 第 18 章 · 第 11 节
+  variant: published
 ---
 
 # Windows 与 Linux 的安装目录、用户权限和升级后设置迁移

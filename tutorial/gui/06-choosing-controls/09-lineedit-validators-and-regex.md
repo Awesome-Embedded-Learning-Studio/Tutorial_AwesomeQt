@@ -1,6 +1,10 @@
 ---
 title: "输入到一半的内容算不算错：QLineEdit、校验器和正则表达式"
 description: "把 QIntValidator 的三种状态往深走一层，用正则校验器和自写的校验器看着半截输入在 Acceptable、Intermediate、Invalid 之间来回。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 输入到一半的内容算不算错：QLineEdit、校验器和正则表达式

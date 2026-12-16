@@ -1,6 +1,10 @@
 ---
 title: "用户连续输入时，怎样区分操作响应慢和过渡动画长"
 description: "咱们用 busy_timer_ 模拟一次慢响应，再放一段八百毫秒的长过渡，把两种等待的时刻都打印出来，拿 NN/g 的三档响应时间把它们分开。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 12 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用户连续输入时，怎样区分操作响应慢和过渡动画长

@@ -1,6 +1,10 @@
 ---
 title: QRegularExpression 封装 PCRE2 源码拆解
 description: QRegularExpression 构造时编不编译、内部用 UTF-8 还是 UTF-16 传 PCRE2、PatternOption 的数值跟 PCRE2 一不一样、JIT 要不要手动开、Qt 到底调 pcre2_match 还是 pcre2_jit_match、(?J) 重复命名支不支持、同一个 QRegularExpression 能不能多线程并发 match、setPattern 之后会发生什么——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "用 QColumnView 并排比较层级，让用户看得见来路"
 description: "把上一篇的树模型接到 QColumnView 上，年月照片一级一列，选中 2021 和 6 月，各级的项数咱们打印出来。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 13 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QColumnView 并排比较层级，让用户看得见来路

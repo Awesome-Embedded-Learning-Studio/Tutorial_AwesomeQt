@@ -1,6 +1,10 @@
 ---
 title: widget 绘制链——UpdateRequest 驱动与引擎真身
 description: widget 重绘由 QEvent::UpdateRequest 驱动（syncBackingStore→QWidgetRepaintManager::sync→paintAndFlush 的 beginPaint/drawWidget/endPaint/flush 全链）、Paint 事件是 drawWidget 内部 sendPaintEvent 经 sendSpontaneousEvent 的中段同步补发、QWidget::paintEngine 空壳打警告返回 nullptr（引擎真身在 backingstore 的 QImage 上）、QBackingStore::paintDevice 转发平台（raster 缺省返回内部 m_image）、flush 并列双路（flushWithRhi 为真走 rhiFlush、为假走 store->flush，非失败回退）、xcb 终点 xcb_shm_put_image。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

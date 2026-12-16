@@ -1,6 +1,10 @@
 ---
 title: "在 QColorDialog 和 QFontDialog 里试过几套外观，再决定是否保留"
 description: "咱们给颜色和字体对话框接上实时预览的信号，弄清现在的值与选定的值各住在哪里，接受和拒绝的时候各回到哪个值，再把这条线跟设置窗口的预览、已应用对上。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 12 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在 QColorDialog 和 QFontDialog 里试过几套外观，再决定是否保留

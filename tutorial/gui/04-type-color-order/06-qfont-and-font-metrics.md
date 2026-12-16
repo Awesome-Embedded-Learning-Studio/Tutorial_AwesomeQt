@@ -1,6 +1,10 @@
 ---
 title: "字体的基线、行高和实际字宽：QFont 与 QFontMetrics"
 description: "用控制台程序量出一套真实的字体度量：磅与像素怎样换算，ascent、descent、leading 怎样拼出行高，advance 与 boundingRect 又差在哪。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 字体的基线、行高和实际字宽：QFont 与 QFontMetrics

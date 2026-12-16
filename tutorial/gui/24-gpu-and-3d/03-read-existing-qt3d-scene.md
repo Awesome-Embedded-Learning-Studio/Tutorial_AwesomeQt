@@ -1,6 +1,10 @@
 ---
 title: "接手已有的 Qt 3D 场景，从相机、光源和实体认路"
 description: "同事留下的 Qt 3D 工程没有地图，咱们用一段递归打印把实体树和组件类型摊开：三样东西先找齐，场景就认得路了，附一份本机 offscreen 的如实记录。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 24 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 接手已有的 Qt 3D 场景，从相机、光源和实体认路

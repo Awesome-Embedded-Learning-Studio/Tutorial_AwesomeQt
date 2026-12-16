@@ -1,6 +1,10 @@
 ---
 title: "字号要能精确输入，音量要能来回试：QSpinBox 和 QSlider"
 description: "咱们回到第一卷的字号输入框，把 QSlider 请到它旁边，用一个小工程看拖动、sliderMoved 和 tracking 各自的脾气，弄清精确输入和连续调节是两种不同的意图。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 字号要能精确输入，音量要能来回试：QSpinBox 和 QSlider

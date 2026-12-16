@@ -1,6 +1,10 @@
 ---
 title: "表单里的长标签：QFormLayout 的换行与对齐"
 description: "把一句长中文标签塞进 `QFormLayout`，您会看见字段列被推远、窗口被撑宽，咱们用 rowWrapPolicy 和 fieldGrowthPolicy 三种取值的真实几何，把长标签和长译文的去处安排明白。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 表单里的长标签：QFormLayout 的换行与对齐

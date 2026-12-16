@@ -1,6 +1,10 @@
 ---
 title: "用 Qt HTTP Server 给桌面工具提供受限的本地接口"
 description: "咱们用 QHttpServer 把桌面工具的部分能力开成本机 HTTP 接口，绑定 127.0.0.1、只放行固定几个路由，再用 QNetworkAccessManager 当面自测一遍状态码。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 19 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt HTTP Server 给桌面工具提供受限的本地接口

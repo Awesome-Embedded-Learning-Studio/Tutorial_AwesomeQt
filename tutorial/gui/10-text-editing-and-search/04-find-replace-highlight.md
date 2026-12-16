@@ -1,6 +1,10 @@
 ---
 title: "查找、替换和高亮：给 QRegularExpression 准备一组反例"
 description: "咱们拿空匹配、重叠和贪婪三组反例试 QRegularExpression 的全局匹配，把年月日替换成日月年，再用 ExtraSelections 把每一处匹配描上底色。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 查找、替换和高亮：给 QRegularExpression 准备一组反例

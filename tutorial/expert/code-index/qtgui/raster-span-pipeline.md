@@ -1,6 +1,10 @@
 ---
 title: raster 引擎——双路光栅化与 span 生产线
 description: QRasterPaintEngine 经 QPaintEngineEx 孙辈继承且 type 是虚函数、begin 只管状态（Pixmap 统一成 QImage）而字节绑定在构造期 init（QRasterBuffer::prepare 取 image->bits）、双路光栅化同产 QT_FT_Span（非抗锯齿走自家 QRasterizer、抗锯齿走 FreeType 灰度）、QSpanData 按源类型配回调（blendColor/blendGradient/blendTexture 加 clip 包装）、合成模式函数表 functionForModeSolid 按 mode 索引且 static_assert 卡 NCompositionModes、抗锯齿开关经 renderHintsChanged 写 flags.antialiased。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

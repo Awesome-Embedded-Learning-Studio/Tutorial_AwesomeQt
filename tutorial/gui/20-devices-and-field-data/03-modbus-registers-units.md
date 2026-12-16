@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Serial Bus 读取 Modbus 寄存器，核对字节序和工程单位"
 description: "咱们在回环上搭一个假从站，用 QModbusTcpClient 读保持寄存器，把 32 位浮点的两种字序拼法拼给您看，再换算成工程单位。"
+current_status:
+  title: 教材已成稿
+  detail: 第 20 章 · 第 3 节
+  variant: published
 ---
 
 # 用 Qt Serial Bus 读取 Modbus 寄存器，核对字节序和工程单位

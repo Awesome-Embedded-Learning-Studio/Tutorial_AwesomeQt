@@ -1,6 +1,10 @@
 ---
 title: "在调试器里辨认窗口、子控件和布局对象"
 description: "在 Qt Creator 的调试器里把 SettingsWindow、它的子控件和布局对象一个个认出来：变量视图怎么看，children() 和 findChildren() 的真实输出长什么样，objectName 为空时对象怎么混成一片，给控件起名之后一切怎么对上号。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在调试器里辨认窗口、子控件和布局对象

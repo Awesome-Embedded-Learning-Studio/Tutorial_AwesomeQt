@@ -1,6 +1,10 @@
 ---
 title: "QML 语法与类型系统"
 description: "如果你跟我一样，是从 QtWidgets 开始接触 Qt 的，那你大概率写过不少这样的代码：先在 C++ 里 new 一个 QPushButton，再 new 一个 QVBoxLayout，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

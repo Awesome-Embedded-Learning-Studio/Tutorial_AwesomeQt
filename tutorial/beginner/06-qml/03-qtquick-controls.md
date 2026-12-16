@@ -1,6 +1,10 @@
 ---
 title: "Qt Quick Controls 组件"
 description: "前两篇文章我们一直在用 Rectangle、Text、MouseArea 这些基础元素手搓 UI。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

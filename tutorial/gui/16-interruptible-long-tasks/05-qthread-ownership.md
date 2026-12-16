@@ -1,6 +1,10 @@
 ---
 title: "给工作对象安排 QThread，明确谁创建、谁结束、谁回收"
 description: "咱们给阅读器的导入配上 ImportWorker 和 import_thread_，用 moveToThread 把工作者挪进线程，打印线程 id 追踪它由谁创建、何时结束、在哪个线程被删。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给工作对象安排 QThread，明确谁创建、谁结束、谁回收

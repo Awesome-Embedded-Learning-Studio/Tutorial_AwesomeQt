@@ -1,6 +1,10 @@
 ---
 title: "任务中途被打断，靠哪些线索找回刚才那一步"
 description: "一次填表接电话的观察实验，界面留给用户的四类线索，以及咱们用 QWidget 的未保存标记把其中一类写进代码。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 3 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 任务中途被打断，靠哪些线索找回刚才那一步

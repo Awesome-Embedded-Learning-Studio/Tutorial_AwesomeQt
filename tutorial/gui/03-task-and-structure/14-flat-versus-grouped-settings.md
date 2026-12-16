@@ -1,6 +1,10 @@
 ---
 title: "设置项平铺与分组的对照实验"
 description: "咱们画两份等宽的设置页草图，一半人从平铺版做起，另一半从分组版做起，量一量找到字号并改对要花多少工夫。"
+current_status:
+  title: 教材已成稿
+  detail: 第 3 章 · 第 14 节
+  variant: published
 ---
 
 # 设置项平铺与分组的对照实验

@@ -1,6 +1,10 @@
 ---
 title: "文件与IO"
 description: "说实话，我第一次在 C++ 里写文件读写的时候，满脑子都是 \"为什么不直接用 fopen\"。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

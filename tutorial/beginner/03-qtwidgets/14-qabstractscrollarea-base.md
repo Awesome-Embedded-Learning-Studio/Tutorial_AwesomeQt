@@ -1,6 +1,10 @@
 ---
 title: "QAbstractScrollArea：滚动区域基类"
 description: "我们在 Qt 开发中遇到的\"可以滚动\"的控件——QTextEdit、QPlainTextEdit、QTableWidget、QTreeWidget、QListWidget、QGraphicsView，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

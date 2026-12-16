@@ -1,6 +1,10 @@
 ---
 title: "用 QML 重新描述字号预览窗，辨认对象、属性和作用域"
 description: "把 Widgets 版的字号预览窗用 QML 重说一遍：对象怎么声明、属性怎么写、id 和作用域对应到 C++ 里的什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 23 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QML 重新描述字号预览窗，辨认对象、属性和作用域

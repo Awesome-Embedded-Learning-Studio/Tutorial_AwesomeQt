@@ -1,6 +1,10 @@
 ---
 title: "05 · 其他扩展模块"
 description: "Qt 的扩展模块合集，按需学习。涵盖数据库、图表、多媒体、蓝牙、NFC、3D、WebEngine 等 25 个模块。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

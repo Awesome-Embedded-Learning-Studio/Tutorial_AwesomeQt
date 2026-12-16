@@ -1,6 +1,10 @@
 ---
 title: "从单张画布走向图形场景：QGraphicsView 的图元、选取与缩放"
 description: "咱们把同一批采样的曲线搬进 QGraphicsScene，让五千个标记点不写一行交互就有选取与缩放，再量出 BSP 索引什么时候才划算。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从单张画布走向图形场景：QGraphicsView 的图元、选取与缩放

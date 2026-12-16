@@ -1,6 +1,10 @@
 ---
 title: "从端口枚举到拔线重连：QSerialPort 与连接状态提示"
 description: "咱们枚举本机串口、读打开失败的错误码，给拔线安排一条翻倍退避的重连路，并给出接上设备后的验证步骤。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 20 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从端口枚举到拔线重连：QSerialPort 与连接状态提示

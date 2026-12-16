@@ -1,6 +1,10 @@
 ---
 title: "列宽、隐藏列和排序提示：QHeaderView 的取舍"
 description: "把四档 ResizeMode 配在同一张表上，拖宽一列看别人的反应，藏一列看空间的去向，排序提示立起来再撤下去。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 列宽、隐藏列和排序提示：QHeaderView 的取舍

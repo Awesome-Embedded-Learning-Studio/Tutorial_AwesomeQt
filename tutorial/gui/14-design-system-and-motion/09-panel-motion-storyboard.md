@@ -1,6 +1,10 @@
 ---
 title: "面板展开的动效设计：用分镜画出用户视线的去向"
 description: "咱们给 motion-demo 里的可展开面板做一段 QPropertyAnimation，用三帧分镜定下视线该去哪里，再把中间帧的几何打印出来核对。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 面板展开的动效设计：用分镜画出用户视线的去向

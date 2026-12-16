@@ -1,6 +1,10 @@
 ---
 title: "拖动文件到窗口：QDrag、QMimeData 与复制或移动的提示"
 description: "咱们接收一串拖进来的文件，分清复制和移动两种动作，再用构造好的事件验证处理的逻辑。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 拖动文件到窗口：QDrag、QMimeData 与复制或移动的提示

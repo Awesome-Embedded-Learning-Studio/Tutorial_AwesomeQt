@@ -1,6 +1,10 @@
 ---
 title: QVariant 类型擦除与 QMetaType 源码索引
 description: QVariant 的 packedType 位域类型擦除、SSO-like 存储（3*sizeof(void*) 内联阈值）、QMetaTypeInterface 虚表、QMetaType 句柄与延迟注册、setValue/value 双路、函数指针短路、convert 三层 fallback、Qt6 完全基于 QMetaType 重构、isNull/equals 两处 Qt5→Qt6 breaking、拷贝三路（PrivateShared COW）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: moc 产物与运行期对接
 description: QMetaObject::Data 七字段是 moc 填充目标；Q_OBJECT 宏声明端声明 staticMetaObject+metaObject/qt_metacast/qt_metacall（moc 负责定义）；qt_metacast strcmp 逐类名比较（本类命中 return this）；运行期 QMetaObject::metacall 普通对象走虚函数 object->qt_metacall 正是 moc 产物——01↔17 对接点。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

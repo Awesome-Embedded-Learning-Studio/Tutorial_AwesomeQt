@@ -1,6 +1,10 @@
 ---
 title: "测量首次可操作时间，再决定是否需要 QSplashScreen 启动画面"
 description: "咱们从 main 的第一行起一只表，把 QApplication、装载和第一次 show 的时刻都打印出来，装了两次不同分量的载荷，启动画面值不值得做就有依据了。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 18 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 测量首次可操作时间，再决定是否需要 QSplashScreen 启动画面

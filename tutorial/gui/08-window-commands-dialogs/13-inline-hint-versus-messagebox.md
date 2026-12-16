@@ -1,6 +1,10 @@
 ---
 title: "少打断一次操作：行内提示、QMessageBox 与重复报错的处理"
 description: "咱们把出错提示的几种去处排一排，行内提示管日常，QMessageBox 留给真需要用户停下来的时刻，再用一段小工程把同一条错误反复触发时的压法验证一遍。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 13 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 少打断一次操作：行内提示、QMessageBox 与重复报错的处理

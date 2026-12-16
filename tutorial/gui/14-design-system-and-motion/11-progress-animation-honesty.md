@@ -1,6 +1,10 @@
 ---
 title: "进度动画能否如实表达已完成的工作量"
 description: "咱们在 motion-demo 里把确定进度和忙碌指示各跑一遍，打印进度值和时间，对着读进度动画有没有如实说出已经完成了多少工作。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 进度动画能否如实表达已完成的工作量

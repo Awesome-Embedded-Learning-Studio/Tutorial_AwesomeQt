@@ -1,6 +1,10 @@
 ---
 title: "从设计稿的颜色名称找到 Qt Widgets 的调色板和样式规则"
 description: "咱们拿一张设计稿的色卡当输入，把主色 500 这类编号名翻译成 ThemeTokens 的角色和样式表的规则，整理出一张可以逐行核对的映射表。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从设计稿的颜色名称找到 Qt Widgets 的调色板和样式规则

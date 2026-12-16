@@ -1,6 +1,10 @@
 ---
 title: "把校验放进单元格编辑器：委托、提交与回退"
 description: "用 QStyledItemDelegate 给大小列造一个带校验的编辑器，回车提交、零值拦下、Esc 回退，三条路径都打印给您看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 把校验放进单元格编辑器：委托、提交与回退

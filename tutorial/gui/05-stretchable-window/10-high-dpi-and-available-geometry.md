@@ -1,6 +1,10 @@
 ---
 title: "把窗口拖到另一块屏幕：高分屏、缩放比例与可用区域"
 description: "用 Qt 6 的高分屏机制解释逻辑像素与 devicePixelRatio，用 QScreen 的 availableGeometry 和 QGuiApplication::screenAt 把窗口拉回用户看得见的可用区域。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 把窗口拖到另一块屏幕：高分屏、缩放比例与可用区域

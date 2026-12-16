@@ -1,6 +1,10 @@
 ---
 title: "保存中途磁盘满了：用 QSaveFile 保护原来的文档"
 description: "咱们把直接覆写丢原文的过程演示一遍，再用 QSaveFile 的提交与取消走一次失败保真实验，旧文档完完整整留在原地。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 保存中途磁盘满了：用 QSaveFile 保护原来的文档

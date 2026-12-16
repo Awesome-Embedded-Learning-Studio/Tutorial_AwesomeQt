@@ -1,6 +1,10 @@
 ---
 title: "给颜色分配用途：窗口调色板 QPalette 和系统主题"
 description: "认识 QPalette 的颜色角色，学着按用途给一套深色主题配色，看看控件为什么自己就跟上了。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 14 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给颜色分配用途：窗口调色板 QPalette 和系统主题

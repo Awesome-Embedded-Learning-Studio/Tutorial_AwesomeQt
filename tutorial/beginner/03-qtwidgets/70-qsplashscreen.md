@@ -1,6 +1,10 @@
 ---
 title: "QSplashScreen：启动画面"
 description: "随便打开一个体量稍微大一点的桌面应用——Visual Studio、Blender、LibreOffice——你会发现它们有一个共同的行为：双击图标后不会直接弹出主窗口，而是先闪出一个带 Logo 的启动画面，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

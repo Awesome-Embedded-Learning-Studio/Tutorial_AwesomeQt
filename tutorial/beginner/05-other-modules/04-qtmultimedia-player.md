@@ -1,6 +1,10 @@
 ---
 title: "QtMultimedia 音视频播放"
 description: "做桌面应用做到一定程度，迟早会遇到\"播放一段音视频\"的需求。可能是做个本地播放器，可能是产品介绍页里嵌一个宣传片，也可能是工业场景里需要回放录像文件。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

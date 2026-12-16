@@ -1,6 +1,10 @@
 ---
 title: "QCheckBox：复选框"
 description: "如果你觉得 QCheckBox 就是\"可以同时选多个的 QRadioButton\"，那只能说你对了一半。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

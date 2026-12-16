@@ -1,6 +1,10 @@
 ---
 title: "焦点落在谁身上：Tab 顺序、标签助记键和焦点代理"
 description: "您用 setTabOrder 改写焦点链，给标签配上 & 助记键和 setBuddy，再用 setFocusProxy 看一个复合控件怎样把焦点让给内部的输入框。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 焦点落在谁身上：Tab 顺序、标签助记键和焦点代理

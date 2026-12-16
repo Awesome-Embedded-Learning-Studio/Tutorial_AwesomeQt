@@ -1,6 +1,10 @@
 ---
 title: "给照片编辑器安排工具：固定分栏还是可停靠面板"
 description: "拿同一块工具区分别做成 QSplitter 分栏和 QDockWidget 停靠面板，编译一个对照小程序，看清两种安排各自交出去了什么、又各自留下了什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 15 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给照片编辑器安排工具：固定分栏还是可停靠面板

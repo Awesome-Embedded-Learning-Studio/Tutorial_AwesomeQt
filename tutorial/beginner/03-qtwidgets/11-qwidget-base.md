@@ -1,6 +1,10 @@
 ---
 title: "QWidget 基类：所有控件的根"
 description: "如果你翻开 Qt 的类继承图，你会发现几乎所有的界面控件——QPushButton、QLabel、QLineEdit、QTextEdit、QComboBox——全部直接或间接继承自 QWidget。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

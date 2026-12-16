@@ -1,6 +1,10 @@
 ---
 title: "QTextEdit：富文本多行编辑器"
 description: "如果你认为 QTextEdit 就是\"可以输入多行文字的 QLineEdit\"，那你的认知需要大幅更新了。QLineEdit 是一个纯文本单行输入控件，它的内部数据模型非常简单——就是一个 QString。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

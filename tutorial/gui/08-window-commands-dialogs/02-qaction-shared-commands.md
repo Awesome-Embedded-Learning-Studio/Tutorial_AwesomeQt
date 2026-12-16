@@ -1,6 +1,10 @@
 ---
 title: "菜单、工具栏和快捷键共用一条 QAction 命令"
 description: "咱们把打开设置窗口的命令交给 QAction，它同时住进菜单、工具栏和快捷键，启用与勾选状态一处改、处处生效。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 菜单、工具栏和快捷键共用一条 QAction 命令

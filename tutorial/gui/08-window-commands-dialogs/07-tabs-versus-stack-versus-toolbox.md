@@ -1,6 +1,10 @@
 ---
 title: "选项太多时，比较 QTabWidget、QStackedWidget 与 QToolBox"
 description: "咱们把同一叠页面分别装进 QTabWidget、QStackedWidget 和 QToolBox，比较谁自带翻页界面、谁要自己配导航，再用回第三卷那篇的设计判断。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 选项太多时，比较 QTabWidget、QStackedWidget 与 QToolBox

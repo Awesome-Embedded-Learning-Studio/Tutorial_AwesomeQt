@@ -1,6 +1,10 @@
 ---
 title: "QErrorMessage：错误消息对话框"
 description: "上两节我们聊了 QFileDialog 和 QProgressDialog，一个是文件操作的标准入口，一个是长任务的标准反馈。这一节轮到 QErrorMessage——Qt 提供的一个专门的错误消息展示对话框。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "逐段标注代码，保留跨行注释的状态"
 description: "咱们写一个自己的 QSyntaxHighlighter，用块状态把跨行的块注释接起来，再把每一块结束时的状态打印出来对着看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 逐段标注代码，保留跨行注释的状态

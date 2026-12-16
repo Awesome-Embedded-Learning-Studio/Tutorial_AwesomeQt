@@ -1,6 +1,10 @@
 ---
 title: QProcess 源码拆解
 description: QProcess 凭什么继承 QIODevice 把子进程当流设备、Unix 上到底用 posix_spawn 还是 vfork、子进程死亡怎么被父进程知道（forkfd 事件化，没有 SIGCHLD 全局处理器）、Windows 的 terminate 凭什么对 console 程序无效、error() 为什么不是信号、waitForFinished 默认到底等多久、CrashExit 在 Windows 上怎么靠 NT 状态码猜——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

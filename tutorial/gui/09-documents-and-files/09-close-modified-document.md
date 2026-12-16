@@ -1,6 +1,10 @@
 ---
 title: "关闭改过的文档：另存失败和取消退出后保留哪些内容"
 description: "咱们给阅读器装上 maybeSave 和 closeEvent，改过的文档关窗时问一句，保存失败和点了取消的两种时刻窗口都关不上，没保存的内容谁也丢不了。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 关闭改过的文档：另存失败和取消退出后保留哪些内容

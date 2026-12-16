@@ -1,6 +1,10 @@
 ---
 title: "WebSocket 的实时推送、连接恢复和消息补发"
 description: "咱们在回环上让服务端掐断一次推送连接，用递增的序号、断线重连和 RESUME 补发把离线期间错过的消息原样补齐。"
+current_status:
+  title: 教材已成稿
+  detail: 第 19 章 · 第 6 节
+  variant: published
 ---
 
 # WebSocket 的实时推送、连接恢复和消息补发

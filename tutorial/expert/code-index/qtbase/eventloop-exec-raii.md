@@ -1,6 +1,10 @@
 ---
 title: exec 深处——异常安全 RAII 与退出协议
 description: QEventLoop::exec 无 try/catch、异常安全由栈上 LoopReference RAII 承担（exceptionCaught 默认真、异常穿过打警告并复原 loopLevel，异常继续上抛）、循环唯一判据 exit 原子标志、QEventLoopPrivate 生来 exit=true、exec 进循环前清残留 Quit、入口持 QThreadPrivate::mutex 查 quitNow 防与 QThread::exit 竞态、QCoreApplication::quit 走 QEvent::Quit 事件链（in_exec 门禁、主线程同步跨线程投递、compressEvent 压缩）、exec 两道 qWarning 闸非断言。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

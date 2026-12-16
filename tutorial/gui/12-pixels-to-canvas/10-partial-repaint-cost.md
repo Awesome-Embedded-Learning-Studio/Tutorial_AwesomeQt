@@ -1,6 +1,10 @@
 ---
 title: "局部刷新和缓存的代价，用重绘区域图查证"
 description: "用 update(QRect) 只请求一块区域的重绘，把 event->rect() 到手的矩形记进一张重绘区域图，再量有缓存与无缓存两条绘制路径的耗时差别。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 局部刷新和缓存的代价，用重绘区域图查证

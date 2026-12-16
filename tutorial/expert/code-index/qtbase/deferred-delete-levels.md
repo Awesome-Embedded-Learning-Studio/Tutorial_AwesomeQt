@@ -1,6 +1,10 @@
 ---
 title: loopLevel 与 scopeLevel——deleteLater 的时机数据流
 description: loopLevel 由 exec 的 LoopReference 增减、scopeLevel 由 QScopedScopeLevelCounter 增减（notifyInternal2 与 native event filter 消费）、deleteLater 在投递时刻把两个计数器快照铸进 QDeferredDeleteEvent（跨线程时快照 0/0、scopeLevel 为 0 且 loopLevel 非 0 时猜 1 兜底）、sendPostedEvents 与当前值比较决定放行（与 07 篇 DeferredDelete 判定衔接）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

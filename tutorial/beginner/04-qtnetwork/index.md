@@ -1,6 +1,10 @@
 ---
 title: "04 · QtNetwork 网络编程"
 description: "Qt 网络模块，涵盖 TCP/UDP 通信、HTTP 请求、WebSocket、SSL/TLS 加密通信和串口编程。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

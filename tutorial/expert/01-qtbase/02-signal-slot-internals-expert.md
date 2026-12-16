@@ -1,6 +1,10 @@
 ---
 title: 信号槽底层——activate 调用链
 description: Qt 6 信号槽的源码级拆解——从 emit 空宏到 QMetaObject::activate，经 doActivate 遍历连接表，按 Direct/Auto/Queued/BlockingQueued 四类分流，到 QMetaCallEvent 跨线程投递与 ~QObject 清理、重入保护。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

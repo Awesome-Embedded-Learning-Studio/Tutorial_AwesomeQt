@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.24--Qt TextToSpeech 文字转语音"
 description: "文字转语音（Text-to-Speech，TTS）在桌面应用中看起来是个挺小众的需求，但实际场景远比想象中多。工业上位机软件在报警时需要语音播报故障信息——操作员不一定时刻盯着屏幕，但听到声音一定会注意到。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

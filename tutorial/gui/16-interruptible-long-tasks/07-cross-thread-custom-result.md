@@ -1,6 +1,10 @@
 ---
 title: "跨线程传一份自定义结果：QMetaType、复制成本与共享数据"
 description: "把自定义结构体当成队列连接的信号参数，实验数出复制发生的次数，分清类型注册的真实边界，并顺着隐式共享看清哪些副本并不复制数据。"
+current_status:
+  title: 教材已成稿
+  detail: 第 16 章 · 第 7 节
+  variant: published
 ---
 
 # 跨线程传一份自定义结果：QMetaType、复制成本与共享数据

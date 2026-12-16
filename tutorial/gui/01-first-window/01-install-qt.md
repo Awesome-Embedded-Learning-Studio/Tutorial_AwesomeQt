@@ -1,6 +1,10 @@
 ---
 title: "安装桌面版 Qt，选对编译器和构建工具"
 description: "用 Qt 在线安装器装出一套能用的桌面开发环境：镜像加速怎么配，Windows、Linux、WSL2 三个平台各要选什么、补什么，装完用哪几条命令验证。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 安装桌面版 Qt，选对编译器和构建工具

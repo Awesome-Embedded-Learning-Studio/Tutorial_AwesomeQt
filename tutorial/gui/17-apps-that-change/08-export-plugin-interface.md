@@ -1,6 +1,10 @@
 ---
 title: "从导出格式设计插件接口：QPluginLoader、版本协商与加载失败"
 description: "咱们给阅读器的导出功能开一个纯虚接口，把纯文本导出写成插件，主程序用 QPluginLoader 扫目录、核对接口标识与版本，三种加载失败的情形都打印出说得清的原因。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 17 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从导出格式设计插件接口：QPluginLoader、版本协商与加载失败

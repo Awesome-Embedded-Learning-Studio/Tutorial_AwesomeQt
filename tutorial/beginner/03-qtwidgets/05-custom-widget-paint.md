@@ -1,6 +1,10 @@
 ---
 title: "自定义绘制 Widget"
 description: "QSS 能调颜色、改边框、设圆角，但它有天生的边界——你没法用它画一个圆形进度条、没法画一个带贝塞尔曲线的图表、没法画一个不规则的仪表盘。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

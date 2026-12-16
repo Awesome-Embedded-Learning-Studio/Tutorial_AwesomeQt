@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.17--QtPdf PDF 渲染"
 description: "说到在 Qt 应用里显示 PDF，我见过最多的做法是 QProcess 启动系统自带的 PDF 阅读器——Windows 下调 AcroRd32.exe，Linux 下调 evince 或者 okular，macOS 下调 open 命令。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

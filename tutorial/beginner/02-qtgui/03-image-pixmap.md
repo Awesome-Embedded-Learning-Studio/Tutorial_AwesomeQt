@@ -1,6 +1,10 @@
 ---
 title: "QImage、QPixmap、QIcon 图像处理"
 description: "我第一次在 Qt 里加载一张图片显示到界面上的时候，直接面对了三个长得差不多的类：QImage、QPixmap、QIcon。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

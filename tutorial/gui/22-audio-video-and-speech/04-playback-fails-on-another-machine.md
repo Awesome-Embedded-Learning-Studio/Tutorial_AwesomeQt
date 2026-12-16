@@ -1,6 +1,10 @@
 ---
 title: "换一台电脑就无法播放时，分别核对格式、编码和媒体后端"
 description: "咱们按文件、编码、后端三层排查一段放不了的媒体，用 QMediaFormat 打印本机的解码名单，再用 ffmpeg 生成的一组文件对照出哪种本机放不了。"
+current_status:
+  title: 教材已成稿
+  detail: 第 22 章 · 第 4 节
+  variant: published
 ---
 
 # 换一台电脑就无法播放时，分别核对格式、编码和媒体后端

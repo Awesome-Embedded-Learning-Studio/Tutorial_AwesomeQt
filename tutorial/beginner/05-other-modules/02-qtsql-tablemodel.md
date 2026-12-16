@@ -1,6 +1,10 @@
 ---
 title: "QSqlTableModel 数据库表格视图"
 description: "上一篇我们用 QSqlQuery 手动执行 SQL、手动遍历结果集、手动把数据填到控件里。这在逻辑层面没什么问题，但如果你的需求就是在界面上展示一张数据库表、让用户直接编辑里面的数据，那手写这些代码就很冗余了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

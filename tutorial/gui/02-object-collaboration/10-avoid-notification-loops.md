@@ -1,6 +1,10 @@
 ---
 title: "两个控件互相改值，怎样避免一轮又一轮通知"
 description: "把 QSlider 和 QSpinBox 接成双向同步，实验看到值相等不发信号让链子自己收敛、QSignalBlocker 何时上场，以及映射不自逆时通知环怎样跑飞。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 两个控件互相改值，怎样避免一轮又一轮通知

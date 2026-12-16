@@ -132,14 +132,29 @@ int main(int argc, char* argv[]) {
     // 将 worker 对象移动到新线程
     worker->moveToThread(&workerThread);
 
-    // 连接跨线程信号槽：会自动使用 QueuedConnection
+    // started 在新线程里发射，worker 也住在新线程里，自动连接在这里就是直接调用
     QObject::connect(&workerThread, &QThread::started, worker, &Worker::doWork);
+
+    // 不带 context 的三参数写法：连接类型固定为 DirectConnection，
+    // Lambda 在发射信号的线程里直接执行（这里是工作线程）
     QObject::connect(worker, &Worker::workFinished,
-                     [](const QString& result) { qDebug() << "[主线程] 收到工作结果:" << result; });
-    QObject::connect(worker, &Worker::workFinished, &workerThread, &QThread::quit);
+                     [](const QString& result) { qDebug() << "[发射线程] 直接执行，收到:" << result; });
+
+    // 接收者 app 住在主线程：workFinished 在工作线程发射，这次调用排队送到主线程
+    QObject::connect(worker, &Worker::workFinished, &app, [](const QString& result) {
+        qDebug() << "[主线程] 排队收到:" << result;
+    });
+
+    // workerThread 这个对象住在主线程，而主线程马上要卡在下面的 wait() 里收不到排队事件，
+    // 所以指定 DirectConnection，让 quit() 在发射信号的工作线程里直接执行
+    QObject::connect(worker, &Worker::workFinished, &workerThread, &QThread::quit,
+                     Qt::DirectConnection);
 
     workerThread.start();
     workerThread.wait();
+
+    // wait() 返回后主线程才腾出手来，处理排队到主线程的那条消息
+    QCoreApplication::processEvents();
 
     qDebug() << "";
 

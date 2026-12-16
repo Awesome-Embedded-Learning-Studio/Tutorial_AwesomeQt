@@ -1,6 +1,10 @@
 ---
 title: "组件样张也要放进真实窗口：换主题、放大字体和切换语言"
 description: "咱们把 ThemeTokens 的样张页挂进 ReaderWindow，换浅色深色主题、放大字体、换长译文和 RTL，用打印出来的几何和颜色逐项查样张在哪里走了样。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 组件样张也要放进真实窗口：换主题、放大字体和切换语言

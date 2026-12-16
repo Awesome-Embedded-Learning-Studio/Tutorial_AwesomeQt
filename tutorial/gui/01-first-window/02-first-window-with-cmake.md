@@ -1,6 +1,10 @@
 ---
 title: "用 CMake 构建第一个窗口：从 QApplication 到 QWidget"
 description: "从零建起 reader-settings 工程：不到十行的代码，CMakeLists.txt 每一行为什么在那，终端里怎么构建、怎么运行，跑出一个标题为阅读器设置的窗口。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 CMake 构建第一个窗口：从 QApplication 到 QWidget

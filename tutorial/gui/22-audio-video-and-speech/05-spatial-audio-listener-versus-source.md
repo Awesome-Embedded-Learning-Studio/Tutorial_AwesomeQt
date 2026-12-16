@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Spatial Audio 比较声源移动与听者移动"
 description: "咱们摆一个 QAudioEngine、一个听者和一个声源，打印两方移动时的距离与按线性模型推算的衰减，看对称性落在参数上的哪一处。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 22 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Spatial Audio 比较声源移动与听者移动

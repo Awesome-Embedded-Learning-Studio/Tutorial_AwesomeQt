@@ -1,6 +1,10 @@
 ---
 title: "在 QWidget 窗口里给 QOpenGLWidget 划出一块绘图区"
 description: "把 QOpenGLWidget 放进布局，让它与 QPainter 画的控件同窗共处：三个虚函数各管哪一段，OpenGL 资源为什么只能在其中两段里建，offscreen 沙盒起不来时咱们怎样如实记录并把验证交给桌面。"
+current_status:
+  title: 教材已成稿
+  detail: 第 24 章 · 第 1 节
+  variant: published
 ---
 
 # 在 QWidget 窗口里给 QOpenGLWidget 划出一块绘图区

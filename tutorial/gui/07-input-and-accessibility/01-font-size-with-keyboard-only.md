@@ -1,6 +1,10 @@
 ---
 title: "只用键盘调字号，观察预览文字的变化"
 description: "您把鼠标放到一边，用 Tab 和方向键把字号从 12 磅调到 16 磅，看着焦点在窗口里走动，弄清默认 Tab 顺序由什么决定。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 只用键盘调字号，观察预览文字的变化

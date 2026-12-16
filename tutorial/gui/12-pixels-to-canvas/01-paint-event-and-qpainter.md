@@ -1,6 +1,10 @@
 ---
 title: "窗口被遮住再露出来，画面怎样重建：绘制事件与 QPainter"
 description: "用一块画布和几行日志回答窗口恢复显示的问题：绘制事件什么时候来，update 与 repaint 差在哪一步，画笔为什么只在绘制事件里拿得起来。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 窗口被遮住再露出来，画面怎样重建：绘制事件与 QPainter

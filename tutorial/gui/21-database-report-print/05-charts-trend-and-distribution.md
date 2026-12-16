@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Charts 比较趋势与分布，辨认截断坐标轴造成的误读"
 description: "咱们把同一份阅读数据画成折线和柱状，打印两种纵轴起点的坐标范围，看看截断的纵轴怎么把一段平缓的趋势画成陡坡。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 21 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Charts 比较趋势与分布，辨认截断坐标轴造成的误读

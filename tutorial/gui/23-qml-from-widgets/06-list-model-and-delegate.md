@@ -1,6 +1,10 @@
 ---
 title: "列表怎样复用一套条目外观：模型与委托"
 description: "用 ListModel 加 delegate 显示一批照片，数一数委托实例，看 ListView 滚动时怎样入池和复用。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 23 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 列表怎样复用一套条目外观：模型与委托

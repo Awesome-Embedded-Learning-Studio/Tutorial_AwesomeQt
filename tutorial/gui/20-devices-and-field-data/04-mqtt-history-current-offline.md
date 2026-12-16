@@ -1,6 +1,10 @@
 ---
 title: "在 Qt MQTT 订阅界面分清历史值、当前值与离线状态"
 description: "咱们用 QMqttClient 订阅遥测主题，靠 retain 标志分清历史值和实时值，把断开后的离线状态显出来，也记录一次没有 broker 时连接卡住的实测。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 20 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在 Qt MQTT 订阅界面分清历史值、当前值与离线状态

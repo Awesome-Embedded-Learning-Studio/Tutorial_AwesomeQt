@@ -1,6 +1,10 @@
 ---
 title: "从对象名和属性表认识运行时类型，何时需要 qobject_cast"
 description: "给设置窗口的控件登记 objectName 与动态属性，实验 findChild 的按名查找与 qobject_cast 的按元对象转换，并把两者与 dynamic_cast 的分工讲清。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从对象名和属性表认识运行时类型，何时需要 qobject_cast

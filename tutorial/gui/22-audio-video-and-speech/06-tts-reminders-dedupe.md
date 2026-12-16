@@ -1,6 +1,10 @@
 ---
 title: "让 Qt TextToSpeech 读出提醒，避免反复播报同一条消息"
 description: "咱们用本机可用的 mock 引擎观察 QTextToSpeech 的状态变化，再给播报器加上时间窗去重与换内容才打断的策略，输出每一步判定。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 22 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 让 Qt TextToSpeech 读出提醒，避免反复播报同一条消息

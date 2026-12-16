@@ -1,6 +1,10 @@
 ---
 title: QArrayDataPointer COW 智能指针
 description: QArrayDataPointer 的三成员结构、完整生命周期（拷贝构造/detach/析构）、copy-and-swap 赋值、fromRawData 视图、emplace 快路径。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "QtMultimedia 摄像头采集"
 description: "说到摄像头采集，很多开发者的第一反应是\"这玩意得用 DirectShow 或者 V4L2 吧\"。确实，如果你直接操作底层 API，光是初始化设备、协商格式、管理缓冲区就能耗掉你一周时间。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

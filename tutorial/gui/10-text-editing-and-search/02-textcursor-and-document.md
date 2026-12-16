@@ -1,6 +1,10 @@
 ---
 title: "从插入点到跨段选区：QTextCursor 和文档结构"
 description: "咱们用 QTextCursor 把阅读器文档的块、插入点和选区翻出来看，打印位置、锚点和选中文本，弄清跨段选区里藏着的段分隔符。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从插入点到跨段选区：QTextCursor 和文档结构

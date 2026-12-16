@@ -1,6 +1,10 @@
 ---
 title: "给滑块换外观，别丢了焦点提示和可点击范围"
 description: "咱们给 QSlider 的轨道和手柄换上 QSS，用像素差核对焦点提示的去向，用 hitTest 核对可点击范围画到了哪里。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 13 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给滑块换外观，别丢了焦点提示和可点击范围

@@ -1,6 +1,10 @@
 ---
 title: "00 · 环境搭建"
 description: "搭建 Qt 6 开发环境，从安装到跑通第一个项目。这三篇是后续所有教程的前置条件。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

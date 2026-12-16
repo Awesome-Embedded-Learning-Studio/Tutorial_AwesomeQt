@@ -1,6 +1,10 @@
 ---
 title: "从设置窗口提取可以独立测试的阅读偏好"
 description: "咱们把字号、换行、幻灯片间隔从 SettingsWindow 的控件里提出来，交给 ReadingPreferences 和 PreferencesStore，设置窗口只管显示和编辑，再用 12 应用、改 20、取消的旧实验线核对新结构。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 17 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从设置窗口提取可以独立测试的阅读偏好

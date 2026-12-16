@@ -1,6 +1,10 @@
 ---
 title: "换一份文档，怎样撤掉旧连接又不影响其他窗口"
 description: "用 QMetaObject::Connection 保存连接句柄，实验验证 disconnect 只断一条、对象销毁时自动断开，并把两处行为对回 Qt 6.9.1 的源码。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 换一份文档，怎样撤掉旧连接又不影响其他窗口

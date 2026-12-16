@@ -1,6 +1,10 @@
 ---
 title: "拖动播放进度时，预览位置和实际播放位置何时同步"
 description: "咱们把 position_slider_ 接上真播放器，打印拖动时的滑杆值与 positionChanged 序列，看预览和播放两个时刻各自发生在哪。"
+current_status:
+  title: 教材已成稿
+  detail: 第 22 章 · 第 2 节
+  variant: published
 ---
 
 # 拖动播放进度时，预览位置和实际播放位置何时同步

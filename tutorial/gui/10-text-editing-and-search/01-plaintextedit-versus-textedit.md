@@ -1,6 +1,10 @@
 ---
 title: "便笺、日志和富文本编辑器：QPlainTextEdit 与 QTextEdit"
 description: "咱们把同一段文字和同一份 HTML 分别交给两个编辑控件，数块数、数字符、量日志耗时，给便笺、日志和正文各配一个合适的控件。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 便笺、日志和富文本编辑器：QPlainTextEdit 与 QTextEdit

@@ -1,6 +1,10 @@
 ---
 title: "用留白和对齐把标签、输入框和说明放成一组"
 description: "回到阅读器设置窗口，用 setContentsMargins、setSpacing 和对齐让字号标签、输入框、应用按钮聚成一团，说明文字落进这团下面，改前改后您能亲眼比出分组感。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用留白和对齐把标签、输入框和说明放成一组

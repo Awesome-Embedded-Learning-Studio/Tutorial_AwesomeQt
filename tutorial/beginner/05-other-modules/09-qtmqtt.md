@@ -1,6 +1,10 @@
 ---
 title: "Qt MQTT 客户端"
 description: "MQTT（Message Queuing Telemetry Transport）最初是 IBM 在 1999 年为油管远程监控设计的协议，设计目标是\"在不可靠网络上用最少的带宽传输最关键的数据\"。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

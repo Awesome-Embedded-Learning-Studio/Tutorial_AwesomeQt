@@ -1,6 +1,10 @@
 ---
 title: "现代Qt开发教程（新手篇）5.22--Qt Remote Objects 进程间对象共享"
 description: "我们在 Qt 里写久了，迟早会碰到进程间通信的需求。传统做法无非那几样：QLocalSocket / QTcpSocket 手动收发字节流，D-Bus 做系统级消息总线，或者共享内存配上一套同步机制。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

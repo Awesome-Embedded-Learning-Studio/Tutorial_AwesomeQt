@@ -1,6 +1,10 @@
 ---
 title: "排序和筛选以后，把屏幕上的行号映射回原始数据"
 description: "把 QSortFilterProxyModel 的 mapToSource 和 mapFromSource 走一遍，弄清排序比的是哪个角色的数据、被滤掉的行映射回来是什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 排序和筛选以后，把屏幕上的行号映射回原始数据

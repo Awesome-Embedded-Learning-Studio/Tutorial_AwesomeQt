@@ -1,6 +1,10 @@
 ---
 title: "QTextBrowser：只读富文本浏览器"
 description: "我们刚刚在前两篇文章中分别拆解了 QTextEdit 和 QPlainTextEdit。QTextEdit 是完整的富文本编辑器，QPlainTextEdit 是纯文本性能优先的轻量替代。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "Qt NFC 读卡时的贴近提示、重复读取与平台限制"
 description: "咱们用 QNearFieldManager 做贴近检测的界面提示，给同一张卡的重复读取安排防抖，并把各平台的限制和一台无读卡器机器上的实测摆在一起看。"
+current_status:
+  title: 教材已成稿
+  detail: 第 20 章 · 第 6 节
+  variant: published
 ---
 
 # Qt NFC 读卡时的贴近提示、重复读取与平台限制

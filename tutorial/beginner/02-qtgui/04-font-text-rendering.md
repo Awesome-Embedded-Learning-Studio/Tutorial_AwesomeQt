@@ -1,6 +1,10 @@
 ---
 title: "QFont 与文本渲染"
 description: "很多初学者觉得文字显示有什么好学的？给 QLabel 设个文本不就行了。说实话，我一开始也是这么想的。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

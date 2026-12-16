@@ -1,6 +1,10 @@
 ---
 title: "在图片上排多行文字：换行、省略和基线对齐"
 description: "用 QTextOption 选换行方式，拿 QTextLayout 排出每一行的位置，配合 elidedText 处理放不下的场合，分清 drawText 与 boundingRect 的分工和基线的换算。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在图片上排多行文字：换行、省略和基线对齐

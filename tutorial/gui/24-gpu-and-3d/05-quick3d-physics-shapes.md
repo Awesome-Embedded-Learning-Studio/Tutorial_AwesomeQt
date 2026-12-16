@@ -1,6 +1,10 @@
 ---
 title: "在 Qt Quick 3D Physics 中比较物体的可见轮廓与碰撞形状"
 description: "看得见的网格和撞得着的形状是两回事：咱们按官方文档对照预定义形状与自定义形状的取舍，给一颗滚落的球配上简单碰撞形状，附本机未装模块的说明与桌面验证的步骤。"
+current_status:
+  title: 教材已成稿
+  detail: 第 24 章 · 第 5 节
+  variant: published
 ---
 
 # 在 Qt Quick 3D Physics 中比较物体的可见轮廓与碰撞形状

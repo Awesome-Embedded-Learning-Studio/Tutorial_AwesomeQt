@@ -1,6 +1,10 @@
 ---
 title: "从哪个线程发出信号，槽又在哪个线程执行"
 description: "咱们把导入工作者挪进工作线程后发信号，在发射处和槽里都打印线程 id，看 AutoConnection 怎么判、队列连接怎么等事件循环腾手、自定义参数怎么才能排队。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从哪个线程发出信号，槽又在哪个线程执行

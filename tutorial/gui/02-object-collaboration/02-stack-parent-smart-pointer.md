@@ -1,6 +1,10 @@
 ---
 title: "在栈、父对象和智能指针之间选择一种所有权安排"
 description: "咱们用阅读器设置窗口的控件做实验，比较栈对象、父对象名下和智能指针三种所有权安排的边界，弄清 QPointer 能救什么、std::unique_ptr 和 QObject 混用会炸在哪。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在栈、父对象和智能指针之间选择一种所有权安排

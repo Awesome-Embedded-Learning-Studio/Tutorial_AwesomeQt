@@ -1,6 +1,10 @@
 ---
 title: QObject 的 d_ptr 与两层数据布局
 description: QObject 只持一个 d_ptr 不透明指针（PIMPL 冻结 ABI），QObjectData 抽象基类放对象树三件套，QObjectPrivate 继承并叠实现细节，Q_D/Q_DECLARE_PUBLIC 双向访问。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

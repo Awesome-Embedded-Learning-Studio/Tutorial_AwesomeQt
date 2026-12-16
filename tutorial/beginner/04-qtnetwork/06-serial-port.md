@@ -1,6 +1,10 @@
 ---
 title: "QtSerialPort 串口通信"
 description: "说实话，在 2026 年还在讲串口（Serial Port）多少有点穿越的味道——这玩意儿的起源可以追溯到上世纪 60 年代的 RS-232 标准。但现实情况是，串口在嵌入式开发和工业控制领域依然是绝对的刚需。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

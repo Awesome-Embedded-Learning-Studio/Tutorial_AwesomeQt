@@ -1,6 +1,10 @@
 ---
 title: "需要把状态图交给外部工具时，再考虑 Qt SCXML"
 description: "咱们把第 5 篇那台六状态八转换的 ImportStateMachine 写成一份 SCXML 文件，让 qscxmlc 生成状态机类跑一遍完整脚本，再看看状态图什么时候值得交给代码以外的工具。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 17 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 需要把状态图交给外部工具时，再考虑 Qt SCXML

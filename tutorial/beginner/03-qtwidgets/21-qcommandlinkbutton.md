@@ -1,6 +1,10 @@
 ---
 title: "QCommandLinkButton：命令链接按钮"
 description: "如果你用过 Windows Vista 之后的系统对话框，你一定见过这种控件：一个扁平的蓝色文字链接，下面跟了一行灰色的小字作为描述说明，点击之后触发某个操作。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

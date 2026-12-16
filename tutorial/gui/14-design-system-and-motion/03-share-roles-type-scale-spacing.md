@@ -1,6 +1,10 @@
 ---
 title: "让应用共用一套颜色角色、字号层级和间距尺度"
 description: "咱们写 ThemeTokens 和两个翻译函数，把令牌变成调色板和样式表，应用到阅读器之后打印各角色的颜色值和几处间距来验收。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 让应用共用一套颜色角色、字号层级和间距尺度

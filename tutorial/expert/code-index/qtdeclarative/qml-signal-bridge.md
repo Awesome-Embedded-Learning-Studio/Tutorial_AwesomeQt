@@ -1,6 +1,10 @@
 ---
 title: QML 信号桥——notifyList 快通道与 V4 调用链
 description: onXxx handler 不走 QObject::connect 而是经 QQmlNotifierEndpoint 挂进 QQmlData::notifyList、doActivate 的 signalEmitted 钩子直通 emitNotify 且无普通连接时整段跳过、跨线程由 QQmlThreadNotifierProxyObject 搬运、QQmlPropertyCache 不再继承 QMetaObject（final 引用计数类加惰性 createMetaObject）、QQmlObjectOrGadget 的 QBiPointer 双态包装与三分支 metacall、V4 侧 virtualCall 到 CallMethod 打包 argv 的当代链路。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

@@ -1,6 +1,10 @@
 ---
 title: "用 QProcess 调用转换工具，分别显示进度、错误和退出状态"
 description: "用 QProcess 起一个真实存在的外部命令，把 readyReadStandardError、errorOccurred 与 finished 三个信号分工接住，实验打印 stderr 与退出码，并分清退出码与退出状态的差别。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 16 章 · 第 11 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QProcess 调用转换工具，分别显示进度、错误和退出状态

@@ -1,6 +1,10 @@
 ---
 title: "从鼠标按下到预览更新"
 description: "咱们在增大按钮上做按下、移出、松开的对照实验，比较 pressed 与 clicked 两份日志的差别，把字号加大的动作接在 clicked 上，并看到字号到上限后预览不再变化。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从鼠标按下到预览更新

@@ -1,6 +1,10 @@
 ---
 title: "用路径描述轮廓，给封闭图形选择填充方式"
 description: "用 QPainterPath 描述带直线和圆弧的轮廓，拿一颗自交的五角星打印两种填充规则的像素差别，笔刷的三种填法各看一眼。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用路径描述轮廓，给封闭图形选择填充方式

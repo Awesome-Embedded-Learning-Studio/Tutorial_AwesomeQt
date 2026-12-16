@@ -1,6 +1,10 @@
 ---
 title: "在 Qt Creator 里调试，回到终端重建同一个工程"
 description: "用 Qt Creator 打开 CMake 工程，打断点看局部变量，再回终端重建，解释 Creator 和终端各自的构建目录为什么并存、互不打架。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在 Qt Creator 里调试，回到终端重建同一个工程

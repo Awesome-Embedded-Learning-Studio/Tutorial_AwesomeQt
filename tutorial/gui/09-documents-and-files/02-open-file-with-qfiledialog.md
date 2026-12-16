@@ -1,6 +1,10 @@
 ---
 title: "从 QFileDialog 选取文件到读取内容：路径、权限和失效的最近文件"
 description: "咱们给阅读器装上“打开…”，用 QFileDialog 选出路径、把内容读进正文区，把文件不在、没有权限、最近文件失效的情况挨个提示出来。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QFileDialog 选取文件到读取内容：路径、权限和失效的最近文件

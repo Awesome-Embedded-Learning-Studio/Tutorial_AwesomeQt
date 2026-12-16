@@ -1,6 +1,10 @@
 ---
 title: "用 Canvas 画一枚指示标记，再看粒子效果的使用场合"
 description: "Canvas 加一段绘制脚本画状态标记，数一数 onPaint 被调了几次，再判断粒子效果什么时候值得用。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 23 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Canvas 画一枚指示标记，再看粒子效果的使用场合

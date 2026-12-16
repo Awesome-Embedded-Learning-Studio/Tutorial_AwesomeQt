@@ -1,6 +1,10 @@
 ---
 title: "从屏幕表格到纸面报表：QPrinter 的纸张、页边距和分页"
 description: "咱们把 reading 表画成一份跨页的 PDF 报表，A4 纸张和毫米边距怎么换算成画笔坐标，表格翻页时表头怎么跟着走，全部用打印出的数字对证。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 21 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从屏幕表格到纸面报表：QPrinter 的纸张、页边距和分页

@@ -1,6 +1,10 @@
 ---
 title: "第一个 CMake Qt6 工程"
 description: "从零跑通一个 Qt 6 的 CMake 工程。CMakeLists.txt 逐行拆：最低版本 3.16 的出处、C++17 是硬要求、AUTOMOC 三件套在安排什么、find_package 的 COMPONENTS、target_link_libraries 的 PRIVATE。另含 out-of-source 构建的好处、资源文件 .qrc 的 :/ 路径坑、.ui 文件与 AUTOUIC、多模块结构与 PUBLIC/PRIVATE 的分工。附一个找错测验和一个改标准看报错的实验。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

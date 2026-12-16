@@ -1,6 +1,10 @@
 ---
 title: "QML Canvas 绘图与粒子系统"
 description: "前面六篇教程我们用的都是 QML 内置的视觉元素——Rectangle 画方块、Text 显示文字、Image 加载图片。组合这些元素已经能搭建绝大多数常规 UI 了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

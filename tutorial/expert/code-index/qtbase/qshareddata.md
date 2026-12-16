@@ -1,6 +1,10 @@
 ---
 title: QSharedData 用户自定义共享类路线
 description: QSharedData、QSharedDataPointer、QExplicitlySharedDataPointer 的实现——用户自定义类加 COW 的完整路线。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

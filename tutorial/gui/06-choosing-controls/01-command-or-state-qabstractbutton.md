@@ -1,6 +1,10 @@
 ---
 title: "执行一次命令还是保持一种状态：从 QAbstractButton 看按钮行为"
 description: "把设置窗口的增大按钮和一个可勾选的夜间模式按钮放在一起，咱们用一次真实的点击看 pressed、toggled、released、clicked 四条信号的出场顺序，再弄清 autoExclusive 是在哪些按钮之间才生效的。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 执行一次命令还是保持一种状态：从 QAbstractButton 看按钮行为

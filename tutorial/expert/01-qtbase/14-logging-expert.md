@@ -1,6 +1,10 @@
 ---
 title: qDebug 与 QLoggingCategory 源码拆解
 description: qDebug 是函数还是宏、release 日志还带不带文件行号、qt_message_output 是不是最终出口、qFatal 走 exit 还是 abort、qInstallMessageHandler 包不包一层、QLoggingCategory 的 debug 默认是开是关、qt.* 的 debug 关闭是哪来的、规则文件覆盖顺序、qCDebug 怎么做到零开销、handler 在哪个线程跑——从源码拆透。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

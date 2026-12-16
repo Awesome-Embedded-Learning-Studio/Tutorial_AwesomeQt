@@ -1,6 +1,10 @@
 ---
 title: "在原处改、用 QInputDialog 询问，还是交给 QWizard 分步收集"
 description: "咱们给问用户的这三种办法各画一条适用线，试试 QInputDialog 的几种输入形态，再用 QWizard 搭一个两页的小向导，看必填字段怎样管住下一步按钮。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 在原处改、用 QInputDialog 询问，还是交给 QWizard 分步收集

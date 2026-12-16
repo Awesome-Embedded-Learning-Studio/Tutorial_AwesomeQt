@@ -1,6 +1,10 @@
 ---
 title: "让 QListView 和 QTableView 显示同一批照片"
 description: "咱们把同一个 PhotoModel 接给 QListView 和 QTableView，改一处标题看两个视图一起换字，验证两个视图读到的是同一份数据。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 让 QListView 和 QTableView 显示同一批照片

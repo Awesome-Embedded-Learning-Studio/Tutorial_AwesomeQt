@@ -1,6 +1,10 @@
 ---
 title: "把常用工具排成紧凑版，给触摸操作保留宽松版"
 description: "咱们用 QToolBar 排出紧凑和触摸两版工具栏，量下图标尺寸与按钮的最小尺寸，给两套排法各定一条切换的办法。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 14 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 把常用工具排成紧凑版，给触摸操作保留宽松版

@@ -1,6 +1,10 @@
 ---
 title: "用 QSqlTableModel 编辑记录，选择逐行提交还是统一提交"
 description: "咱们把 reading 表接上 QSqlTableModel 和 QTableView，做一组无界面的对照实验，看两种提交策略下 setData 之后的数据库里到底是什么，revertAll 又退回了什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 21 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QSqlTableModel 编辑记录，选择逐行提交还是统一提交

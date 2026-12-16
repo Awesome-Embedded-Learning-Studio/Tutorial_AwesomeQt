@@ -1,6 +1,10 @@
 ---
 title: "工具栏里的 QToolButton 和表单底部的 QPushButton"
 description: "咱们把 QToolButton 的默认值一项一项打出来看：autoRaise 跟着父控件走、弹出菜单有三种脾气、图标和文字有四种摆法，再给这两颗按钮划出各自的地盘。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 工具栏里的 QToolButton 和表单底部的 QPushButton

@@ -1,6 +1,10 @@
 ---
 title: "用 QSettings 保存已经应用的字号，重新打开窗口核对"
 description: "咱们把 applied_size_ 写进 QSettings，开窗时读回来，用 12 应用、改 20、取消的实验线核对重开窗口后的字号，顺手看看设置文件落在哪个位置。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QSettings 保存已经应用的字号，重新打开窗口核对

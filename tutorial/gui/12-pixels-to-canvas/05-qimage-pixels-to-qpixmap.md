@@ -1,6 +1,10 @@
 ---
 title: "从 QImage 的像素处理到 QPixmap 的窗口显示"
 description: "打开一张渐变图的字节结构，用 pixelColor 和 scanLine 改一片像素，验证隐式共享的写时分离，再把改好的图经 QPixmap 送上窗口，全程拿像素值当证据。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QImage 的像素处理到 QPixmap 的窗口显示

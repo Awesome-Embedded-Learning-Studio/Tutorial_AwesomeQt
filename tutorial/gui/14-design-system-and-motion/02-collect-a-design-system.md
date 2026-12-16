@@ -1,6 +1,10 @@
 ---
 title: "从零散的颜色和尺寸整理出一套设计系统"
 description: "咱们把上一篇收上来的散装色值和尺寸按用途归堆、去重、命名，写出阅读器设计系统的第一版清单和 ThemeTokens 的字段草案。"
+current_status:
+  title: 教材已成稿
+  detail: 第 14 章 · 第 2 节
+  variant: published
 ---
 
 # 从零散的颜色和尺寸整理出一套设计系统

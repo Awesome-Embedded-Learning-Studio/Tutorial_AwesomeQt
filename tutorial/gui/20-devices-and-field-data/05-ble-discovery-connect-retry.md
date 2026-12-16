@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Bluetooth 设计低功耗设备的发现、连接与重试"
 description: "咱们用 QBluetoothDeviceDiscoveryAgent 扫低功耗设备，按错误码给用户分类的提示，连接失败时安排翻倍退避的重试，并记录无适配器时的实测输出。"
+current_status:
+  title: 教材已成稿
+  detail: 第 20 章 · 第 5 节
+  variant: published
 ---
 
 # 用 Qt Bluetooth 设计低功耗设备的发现、连接与重试

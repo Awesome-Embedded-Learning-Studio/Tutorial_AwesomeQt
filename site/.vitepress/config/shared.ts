@@ -4,7 +4,7 @@
 // 历史教训：mermaid 曾因三处分别维护而漏改一处，dev 正常、生产构建废
 // （见 MEMORY build-ts-drifts-from-main-config）。
 //
-// 不含 nav / sidebar —— 分卷构建配置不需要这俩，只有 dev 配置和根构建配置各自挂。
+// 导航和侧栏由开发与构建入口挂载。
 
 import type { MarkdownIt } from 'markdown-it'
 import { cppTemplateEscapePlugin } from '../plugins/escape-cpp-templates'
@@ -17,8 +17,8 @@ import { getBuildInfo } from './build-info'
 
 /** 站点级基础字段：标题 / 语言 / base / vite / vue / head —— 三处配置完全一致 */
 export const sharedBase = {
-  title: 'AwesomeQt 教程',
-  description: '系统化的现代 Qt 6 教程 — 从基础入门到源码解析',
+  title: 'AwesomeQt',
+  description: '用 C++ 和 Qt Widgets 为 PC 和嵌入式设备开发图形界面。',
   lang: 'zh-CN',
   base: '/Tutorial_AwesomeQt/',
   cleanUrls: true,
@@ -77,8 +77,16 @@ export const sharedMarkdown = {
   },
 }
 
-/** 主题基础项（不含 nav/sidebar，分卷构建不带这俩） */
+/** 主题基础项（不含 nav/sidebar） */
 export const sharedThemeBase = {
+  outline: { label: '本页目录' },
+  sidebarMenuLabel: '章节目录',
+  returnToTopLabel: '回到顶部',
+  docFooter: { prev: '上一篇', next: '下一篇' },
+  lastUpdated: { text: '最后更新' },
+  darkModeSwitchLabel: '外观',
+  darkModeSwitchTitle: '切换为深色模式',
+  lightModeSwitchTitle: '切换为浅色模式',
   search: {
     provider: 'local',
     options: {
@@ -115,7 +123,7 @@ export const sharedThemeBase = {
   footer: {
     message: (() => {
       const { version, sha, date } = getBuildInfo()
-      return `AwesomeQt ${version} · ${sha} · ${date} · CHECKED-BY: CI`
+      return `AwesomeQt ${version} · ${sha} · ${date}`
     })(),
     copyright: 'Copyright 2025-2026 Charliechen',
   },

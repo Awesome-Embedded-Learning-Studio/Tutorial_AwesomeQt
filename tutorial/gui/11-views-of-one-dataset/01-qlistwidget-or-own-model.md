@@ -1,6 +1,10 @@
 ---
 title: "同一份通讯录，用 QListWidget 还是独立数据模型"
 description: "咱们把同一批照片的通讯录各摆一遍，比较记录住在 QListWidget 条目里和住在 PhotoModel 里的差别，看看取回整条记录、排序和第二个视图各自要付的代价。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 同一份通讯录，用 QListWidget 还是独立数据模型

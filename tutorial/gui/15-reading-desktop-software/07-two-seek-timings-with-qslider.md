@@ -1,6 +1,10 @@
 ---
 title: "用 QSlider 试两种跳转时机，比较预览和播放位置的偏差"
 description: "拿 player-demo 工程把拖动中实时跳和松手后跳各跑一遍，打印预览位置与播放位置的偏差序列，看清 sliderMoved 与 sliderReleased 各自该接什么活。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 15 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QSlider 试两种跳转时机，比较预览和播放位置的偏差

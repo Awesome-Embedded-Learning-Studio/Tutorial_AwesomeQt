@@ -1,6 +1,10 @@
 ---
 title: "用 QTextBrowser 做本地帮助页，决定哪些链接允许打开"
 description: "咱们用 QTextBrowser 和搜索路径搭一个离线的帮助窗口，把链接分成目录内、外部和目录外三类，各给各的去处。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 10 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 QTextBrowser 做本地帮助页，决定哪些链接允许打开

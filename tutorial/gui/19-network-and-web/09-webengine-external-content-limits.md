@@ -1,6 +1,10 @@
 ---
 title: "在 Qt WebEngine 里打开外部内容，限制导航、下载和权限"
 description: "咱们把 QWebEngineProfile 和 QWebEnginePage 的三处限制口找齐，导航只在白名单里放行，下载与权限请求当面拒绝，另附一份 offscreen 沙盒起不来的如实记录和桌面验证的步骤。"
+current_status:
+  title: 教材已成稿
+  detail: 第 19 章 · 第 9 节
+  variant: published
 ---
 
 # 在 Qt WebEngine 里打开外部内容，限制导航、下载和权限

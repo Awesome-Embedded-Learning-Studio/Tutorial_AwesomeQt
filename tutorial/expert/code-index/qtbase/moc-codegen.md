@@ -1,6 +1,10 @@
 ---
 title: moc generateCode 四段输出
 description: 四段顺序——字符串池去重(strreg/registerFunctionStrings→StringRefStorage)；数据表 UintData(signal 先 add 否则索引错)；staticMetaObject 七字段聚合(metaObjectData 模板 + QObject 填 nullptr/子类填 SuperData::link + qt_staticMetaObjectStaticContent)；函数生成(qt_metacall 链式递减 / qt_static_metacall InvokeMetaMethod switch / Read-WriteProperty if+switch)。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

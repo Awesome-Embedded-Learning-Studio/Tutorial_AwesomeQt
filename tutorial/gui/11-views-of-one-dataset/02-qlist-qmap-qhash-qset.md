@@ -1,6 +1,10 @@
 ---
 title: "从 QList 到 QMap、QHash 和 QSet：按顺序找，还是按标识找"
 description: "咱们拿两千条照片记录在 QList、QMap、QHash 和 QSet 里各查一轮，数出每种容器要挪动多少次，也把 QHash 和 QSet 对键的要求对着源码交代清楚。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 11 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QList 到 QMap、QHash 和 QSet：按顺序找，还是按标识找

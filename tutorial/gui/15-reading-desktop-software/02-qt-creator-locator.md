@@ -1,6 +1,10 @@
 ---
 title: "研读 Qt Creator 定位器：从输入到打开文件"
 description: "这一篇咱们按官方文档研读 Qt Creator 的定位器，从唤出、前缀到行列号跳转整理它公开的行为，并给您留一段亲手操作和记录的步骤。"
+current_status:
+  title: 教材已成稿
+  detail: 第 15 章 · 第 2 节
+  variant: published
 ---
 
 # 研读 Qt Creator 定位器：从输入到打开文件

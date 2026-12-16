@@ -1,6 +1,10 @@
 ---
 title: "02 · QtGui 绘图与图像"
 description: "Qt 的图形绘制模块，涵盖 QPainter 绘图、坐标系变换、图像处理、字体渲染、OpenGL 集成和拖放系统。"
+current_status:
+  title: 手册改编中
+  detail: 您会同时读到原教程和新版手册的试稿。
+  variant: polishing
 ---
 
 

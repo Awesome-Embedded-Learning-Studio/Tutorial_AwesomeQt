@@ -1,6 +1,10 @@
 ---
 title: "给阅读器摆上预览文字和字号输入框"
 description: "把裸窗口改造成 SettingsWindow 类：预览文字和字号输入框各自的职责，QVBoxLayout 与 QHBoxLayout 怎么分工，改了输入框预览为什么还不动。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给阅读器摆上预览文字和字号输入框

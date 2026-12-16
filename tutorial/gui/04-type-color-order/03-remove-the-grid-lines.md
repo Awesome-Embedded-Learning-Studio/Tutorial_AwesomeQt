@@ -1,6 +1,10 @@
 ---
 title: "去掉表格里的线：共同区域、连续性与行列误读"
 description: "用 QTableView 关掉网格线、开交替行色做对照：线替眼睛做了什么，去掉之后哪几处会开始串行，以及交替行色接住了多少。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 去掉表格里的线：共同区域、连续性与行列误读

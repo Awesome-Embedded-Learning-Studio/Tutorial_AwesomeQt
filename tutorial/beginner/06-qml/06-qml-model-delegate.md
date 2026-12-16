@@ -1,6 +1,10 @@
 ---
 title: "QML Model/Delegate 数据驱动视图"
 description: "我们前面几篇一直在手写 QML 界面——每个 Text、每个 Rectangle 都是显式声明的，数据也是直接写在属性里的。这种做法写 demo 没问题，但做实际项目就会遇到一个根本性的矛盾：你的数据是动态的。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

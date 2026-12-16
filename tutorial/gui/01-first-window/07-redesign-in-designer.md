@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Widgets Designer 重新排一次设置窗口"
 description: "把设置窗口搬进 Designer 画一版 .ui 文件：控件和 objectName 怎么摆，CMAKE_AUTOUIC 怎么把 XML 变成 ui_ 头文件，生成的 Ui::SettingsWindow 怎么用，最后咱们对比手写版和 Designer 版各自的代价，说明这本书后面继续用手写版。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Widgets Designer 重新排一次设置窗口

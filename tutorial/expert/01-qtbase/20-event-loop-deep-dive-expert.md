@@ -1,6 +1,10 @@
 ---
 title: 事件循环源码深潜——退出协议、postEventList 内部与平台后端
 description: "QtBase 卷收官深潜：exec 函数体里搜不到一个 catch、异常安全由栈上的 LoopReference 哨兵负责，QEventLoopPrivate 生来 exit=true、QCoreApplication::quit 走 QEvent::Quit 事件链而非静态直拿循环，postEventList 用 recursion、startOffset、insertionOffset 三个状态字段管起优先级队列、防重入靠置空事件指针而非旧文献的 marker 字段，loopLevel 与 scopeLevel 在 deleteLater 投递时刻铸进事件决定删除时机，Linux 官方构建的默认 dispatcher 大概率是 glib 版而非 poll 版、wakeUp 在 Linux 写 eventfd 值 1 而非往 pipe 写一个字节、CoarseTimer 把触发点对齐到 25 的倍数好让多数定时器挤同一刻醒。"
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

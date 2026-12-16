@@ -1,6 +1,10 @@
 ---
 title: "Qt SCXML 状态图"
 description: "上一篇我们用 Qt StateMachine 手工搭建了一个任务管理器的状态机——定义 QState、连接 addTransition、配置 assignProperty，代码量不小，但逻辑清晰。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

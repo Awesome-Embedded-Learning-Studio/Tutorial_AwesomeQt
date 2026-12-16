@@ -1,6 +1,10 @@
 ---
 title: "QMdiArea 多文档界面"
 description: "如果你用过 GIMP、Excel 早期版本、或者某些老式的 CAD 软件，你应该对\"一个主窗口里面套着好几个子窗口\"这种界面布局不陌生。这就是 MDI（Multiple Document Interface）——多文档界面。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

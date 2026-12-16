@@ -1,6 +1,10 @@
 ---
 title: "窗口关了，控件归谁管：QObject 对象树和 C++ 对象寿命"
 description: "从阅读器设置窗口的一次关闭出发，咱们追踪预览文字、字号输入框和按钮的销毁顺序，弄清 QObject 的父子关系、对象树与 C++ 对象寿命各自管什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 2 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 窗口关了，控件归谁管：QObject 对象树和 C++ 对象寿命

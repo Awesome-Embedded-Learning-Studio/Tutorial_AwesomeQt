@@ -1,6 +1,10 @@
 ---
 title: "给字号输入框加一个增大按钮，用断点和 qDebug 日志追踪数值变化"
 description: "给阅读器设置窗口加“增大字号”按钮：槽函数怎么写、connect 怎么连，qDebug 日志在终端里没动静时咱们去哪找，在 Qt Creator 里打断点看调用栈，再做一个到上限值的实验，弄清 valueChanged 为什么不响。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 1 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给字号输入框加一个增大按钮，用断点和 qDebug 日志追踪数值变化

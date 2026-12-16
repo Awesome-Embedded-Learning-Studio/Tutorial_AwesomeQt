@@ -1,6 +1,10 @@
 ---
 title: "HTTPS 连接失败时，怎样向用户解释 TLS 证书错误"
 description: "咱们在回环上配一张自签证书做握手实验，把证书错误的枚举、默认拦截和按名单放行逐一跑出来，再商量给用户的提示语怎么写、什么时候可以放行。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 19 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # HTTPS 连接失败时，怎样向用户解释 TLS 证书错误

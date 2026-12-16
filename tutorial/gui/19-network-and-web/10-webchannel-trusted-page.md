@@ -1,6 +1,10 @@
 ---
 title: "用 Qt WebChannel 与受信页面交换数据，缩小可调用的接口范围"
 description: "咱们为页面专写一个窄桥对象，只把该公开的槽和属性注册进 QWebChannel，再用打印把注册清单和暴露清单当面核一遍。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 19 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt WebChannel 与受信页面交换数据，缩小可调用的接口范围

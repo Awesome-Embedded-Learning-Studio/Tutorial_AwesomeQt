@@ -1,6 +1,10 @@
 ---
 title: "QTreeWidget：便捷树形控件"
 description: "前面两篇我们聊了 QListWidget 和 QListView，它们处理的是一维的线性列表数据。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

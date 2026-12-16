@@ -1,6 +1,10 @@
 ---
 title: "立即送达还是稍后处理：用 sendEvent 和 postEvent 比较处理顺序"
 description: "您自定义一个事件并给它装上日志，把 sendEvent 的立即调用和 postEvent 的排队处理摆在一起比，看清 `priority` 和事件循环各自起的作用。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 7 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 立即送达还是稍后处理：用 sendEvent 和 postEvent 比较处理顺序

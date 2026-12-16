@@ -1,6 +1,10 @@
 ---
 title: "读数失效时，QLCDNumber 和普通文本怎样提醒用户"
 description: "把一个电压读数分别交给 QLCDNumber 和 QLabel，看位数不够时的降精度、overflow 信号和失效提醒的三种做法。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 12 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 读数失效时，QLCDNumber 和普通文本怎样提醒用户

@@ -1,6 +1,10 @@
 ---
 title: "关闭动效后，怎样说明列表里哪一项刚刚移动过"
 description: "咱们把 motion-demo 的动画关掉，让列表里刚移动的一项靠底色、文字后缀和一行说明把变化讲出来，顺手核对样式提示的读数与开关。"
+current_status:
+  title: 教材已成稿
+  detail: 第 14 章 · 第 13 节
+  variant: published
 ---
 
 # 关闭动效后，怎样说明列表里哪一项刚刚移动过

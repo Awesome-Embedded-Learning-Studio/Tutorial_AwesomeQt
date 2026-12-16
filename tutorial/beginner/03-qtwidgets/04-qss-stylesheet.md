@@ -1,6 +1,10 @@
 ---
 title: "样式表 QSS"
 description: "Qt 默认的控件外观说好听点叫\"朴素\"，说难听点就是丑。你拉一个 QPushButton 出来，Windows 上是那种扁平的灰色方块，Linux 上取决于当前桌面主题，macOS 上倒是勉强能看但也没什么特色。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

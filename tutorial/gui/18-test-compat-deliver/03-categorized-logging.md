@@ -1,6 +1,10 @@
 ---
 title: "用分类日志追查只在一台电脑上出现的故障"
 description: "咱们给导入功能装上 app.import 分类，用 QT_LOGGING_RULES 把日志关在平时、开在排障时，四组输出对照给您看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 18 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用分类日志追查只在一台电脑上出现的故障

@@ -1,6 +1,10 @@
 ---
 title: "QDial：旋钮控件"
 description: "前面两篇我们分别讲了 QSlider 和 QScrollBar——一个是用户拖拽来调节参数的滑动条，另一个是配合滚动区域使用的滚动条。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

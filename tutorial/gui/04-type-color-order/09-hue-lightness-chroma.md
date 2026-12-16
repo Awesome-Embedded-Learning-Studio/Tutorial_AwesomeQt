@@ -1,6 +1,10 @@
 ---
 title: "从色相、明度和彩度配出一组能分辨的颜色"
 description: "用 QColor::fromHsl 给列表行配出普通、悬停、选中三个状态色，再亲手算出它们之间的对比度，看看只靠色相差靠不靠得住。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 9 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从色相、明度和彩度配出一组能分辨的颜色

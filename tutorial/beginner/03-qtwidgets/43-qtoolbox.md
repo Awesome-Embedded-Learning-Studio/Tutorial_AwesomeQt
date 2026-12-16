@@ -1,6 +1,10 @@
 ---
 title: "QToolBox：工具箱折叠面板"
 description: "如果你打开过 Photoshop、GIMP 或者任何一款功能丰富的桌面工具，大概率见过侧边栏上那种\"点开一个分类、其他分类自动收起\"的折叠面板——\"画笔工具\"展开后显示各种笔刷，\"形状工具\"展开后显示矩形椭圆多边形，"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

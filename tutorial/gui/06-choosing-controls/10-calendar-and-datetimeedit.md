@@ -1,6 +1,10 @@
 ---
 title: "从日历选一天，还是手输起止时间：QCalendarWidget 与日期时间编辑框"
 description: "给阅读器加借阅期限，看 QDateEdit 的日历弹窗、日期范围限制和 QCalendarWidget 各自接得住哪种意图。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从日历选一天，还是手输起止时间：QCalendarWidget 与日期时间编辑框

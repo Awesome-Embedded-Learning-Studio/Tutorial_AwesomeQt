@@ -1,6 +1,10 @@
 ---
 title: "旋转后再拖动，分清图像、视口和屏幕坐标"
 description: "从 mapFromGlobal 的屏幕坐标走进视口坐标，再用逆变换落到图像坐标，写出旋转之后拖动依然跟手的平移写法。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 旋转后再拖动，分清图像、视口和屏幕坐标

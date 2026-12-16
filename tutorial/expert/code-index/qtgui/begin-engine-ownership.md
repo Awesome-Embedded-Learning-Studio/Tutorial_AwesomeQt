@@ -1,6 +1,10 @@
 ---
 title: begin 与引擎归属——设备造引擎画笔接管
 description: QPainter::begin 七分支失败清单（单 painter/已激活/引擎空/null 图/Indexed8 与 CMYK8888/engine begin 假）、QPaintDevice::paintEngine 纯虚由设备创建（QImage 惰性缓存、QPixmap 两级转发到内部 QImage）、QPaintEngineDestructor 仅 autoDestruct 真才 delete 且 setAutoDestruct 全树零调用构造初始化 false（所有权稳定归设备）、ushort painters 计数器与 sharedPainter 例外通道、end 收尾链。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

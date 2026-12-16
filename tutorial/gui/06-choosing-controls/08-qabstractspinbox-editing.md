@@ -1,6 +1,10 @@
 ---
 title: "拆分一段带前缀的数值输入，认识 QAbstractSpinBox 的编辑过程"
 description: "用会打日志的子类看着“12 磅”一步步变成数，看 validate、valueFromText 和 keyboardTracking 在微调框里各自做什么。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 拆分一段带前缀的数值输入，认识 QAbstractSpinBox 的编辑过程

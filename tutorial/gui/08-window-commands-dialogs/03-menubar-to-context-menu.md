@@ -1,6 +1,10 @@
 ---
 title: "从 QMenuBar 到右键菜单，按照当前选择安排命令"
 description: "咱们给阅读器的正文区换上右键菜单，命令按用户有没有选中文字来启用，选不选中都有证据可看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 8 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 从 QMenuBar 到右键菜单，按照当前选择安排命令

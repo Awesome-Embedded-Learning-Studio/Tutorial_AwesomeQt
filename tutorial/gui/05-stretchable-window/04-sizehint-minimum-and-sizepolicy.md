@@ -1,6 +1,10 @@
 ---
 title: "建议尺寸、最小尺寸和 QSizePolicy 如何共同约束布局"
 description: "咱们把布局问每个控件的三个数打印出来，看建议尺寸、最小尺寸和显式设置的 `setMinimumSize` 各自抬高了什么，再用三种 `QSizePolicy` 的并排按钮看清缩窗口时谁让步、谁消失。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 5 章 · 第 4 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 建议尺寸、最小尺寸和 QSizePolicy 如何共同约束布局

@@ -1,6 +1,10 @@
 ---
 title: "属性动画框架"
 description: "如果你在界面上让一个按钮从左边\"唰\"地滑到右边，或者让一个窗口淡入淡出，最朴素的做法是在定时器回调里手动修改控件的 geometry 或 opacity，每一帧算一个中间值，然后调用 update()。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

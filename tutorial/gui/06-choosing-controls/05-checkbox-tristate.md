@@ -1,6 +1,10 @@
 ---
 title: "全选、部分选中和未选中：QCheckBox 的第三种状态"
 description: "咱们给设置窗口常见的开关清单配一个全选框，开着 tristate 让它多出部分选中的形态，联动逻辑在槽里写清楚，振荡的那一版也留着当对照。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 5 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 全选、部分选中和未选中：QCheckBox 的第三种状态

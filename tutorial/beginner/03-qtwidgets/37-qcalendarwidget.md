@@ -1,6 +1,10 @@
 ---
 title: "QCalendarWidget：日历控件"
 description: "说到日历控件，很多人的第一反应是\"这不就是一个让用户选日期的组件吗，有什么好讲的\"。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

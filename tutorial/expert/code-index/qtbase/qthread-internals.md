@@ -1,6 +1,10 @@
 ---
 title: QThread 源码索引
 description: QThread 是管理者非线程本身、run/exec 双核、start→平台创建→QThreadPrivate::start 入口、QThreadData 线程身份包、started/finished 信号时机、quit/exit/协作式中断/terminate 危险、wait/setPriority、QThread::create lambda 工厂、QObject 构造绑 threadData（线程亲和根源）。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

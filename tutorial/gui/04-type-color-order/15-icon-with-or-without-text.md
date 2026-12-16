@@ -1,6 +1,10 @@
 ---
 title: "图标旁边要不要写字：识别、歧义与工具提示"
 description: "用 QToolButton 的四种图文排布做个对照实验，量一量各种排布的尺寸代价，聊聊哪些图标敢单独出门、工具提示兜哪些底。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 4 章 · 第 15 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 图标旁边要不要写字：识别、歧义与工具提示

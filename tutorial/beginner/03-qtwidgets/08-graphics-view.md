@@ -1,6 +1,10 @@
 ---
 title: "图形视图框架"
 description: "如果你只是需要在界面上画几个矩形和文字，QPainter + paintEvent 完全够用——我们在自定义绘制那一篇已经搞定了。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

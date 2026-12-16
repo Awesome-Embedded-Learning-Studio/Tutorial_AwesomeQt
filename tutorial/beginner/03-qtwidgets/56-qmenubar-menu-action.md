@@ -1,6 +1,10 @@
 ---
 title: "QMenuBar / QMenu / QAction：菜单系统"
 description: "每个桌面应用都有菜单栏，这件事看起来平淡无奇——点击\"文件\"弹出下拉列表，再点\"新建\"触发一个操作，如此而已。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

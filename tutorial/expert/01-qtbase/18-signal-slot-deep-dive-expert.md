@@ -1,6 +1,10 @@
 ---
 title: 信号槽深度拆解——排队参数、无锁发射与 QML 桥
 description: 专家篇深水区——queued 参数从 connect 留下的类型表缺口经 queuedConnectionTypes 补查与 QMetaCallEvent 组装到接收线程 placeMetaCall 执行再到事件析构逐参数销毁的完整旅程，发射循环全程不持 sender 连接表锁、131 把条带锁只归 connect 与 disconnect、安全靠快照加保留指针加 orphaned 延迟删除的三件套，槽对象 QSlotObjectBase 用一根函数指针顶替虚函数表、QCallableObject 接了 QFunctorSlotObject 的班、Compare 只认成员函数指针导致 lambda 配 UniqueConnection 静默失效，QML 侧 onXxx 走 notifyList 快通道从不路过 QObject::connect、QQmlPropertyCache 与 QMetaObject 分家、V4 调用链函数名换代，十几处常见说法与 6.9.1 源码逐一对质。
+current_status:
+  title: 源码分析已收录
+  detail: 您可对照 Qt 6.9.1 源码阅读。
+  variant: published
 ---
 
 

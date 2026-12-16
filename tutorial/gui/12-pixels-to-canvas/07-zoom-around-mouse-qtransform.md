@@ -1,6 +1,10 @@
 ---
 title: "围绕鼠标位置缩放照片：QTransform 和坐标逆变换"
 description: "用 QTransform 的 translate 与 scale 搭出图像到视口的变换，拿 inverted 做逆变换，让滚轮缩放前后鼠标指着的图像点不动。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 7 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 围绕鼠标位置缩放照片：QTransform 和坐标逆变换

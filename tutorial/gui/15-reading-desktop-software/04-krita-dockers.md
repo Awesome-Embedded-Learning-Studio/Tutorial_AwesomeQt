@@ -1,6 +1,10 @@
 ---
 title: "研读 Krita 停靠面板：画布和工具怎样分配有限的空间"
 description: "这一篇咱们按 Krita 官方手册研读它的停靠面板，整理文档写明的停靠、浮动和工作区行为，对照 QDockWidget 讨论画布类应用怎么分空间，并给您留一段亲手操作和记录的步骤。"
+current_status:
+  title: 教材已成稿
+  detail: 第 15 章 · 第 4 节
+  variant: published
 ---
 
 # 研读 Krita 停靠面板：画布和工具怎样分配有限的空间

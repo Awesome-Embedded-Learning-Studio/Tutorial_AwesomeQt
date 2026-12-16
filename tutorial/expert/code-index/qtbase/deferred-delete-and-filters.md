@@ -1,6 +1,10 @@
 ---
 title: DeferredDelete 全链、timerEvent 与事件过滤器
 description: DeferredDelete=52；QObject::event case DeferredDelete 直接 delete this；时机判定读 loopLevel/scopeLevel，不满足则 re-post 不丢失；execCleanup 兜底 flush DeferredDelete；Timer→timerEvent；notify_helper 双层过滤器（应用级仅主线程+对象级）任一返回 true 短路；installEventFilter 同线程校验+prepend 头插形成「后装先拦」。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

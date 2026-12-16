@@ -1,6 +1,10 @@
 ---
 title: "给 QIcon 准备不同尺寸和状态的图像，比较位图与 Qt SVG"
 description: "用 addFile 与 addPixmap 给一枚图标配齐多个尺寸，看 QIcon 怎样挑图、怎样生成禁用态，再拿像素值比较位图放大与 SVG 渲染的差别。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 12 章 · 第 6 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 给 QIcon 准备不同尺寸和状态的图像，比较位图与 Qt SVG

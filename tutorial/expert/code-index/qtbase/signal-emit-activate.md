@@ -1,6 +1,10 @@
 ---
 title: 信号发射入口——emit 与 activate
 description: emit 是空宏，发射真身是 moc 插进信号函数体的 QMetaObject::activate；activate 把局部信号索引经 signalOffset 转全局，三个公开重载全部收敛到内部 doActivate 模板。
+current_status:
+  title: 源码索引 · 已有核对记录
+  detail: 您可按行号核对 Qt 6.9.1 源码。
+  variant: verified
 ---
 
 

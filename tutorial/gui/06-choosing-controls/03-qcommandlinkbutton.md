@@ -1,6 +1,10 @@
 ---
 title: "两条去向都需要解释时，试试 QCommandLinkButton"
 description: "咱们让窗口给出两条去向，去向的解释由 QCommandLinkButton 自己带在身上，量一量它和普通按钮的建议尺寸差，外观的差异按文档交代清楚。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 6 章 · 第 3 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 两条去向都需要解释时，试试 QCommandLinkButton

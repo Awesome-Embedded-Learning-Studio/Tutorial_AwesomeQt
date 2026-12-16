@@ -1,6 +1,10 @@
 ---
 title: "用 Qt PDF 打开长文档，管理缩略图、页码和缩放"
 description: "咱们用 QPdfDocument 载入第 6 篇生成的报表，打印页数和页尺寸，算一笔缩放渲染的内存代价，再看 QPdfView 的缩放模式、页码跳转和缩略图的取舍。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 21 章 · 第 8 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt PDF 打开长文档，管理缩略图、页码和缩放

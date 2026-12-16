@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Multimedia 组织播放器的播放、缓冲与停止状态"
 description: "咱们把 QMediaPlayer 的 playbackState 和 mediaStatus 两个状态机接上打印，看着一段音频从加载、缓冲走到结束，再对照暂停与停止在位置上的差别。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 22 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Multimedia 组织播放器的播放、缓冲与停止状态

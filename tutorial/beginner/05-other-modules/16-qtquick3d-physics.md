@@ -1,6 +1,10 @@
 ---
 title: "QtQuick3D Physics 物理模拟"
 description: "上一篇我们用 QtQuick3D 搭建了一个静态 3D 场景——球体、立方体、地面，模型固定在指定位置不动。场景本身已经不错了，但总觉得缺了点什么：物体就那么悬浮在空中，没有重力、没有碰撞、没有弹跳，看起来像是美术截图而不是活的仿真。"
+current_status:
+  title: 待改编为手册
+  detail: 您读到的是原教程合并版，尚未按手册格式改写。
+  variant: draft
 ---
 
 

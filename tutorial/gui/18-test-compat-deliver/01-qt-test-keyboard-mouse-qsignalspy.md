@@ -1,6 +1,10 @@
 ---
 title: "用 Qt Test 模拟键盘和鼠标，用 QSignalSpy 观察通知次数"
 description: "咱们让测试替您敲键盘、点按钮，再拿 QSignalSpy 把 valueChanged 的通知次数数出来，三份断言跑给您看。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 18 章 · 第 1 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 用 Qt Test 模拟键盘和鼠标，用 QSignalSpy 观察通知次数

@@ -1,6 +1,10 @@
 ---
 title: "弱网下的下载进度、超时与重复提交"
 description: "咱们把回环上的测试对端改出慢送、停送、断线三种剧本，用亲手跑出的输出看清 downloadProgress 的节流、传输超时的空闲计时，以及防重复提交的两道闸。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 19 章 · 第 2 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 弱网下的下载进度、超时与重复提交

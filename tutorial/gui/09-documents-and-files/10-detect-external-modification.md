@@ -1,6 +1,10 @@
 ---
 title: "检测外部修改，保留用户还没保存的内容"
 description: "咱们用 QFileSystemWatcher 看着打开的文档，别人改了文件就提示，自己保存不惊动自己，用户还没保存的内容始终有去处。"
+current_status:
+  title: 示例有试跑记录
+  detail: 第 9 章 · 第 10 节 · Qt 6.12.0
+  variant: verified
 ---
 
 # 检测外部修改，保留用户还没保存的内容
