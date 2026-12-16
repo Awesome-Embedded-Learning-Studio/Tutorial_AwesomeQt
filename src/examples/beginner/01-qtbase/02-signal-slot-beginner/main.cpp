@@ -137,13 +137,13 @@ int main(int argc, char* argv[]) {
 
     // 不带 context 的三参数写法：连接类型固定为 DirectConnection，
     // Lambda 在发射信号的线程里直接执行（这里是工作线程）
-    QObject::connect(worker, &Worker::workFinished,
-                     [](const QString& result) { qDebug() << "[发射线程] 直接执行，收到:" << result; });
+    QObject::connect(worker, &Worker::workFinished, [](const QString& result) {
+        qDebug() << "[发射线程] 直接执行，收到:" << result;
+    });
 
     // 接收者 app 住在主线程：workFinished 在工作线程发射，这次调用排队送到主线程
-    QObject::connect(worker, &Worker::workFinished, &app, [](const QString& result) {
-        qDebug() << "[主线程] 排队收到:" << result;
-    });
+    QObject::connect(worker, &Worker::workFinished, &app,
+                     [](const QString& result) { qDebug() << "[主线程] 排队收到:" << result; });
 
     // workerThread 这个对象住在主线程，而主线程马上要卡在下面的 wait() 里收不到排队事件，
     // 所以指定 DirectConnection，让 quit() 在发射信号的工作线程里直接执行
