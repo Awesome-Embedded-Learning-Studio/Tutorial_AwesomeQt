@@ -1,299 +1,167 @@
 ---
-title: "SSL/TLS 加密通信"
-description: "如果你在任何正式的产品中用 HTTP 或裸 TCP 传输用户数据——密码、个人信息、API 密钥——那这些数据在网络上就是明文裸奔的。任何人只要在中间节点抓个包，就能看到全部内容。这事情不是「有可能发生」，而是「每天都在发生」。"
+title: "QSslSocket：加密连接、证书错误和 SSL 后端"
+description: "connectToHostEncrypted 把 TCP 和握手排在一起，sslErrors 发完连接为什么会自己断，验证用的主机名怎么定，默认配置里已经有什么，服务端的握手要您自己起。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QSslSocket
+  - QSslConfiguration
+  - QSslCertificate
+  - QSslKey
+  - QSslError
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QSslSocket：加密连接、证书错误和 SSL 后端
 
-# SSL/TLS 加密通信
+QSslSocket 是带 TLS 加密的 socket，咱们把它当成 QTcpSocket 用，读写走的还是熟悉的 `write()` 和 `readyRead()`，加密和解密是它在底下替咱们做掉的。走 HTTP 的请求归 QNetworkAccessManager 管，咱们自己写协议、连加密端口，或者要做 TLS 服务端的时候，用的才是 QSslSocket。
 
-
-## 1. 前言：为什么需要 SSL/TLS
-
-如果你在任何正式的产品中用 HTTP 或裸 TCP 传输用户数据——密码、个人信息、API 密钥——那这些数据在网络上就是明文裸奔的。任何人只要在中间节点抓个包，就能看到全部内容。这事情不是「有可能发生」，而是「每天都在发生」。公共 WiFi、运营商劫持、中间人攻击，这些都是真实存在的威胁。
-
-TLS（Transport Layer Security）是当前互联网加密通信的标准协议，它的前身 SSL 已经完全被淘汰（最后一个版本 SSL 3.0 在 2015 年被 IETF 正式废弃）。TLS 在 TCP 之上构建了一层加密通道，通过数字证书验证服务器身份，通过密钥协商算法生成会话密钥，然后使用对称加密保护数据传输的机密性和完整性。你在浏览器地址栏看到的那个小锁头图标，就是 TLS 在工作。
-
-Qt 的 Network 模块内置了 SSL/TLS 支持，核心类是 QSslSocket。它继承自 QTcpSocket，在 TCP 连接的基础上增加了 TLS 握手和加密通信的能力。如果你已经熟悉了 QTcpSocket 的用法，使用 QSslSocket 几乎没有额外的学习成本——连接、读取、写入的 API 完全一样，区别只在于数据在底层被自动加密和解密了。
-
-这一篇我们把 QSslSocket 的基本用法、证书加载、SSL 配置、开发阶段的错误处理、以及 OpenSSL 依赖配置这些核心知识全部过一遍。
-
-## 2. 环境说明
-
-本教程基于 Qt 6.9.1，适用于 Windows 10/11（MSVC 2019+ 或 MinGW 11.2+）、Linux（GCC 11+）、WSL2 + WSLg（GUI 支持）。所有示例代码均使用 C++17 标准和 CMake 3.26+ 构建系统。本篇需要链接 Qt6::Network 模块，SSL 支持已经包含在 Network 模块中，不需要额外引入其他模块。
-
-关于 SSL 后端：Qt 6 在 Windows 上默认使用 Schannel（Windows 自带的 SSL 库），在 Linux 和 macOS 上默认使用 OpenSSL。这意味着在 Linux 上你的系统必须安装 OpenSSL 运行时库（通常是 `libssl` 和 `libcrypto`），否则 QSslSocket 无法工作。你可以通过 `QSslSocket::sslLibraryVersionString()` 查看当前 Qt 使用的是哪个 SSL 库和版本。
-
-## 3. 核心概念讲解
-
-### 3.1 TLS 握手的基本流程
-
-在写代码之前，我们先理解 TLS 是怎么建立安全连接的。TLS 连接的建立过程叫「握手」，整个过程在 TCP 三次握手完成之后进行。
-
-握手的核心步骤是这样的：客户端发送 ClientHello 消息，告诉服务端自己支持哪些加密套件和 TLS 版本；服务端回复 ServerHello，选定一个双方都支持的加密套件，同时把自己的数字证书发给客户端；客户端验证证书的合法性（是否由可信 CA 签发、是否在有效期内、域名是否匹配），验证通过后生成一个随机的会话密钥，用服务端证书中的公钥加密后发送给服务端；服务端用自己的私钥解密得到会话密钥；双方用这个会话密钥进行后续的对称加密通信。
-
-这整个过程在 Qt 中被 QSslSocket 封装好了。你只需要调用 `connectToHostEncrypted()`，Qt 会自动完成 TCP 连接和 TLS 握手。握手完成后触发 `encrypted()` 信号，之后的所有读写操作都是加密的。
-
-### 3.2 QSslSocket：connectToHostEncrypted 建立加密连接
-
-QSslSocket 的用法和 QTcpSocket 非常相似，关键区别在于连接方法。普通 TCP 用 `connectToHost()`，加密连接用 `connectToHostEncrypted()`。
+它的创建只要几行，您把两个信号接好再连，握手的结果和证书的问题就都有地方落了：
 
 ```cpp
-QSslSocket *socket = new QSslSocket(this);
+#include <QSslSocket>
 
-// 加密连接到 HTTPS 服务器
-socket->connectToHostEncrypted("example.com", 443);
-
-// TLS 握手完成，连接已加密
-connect(socket, &QSslSocket::encrypted, [=]() {
-    qDebug() << "SSL/TLS connection established!";
-    qDebug() << "Protocol:" << socket->sessionProtocol();
-    qDebug() << "Cipher:" << socket->sessionCipher().name();
-
-    // 现在可以安全地发送数据了
-    socket->write("GET / HTTP/1.1\r\nHost: example.com\r\n\r\n");
-    socket->flush();
-});
-
-// 读取服务器响应（和普通 TCP 完全一样）
-connect(socket, &QSslSocket::readyRead, [=]() {
-    qDebug() << "Response:" << socket->readAll();
-});
+auto *socket = new QSslSocket(this);
+connect(socket, &QSslSocket::encrypted, this, &TlsClient::onEncrypted);
+connect(socket, &QSslSocket::sslErrors, this, &TlsClient::onSslErrors);
+connect(socket, &QSslSocket::errorOccurred, this, &TlsClient::onError);
+socket->connectToHostEncrypted("mirror.example.com", 990);
 ```
 
-`connectToHostEncrypted()` 的两个参数分别是主机名和端口号。443 是 HTTPS 的标准端口。这个方法会先建立 TCP 连接，然后自动发起 TLS 握手。如果握手成功，触发 `encrypted()` 信号；如果握手失败（比如证书验证失败），触发 `sslErrors()` 信号。
+## connectToHostEncrypted 一句排好了 TCP 和握手
 
-你可能注意到了，`connectToHostEncrypted()` 的第一个参数是 QString（主机名），而不是 QHostAddress。这是因为 TLS 证书验证需要用到主机名——证书中包含了它所保护的域名信息，Qt 需要拿这个主机名和证书中的域名做匹配。如果你传 IP 地址，证书验证大概率会失败（除非证书里包含了 IP 地址的 SAN 扩展）。
+您从 QTcpSocket 换过来，调用处只改了一个函数名。它进门就查 SSL 的支持可用不可用，查不过的就会报 “TLS initialization failed”，连接根本出不了发（`qsslsocket.cpp:493–496`）。过了检查它把自动握手的标志定好，随后调的还是 `connectToHost()`（`qsslsocket.cpp:502–509`），所以返回是立刻的，TCP 的连接还在走，TLS 的握手要等连接建立以后才跑。握手跑成了，`encrypted()` 由 TLS 后端发出来的（`qtls_openssl.cpp:854`），从这一刻起您写的读的字节走的都是密文。
 
-### 3.3 QSslCertificate 加载证书
+有一处是换过来之后您容易忽略的，握手失败不走普通的错误路径完事，证书的错误由 `sslErrors` 报，咱们下一节说它。
 
-在开发自己的 TLS 服务端时，你需要加载证书和私钥。QSslCertificate 用于加载和解析 X.509 证书，QSslKey 用于加载私钥。
+## sslErrors 发完，连接为什么自己断掉了
 
-```cpp
-// 加载 PEM 格式的证书文件
-QFile certFile(":/certs/server.crt");
-if (!certFile.open(QIODevice::ReadOnly)) {
-    qDebug() << "Cannot open certificate file:" << certFile.errorString();
-    return;
-}
+您连一台用自签证书的开发机，日志里的 `sslErrors` 会打出一批错误，跟着 `errorOccurred` 报的是 `SslHandshakeFailedError`，最后等来的是 `disconnected`。咱们对着源码看，这个顺序是后端排出来的：证书验证的错误收集齐之后，`sslErrors` 的信号发出来（`qtls_openssl.cpp:1190–1198`），它的下一步是核对验证模式（`qtls_openssl.cpp:1200–1203`），`AutoVerifyPeer` 在客户端是按 `VerifyPeer` 对待的，只要一个错误都没在放行名单上的话，它报的就是 `SslHandshakeFailedError`，并且把底层的连接断掉（`qtls_openssl.cpp:1209–1216`）。Windows 上的 Schannel 后端是同一套安排（`qtls_schannel.cpp:2258–2272`）。
 
-QSslCertificate certificate(&certFile, QSsl::Pem);
-if (certificate.isNull()) {
-    qDebug() << "Invalid certificate!";
-    return;
-}
-qDebug() << "Certificate loaded for:" << certificate.subjectInfo(QSslCertificate::CommonName);
-```
-
-证书文件通常是 PEM 格式（Base64 编码的文本文件，以 `-----BEGIN CERTIFICATE-----` 开头）或者 DER 格式（二进制格式）。大多数情况下你遇到的都会是 PEM 格式。加载时通过第二个参数指定格式。
-
-私钥的加载方式类似：
+所以您要连上去，就得在握手的时候告诉 socket 哪些错误是可以放行的。`ignoreSslErrors()` 做的是把“忽略全部”的标志定下来（`qsslsocket.cpp:1794–1797`），错误是照常上报的，只是不再拦您。带名单的版本只放行名单里的错误（`qsslsocket.cpp:1821–1824`），核对是在 `verifyErrorsHaveBeenIgnored()` 里做的，名单外的错误照样把连接断掉（`qsslsocket.cpp:2668–2693`）：
 
 ```cpp
-QFile keyFile(":/certs/server.key");
-if (!keyFile.open(QIODevice::ReadOnly)) {
-    qDebug() << "Cannot open private key file:" << keyFile.errorString();
-    return;
-}
-
-// 第二个参数是编码格式，第三个参数是算法（通常不需要指定），
-// 第四个参数是密码（如果私钥文件被加密了）
-QSslKey privateKey(&keyFile, QSsl::Rsa, QSsl::Pem, QSsl::PrivateKey);
-if (privateKey.isNull()) {
-    qDebug() << "Invalid private key!";
-    return;
-}
-```
-
-加载好证书和私钥之后，需要把它们配置到 QSslSocket 或者 QWebSocketServer 上。对于客户端，通常不需要手动加载证书——Qt 会使用系统内置的 CA 证书库来验证服务端证书。对于服务端，你需要把证书和私钥设置到 SSL 配置中：
-
-```cpp
-QSslConfiguration sslConfig;
-sslConfig.setLocalCertificate(certificate);
-sslConfig.setPrivateKey(privateKey);
-
-QSslSocket *serverSocket = new QSslSocket(this);
-serverSocket->setSslConfiguration(sslConfig);
-serverSocket->startServerEncryption();
-```
-
-### 3.4 QSslConfiguration 配置 SSL 参数
-
-QSslConfiguration 是 SSL 连接参数的集合，它控制着 TLS 握手和加密通信的各种细节。你可以通过它来指定允许的协议版本、加密套件、证书验证模式等。
-
-```cpp
-QSslConfiguration sslConfig = QSslConfiguration::defaultConfiguration();
-
-// 设置允许的 TLS 协议版本（禁用不安全的旧版本）
-sslConfig.setProtocol(QSsl::TlsV1_2OrLater);
-
-// 设置 peer 证书验证模式
-sslConfig.setPeerVerifyMode(QSslSocket::VerifyPeer);
-
-// 应用配置
-socket->setSslConfiguration(sslConfig);
-```
-
-`setProtocol()` 控制允许协商的 TLS 协议版本。TLS 1.0 和 1.1 已经在 2021 年被正式废弃（RFC 8996），所以在任何新项目中都应该至少使用 TLS 1.2。Qt 6 默认就禁用了 TLS 1.0 和 1.1，所以通常你不需要手动设置这个——除非你明确知道自己在做什么。
-
-`setPeerVerifyMode()` 控制客户端是否验证服务端证书。`VerifyPeer` 表示要求验证（默认行为），`VerifyNone` 表示不验证（不推荐）。对于服务端来说，如果需要客户端证书认证（双向 TLS / mTLS），也可以设置 `VerifyPeer` 来要求客户端出示证书。
-
-### 3.5 SSL 错误处理（开发阶段 vs 生产环境）
-
-SSL 错误处理是 TLS 编程中最容易出问题的地方。当 TLS 握手过程中遇到问题时——证书过期、自签名证书、域名不匹配、CA 不可信——Qt 会发出 `sslErrors()` 信号并暂停握手。如果你不处理这个信号，连接会直接断开。
-
-先说开发阶段。在本地开发时，你大概率没有正式的 CA 签发的证书，只能用自签名证书（self-signed certificate）。自签名证书不会被系统信任，所以 `sslErrors()` 一定会触发。这时候你可以选择忽略 SSL 错误来继续连接：
-
-```cpp
-connect(socket, &QSslSocket::sslErrors,
-        [](const QList<QSslError> &errors) {
-    qDebug() << "SSL Errors:";
-    for (const QSslError &error : errors) {
-        qDebug() << " " << error.errorString();
+void TlsClient::onSslErrors(const QList<QSslError> &errors)
+{
+    QList<QSslError> expected;
+    for (const QSslError &e : errors) {
+        if (e.error() == QSslError::SelfSignedCertificate)
+            expected.append(e);   // 开发机的自签证书，名单里只放它
     }
-
-    // 仅开发阶段：忽略所有 SSL 错误
-    socket->ignoreSslErrors();
-});
+    socket->ignoreSslErrors(expected);
+}
 ```
 
-注意，`ignoreSslErrors()` 不接受任何参数时会忽略所有 SSL 错误，包括证书伪造、域名劫持等严重的安全问题。这等于完全绕过了 TLS 的安全验证，只适合在本地调试时使用。
+放行的意思是咱们信任了对端机器的证书，放弃了对它的身份核验，中间人把服务器换掉的话咱们是察觉不到的。开发机上用名单方式是可以的，用户机器上跑的正式版本，把自签的 CA 证书装进信任列表（`QSslConfiguration::addCaCertificate()`）比放行错误稳。教材的《HTTPS 连接失败时，怎样向用户解释 TLS 证书错误》把错误枚举和放行的分寸跑过一遍。
 
-再说生产环境。在正式部署时，你绝对不能调用无参数的 `ignoreSslErrors()`。正确的做法是只忽略你预期中的、已知安全的错误。比如，如果你的测试环境使用了自签名证书，你可以只忽略 `SelfSignedCertificate` 这一个错误：
+## 验证用的主机名可以和连接用的不是同一个
+
+两参版本的 `hostName` 同时用在两处，域名解析用的是它，证书核验用的也是它。核验名没有另设的时候，后端用的是 socket 记下的对端名（`qtls_openssl.cpp:673–675`）。五参的版本多收一个 `sslPeerName`，TCP 连的还是 `hostName`，证书核验用的换成了 `sslPeerName`（`qsslsocket.cpp:522–546`），您经代理或者按 IP 直连一台按域名签发证书的机器，就用它把您的核验名指过去：
 
 ```cpp
-connect(socket, &QSslSocket::sslErrors,
-        [](const QList<QSslError> &errors) {
-    QList<QSslError> expectedErrors;
-    for (const QSslError &error : errors) {
-        if (error.error() == QSslError::SelfSignedCertificate) {
-            expectedErrors.append(error);
-        }
-    }
-    // 只忽略已知的、安全的错误
-    socket->ignoreSslErrors(expectedErrors);
-});
+socket->connectToHostEncrypted("203.0.113.7", 443, "mirror.example.com");
 ```
 
-不过说实话，即使是这种做法在生产环境也不太合适。更好的方案是为你的内部服务部署一个内部 CA，然后把这个 CA 证书加到系统的信任存储里——这样 TLS 验证链就是完整的，不需要忽略任何错误。
+匹配的顺序在 `isMatchingHostname()` 里：对端是 IP 地址的话，就去证书的 SAN 里找 IP 条目（`qsslsocket.cpp:3010–3017`），是域名的话就查 CN，再查 SAN 的 DNS 条目（`qsslsocket.cpp:3021–3035`）。您拿 IP 去连一台证书里只有域名的服务器，报的就是 `HostNameMismatch`，内网设备按 IP 访问的，签证书的时候要把 IP 写进 SAN。
 
-### 3.6 OpenSSL 依赖配置与常见错误排查
+## 默认配置已经给了 SecureProtocols 和 AutoVerifyPeer
 
-在 Linux 上，Qt 的 SSL 支持依赖 OpenSSL 运行时库。如果你的系统没有安装 OpenSSL，或者安装的版本和 Qt 编译时链接的版本不兼容，SSL 功能会直接不可用。
+`QSslConfiguration::defaultConfiguration()` 返回的全局默认里，默认的协议是 `SecureProtocols`（`qsslconfiguration_p.h:50–52`），它涵盖的是 TLS 1.2 和 1.3（`qssl.h:55、59、67`），TLS 1.0 和 1.1 的枚举值挂着废弃标记（`qssl.h:51–58`）。所以 `setProtocol(QSsl::TlsV1_2OrLater)` 这一句，效果和默认是基本重合的，写它更多的目的是把下限说死，您要收紧到 TLS 1.3 就写 `TlsV1_3OrLater`。
 
-首先，你可以用以下代码检查当前系统的 SSL 支持状态：
+验证模式的默认是 `AutoVerifyPeer`（`qsslconfiguration_p.h:52`），四个值里它在客户端是按 `VerifyPeer` 办的（`qtls_openssl.cpp:1200–1203`），在服务端只收证书但不拦您。做双向 TLS 的服务端要强制客户端出示证书，验证模式您就显式写成 `VerifyPeer`。DTLS 的枚举值不能用在 QSslSocket 上，配进去的连接会直接报错（`qsslsocket.cpp:2066–2088`）。
+
+## 服务端的握手要您自己起
+
+客户端有 `connectToHostEncrypted()` 给咱们代劳，服务端的握手必须显式起。`startServerEncryption()` 要求 socket 已经连上、而且还在明文模式，两个条件不满足的时候它只告警不动作（`qsslsocket.cpp:1746–1753`）。常见的接法是继承 QTcpServer，您在 `incomingConnection()` 里拿描述符装进 QSslSocket，本地证书与私钥装进您的配置再调它（`qsslsocket.h:99–116`）：
 
 ```cpp
-qDebug() << "SSL supported:" << QSslSocket::supportsSsl();
-qDebug() << "SSL library:" << QSslSocket::sslLibraryVersionString();
-qDebug() << "SSL build version:" << QSslSocket::sslLibraryBuildVersionString();
+void TlsServer::incomingConnection(qintptr descriptor)
+{
+    auto *serverSocket = new QSslSocket(this);
+    serverSocket->setSocketDescriptor(descriptor);
+    serverSocket->setLocalCertificate(cert);
+    serverSocket->setPrivateKey(key);
+    connect(serverSocket, &QSslSocket::sslErrors, this,
+            &TlsServer::onPeerSslErrors);
+    serverSocket->startServerEncryption();
+}
 ```
 
-`supportsSsl()` 返回 true 表示 SSL 可用。`sslLibraryVersionString()` 显示当前加载的 SSL 库版本，`sslLibraryBuildVersionString()` 显示 Qt 编译时使用的 SSL 库版本。如果这两个版本不兼容（比如 Qt 编译时用的 OpenSSL 3.x，运行时系统装的是 1.1.x），SSL 可能会出各种奇怪的问题。
+客户端模式对应的版本是 `startClientEncryption()`（`qsslsocket.cpp:1695–1726`），走 STARTTLS 一类连上之后再升级的协议靠的就是它。Qt 6.4 起还有现成的 QSslServer，替您把接新连接、配证书这套流程接好，socket 的 `sslErrors` 也转发到服务器身上（`qsslserver.cpp:287–293`），新写的服务端咱们建议从它进门。
 
-常见的错误和解决方案如下。如果你在 Linux 上遇到 "SSL not supported" 或者 `supportsSsl()` 返回 false，那说明系统缺少 OpenSSL 运行时库。在 Debian/Ubuntu 上安装 `libssl-dev` 和 `libssl3`（或对应版本的包），在 Fedora/RHEL 上安装 `openssl-libs`。在 Windows 上，Qt 使用 Schannel 而非 OpenSSL，所以通常不会有这个问题。
+## 两个版本号，一个看运行时一个看编译期
 
-如果你遇到 "The host name did not match any of the valid hosts for this certificate" 错误，说明你连接时用的主机名和证书中的域名不匹配。比如你用 IP 地址连接，但证书签发给了域名 `example.com`。解决办法是用证书中的域名来连接，或者确保证书包含了对应 IP 地址的 Subject Alternative Name（SAN）扩展。
+`supportsSsl()` 返回 false 的时候，整个加密功能都是不可用的，`connectToHostEncrypted()` 进门就把您拦下了。它后面跟着的版本号有两个，`sslLibraryVersionString()` 报运行时加载的后端版本（`qsslsocket.cpp:1489–1493`），`sslLibraryBuildVersionString()` 报 Qt 编译时链接的版本（`qsslsocket.cpp:1518–1523`）。入门示例在咱们的开发机上跑，两个都印了 OpenSSL 4.1.1，您机器上打出来是几就是几。
 
-如果你遇到 "The certificate is self-signed, and untrusted" 错误，说明服务端使用了自签名证书。开发阶段可以通过 `ignoreSslErrors()` 绕过，生产环境需要把自签名 CA 证书加到系统信任存储或者客户端的 CA 证书列表中。
+两个版本号不一致的话，加载得起来的话就能工作，不过后端的能力按运行时的版本算，您排查“本地好好的、部署机上握手行为不一样”一类的问题，您把两个都打出来对一遍。Linux 上 `supportsSsl()` 是 false 的话，多数的病因是运行库里缺 OpenSSL，把 `libssl` 装上了就能过。Windows 上 Qt 默认走的是 Schannel，这项检查一般天生就是过的。
 
-还有一种常见的情况是 Qt 编译时没有启用 SSL 支持。如果你是自己编译的 Qt，需要在 configure 时加上 `-openssl` 参数。如果是用包管理器安装的 Qt，通常已经默认启用了 SSL 支持。你可以通过检查 `QT_CONFIG(ssl)` 宏来判断。
+## 跑一跑配套的工程
 
-## 4. 踩坑预防清单
+入门示例连的是 `example.com`，您跑它会看到 SSL 的支持状态、默认的配置，跟着是一次 TLS 探测和一次手写的 HTTPS 请求：
 
-关于证书格式的问题：QSslCertificate 支持 PEM 和 DER 两种格式。PEM 是文本格式，内容以 `-----BEGIN CERTIFICATE-----` 开头；DER 是二进制格式。如果你不确定手上的证书是什么格式，用文本编辑器打开看看就知道了。私钥文件同理，PEM 格式以 `-----BEGIN PRIVATE KEY-----` 或 `-----BEGIN RSA PRIVATE KEY-----` 开头。
-
-关于证书链的问题：如果你的服务端证书不是由根 CA 直接签发的，而是由中间 CA 签发的，你需要把完整的证书链（服务端证书 + 中间 CA 证书）一起加载。QSslSocket 在握手时会把整个证书链发给客户端，客户端才能沿着链条验证到受信任的根 CA。如果只加载了服务端证书，客户端会因为无法构建验证链而报错。
-
-关于 Qt 版本和 SSL 后端的问题：Qt 6 在 Windows 上默认使用 Schannel，这意味着你不需要安装 OpenSSL 就能使用 SSL 功能。但在 Linux 上必须安装 OpenSSL。macOS 上使用 Secure Transport。这三个平台的 SSL 行为在某些边缘情况下可能略有不同，如果你需要跨平台一致的行为，可以在编译 Qt 时强制指定使用 OpenSSL 后端。
-
-关于线程安全的问题：和 QTcpSocket 一样，QSslSocket 只能在创建它的线程中使用。TLS 握手是异步的，不会阻塞调用线程。握手过程中的 CPU 密集操作（密钥交换、证书验证）在 Qt 的内部线程池中执行，不会影响主线程的响应性。
-
-现在我们来做一个小的代码填空练习，检验一下前面的内容。补全以下代码，实现一个 QSslSocket 客户端安全连接到 HTTPS 服务器：
-
-```cpp
-QSslSocket *socket = new QSslSocket(this);
-
-socket->______________________("example.com", 443);
-
-connect(socket, &QSslSocket::__________, [=]() {
-    qDebug() << "Encrypted connection ready!";
-    socket->write("GET / HTTP/1.1\r\nHost: example.com\r\n\r\n");
-});
-
-connect(socket, &QSslSocket::__________, [=](const QList<QSslError> &errors) {
-    qDebug() << "SSL errors:" << errors.size();
-});
-
-connect(socket, &QSslSocket::__________, [=]() {
-    qDebug() << "Response:" << socket->readAll();
-});
+```bash
+cmake -S src/examples/beginner/04-qtnetwork/05-ssl-tls-beginner -B build/05-ssl-tls-beginner
+cmake --build build/05-ssl-tls-beginner
+./build/05-ssl-tls-beginner/ssl_tls_beginner
 ```
 
-提示：需要填入的分别是 `connectToHostEncrypted`、`encrypted`、`sslErrors`、`readyRead`。
+```text
+=== Demo 1: SSL Support Check ===
+  SSL supported: true
+  SSL runtime version: "OpenSSL 4.1.1 1 Dec 2026"
+  SSL build version: "OpenSSL 4.1.1 1 Dec 2026"
 
-参考答案如下：
+=== Demo 4: SSL Configuration ===
+  Default protocol: QSsl::SecureProtocols
+  System CA certificates: 226
+  Supported ciphers: 60
 
-```cpp
-QSslSocket *socket = new QSslSocket(this);
-
-socket->connectToHostEncrypted("example.com", 443);
-
-connect(socket, &QSslSocket::encrypted, [=]() {
-    qDebug() << "Encrypted connection ready!";
-    socket->write("GET / HTTP/1.1\r\nHost: example.com\r\n\r\n");
-});
-
-connect(socket, &QSslSocket::sslErrors, [=](const QList<QSslError> &errors) {
-    qDebug() << "SSL errors:" << errors.size();
-});
-
-connect(socket, &QSslSocket::readyRead, [=]() {
-    qDebug() << "Response:" << socket->readAll();
-});
+=== Demo 2: TLS Probe for "example.com" ===
+  [OK] Encrypted connection established in -108595457 ms
+  Protocol: QSsl::TlsV1_3
+  Cipher: "TLS_AES_256_GCM_SHA384" (bits: 256 )
 ```
 
-## 5. 练习项目
+CA 的数量、套件的数量和证书的有效期，各台机器、各个日子打出来是不一样的，您以自己终端里的为准。握手耗时的那一行是负数，它是示例里的一个看点：探测函数把局部的 QElapsedTimer 用引用捕获进了 lambda，函数返回之后定时器就没了，握手完成时读到的是失效的栈内存，数字随您的机器而变，您自己写探测代码时，计时器您要跟着 socket 一起放进堆上或者按值捕获。
 
-我们来做一个简易的 TLS 信息探测工具，连接到一个 HTTPS 服务器，打印出它的证书信息、TLS 协议版本、加密套件名称。
+Demo 3 的 HTTPS 请求会打出 `example.com` 的响应头，咱们跟着会看到一行 `0`，然后等来的是 `RemoteHostClosedError`：
 
-完成标准：程序接受一个域名作为命令行参数，连接到该域名的 443 端口，打印服务端证书的 Subject（Common Name、Organization）、Issuer、有效期起止、TLS 协议版本、协商的加密套件名称和密钥长度。如果遇到自签名证书或其他 SSL 错误，打印错误信息但继续连接（开发模式）。最后统计整个连接过程（TCP + TLS 握手）消耗的时间。
-
-提示几个方向：在 `encrypted()` 信号的槽函数里通过 `socket->peerCertificate()` 获取服务端证书，用 `certificate.subjectInfo(QSslCertificate::CommonName)` 获取 CN，用 `certificate.expiryDate()` 和 `certificate.effectiveDate()` 获取有效期。通过 `socket->sessionProtocol()` 和 `socket->sessionCipher()` 获取协商结果。用 QElapsedTimer 统计耗时。
-
-再看一个调试挑战：以下 QSslSocket 服务端代码有什么问题？
-
-```cpp
-QSslSocket *serverSocket = new QSslSocket(this);
-serverSocket->setLocalCertificate(certificate);
-serverSocket->setPrivateKey(privateKey);
-serverSocket->startServerEncryption();
-
-connect(serverSocket, &QSslSocket::encrypted, [=]() {
-    qDebug() << "Client connected over TLS!";
-});
+```text
+  --- HTTP Response Headers ---
+   HTTP/1.1 200 OK
+Server: cloudflare
+  --- HTTP Response Headers ---
+   0
+  [Error]: QAbstractSocket::RemoteHostClosedError "The TLS/SSL connection has been closed"
+  Connection closed.
 ```
 
-这里面有几个问题。首先，`startServerEncryption()` 应该在已经建立了 TCP 连接的 socket 上调用（通常是 `QTcpServer::nextPendingConnection()` 返回之后），而不是在一个新创建的、没有 TCP 连接的 socket 上。其次，缺少对 `sslErrors` 信号的处理，如果客户端证书有问题，连接会静默失败。另外，缺少对 `readyRead` 和 `disconnected` 信号的处理，无法收发数据也无法感知断开。
+`0` 是 HTTP 分块传输的最后一块的长度，响应是分批到达的，示例切分的依据是“头一个空行之前是响应头”，结尾的分块长度就被当成了又一组响应头。断开是请求里 `Connection: close` 换来的，咱们看到它就知道属正常的收尾而不是故障。
 
-## 6. 完整示例代码
+进阶示例给咱们做的是证书链分析，它连的是 `www.qt.io`，逐张打印链上证书的主体、签发者和指纹，然后对比默认配置和自定义的 TLS 1.3 配置，末了用自定义配置真连一次：
 
-本篇的完整示例代码在 `src/examples/beginner/04-qtnetwork/05-ssl-tls-beginner/` 目录下，包含一个控制台程序，演示了 QSslSocket 客户端的加密连接、证书信息获取、SSL 错误处理、以及 SSL 支持状态检查。
+```bash
+cmake -S src/examples/advanced/04-qtnetwork/05-ssl-advanced -B build/05-ssl-advanced
+cmake --build build/05-ssl-advanced
+./build/05-ssl-advanced/05-ssl-advanced
+```
 
-## 7. 官方文档参考
+```text
+Certificate chain length: 4
+--- Certificate # 0 | "Leaf (Server)" ---
+  Subject CN:   "b984bb61.sni.cloudflaressl.com"
+  Issuer CN:    "YE1"
+Session cipher: "TLS_AES_256_GCM_SHA384" | Protocol: "TLSv1.3" | Bits: 256
+  Result: PASSED - certificate chain is valid.
+```
 
-- [Qt 文档 · QSslSocket 类](https://doc.qt.io/qt-6/qsslsocket.html) -- SSL 加密 Socket 的完整 API，包含加密连接和证书管理
-- [Qt 文档 · QSslCertificate 类](https://doc.qt.io/qt-6/qsslcertificate.html) -- X.509 证书的加载和解析
-- [Qt 文档 · QSslConfiguration 类](https://doc.qt.io/qt-6/qsslconfiguration.html) -- SSL 连接参数配置
-- [Qt 文档 · QSslError 类](https://doc.qt.io/qt-6/qsslerror.html) -- SSL 错误类型枚举和处理
-- [Qt 文档 · SSL 概述](https://doc.qt.io/qt-6/ssl-overview.html) -- Qt SSL 支持的总览和配置指南
+咱们跑出来的链长是四张，站点换证书或者换签发方之后就不是四了，逐张的内容以您跑出来的为准。链上的另外三张是中间签发方，客户端验证时要沿着它走到自己信任的根，缺了中间一张的话验证就断，咱们排查“浏览器能开、程序连不上”一类的问题时，这里是值得看的一处。
 
-*（链接已验证，2026-04-23 可访问）*
+## 另见
 
----
-
-到这里就大功告成了。QSslSocket 的核心用法其实不复杂——它就是在 QTcpSocket 上面加了一层透明的加密，大部分情况下你只需要把 `connectToHost` 换成 `connectToHostEncrypted` 就完事了。真正需要花时间理解的是 TLS 证书体系：CA、证书链、SAN 扩展、证书验证模式，这些是安全编程的基础知识，值得深入掌握。下一篇我们会聊 QtSerialPort，看看 Qt 怎么和硬件串口打交道。
-
+- [速查：QSslSocket](/cheatsheet/04-qtnetwork/05-ssl-tls)，加密连接、证书错误和配置项的速查卡。
+- [手册：QTcpSocket](/beginner/04-qtnetwork/01-tcp-socket)，QSslSocket 底下那层 TCP 的连接、缓冲和断线。
+- [手册：QNetworkAccessManager](/beginner/04-qtnetwork/03-network-access-manager)，走 HTTP 时您该用的入口。
+- [教程：HTTPS 连接失败时，怎样向用户解释 TLS 证书错误](/gui/19-network-and-web/03-tls-certificate-errors)，证书错误的枚举、默认拦截和按名单放行。
+- [文档：QSslSocket（Qt 6）](https://doc.qt.io/qt-6/qsslsocket.html)，[QSslConfiguration](https://doc.qt.io/qt-6/qsslconfiguration.html)，[QSslCertificate](https://doc.qt.io/qt-6/qsslcertificate.html)，[QSslError](https://doc.qt.io/qt-6/qsslerror.html)，[QSslKey](https://doc.qt.io/qt-6/qsslkey.html)。

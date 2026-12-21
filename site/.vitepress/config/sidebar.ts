@@ -116,6 +116,15 @@ export function buildSidebar(): DefaultTheme.Sidebar {
     }
   }
 
+  // 速查专栏：手册页里的速查表单独成卡，目录按手册的模块目录镜像
+  const cheatsheetRoot = join(DOCS_ROOT, 'cheatsheet')
+  if (hasContent(cheatsheetRoot)) {
+    const items = scanDir(cheatsheetRoot, '/cheatsheet')
+    if (items.length > 0) {
+      sidebar['/cheatsheet/'] = items
+    }
+  }
+
   // 旧版教程归档在 tutorial/legacy/ 下（issue #35），侧栏与网址统一带 legacy 前缀
   const legacyRoot = join(DOCS_ROOT, 'legacy')
 

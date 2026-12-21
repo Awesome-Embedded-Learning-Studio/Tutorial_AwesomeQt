@@ -1,226 +1,176 @@
 ---
-title: "容器"
-description: "说实话，我刚从 STL 转过来的时候也有个疑问：为什么不用 std::vector 和 std::map？C++ 标准库不是挺成熟的吗？"
+title: "容器：QList、QHash、QMap、QSet 和隐式共享"
+description: "复制一个容器为什么这么便宜，只读的遍历什么时候会触发整份数据的复制，QHash 的 operator[] 什么时候顺手插入了数据，QMap 和 QSet 的底层各是什么。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QList
+  - QStringList
+  - QMap
+  - QHash
+  - QSet
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# 容器：QList、QHash、QMap、QSet 和隐式共享
 
-# 容器
+Qt 的容器管着一批常用的数据结构，QList 是其中的数组，QMap 和 QHash 是其中的键值对，而 QSet 是其中的集合。QString 与 QStringList 也住在这套体系里的（`qstringlist.h:65`），而 std::vector 和 std::map 是另一套。咱们按这样的分工来选：因为要跟 Qt API 打交道、要在信号槽里传数据，就用 Qt 的容器，而纯算法的内部数据，std 那边的一样能用。
 
-
-## 1. 前言
-
-说实话，我刚从 STL 转过来的时候也有个疑问：为什么不用 std::vector 和 std::map？C++ 标准库不是挺成熟的吗？
-
-后来实际项目跑起来才明白，Qt 容器确实有一套自己的哲学。首先它们是隐式共享的，传值不拷贝，这在信号槽这种到处都是参数传递的场景下简直是神器。其次它们和 Qt 其他类型配合得天衣无缝，QString、QDateTime 这些往容器里一塞，什么都不用管。还有 Qt6 之后 QList 统一成了连续数组模型，性能表现和 std::vector 一样优秀。
-
-但我们也要承认，如果你的项目已经大量用了 STL，没有特别必要全部换成 Qt 容器。但至少你要了解它们，因为 Qt API 里到处都是 QList、QStringList、QMap 这种返回类型，你不可能躲得掉。
-
-## 2. 环境说明
-
-本文基于 Qt 6.10+，所有示例代码都经过 CMake 3.26+ 环境验证。如果你还在用 qmake 时代，建议尽快迁移，CMake 对 Qt6 的支持比 qmake 顺畅太多。
-
-## 3. 核心概念
-
-### 3.1 QList：万能的连续数组
-
-先说清楚一个历史包袱：Qt5 时代的 QList 是个指针数组的混合体，中间层间接访问，性能不是最优。Qt6 把 QList 和 QVector 统一了，现在就是纯粹的连续内存数组，和 std::vector 一样是连续存储。
+创建它们您只要几行，四个头文件咱们一起列在这里：
 
 ```cpp
 #include <QList>
-
-QList<int> numbers = {1, 2, 3, 4, 5};
-numbers.append(6);              // 尾部追加，均摊 O(1)
-numbers.prepend(0);             // 头部插入，O(n) 需要移动所有元素
-numbers.insert(2, 99);          // 位置 2 插入，同样 O(n)
-int value = numbers.at(3);      // 安全访问，越界会报错
-int fast = numbers[3];          // 不检查越界，性能更好
-```
-
-你会发现我特别强调 "连续内存" 这个特性。这意味着什么？意味着你可以用指针直接遍历，意味着 CPU 缓存命中率高，意味着和 C 数组互操作很方便。
-
-```cpp
-int* rawPtr = numbers.data();                      // 获取底层 C 数组指针
-const int* constRawPtr = std::as_const(numbers).data();
-```
-
-你可能会问，QList 和 std::vector 到底有什么本质区别？什么时候该优先选择 QList？答案是：在 Qt6 之后，QList 的底层实现和 std::vector 几乎一样，真正的差异在于隐式共享机制和与 Qt 类型系统的深度集成。当你需要和 Qt API 交互、需要信号槽传递容器、需要隐式共享带来的传值效率时，QList 是更自然的选择。纯算法逻辑场景下，std::vector 完全够用，不必强求替换。
-
-### 3.2 QMap vs QHash：有序还是快速
-
-这个问题我面试时经常问。QMap 是红黑树实现，键值对按 key 排序存储，查找是 O(log n)。QHash 是哈希表实现，查找均摊 O(1)，但迭代顺序是乱的。
-
-```cpp
-#include <QMap>
 #include <QHash>
-
-QMap<QString, int> scores;
-scores["Alice"] = 95;
-scores["Bob"] = 87;
-// 迭代时按 key 排序：Alice, Bob
-for (auto it = scores.cbegin(); it != scores.cend(); ++it) {
-    qDebug() << it.key() << ":" << it.value();
-}
-
-QHash<QString, int> hashScores;
-hashScores["Alice"] = 95;
-hashScores["Bob"] = 87;
-// 迭代顺序不确定
-```
-
-这里有个很实际的抉择：如果你需要有序遍历，或者需要范围查询（比如查找所有以 "A" 开头的 key），用 QMap。如果纯粹是 key-value 查找，QHash 是性能之王。
-
-```cpp
-// QHash 查找示例
-if (hashScores.contains("Alice")) {
-    int score = hashScores.value("Alice");      // 找不到返回默认构造值 0
-    int score2 = hashScores["Alice"];           // 找不到会自动插入默认值！
-}
-```
-
-注意上面那个坑：`operator[]` 找不到 key 时会自动插入一个默认构造的值，这可能是你想要的，也可能不是。用 `value()` 方法更安全，找不到直接返回默认值但不插入。
-
-说到这里，我们不妨动手试一下：如果要统计一个字符串中每个字符出现的次数，你会怎么写？大致思路是用 QHash<QChar, int> 做计数器，遍历字符串时判断字符是否已经存在于哈希表中——存在的话计数加一，不存在的话首次出现设为 1。
-
-### 3.3 QSet：去重利器
-
-QSet 本质上是个 QHash<Key, void>，只存 key 不存 value，用来做去重和集合运算。
-
-```cpp
+#include <QMap>
 #include <QSet>
 
-QList<int> numbers = {1, 2, 2, 3, 3, 3, 4};
-QSet<int> uniqueNumbers(numbers.begin(), numbers.end());  // 从 QList 构造，自动去重
-// uniqueNumbers 现在是 {1, 2, 3, 4}
-
-// 集合运算
-QSet<int> set1 = {1, 2, 3};
-QSet<int> set2 = {2, 3, 4};
-QSet<int> intersection = set1.intersect(set2);      // 交集 {2, 3}
-QSet<int> union_ = set1.unite(set2);                // 并集 {1, 2, 3, 4}
+QList<int> numbers = {1, 2, 3};
+QMap<QString, int> sorted = {{"Alice", 95}};
+QHash<QString, int> fast = {{"Alice", 95}};
+QSet<int> unique = {1, 2, 2, 3};   // 重复的 2 只留一个
 ```
 
-### 3.4 隐式共享：写时复制的魔法
+四种容器的复制都是便宜的，其中的原因和代价，咱们从头说起。
 
-这是 Qt 容器的杀手级特性，我专门放在最后说因为它确实有点反直觉。
+## 复制之后 data() 地址变了，是 data() 自己拷了一份
 
-当你复制一个 Qt 容器时，表面上看是复制了整个容器，实际上内部只是复制了一个指针和一个引用计数。真正的数据复制只有在一个容器被修改时才会发生，这叫做 "detach"（分离）。
+您跑配套工程的时候，隐式共享的那一段会打出两组地址，而复制之后和修改之后的地址都是不同的，看上去复制发生在了 `QList<int> list2 = list1;` 这一句里，其实不是的。您打地址用的 `list1.data()`，它进门的头一件事就是把自己 detach 一份（`qlist.h:462`），咱们看到的地址是新拷出来的数据块的地址，原来的共享块早就不在了。
+
+想观察共享本身的话，您用 `isSharedWith()` 就够了（`qlist.h:460`）：
 
 ```cpp
 QList<int> list1 = {1, 2, 3};
-QList<int> list2 = list1;          // 浅拷贝，共享同一块数据，引用计数变为 2
-// 此时 list1 和 list2 的数据指针指向同一个内存块
-
-list2[0] = 99;                     // 写操作触发 detach，list2 独立复制数据
-// 现在 list2 = {99, 2, 3}，list1 仍然是 {1, 2, 3}
+QList<int> list2 = list1;
+qDebug() << list1.isSharedWith(list2);   // true，两份列表共享同一块数据
 ```
 
-这个机制使得按值传递容器非常高效。比如一个函数返回 QList：
+`data()` 和 `operator[]` 都是写派头的方法，而读数据您走 `at()`、`cbegin()` 或者 `constData()`，它们是不动引用计数的（`qlist.h:477–481`）。
+
+## 复制很便宜，写才真正复制
+
+您把一个 QList 按值传进函数、挂上信号槽，复制发生了很多次，而程序却没有变慢，因为 Qt 的容器是隐式共享的。复制容器的时候，内部做的只是把数据指针和引用计数各复制一份，真正的元素一个也没有动。引用计数大于 1 的时候，数据块就被标记为共享的（`qarraydata.h:69–72`）。
+
+真正复制元素的时机是写。任何一个持有者要写数据的时候，`detach()` 会替咱们看一眼引用计数（`qlist.h:457`），计数大于 1 的话就新开一块自己的内存，把元素完整地拷进去，然后自己指向新的一份（`qarraydatapointer.h:142–146`）。写 detach 过了之后，两个持有者各管各的数据，而互不影响：
 
 ```cpp
-QList<int> getNumbers() {
-    QList<int> result;
-    result << 1 << 2 << 3;
-    return result;  // C++17 之后即使没有 RVO 也因为隐式共享很高效
+QList<int> list1 = {1, 2, 3};
+QList<int> list2 = list1;   // 共享，引用计数为 2
+list2[0] = 99;              // 写触发 detach，list2 拷出一份自己的
+// list1 还是 {1, 2, 3}，list2 是 {99, 2, 3}
+```
+
+所以传容器咱们直接按值传就行，函数签名里的 `const QList<T> &` 其实可以省，写时复制的代价是 Qt 替您算的。
+
+## 只读的 range-based for，也会触发整份数据的复制
+
+您写了这样的一段遍历，看着一个写操作也没有的：
+
+```cpp
+for (const auto &item : list) {
+    qDebug() << item;
 }
 ```
 
-但这里有个很重要的陷阱：迭代器和隐式共享的冲突问题，我们下一节专门讲。
+其实 range-based for 拿遍历范围的时候，调的是非 const 的 `begin()` 和 `end()`（`qlist.h:656–657`），它们进门的头一件事就是 `detach()`。容器正在被共享的话，遍历本身就把整份数据的复制做了一遍。您把变量声明成 `const auto &item` 是帮不上忙的，它管的是循环变量，而容器自己它是管不到的。
 
-## 4. 踩坑预警
-
-隐式共享虽然好用，但有几个坑是一定会遇到的。我们挨个来说。
-
-第一个坑是迭代器失效。当你持有某个容器的迭代器，然后又复制了这个容器，接着对原容器做了写操作，这时原容器会发生 detach——它复制了一份独立数据，但迭代器仍然指向旧的共享数据。如果另一个容器此时被清空，迭代器就彻底失效了，解引用是未定义行为。所以正确的做法是：先复制容器，再获取迭代器；或者干脆不要在迭代器活跃期间复制容器。一句话记住——迭代器活跃期间不要复制容器，容器复制后不要用旧的迭代器。
+只读的遍历，您给容器包一层 `std::as_const()`：
 
 ```cpp
-// 典型的错误场景
-QList<int> a, b;
-a.resize(100000);
+for (const auto &item : std::as_const(list)) {
+    qDebug() << item;
+}
+```
+
+您把 `std::as_const` 包在容器上，它返回的是 const 引用，走的是 const 版本的 `begin()`（`qlist.h:658–659`），它们是不 detach 的。大容器的误 detach 是一整块内存的复制，咱们把这一层包成习惯。
+
+## 迭代器在复制和写之后指向哪
+
+您拿到了一个迭代器，中间别人复制过容器、又写过一次的话，它指向的内存就不一定还是原来的了，咱们看一段典型的：
+
+```cpp
+QList<int> a = {1, 2, 3};
 auto it = a.begin();
-b = a;                          // it 现在指向共享数据
-a[0] = 5;                       // a detach，it 变成指向 b 的迭代器
-b.clear();                      // it 彻底失效
-// int value = *it;             // 未定义行为！
-
-// 正确做法：先复制，再获取迭代器
-QList<int> a2, b2;
-a2.resize(100000);
-b2 = a2;                        // 先复制
-auto it2 = a2.begin();          // 再获取迭代器
+QList<int> b = a;     // a、b 共享
+a[0] = 99;            // a detach，a 指向新数据，旧数据归了 b
+b.clear();            // 旧数据的元素被析构
+int v = *it;          // 读到的是已析构的元素，未定义行为
 ```
 
-第二个坑是 QHash 的 `operator[]` 会自动插入。很多人在条件判断里顺手写了 `scores["Charlie"] > 80`，以为这只是查询，结果 "Charlie" 不存在时被自动插入了默认值 0，哈希表里多了一堆脏数据。正确做法是用 `value("Charlie", 0)` 或者先 `contains()` 再访问。查询用 `value()`，确定要插入时才用 `operator[]`，这个习惯要刻进肌肉里。
+您手里的 `it` 是从共享块上拿的，`a[0] = 99` 之后 a 搬去了新家，而旧的数据块归了 b 独享。`clear()` 遇到独享的数据块，做的是把元素全部析构（`qlist.h:465–476`），而内存留着复用，所以指针不一定变成野的，可元素已经没了，解引用依旧是不安全的。遇到共享的数据块，`clear()` 反过来会给自己新开一块自己的，而把旧块让给别人（同在 `qlist.h:465–476` 的 if 分支里）。
+
+咱们写代码的时候就守一句：迭代器活跃期间咱们不复制容器，而容器被复制过、被写过之后，迭代器就要重新拿了。
+
+## QHash 的 operator[] 查询顺手插入了数据
+
+您写了 `scores["Charlie"] > 80` 来做判断，以为这样的查询是只读的，而跑完之后哈希表里多了一个 “Charlie”。`QHash::operator[]` 走的是 `tryEmplace()`（`qhash.h:1104–1107`），键不在表里的时候，`findOrInsert()` 会给该键腾出一个空位、把默认值插了进去（`qhash.h:722–740`），值是默认构造的。配套工程里的实测输出是这样的：
+
+```text
+插入前 contains('David')? 否
+访问 'David' 后 contains('David')? 是
+自动插入的值: 0
+```
+
+查询走 `value()` 就干净了，键不在的时候它返回您给的默认值，而表里是什么也不插的（`qhash.h:1088–1102`）：
 
 ```cpp
-// 错误：查询时意外插入了数据
-QHash<QString, int> scores;
-if (scores["Charlie"] > 80) {   // "Charlie" 不存在但被插入了！
-    qDebug() << "Good score";
-}
-
-// 正确：用 value() 安全查询
-if (scores.value("Charlie", 0) > 80) {  // 找不到返回 0，不插入
-    qDebug() << "Good score";
-}
-// 或者用 contains()
-if (scores.contains("Charlie") && scores["Charlie"] > 80) {
+if (scores.value("Charlie", 0) > 80) {   // 查询，不插入
     qDebug() << "Good score";
 }
 ```
 
-第三个坑是 for 循环中的隐式 detach。看下面这段代码，range-based for 看起来是只读遍历，但在某些情况下会触发 detach，因为 range-based for 默认不是 const 的。大容器一 detach 就是一次完整的内存复制，性能直接拉垮。解决办法很简单：只读遍历时包一层 `std::as_const()`，养成肌肉记忆。
+咱们把口径定成查询用 `value()`，而确定要写入的时候才用 `operator[]`。而 QMap 的 `operator[]` 也是同样的行为，同样的限制对它也生效。
+
+## QMap 有序，QHash 快，底下的数据结构不一样
+
+您要按键的顺序遍历，或者要按字母 A 开头去找键的话，选的就是 QMap。它底层包的就是一个 std::map（`qmap.h:41`、`qmap.h:190`），迭代顺序是键的升序，查找的代价是 O(log n)：
 
 ```cpp
-// 可能触发不必要的 detach
-QList<QString> list = {"a", "b", "c"};
-for (const auto &item : list) {      // 等等，真的是 const 吗？
-    qDebug() << item;
-}
-
-// 正确做法：用 std::as_const 避免 detach
-QList<QString> list2 = {"a", "b", "c"};
-for (const auto &item : std::as_const(list2)) {
-    qDebug() << item;
+QMap<QString, int> scores = {{"Charlie", 88}, {"Alice", 95}, {"Bob", 87}};
+for (auto it = scores.cbegin(); it != scores.cend(); ++it) {
+    qDebug() << it.key() << it.value();   // Alice、Bob、Charlie 按序输出
 }
 ```
 
-最后留一个调试题给你：下面这段代码有什么问题？
+您只要按键找值、要的是最快的查询，选的就是 QHash，它走的是哈希桶，查询是均摊 O(1) 的。哈希表的迭代顺序是没保证的，同一个表填同样的键，顺序也可能和您上次看到的不一样，配套工程里的输出就是这样，Alice、Bob、Charlie 打出来是乱序的。查找为主的场景选 QHash，而要顺序或范围查询的场景选 QMap，咱们按需求挑。
+
+## QSet 是一张只存键的哈希表
+
+您要去重、要做集合运算，用的就是 QSet。它内部装的就是 `QHash<T, QHashDummyValue>` 的壳子（`qset.h:20`），只存键而不存值的，所以它继承了哈希表的性子：查询是快的，而迭代是乱序的。从一段范围构造的话，进去就自动去重了：
 
 ```cpp
-QList<QWidget*> widgets;
-for (int i = 0; i < 10; ++i) {
-    widgets.append(new QWidget());
-}
-
-for (auto w : widgets) {
-    delete w;
-}
-widgets.clear();  // 这行有必要吗？
+QList<int> numbers = {1, 2, 2, 3, 3, 3};
+QSet<int> unique(numbers.cbegin(), numbers.cend());   // {1, 2, 3}
 ```
 
-提示一下：`clear()` 之后列表里存的是已被 delete 的指针值，但 `delete` 不会把指针置空，所以 dangling pointer 的问题需要考虑。另外 `for (auto w : ...)` 这里是值拷贝。对于指针类型拷贝成本极低（8 字节），性能上与 `const auto&` 几乎没有差别；但养成使用 `for (const auto& w : ...)` 的习惯是个好主意——当容器元素是 `QString` 等较大对象时，`const auto&` 可以避免不必要的拷贝开销。
+集合运算的几个方法是原地改的，`unite()` 干的是并入的活，`intersect()` 干的是取交的活，而 `subtract()` 干的是做差的活。您在配套工程里，set1 `unite(set2)` 过了之后，set1 和并集打出来是同一份的，因为 set1 自己已经变了：
 
-## 5. 随堂测验回顾
+```cpp
+QSet<int> set1 = {1, 2, 3};
+QSet<int> set2 = {3, 4, 5};
+set1.unite(set2);            // set1 自己变成 {1, 2, 3, 4, 5}
+QSet<int> merged = set1;     // 要保留原来的 set1，您提前存一份
+```
 
-前面我们穿插了几个小测验，简单回顾一下要点。关于 QList 和 std::vector 的区别，核心在于隐式共享和 Qt 类型系统集成。关于字符计数，关键是判断 contains 后分别处理加一和初始化。关于 QWidget 指针容器的调试题，要点是理解 delete 指针后容器内的指针值不会自动清空。
+## 跑一跑配套的工程
 
-## 6. 练习项目
+入门示例是咱们为您准备的命令行程序，它把 QList、QMap、QHash、QSet 和隐式共享各演示了一遍，而 operator[] 的演示就是上面引用的实测输出。
 
-练习项目：学生成绩管理系统。
+```bash
+cmake -S src/examples/beginner/01-qtbase/04-container-beginner -B build/04-container-beginner
+cmake --build build/04-container-beginner
+./build/04-container-beginner/04_container_beginner
+```
 
-实现一个简单的学生成绩管理程序，用 QMap 存储学生姓名和成绩，用 QList 存储班级所有学生。程序需要支持添加学生、删除学生、按成绩排序、统计平均分等功能。
+您会看到五个演示段连着打出来。QList 段演示了 append、prepend、insert 和取值，QMap 段按键的升序打出三行成绩，而 QHash 段里的 “David”，被访问过一次之后 contains 就变成是了。QSet 段演示的是去重和集合运算，隐式共享段的地址在您的机器上每次运行都不一样，重要的是两个“相同?”都答的否，原因在讲 `data()` 的一节里说过了。
 
-完成标准是程序能够正确添加、删除、查询学生成绩，使用 QHash 或 QMap 实现姓名到成绩的映射，用 QList 维护学生名单。排序功能可以手动实现排序算法，也可以用 std::sort。程序启动时预置一些测试数据，退出前打印所有学生信息。
+## 另见
 
-几个思路供参考：用 `QMap<QString, int>` 存储姓名到成绩的映射可以自动按姓名排序；如果需要按成绩排序，考虑用 `QList<QPair<QString, int>>` 配合 `std::sort`；别忘了在添加学生时检查是否已存在同名学生；统计功能可以用 range-based for 配合 `std::as_const()`。
-
-## 7. 官方文档参考链接
-
-[Qt 文档 - Container Classes](https://doc.qt.io/qt-6/containers.html) - 容器类总览，包含所有容器类的性能对比和用法示例
-
-[Qt 文档 - Implicit Sharing](https://doc.qt.io/qt-6/implicit-sharing.html) - 隐式共享机制的详细解释，包括隐式共享类的完整列表
-
+- [速查：容器](/cheatsheet/01-qtbase/04-container)，QList、QMap、QHash、QSet 常用函数的速查卡。
+- [手册：QString：字面量编码、字符串视图和编码转换](/beginner/01-qtbase/03-string-encoding)，QString 和隐式共享。
+- [手册：信号与槽：连接的写法、线程和寿命](/beginner/01-qtbase/02-signal-slot)，按值传参的容器怎么走信号槽。
+- [教程：编辑一份副本时量一量内存：容器、字符串与隐式共享](/gui/11-views-of-one-dataset/03-copy-cost-and-implicit-sharing)，复制前后内存到底变了多少。
+- [教程：跨线程传一份自定义结果：QMetaType、复制成本与共享数据](/gui/16-interruptible-long-tasks/07-cross-thread-custom-result)，信号参数里的容器复制了几次。
+- [源码分析：COW 在 Qt 容器中的实战](/expert/01-qtbase/04-cow-container-practice-expert)，写时复制在容器里的应用。
+- [源码分析：隐式共享（COW）机制原理](/expert/01-qtbase/19-cow-implicit-sharing-expert)，引用计数和 detach 的底层。
+- [文档：Container Classes（Qt 6）](https://doc.qt.io/qt-6/containers.html)，[QList](https://doc.qt.io/qt-6/qlist.html)，[QHash](https://doc.qt.io/qt-6/qhash.html)，[QMap](https://doc.qt.io/qt-6/qmap.html)，[QSet](https://doc.qt.io/qt-6/qset.html)。

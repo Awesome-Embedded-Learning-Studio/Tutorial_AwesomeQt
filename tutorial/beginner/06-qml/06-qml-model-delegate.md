@@ -1,502 +1,123 @@
 ---
-title: "QML Model/Delegate 数据驱动视图"
-description: "我们前面几篇一直在手写 QML 界面——每个 Text、每个 Rectangle 都是显式声明的，数据也是直接写在属性里的。这种做法写 demo 没问题，但做实际项目就会遇到一个根本性的矛盾：你的数据是动态的。"
+title: "QML Model/Delegate：数据怎么长成界面，条目怎么被复用"
+description: "ListModel 的增删改查落到引擎里的哪几行，delegate 里的 model.name 从哪来，改了 C++ 数据视图为什么没刷新，滚出视野的条目是被销毁了还是进了回收池。行为对照 Qt 6.9.1 源码。"
+classes:
+  - ListModel
+  - ListView
+  - GridView
+  - Repeater
+  - QAbstractListModel
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QML Model/Delegate：数据怎么长成界面，条目怎么被复用
 
-# QML Model/Delegate 数据驱动视图
+咱们把 QML 里画列表的机制一个个看，模型这一段管的是给数据，delegate 那一段管的是画一条数据，视图管了排列、滚动和回收。您的数据留在纯 QML 里的时候，模型用 `ListModel` 就够了，而数据搬到了 C++ 端，咱们就换 `QAbstractListModel` 来当。视图这边的话，单列的列表您交给 `ListView`，网格您交给 `GridView`，不滚动的小批量就归 `Repeater`。
 
-
-## 1. 数据驱动 UI 的思路转变
-
-我们前面几篇一直在手写 QML 界面——每个 `Text`、每个 `Rectangle` 都是显式声明的，数据也是直接写在属性里的。这种做法写 demo 没问题，但做实际项目就会遇到一个根本性的矛盾：你的数据是动态的。一个联系人列表可能有 5 个人，也可能有 500 个人；一个商品网格可能有 3 列，也可能根据窗口宽度自动变成 5 列。你不可能在 QML 里写 500 个 `Rectangle`，然后祈祷数据不要变。
-
-数据驱动视图的核心思路是：你只负责描述「一条数据长什么样」（delegate），「总共有哪些数据」（model），以及「它们怎么排列」（view）。QML 引擎根据 model 的数量自动创建对应数量的 delegate 实例，数据变了就自动更新对应的 delegate。这种模式在前端框架里叫「列表渲染」——Vue 的 `v-for`、React 的 `Array.map()`，本质上干的是同一件事。
-
-QML 里这套机制的核心是三个概念的组合：Model 提供数据、Delegate 定义单条数据的视觉呈现、View 负责排列和滚动。掌握了这个三角关系，你就掌握了 QML 中所有列表和网格场景的开发方法。
-
----
-
-## 2. 环境说明
-
-本文档基于以下环境编写和验证：
-
-- Qt 6.9.1，使用 `qt_add_executable` + `qt_add_qml_module` 构建
-- CMake 3.26+，C++17 标准
-- 纯 QML 部分（ListModel、ListView）只需 `Qt6::Quick` 模块
-- C++ QAbstractListModel 部分需要 C++ 源文件配合，额外链接 `Qt6::Quick`
-- 本篇示例包含一个完整的 C++ 后端模型类，CMakeLists.txt 和 main.cpp 需要相应配置
-
----
-
-## 3. ListModel + ListView——纯 QML 的列表方案
-
-### 3.1 ListModel：QML 内置的数据容器
-
-`ListModel` 是 QML 内置的数据模型类型，适合存放简单的结构化数据。你可以把它理解成一个 JavaScript 数组，每个元素是一个键值对对象（QML 里叫 `ListElement`）。
+咱们摆一个能跑的最小组合，也就是您写一个 `ListModel`，再配上了 `ListView` 的外衣：
 
 ```qml
-ListModel {
-    id: fruitModel
-
-    ListElement {
-        name: "Apple"
-        color: "#e74c3c"
-        price: 5.5
-        inStock: true
-    }
-    ListElement {
-        name: "Banana"
-        color: "#f39c12"
-        price: 3.2
-        inStock: true
-    }
-    ListElement {
-        name: "Grape"
-        color: "#9b59b6"
-        price: 12.0
-        inStock: false
-    }
-}
-```
-
-`ListElement` 里的属性名就是这条数据的字段，属性值可以是 `string`、`number`、`bool` 等基本类型。`ListModel` 也支持动态操作——`append()`、`set()`、`remove()`、`clear()`、`get()` 等方法让你可以在运行时增删改查数据：
-
-```qml
-// 动态添加一条数据
-fruitModel.append({ "name": "Orange", "color": "#f39c12", "price": 4.0, "inStock": true })
-
-// 修改第一条数据的 price
-fruitModel.set(0, { "price": 6.0 })
-
-// 删除第二条
-fruitModel.remove(1)
-
-// 清空所有数据
-fruitModel.clear()
-```
-
-### 3.2 ListView：默认的列表视图
-
-`ListView` 是 QML 中最常用的视图组件，专门用于单列垂直或水平排列的数据列表。它的核心属性只有三个：`model` 指定数据源，`delegate` 指定每条数据的渲染方式，以及 `layout.direction` 控制排列方向。
-
-```qml
-ListView {
-    id: fruitList
-    width: parent.width
-    height: parent.height
-    model: fruitModel
-    spacing: 8
-    clip: true
-
-    // 基础的 listview 需要指定一个 delegate
-    delegate: Rectangle {
-        width: fruitList.width
-        height: 60
-        color: "#ffffff"
-        radius: 8
-        border.color: "#e0e0e0"
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 12
-            spacing: 12
-
-            Rectangle {
-                width: 36
-                height: 36
-                radius: 18
-                color: model.color
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Text {
-                    text: model.name
-                    font.pixelSize: 15
-                    font.bold: true
-                }
-                Text {
-                    text: "Price: $" + model.price.toFixed(2)
-                    font.pixelSize: 12
-                    color: "#888"
-                }
-            }
-
-            Text {
-                text: model.inStock ? "In Stock" : "Out of Stock"
-                font.pixelSize: 12
-                color: model.inStock ? "#27ae60" : "#e74c3c"
-            }
-        }
-    }
-}
-```
-
-注意 delegate 内部访问数据的方式。在 `ListView` 的 delegate 中，`model` 是一个特殊的对象，它代表当前这条数据。`model.name`、`model.color`、`model.price` 就是你在 `ListElement` 里定义的字段。QML 引擎会为 model 中的每一项数据创建一个 delegate 实例，并把对应的数据注入到该实例的 `model` 对象中。
-
-`ListView` 自带滚动支持——当数据总量超过视图高度时，用户可以用鼠标滚轮或触摸滑动来浏览。`clip: true` 确保超出视图范围的内容不会渲染到外面。
-
-### 3.3 delegate 的抽取和复用
-
-当 delegate 的代码量比较大时（几十行甚至上百行），直接内联在 `ListView` 里会让文件变得很难维护。更好的做法是把 delegate 抽成一个独立的组件：
-
-```qml
-// FruitDelegate.qml
 import QtQuick
 
-Rectangle {
-    // 声明对外暴露的属性，由 ListView 自动注入 model 数据
-    required property string name
-    required property color fruitColor
-    required property real price
-    required property bool inStock
-
-    width: ListView.view.width
-    height: 60
-    color: "#ffffff"
-    radius: 8
-    border.color: "#e0e0e0"
-
-    // ... 内部布局同上
+ListModel {
+    id: fruitModel
+    ListElement { name: "Apple"; color: "#e74c3c"; price: 5.5 }
+    ListElement { name: "Banana"; color: "#f39c12"; price: 3.2 }
 }
-```
 
-然后在 `ListView` 中引用：
-
-```qml
 ListView {
-    delegate: FruitDelegate {}
-}
-```
-
-`ListView` 会自动把 model 中的字段名和 delegate 的 `required property` 匹配起来。字段名和属性名必须一致——如果 model 里叫 `color`，delegate 里也叫 `color`，它们就能自动对接。如果你在 model 里叫 `fruitColor` 而 delegate 里叫 `color`，那就需要手动映射了。
-
----
-
-## 4. GridLayout + Repeater——网格布局
-
-### 4.1 Repeater：轻量级的重复器
-
-`Repeater` 不是一个视图组件，而是一个「重复生成器」。它根据 model 的数据量重复创建指定数量的 delegate，然后把它们塞进自己的父容器里。和 `ListView` 不同，`Repeater` 不自带滚动和虚拟化——它直接把所有元素全部实例化出来。适合数据量不大（几十条以内）且需要灵活布局的场景。
-
-```qml
-GridLayout {
-    columns: 3
-    rowSpacing: 12
-    columnSpacing: 12
-
-    Repeater {
-        model: fruitModel
-
-        delegate: Rectangle {
-            Layout.fillWidth: true
-            height: 100
-            color: "#ffffff"
-            radius: 8
-            border.color: "#e0e0e0"
-
-            Column {
-                anchors.centerIn: parent
-                spacing: 8
-
-                Rectangle {
-                    width: 40
-                    height: 40
-                    radius: 20
-                    color: model.color
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-                Text {
-                    text: model.name
-                    font.pixelSize: 13
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-            }
-        }
-    }
-}
-```
-
-`Repeater` 配合 `GridLayout` 可以轻松实现网格效果。`columns` 指定每行放几个元素，`Repeater` 依次创建的 delegate 会按从左到右、从上到下的顺序填入网格。
-
-### 4.2 GridView——专用的网格视图
-
-如果你的网格数据量比较大（几百条），需要滚动和虚拟化支持，那就应该用 `GridView` 而不是 `GridLayout + Repeater`。`GridView` 和 `ListView` 的 API 几乎一样，只是多了 `cellWidth` 和 `cellHeight` 来定义每个单元格的尺寸：
-
-```qml
-GridView {
-    width: parent.width
-    height: parent.height
-    cellWidth: width / 3
-    cellHeight: 120
+    width: 300
+    height: 200
     model: fruitModel
-    clip: true
-
-    delegate: Rectangle {
-        width: GridView.view.cellWidth - 8
-        height: GridView.view.cellHeight - 8
-        color: "#ffffff"
-        radius: 8
-
-        Column {
-            anchors.centerIn: parent
-            spacing: 6
-
-            Rectangle {
-                width: 36
-                height: 36
-                radius: 18
-                color: model.color
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-            Text {
-                text: model.name
-                font.pixelSize: 13
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
-        }
-    }
+    delegate: Text { text: model.name }
 }
 ```
 
-`GridView` 有虚拟化机制——只有当前可见区域内的 delegate 会被实例化，滚动出视野的 delegate 会被回收复用。这意味着即使 model 有一万条数据，实际创建的 delegate 实例也只有屏幕上能看到的那些。这对性能至关重要。
+## ListModel 的增删改查在引擎里怎么走
 
----
+您在 QML 里写下的 `append()`、`set()`、`remove()`、`clear()`、`get()`，它们都是 `QQmlListModel` 的方法，它们的入口在 `qqmllistmodel.cpp` 里，咱们都能给您对上行号，`clear()` 在 `2404` 行了，`remove()` 在了 `2416` 行，`append()` 在了 `2620` 行，`get()` 在了 `2701` 行，`set()` 在了 `2743` 行。真正的数据操作落在 `ListModel::append(QV4::Object *)`（`qqmllistmodel.cpp:769`）和 `ListModel::set(int, QV4::Object *, QVector<int> *)`（`qqmllistmodel.cpp:571`）里，而每次改动都会带出一个角色列表，视图靠了它才知道该更新哪几条。
 
-## 5. C++ QAbstractListModel——从后端驱动 QML 列表
+咱们要提醒您留意角色表定下的时机，它是在建首条数据的时候定下来的。引擎拿 `ListElement` 的属性名当角色名，`roleNames()` 把名字和编号对了起来（`qqmllistmodel.cpp:2324`）。您要是想让运行时也能改字段名的话，您就得显式调一下 `setDynamicRoles(true)`，不过这么一开，每条数据都要查一遍名字来找编号的，长列表上它是会慢下来的，官方文档在 ListModel 的说明里也这么提醒过。所以字段名定了以后咱们建议别再改。
 
-### 5.1 为什么需要 C++ 模型
+## delegate 里的 model.name 从哪来
 
-`ListModel` 够简单，但有一个致命的限制：数据只能存在 QML 里。如果你的数据来自数据库、网络请求、或者复杂的业务计算，你不可能先把这些数据全部序列化成 QML 的 `ListElement` 再显示——那太低效了，也不符合前后端分离的架构原则。
-
-Qt 提供的解决方案是 `QAbstractListModel`。你在 C++ 端继承这个类，实现几个虚函数，QML 就能通过 `ListView` 直接消费这个模型。数据留在 C++ 端管理，QML 只负责展示。
-
-### 5.2 实现 QAbstractListModel
-
-`QAbstractListModel` 继承自 `QAbstractItemModel`，但针对一维列表做了简化。你最少需要实现三个虚函数：`rowCount()` 返回数据总条数，`data()` 返回指定行列的数据，`roleNames()` 返回角色名到角色 ID 的映射。
+模型交回来的其实是一串编号加数据，而您在 delegate 里写的却是 `model.name`，中间那一步的翻译，是 `ListView` 包上去的 `QQmlDelegateModel` 替您做的。它创建每条 delegate 的时候，会把模型项的属性逐个和 delegate 声明的 `required property` 对号，对上了就装一条属性到属性的绑定（`qqmldelegatemodel.cpp:941–988`）：
 
 ```cpp
-// fruit_model.h
-#ifndef FRUIT_MODEL_H
-#define FRUIT_MODEL_H
-
-#include <QAbstractListModel>
-#include <QVector>
-
-struct FruitItem
-{
-    QString name;
-    QString color;
-    double price;
-    bool inStock;
-};
-
-class FruitModel : public QAbstractListModel
-{
-    Q_OBJECT
-
-public:
-    // 自定义角色枚举，对应 QML 中 model.xxx 的字段名
-    enum Roles {
-        NameRole = Qt::UserRole + 1,
-        ColorRole,
-        PriceRole,
-        InStockRole
-    };
-
-    explicit FruitModel(QObject *parent = nullptr);
-
-    // 必须实现的三个虚函数
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
-    QHash<int, QByteArray> roleNames() const override;
-
-    // QML 可调用的数据操作方法
-    Q_INVOKABLE void addFruit(const QString &name, const QString &color,
-                              double price, bool inStock);
-    Q_INVOKABLE void removeFruit(int index);
-    Q_INVOKABLE void clearAll();
-
-private:
-    QVector<FruitItem> m_fruits;
-};
-
-#endif // FRUIT_MODEL_H
+if (wasInRequired) {
+    QQmlAnyBinding binding;
+    binding = new QQmlPropertyToPropertyBinding(
+            engine, itemOrProxy, QQmlPropertyIndex(i),
+            targetProp.object(), targetProp.index());
+    binding.installOn(targetProp);
+}
 ```
 
-角色枚举是连接 C++ 数据和 QML 显示的关键。`roleNames()` 函数会返回一个映射，告诉 QML 「`NameRole` 这个角色对应的名字叫 `name`」。之后在 QML 的 delegate 里写 `model.name`，QML 引擎就会调用 C++ 的 `data()` 函数，传入对应的角色 ID，获取数据。
+所以您只要在 delegate 里写 `required property string name`，名字和模型的字段一致，数据就自动流进来了。而对不上的时候，有个明确的报错等着您，引擎把它写成了 `Required property %1 was not initialized`（`qqmlcomponent.cpp:1846`），意思是模型里找不到您的角色，而属性一直空着。您碰到它的时候，就把它和 `roleNames()` 返回的名字逐一比对，多半是拼写差了一截。
+
+您不写 `required property` 也能用 `model.name`，走的是上下文对象的老路，不过 required 的写法多了一层静态检查，工具能替您查出名字对没对上，新代码咱们建议照 required 走。
+
+## 改了 C++ 的数据，视图没刷新
+
+数据搬进 `QAbstractListModel` 之后了，您改的是自己手里的容器，而视图并不知道，除非您发了信号告诉它。配对的函数是 `beginInsertRows()` 和 `endInsertRows()`，前者把您的改动压进栈里，接着就发出了 `rowsAboutToBeInserted`（`qabstractitemmodel.cpp:2893–2900`），后者弹了栈并发出 `rowsInserted`（`qabstractitemmodel.cpp:2912–2916`），delegate 的创建和销毁就挂在了它们上面。删除您要用 `beginRemoveRows()` 和 `endRemoveRows()`（`qabstractitemmodel.cpp:2948`），整体重置还有 `beginResetModel()` 一对等着您。
 
 ```cpp
-// fruit_model.cpp
-#include "fruit_model.h"
-
-FruitModel::FruitModel(QObject *parent)
-    : QAbstractListModel(parent)
-{
-    // 初始测试数据
-    m_fruits = {
-        {"Apple", "#e74c3c", 5.5, true},
-        {"Banana", "#f1c40f", 3.2, true},
-        {"Grape", "#9b59b6", 12.0, false},
-        {"Orange", "#e67e22", 4.0, true},
-        {"Blueberry", "#3498db", 18.5, true},
-        {"Watermelon", "#2ecc71", 8.0, false}
-    };
-}
-
-int FruitModel::rowCount(const QModelIndex &parent) const
-{
-    if (parent.isValid()) {
-        return 0;
-    }
-    return m_fruits.size();
-}
-
-QVariant FruitModel::data(const QModelIndex &index, int role) const
-{
-    if (!index.isValid() || index.row() >= m_fruits.size()) {
-        return {};
-    }
-
-    const auto &fruit = m_fruits.at(index.row());
-    switch (role) {
-    case NameRole:
-        return fruit.name;
-    case ColorRole:
-        return fruit.color;
-    case PriceRole:
-        return fruit.price;
-    case InStockRole:
-        return fruit.inStock;
-    default:
-        return {};
-    }
-}
-
-QHash<int, QByteArray> FruitModel::roleNames() const
-{
-    return {
-        {NameRole, "name"},
-        {ColorRole, "fruitColor"},
-        {PriceRole, "price"},
-        {InStockRole, "inStock"}
-    };
-}
-
-void FruitModel::addFruit(const QString &name, const QString &color,
-                          double price, bool inStock)
+void FruitModel::addFruit(const QString &name, double price)
 {
     beginInsertRows(QModelIndex(), m_fruits.size(), m_fruits.size());
-    m_fruits.append({name, color, price, inStock});
+    m_fruits.append({name, price});
     endInsertRows();
 }
-
-void FruitModel::removeFruit(int index)
-{
-    if (index < 0 || index >= m_fruits.size()) {
-        return;
-    }
-    beginRemoveRows(QModelIndex(), index, index);
-    m_fruits.removeAt(index);
-    endRemoveRows();
-}
-
-void FruitModel::clearAll()
-{
-    beginResetModel();
-    m_fruits.clear();
-    endResetModel();
-}
 ```
 
-这里有几个非常关键但新手经常忽略的细节。`beginInsertRows()` 和 `endInsertRows()` 必须成对调用——它们通知视图「数据即将变化」和「数据变化完成」。如果你只修改了底层数据但没调用这两个函数，QML 视图不会收到任何通知，界面就不会更新。同理，`beginRemoveRows()` / `endRemoveRows()` 用于删除操作，`beginResetModel()` / `endResetModel()` 用于整体重置。
+顺序咱们要单独说，begin 那句要在您改动容器以前调，而 end 那句就跟着改动走，它们把改了哪些行包成一个完整的区间。您要是只动了容器、忘了这对函数，视图就收不到任何的信号，界面停在了旧数据上，您去查“改了没反应”的现象，十有八九漏的是它。
 
-这些函数的调用顺序也很讲究：`beginXxx()` 必须在修改数据之前调用，`endXxx()` 在修改之后调用。如果反过来，视图可能会读到不一致的数据状态，导致崩溃。
+## 把模型递给 QML 的两种姿势
 
-### 5.3 在 QML 中使用 C++ 模型
-
-在 `main.cpp` 中创建模型实例，通过 `setContextProperty` 注入：
+引擎要认得您的模型，您就得把对象递进去。常见的路是 `QQmlContext::setContextProperty()`（`qqmlcontext.cpp:213`、`qqmlcontext.cpp:261`），咱们在 `main.cpp` 里写上一行，QML 里就能直接写 `model: fruitModel` 了：
 
 ```cpp
-// main.cpp
-#include <QGuiApplication>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
-#include "fruit_model.h"
+FruitModel fruitModel;
+engine.rootContext()->setContextProperty("fruitModel", &fruitModel);
+```
 
-int main(int argc, char *argv[])
-{
-    QGuiApplication app(argc, argv);
+其实它用起来省事，可名字查找是有隐患的，您给的名字挂在根上下文里，全局都是能看见的，重名了您排查起来就费劲。所以官方在头文件说明里改过口风，`qqmlcontext.cpp:273–275` 那句注释建议您用单例或者常规的对象属性来注入。已经写好的 `setContextProperty` 咱们不劝您急着翻掉，新工程挑单例就是了。
 
-    QQmlApplicationEngine engine;
+## Repeater 全量实例化，视图才管回收
 
-    FruitModel fruitModel;
-    engine.rootContext()->setContextProperty("fruitModel", &fruitModel);
+您把同一个模型分别交给 `Repeater` 和 `ListView`，数据一多了，内存的表现就差得很远，咱们一起看。`Repeater` 的 `componentComplete()` 里面直接调了 `regenerate()`（`qquickrepeater.cpp:365–372`），把模型里的每一条都实例化出来，它没有可见区域的概念，几十条以内它是最省事的，上千条就把界面拖沉了。
 
-    const QUrl url(u"qrc:/QmlModelDelegateDemo/Main.qml"_qs);
+而 `ListView` 和 `GridView` 只造您看得见的那些条目，四周留了一条缓冲带，缓冲带的宽度由 `cacheBuffer` 控制，出厂值是 320 像素的（`qquickitemview.cpp:16–18`）。条目滚出了可见区域，视图就调了 `releaseItem()` 把它交还给模型（`qquickitemview.cpp:2529`），至于它是被销毁还是进了池，咱们下面一节看。
 
-    QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreated, &app,
-        [url](QObject *obj, const QUrl &objUrl) {
-            if (!obj && url == objUrl) {
-                QCoreApplication::exit(-1);
-            }
-        },
-        Qt::QueuedConnection);
+## 滚出视野的条目，销毁还是进池
 
-    engine.load(url);
+条目滚出了可见区域之后，视图的回收函数 `releaseItem()` 把它交给了模型层，模型层的 `release()` 会查一个标志（`qqmldelegatemodel.cpp:588–606`）：您的视图开着 `reuseItems`，对象就不销毁了，塞进了回收池并发 `itemPooled`，返回了 `Pooled`。标志没开的话走 `destroyCacheItem()`，对象当场拆掉了，返回的是 `Destroyed`。进了池的条目只是被藏了起来（`qquickitemview.cpp:2554–2556`，咱们看到它调的是 `setVisible(false)`），对象和里面的数据都还在。
 
-    return app.exec();
+```cpp
+if (reusableFlag == QQmlInstanceModel::Reusable) {
+    removeCacheItem(cacheItem);
+    m_reusableItemsPool.insertItem(cacheItem);
+    emit q_func()->itemPooled(cacheItem->index, cacheItem->object);
+    return QQmlInstanceModel::Pooled;
 }
 ```
 
-然后在 QML 中直接使用：
+其实 `reuseItems` 是个开关，出厂的时候它是关着的，而它其实改的就是回收的走法，您调 `setReuseItems(true)` 打开它，改的正是那个标志（`qquickitemview.cpp:708–727`）。长列表上您把它打开，滚动的创建开销能省下一大截，咱们觉得这一句是值得写的。
 
-```qml
-ListView {
-    model: fruitModel   // 直接引用 C++ 模型对象
+省出来的开销背后，有一个您容易写错的地方。池里的条目对象还活着，被复用的时候只是换了数据，所以 delegate 里的 `Component.onCompleted` 和 `Component.onDestruction` 数的是条目实例的生灭，跟数据是对不上号的。您要做的初始化如果得跟着数据走，就把它写在字段的变化信号里，或者靠 required property 的绑定带进来。模型析构的时候池会整个排空（`qqmldelegatemodel.cpp:188`），到了那一步，`onDestruction` 才对得上数据的终点。
 
-    delegate: Rectangle {
-        width: ListView.view.width
-        height: 60
+## delegate 写多重，滚动就多沉
 
-        Text {
-            text: model.name           // 对应 NameRole
-        }
-        Rectangle {
-            color: model.fruitColor    // 对应 ColorRole
-        }
-        Text {
-            text: "$" + model.price    // 对应 PriceRole
-        }
-    }
-}
-```
+回收池替您省的是创建次数，而单次创建的代价还压在 delegate 自己身上。您在 delegate 里套的层数越深，绑定表达式越多的话，每滚进一条新数据要算的东西就越多，掉帧就从这里开始了。高度要是能固定的，您就把它固定下来，视图排布时不必等每条的度量回来，缓冲带里预创建的那几条也能更快就位。滚动发卡的时候，咱们建议您从减层和固定高度两处入手，见效是最快的。
 
-字段名和 `roleNames()` 返回的映射完全对应。`NameRole` 映射到 `"name"`，所以在 delegate 里用 `model.name`；`ColorRole` 映射到 `"fruitColor"`，所以用 `model.fruitColor`。这个名字你可以随便取，但要保持一致——不一致的话 delegate 里拿到的值就是 `undefined`。
+## 另见
 
----
-
-## 6. 完整示例代码
-
-完整的项目包含 CMakeLists.txt、main.cpp、fruit_model.h/cpp 和 Main.qml，请参考 `src/examples/beginner/06-qml/06-qml-model-delegate-beginner/` 目录。示例中包含了一个 TabBar，分别展示 `ListView`（竖向列表）和 `GridView`（网格）两种视图模式，以及一个添加/删除水果的操作面板，所有数据都由 C++ 端的 `FruitModel` 驱动。
-
----
-
-## 7. 虚拟化与性能注意事项
-
-`ListView` 和 `GridView` 都有内置的虚拟化机制。这意味着不管你的 model 有多少条数据，实际创建的 delegate 实例数量等于可见区域内能显示的数量加上下各一个缓冲区。滚动时，离开视野的 delegate 会被回收到复用池，新的 delegate 从池中取出并填充新数据。这个机制大大减少了内存占用和实例化开销。
-
-但虚拟化也带来了一些需要注意的点。delegate 里的 `Component.onCompleted` 和 `Component.onDestruction` 不等价于数据的「创建」和「销毁」——它们只代表 delegate 这个 UI 组件的创建和回收。你不能在这两个信号里做数据的初始化或清理，因为同一个 delegate 可能被多条数据复用。正确的做法是使用 `onXXXChanged` 信号处理器或 `required property` 绑定来响应数据变化。
-
-另一个性能注意点是 delegate 的复杂度。每个 delegate 内部的元素越多、绑定表达式越复杂，滚动时的帧率就越低。如果发现列表滚动有卡顿，首先检查 delegate 里是否有不必要的嵌套和复杂绑定。一个简单的优化是把 delegate 的高度固定（避免高度计算触发额外布局），以及尽量减少 delegate 内的 `Loader` 和条件渲染。
-
-到这里就大功告成了。Model/Delegate/View 三角关系是 QML 数据驱动 UI 的基石，无论是纯 QML 的 `ListModel` 还是 C++ 的 `QAbstractListModel`，底层机制都是统一的。下一篇是入门层的最后一篇，我们来看 QML 的 Canvas 绘图和粒子系统。
-
+- [速查：QML Model/Delegate](/cheatsheet/06-qml/06-qml-model-delegate)，ListModel、ListView、GridView、Repeater 和 C++ 模型的用法速查。
+- [手册：C++ 与 QML 互操作](/beginner/06-qml/04-cpp-qml-interop)，属性、类型注册和对象注入。
+- [手册：Qt Quick Controls](/beginner/06-qml/03-qtquick-controls)，窗口骨架、点击链路和样式选择。
+- [教程：列表怎样复用一套条目外观：模型与委托](/gui/23-qml-from-widgets/06-list-model-and-delegate)，滚动时条目怎样入池和复用。
+- [教程：同一份通讯录，用 QListWidget 还是独立数据模型](/gui/11-views-of-one-dataset/01-qlistwidget-or-own-model)，该不该自己写模型。
+- [文档：ListView（Qt 6）](https://doc.qt.io/qt-6/qlistview.html)，[GridView（Qt 6）](https://doc.qt.io/qt-6/qml-qtquick-gridview.html)，[Repeater（Qt 6）](https://doc.qt.io/qt-6/qml-qtquick-repeater.html)，[QAbstractListModel（Qt 6）](https://doc.qt.io/qt-6/qabstractlistmodel.html)，[QAbstractItemModel（Qt 6）](https://doc.qt.io/qt-6/qabstractitemmodel.html)，[QQmlContext（Qt 6）](https://doc.qt.io/qt-6/qqmlcontext.html)。

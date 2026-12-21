@@ -1,43 +1,21 @@
 ---
-title: "Qt MQTT 客户端"
-description: "MQTT（Message Queuing Telemetry Transport）最初是 IBM 在 1999 年为油管远程监控设计的协议，设计目标是\"在不可靠网络上用最少的带宽传输最关键的数据\"。"
+title: "QMqttClient：连接、订阅和 QoS 的几个落点"
+description: "连接没建好时订阅和发布悄悄失败，客户端标识符会替您生成，消息到达走两条信号，Broker 把 QoS 降了下来怎么办，messageSent 到底在哪个握手步骤发出。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QMqttClient
+  - QMqttSubscription
+  - QMqttTopicFilter
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QMqttClient：连接、订阅和 QoS 的几个落点
 
-# Qt MQTT 客户端
+QMqttClient 是 QtMqtt 模块的核心类，管着您的 MQTT 客户端从连接到收发的完整生命周期，订阅和发布的函数都在它身上。订阅成功以后拿到的订阅对象是 QMqttSubscription，它是这个客户端的附属品，而 Broker 回来的每条消息则装在 QMqttMessage 里交给您，它们自己是不会发起连接的。
 
-
-## 1. 前言：万物互联时代的消息总线
-
-MQTT（Message Queuing Telemetry Transport）最初是 IBM 在 1999 年为油管远程监控设计的协议，设计目标是"在不可靠网络上用最少的带宽传输最关键的数据"。二十年过去了，它成了物联网领域的事实标准——智能家居、车联网、工业遥测、移动推送，几乎一切"小设备往云端报数据"的场景都在用 MQTT。原因和 Modbus 类似：协议极简、带宽占用小、实现成本低，但它在消息路由和可靠性方面的设计比 Modbus 现代得多。
-
-MQTT 的核心模型是发布/订阅（Publish/Subscribe）。和传统的请求/响应模式不同，发布者不需要知道谁在接收消息——它只管往一个"话题"（Topic）上发消息，订阅了这个话题的所有客户端都会收到。中间有一个 Broker（消息代理）负责路由分发。这种解耦模型在物联网场景里非常实用：传感器只管发数据，后台服务只管收数据，两者通过 Broker 中转，互不依赖。
-
-Qt 的 QtMqtt 模块提供了完整的 MQTT 5.0 和 3.1.1 客户端实现。这篇我们要做的是用 QMqttClient 连接 Broker、订阅话题、发布消息，把 MQTT 的核心交互流程全部走通。QoS 等级的区别和选择策略也会在实操中讲清楚——这三个等级（0/1/2）看起来简单，但选错了会导致消息丢失或者性能浪费，值得认真理解。
-
-## 2. 环境说明
-
-本篇基于 Qt 6.9.1，需要引入 `Qt6::Mqtt` 和 `Qt6::Widgets` 两个模块。CMake 配置如下：
-
-```cmake
-find_package(Qt6 REQUIRED COMPONENTS Core Mqtt Widgets)
-```
-
-QtMqtt 在 Qt 6 中是一个附加模块（Qt Add-On），在 Qt Installer 里需要单独勾选安装。某些发行版的包管理器中可能叫 `qt6-mqtt` 或类似名称。如果你从源码编译 Qt，QtMqtt 在 `qt5compat` 或者单独的 `qtmqtt` 仓库中。
-
-你需要一个 MQTT Broker 来测试。最简单的选择是用 Mosquitto（开源 Broker），Linux 上一条命令就能装好：`sudo apt install mosquitto`，装完默认监听 `localhost:1883`。Windows 和 macOS 上也有对应的安装包。如果你不想在本地安装，也可以用一些公共测试 Broker（比如 `test.mosquitto.org`），不过公共 Broker 的稳定性和安全性无法保证，仅适合开发测试。
-
-编译工具链方面，MSVC 2019+、GCC 11+ 均可，C++17 标准，CMake 3.26+ 构建系统。
-
-## 3. 核心概念讲解
-
-### 3.1 QMqttClient——连接 Broker 的入口
-
-QMqttClient 是 QtMqtt 的核心类，封装了 MQTT 客户端的完整生命周期：建立连接、订阅话题、发布消息、接收消息、断开连接。创建 QMqttClient 时需要指定 Broker 的地址和端口：
+创建的时候，您写的是地址和端口，然后调了一次连接：
 
 ```cpp
 #include <QMqttClient>
@@ -45,220 +23,84 @@ QMqttClient 是 QtMqtt 的核心类，封装了 MQTT 客户端的完整生命周
 auto *client = new QMqttClient(this);
 client->setHostname("localhost");
 client->setPort(1883);
-```
-
-QMqttClient 默认使用 MQTT 3.1.1 协议版本。如果你的 Broker 支持 MQTT 5.0 并且你想使用 5.0 的新特性（比如消息过期时间、原因码等），可以通过 setProtocolVersion() 切换：
-
-```cpp
-client->setProtocolVersion(QMqttClient::MQTT_5_0);
-```
-
-建立连接同样是异步的——调用 connectToHost() 后立即返回，连接结果通过 stateChanged 信号通知：
-
-```cpp
-connect(client, &QMqttClient::stateChanged, this,
-        [](QMqttClient::ClientState state) {
-    switch (state) {
-    case QMqttClient::Connected:
-        qDebug() << "已连接到 Broker";
-        break;
-    case QMqttClient::Disconnected:
-        qDebug() << "已断开";
-        break;
-    case QMqttClient::Connecting:
-        qDebug() << "正在连接...";
-        break;
-    default:
-        break;
-    }
-});
-
+connect(client, &QMqttClient::connected, this, &TelemetryPanel::onConnected);
 client->connectToHost();
 ```
 
-除了地址和端口，QMqttClient 还支持设置 ClientId（客户端标识符，Broker 用于区分不同客户端）、用户名/密码（如果 Broker 开启了认证）、WebSocket 传输模式等。ClientId 如果不设置，Qt 会自动生成一个 UUID。在某些 Broker 配置下，重复的 ClientId 会导致旧连接被踢掉——这在调试的时候可能会遇到。
+构建的时候您要在 `find_package` 里带上 `Mqtt` 组件，链接的库就是 `Qt6::Mqtt`。其实它是附加模块，装 Qt 的时候您要单独把它勾选上。
 
-断开连接用 disconnectFromHost()，同样是异步的：
+## 连接还没建好，subscribe 和 publish 直接给您失败
 
-```cpp
-client->disconnectFromHost();
-```
+您把订阅的代码写在了构造函数里，紧跟着调了 `connectToHost()`，一跑就发现日志里打出的是订阅失败，而话题名和 QoS 检查了都没有问题。原因就出在顺序上了，连接是异步的，`connectToHost()` 调完立即返回了，`Connected` 状态要等 Broker 回了 CONNACK 才有。
 
-QMqttClient 还提供了一个 brokerSessionSubscribed() 信号，用于检测 Clean Session 为 false 时重连后 Broker 是否恢复了之前的订阅状态。这在需要持久会话的场景中很有用。
+未连接的时候两个函数既不排队也不缓存，直接失败给您看。`subscribe()` 检查了状态，您传的不是 `Connected`，返回给您的就是空指针（`qmqttclient.cpp:403`），`publish()` 同样做了检查，返回的是 -1（`qmqttclient.cpp:472–477`）。您的代码里要是没有对着返回值做判断，一次调用就无声地过去了。
 
-### 3.2 subscribe——订阅话题与 messageReceived 信号
+所以订阅和发布的代码要挂在 `connected()` 信号后面，或者您自己盯着 `stateChanged` 再动手。
 
-连接成功之后，下一步是订阅感兴趣的话题。MQTT 的话题是一个用 `/` 分隔的层级路径，比如 `home/livingroom/temperature` 或者 `device/sensor01/status`。订阅时可以使用通配符：`+` 匹配单层，`#` 匹配多层。比如 `home/+/temperature` 会匹配 `home/livingroom/temperature` 和 `home/bedroom/temperature`，但不会匹配 `home/livingroom/humidity`；`home/#` 会匹配所有以 `home/` 开头的话题。
+## connectToHost 连着调两次，第二次悄悄忽略了
 
-```cpp
-// 订阅一个具体话题，QoS 级别 1
-auto *subscription = client->subscribe(
-    QMqttTopicFilter("home/livingroom/temperature"), 1);
+界面上有重连按钮的话，用户连按了两下，您会担心客户端把两条 CONNECT 都发出去。源码在入口就挡住了：状态是 `Connecting` 时直接返回，只打了一条调试日志说请求正在进行（`qmqttclient.cpp:542–545`），状态已经是 `Connected` 的时候也返回了，说已连接、把请求拒绝了（`qmqttclient.cpp:546–549`）。两条路径都是不发信号的，您的重连逻辑什么回执也收不到。
 
-if (!subscription) {
-    qWarning() << "订阅失败";
-}
-```
+您要做点按钮重连的功能，判断就写在您自己的这边，状态是 `Disconnected` 的时候才调 `connectToHost()`。
 
-subscribe() 返回一个 QMqttSubscription 指针。你可以通过这个指针获取订阅的状态（是否被 Broker 确认），也可以连接它的 messageReceived 信号来接收匹配该话题的消息。不过更常见的做法是直接用 QMqttClient 的 messageReceived 信号——它会转发所有已订阅话题的消息：
+## 客户端标识符不设，Qt 替您生成了
 
-```cpp
-connect(client, &QMqttClient::messageReceived, this,
-        [](const QByteArray &message,
-           const QMqttTopicName &topic) {
-    qDebug() << "收到消息:" << topic.name() << message;
-});
-```
+按照 MQTT 规范的要求，每个客户端都得带一个标识符的，您没有调过 `setClientId()` 的时候，构造函数里已经悄悄造好了一个：拿 `QUuid::createUuid()` 出一个 UUID，去掉了花括号和连字符，截成了 23 个字符（`qmqttclient.cpp:1022–1027`），正好是规范允许的最大长度。`clientId()` 读回来的就是它。
 
-messageReceived 的两个参数分别是消息内容和话题名称。话题名称是 Broker 转发时附带的实际话题（不是订阅时的通配符），你可以根据话题名称来区分消息来源。
+两个进程同时连着一个 Broker、又都忘了设标识符的话，UUID 让它们几乎不可能重名了。您要 Broker 上按标识符认客户端，那这一句 `setClientId()` 是不能省的，同一个标识符被两个连接同时用时怎么处理是 Broker 的事，各家的做法不一样。
 
-取消订阅用 unsubscribe()：
+## 默认值看清了：60 秒心跳、3.1.1、干净会话
 
-```cpp
-client->unsubscribe(QMqttTopicFilter("home/livingroom/temperature"));
-```
+构造出来的客户端带着三个默认值，都在私有类里写成了初始化值：心跳间隔 `keepAlive` 是 60 秒，协议版本定的是 MQTT 3.1.1，`cleanSession` 定的值是真（`qmqttclient_p.h:41–52`）。咱们把它列在这里：
 
-### 3.3 publish——发布消息
+| 项 | 默认值 | 换法 |
+| --- | --- | --- |
+| 协议版本 | `MQTT_3_1_1`（枚举值 4） | `setProtocolVersion(QMqttClient::MQTT_5_0)`（`qmqttclient.h:61–62`） |
+| 心跳间隔 | 60 秒 | `setKeepAlive(秒数)` |
+| 会话 | `cleanSession` 为真 | `setCleanSession(false)` |
 
-发布消息用 publish() 方法，需要指定话题、消息内容和 QoS 等级：
+协议版本值得咱们多说一句。MQTT 5.0 的那些附加属性，订阅属性、发布属性和原因码之类的，源码里每一处都判断了版本是 `MQTT_5_0` 才编码进报文的（`qmqttconnection.cpp:341`、`qmqttconnection.cpp:455`），您在 3.1.1 下传进去的属性会被静默丢掉。您的 Broker 支持 5.0 的话，版本这一句您就写在连接以前。
 
-```cpp
-// 发布消息，QoS 0
-client->publish(
-    QMqttTopicName("home/livingroom/temperature"),
-    QByteArray("23.5"), 0);
+## 消息到达走两条信号，客户端的每包必发
 
-// 发布消息，QoS 1
-client->publish(
-    QMqttTopicName("device/sensor01/status"),
-    QByteArray("{\"online\": true}"), 1);
-```
+收消息的时候您会发现有两个地方都能接：QMqttClient 有一个 `messageReceived`，QMqttSubscription 也有一个同名的。一条 PUBLISH 报文解析完了，两条都要发了。客户端的 `messageReceived` 在解析完报文的位置直接发出（`qmqttconnection.cpp:1645`），不管消息匹配不匹配您现有的任何订阅。然后代码再遍历您的活跃订阅，把匹配的挑了出来，逐个发订阅对象自己的 `messageReceived`（`qmqttconnection.cpp:1650–1657`）。
 
-publish() 返回一个 message ID。如果 QoS 等级大于 0，这个 ID 可以用来追踪消息的确认状态。QMqttClient 提供了 messageSent() 和 messageStatusChanged() 信号来通知消息的发送状态——QoS 1 下 messageSent 表示 Broker 已确认收到，QoS 2 下还有额外的投递完成确认。
+这里有个容易被忽视的细节，客户端信号带的参数是消息内容和话题名，订阅信号带的却是一个完整的 QMqttMessage，里面带了 QoS、retain 标志和属性。您要判断收到的消息是不是 retained 的，就得从订阅对象的信号接。
 
-消息内容是 QByteArray，也就是说你可以发任何二进制数据——纯文本、JSON、Protobuf、甚至图片都行。MQTT 协议本身不关心消息体的格式，格式由你的应用层约定。
+同一个话题订阅两次会怎样？第二次调用并没有发新的 SUBSCRIBE 报文，源码查了活跃订阅表，找到了就返回同一个实例（`qmqttconnection.cpp:468–470`），`subscribe()` 的注释里也写明了客户端是订阅的拥有者（`qmqttclient.cpp:391–393`）。所以您对同一个话题拿到两个指针到处用，它们其实是同一个对象，消息也就不会因此收双份了。
 
-### 3.4 QoS 等级 0/1/2——可靠性与性能的权衡
+话题通配符的匹配是这个客户端自己在本地做的：`#` 匹配了任意多层，`+` 匹配的是单层，`#` 还把父级话题自己也算了进去（`qmqtttopicfilter.cpp:208–211`）。另有一处您要知道，过滤器是 `+` 或 `#` 开头的通配时，`$` 开头的系统话题默认不参与匹配（`qmqtttopicfilter.cpp:200–205`），您想收 Broker 的 `$SYS` 数据，过滤器就要写全名了。
 
-MQTT 定义了三个 QoS（Quality of Service）等级，控制消息从发布者到 Broker 再到订阅者的投递可靠性。选择合适的 QoS 等级是 MQTT 使用中最关键的决策之一。
+## Broker 回的 QoS 比您要的低，qosChanged 会告诉您
 
-QoS 0（最多一次，At most once）：消息发出就不管了。发布者把消息发给 Broker，不等待确认，Broker 把消息转发给订阅者，也不等待确认。如果网络丢包，消息就丢了。优点是最低的带宽占用和延迟，适合高频且允许偶尔丢失的数据——比如传感器每秒上报一次温度，丢一两个采样点完全不影响业务。
+您用 QoS 2 订阅了一个话题，跑起来以后发现收到的消息 QoS 是 1。其实这不是客户端自作主张降级，SUBACK 报文里 Broker 写回了它实际授权的等级，源码收到以后拿它和您请求的比了比，不一样就把订阅对象的 QoS 改掉，发出了 `qosChanged`（`qmqttconnection.cpp:1518–1521`），注释里也说明 Broker 支持的等级可能低于请求（`qmqttconnection.cpp:1516–1517`）。
 
-QoS 1（至少一次，At least once）：消息保证至少到达一次。发布者发送消息后等待 Broker 的 PUBACK 确认，如果在超时时间内没有收到确认就重发。这意味着在网络不稳定的情况下，订阅者可能收到重复的消息。你的业务逻辑需要自己处理去重。适合不能丢但能容忍偶尔重复的场景——比如设备状态变更通知、告警消息。
+您对投递等级有要求的话，连这个信号记下实际生效的等级，不要只信自己传进去的那个数。消息的最终可靠性由发布和订阅两段里较低的一段决定，这是 MQTT 规范的分段协商，客户端这边忠实地照 SUBACK 执行了。
 
-QoS 2（恰好一次，Exactly once）：消息保证恰好到达一次。通过四步握手（PUBLISH -> PUBREC -> PUBREL -> PUBCOMP）实现，确保既不丢也不重复。缺点是开销最大——每条消息需要四次报文交换，延迟和带宽占用都显著增加。适合不能丢也不能重复的关键数据——比如计费数据、指令确认。
+## messageSent 不看您传的 QoS，看握走到了哪一步
 
-实际项目中，大部分物联网场景用 QoS 0 或 QoS 1 就够了。QoS 2 很少使用——如果你真的需要"恰好一次"语义，通常在应用层用唯一 ID 做幂等处理比依赖 QoS 2 更可靠。
+您用 QoS 0 发布了一条消息，等着 `messageSent` 来给您确认，结果它一直不来。这个信号发出的位置不在发布函数里，在握手的回程上：QoS 1 的消息要等 PUBACK 回来才发（`qmqttconnection.cpp:1747–1748`），QoS 2 的要等完整四步走完、收到了 PUBCOMP 才发（`qmqttconnection.cpp:1730–1731`）。QoS 0 的消息报文里根本没有报文标识符，源码也不会为它登记待确认的条目（`qmqttconnection.cpp:385–387`），所以 QoS 0 永远没有 `messageSent`。
 
-MQTT 的 QoS 是分段的：发布者到 Broker 一段，Broker 到订阅者另一段，两段独立协商。比如发布者用 QoS 2 发送，订阅者用 QoS 1 订阅，Broker 收到后会以 QoS 1 转发给订阅者——消息的最终 QoS 取两段中的较低值。
+您想在中途看到进度，就连 `messageStatusChanged` 好了，它的状态随握手推进：QoS 2 收到 PUBREC 的时候是 `Received`（`qmqttconnection.cpp:1743–1744`），收到 PUBREL 的时候是 `Released`（`qmqttconnection.cpp:1719–1720`），收到了 PUBCOMP 才是 `Completed`（`qmqttconnection.cpp:1730`）。发布函数返回的标识符就是配对用的钥匙，哪条消息确认到了，咱们拿 id 去对。
 
-## 4. 综合示例：MQTT 消息调试工具
+所以 QoS 0 是发出即忘，您要在程序里知道它发出去了，那您得靠 QoS 1 起。但是高频的小数据您就用 QoS 0，它省掉的正是这一来一回。
 
-把前面学的串起来，我们写一个 MQTT 消息调试工具。程序提供连接 Broker 的配置界面，支持订阅话题和发布消息，所有收到的消息显示在日志区。你可以用它来调试任何 MQTT 系统——只需要运行一个 Mosquitto Broker 就能实际测试发布和订阅的完整流程。
+## 干净会话关掉，重连以后有个信号告诉您订阅回来了
 
-完整代码见 `src/examples/beginner/05-other-modules/09-qtmqtt-beginner/`，下面是关键部分的讲解。
+`cleanSession` 默认定的是真，每次连接 Broker 都被当作了全新会话，断开以后订阅就没了。您把它设成假，Broker 在重连时会恢复上次的订阅，CONNACK 里的会话标志是 1 的话，源码就发出了 `brokerSessionRestored()`（`qmqttconnection.cpp:1407–1411`）。
 
-CMake 配置：
+这个信号到的时候订阅已经在了，您不用重新调 `subscribe()`，不过活跃订阅表在客户端这边是新建的，Broker 推来的消息客户端照收。您要持久会话的功能，就把 `setCleanSession(false)` 写在了连接以前，连上 `brokerSessionRestored` 做界面上的状态恢复。
 
-```cmake
-find_package(Qt6 REQUIRED COMPONENTS Core Mqtt Widgets)
-# ...
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE Qt6::Core Qt6::Mqtt Qt6::Widgets)
-```
+## 对象析构的时候，连接替您收了尾
 
-程序界面上方是连接配置和订阅区，中部是发布消息区，下方是消息日志。
+您把客户端挂在某个窗口上，窗口关了对象销毁，这时 TCP 连接还开着的话会不会漏？析构函数检查了内部状态，已连接的话就立起销毁标记，再调了一次 `disconnectFromHost()`（`qmqttclient.cpp:325–332`）。所以断开的 DISCONNECT 报文会发出去，不用您手写清理代码。
 
-连接 Broker 的核心代码：
+要注意的是断开是异步的，析构以后那些收尾报文发没发完就不一定了，您的日志里可能看不到。要严格保证 Broker 收到了退订和断开的报文，您就在关窗口以前自己显式调 `unsubscribe()` 和 `disconnectFromHost()`，把顺序交给您控制的代码。
 
-```cpp
-client_ = new QMqttClient(this);
-client_->setHostname(host_edit_->text());
-client_->setPort(port_spin_->value());
+## 另见
 
-// 可选：设置 ClientId
-client_->setClientId("qt-mqtt-example");
-
-connect(client_, &QMqttClient::stateChanged, this,
-        &MqttWindow::onStateChanged);
-connect(client_, &QMqttClient::messageReceived, this,
-        &MqttWindow::onMessageReceived);
-
-client_->connectToHost();
-```
-
-订阅话题：
-
-```cpp
-void onSubscribe()
-{
-    QString topic = sub_topic_edit_->text();
-    int qos = sub_qos_combo_->currentIndex();
-    auto *sub = client_->subscribe(
-        QMqttTopicFilter(topic), qos);
-    if (sub) {
-        appendLog("已订阅: " + topic
-                  + " (QoS " + QString::number(qos) + ")");
-    } else {
-        appendLog("订阅失败: " + topic);
-    }
-}
-```
-
-发布消息：
-
-```cpp
-void onPublish()
-{
-    QString topic = pub_topic_edit_->text();
-    QByteArray payload = pub_payload_edit_->toPlainText().toUtf8();
-    int qos = pub_qos_combo_->currentIndex();
-
-    client_->publish(QMqttTopicName(topic), payload, qos);
-    appendLog("已发布 -> " + topic
-              + " [" + QString::number(payload.size()) + " bytes]"
-              + " (QoS " + QString::number(qos) + ")");
-}
-```
-
-消息接收：
-
-```cpp
-void onMessageReceived(const QByteArray &message,
-                       const QMqttTopicName &topic)
-{
-    appendLog("收到 <- " + topic.name()
-              + ": " + QString::fromUtf8(message));
-}
-```
-
-运行程序后，先连接到本地 Mosquitto Broker（localhost:1883），然后在订阅区输入一个话题（比如 `test/topic`）点订阅，在发布区输入同一个话题和一条消息文本点发布。你会看到消息出现在日志区——消息从你的发布端发出，经过 Broker 路由，再回到你的订阅端接收。如果你打开两个程序实例，分别用不同的话题订阅，可以模拟多客户端的发布/订阅交互。
-
-## 5. 练习项目
-
-练习项目：MQTT 设备遥测面板。
-
-我们要做一个简单的设备遥测数据展示面板。假设有多个传感器通过 MQTT 上报温度和湿度数据，消息格式为 JSON（如 `{"temperature": 23.5, "humidity": 65.2}`），话题格式为 `device/{deviceId}/telemetry`。
-
-完成标准是这样的：程序订阅 `device/+/telemetry` 通配话题，收到消息后解析 JSON，用 QLabel 显示每个设备的最新温湿度数据；设备列表动态更新——发现新设备就添加到界面，已有设备就更新数值；如果某个设备超过 30 秒没有新数据，对应的显示区域变为灰色表示离线；使用 QJsonDocument 解析 JSON，使用 QTimer 检查设备超时。
-
-几个实现提示：用 QMap 或 QHash 以 deviceId 为键存储设备数据和时间戳，消息到达时更新对应条目并刷新显示；QTimer 每 5 秒检查一次所有设备的最后活跃时间，超过 30 秒的标记为离线；话题名用 split('/') 分割提取 deviceId；QVBoxLayout 动态添加/更新每个设备的 QLabel 组。
-
-## 6. 官方文档参考
-
-[Qt 文档 · QtMqtt 模块](https://doc.qt.io/qt-6/qtmqtt-index.html) -- MQTT 模块总览
-
-[Qt 文档 · QMqttClient](https://doc.qt.io/qt-6/qmqttclient.html) -- MQTT 客户端核心类
-
-[Qt 文档 · QMqttSubscription](https://doc.qt.io/qt-6/qmqttsubscription.html) -- 订阅对象
-
-[Qt 文档 · QMqttMessage](https://doc.qt.io/qt-6/qmqttmessage.html) -- MQTT 消息封装
-
-*(链接已验证，2026-04-23 可访问)*
-
----
-
-到这里就大功告成了。MQTT 的核心交互流程其实很简单：QMqttClient 连接 Broker，subscribe 订阅话题，publish 发布消息，messageReceived 信号接收消息。四个步骤走完，你就掌握了 MQTT 客户端开发的基础。QoS 等级的选择是实际项目中最需要认真考虑的部分——大部分物联网场景用 QoS 0 或 1 就够了，别为了"可靠性"无脑上 QoS 2，那个四步握手的开销在大量消息的场景下会显著影响吞吐。把发布/订阅模型和 QoS 等级搞清楚之后，对接任何 MQTT 系统都不是问题。
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
+- [速查：QMqttClient](/cheatsheet/05-other-modules/09-qtmqtt)，创建、连接、订阅、发布和 QoS 的速查卡。
+- [手册：Qt WebSocket 服务端](/beginner/05-other-modules/19-qtwebsockets-server)，另一套消息推送通道的用法。
+- [手册：Modbus 总线](/beginner/05-other-modules/08-qtserialbus-modbus)，工业现场另一条常用的总线协议。
+- [教程：在 Qt MQTT 订阅界面分清历史值、当前值与离线状态](/gui/20-devices-and-field-data/04-mqtt-history-current-offline)，retain 标志和断线离线的实测。
+- [文档：QMqttClient（Qt 6）](https://doc.qt.io/qt-6/qmqttclient.html)，[QMqttSubscription](https://doc.qt.io/qt-6/qmqttsubscription.html)，[QMqttTopicFilter](https://doc.qt.io/qt-6/qmqtttopicfilter.html)。

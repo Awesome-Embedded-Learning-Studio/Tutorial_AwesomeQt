@@ -1,607 +1,112 @@
 ---
-title: "QtSvg 矢量图形"
-description: "做 GUI 开发迟早会遇到图标模糊的问题。你画了一个 32x32 的 PNG 图标，在 1080p 屏幕上看着挺清晰，放到 4K 屏幕上或者高 DPI 缩放下就糊成马赛克了。"
+title: "QSvgRenderer 与 QSvgWidget：矢量图的加载、比例和动画"
+description: "QSvgWidget 为什么把图拉满整个控件，加载成没成功从哪里问，怎么把 SVG 画到 QImage 上当图标，一张 SVG 里的一块怎么单独渲染，动画靠什么推进，解析选项为什么要在 load 以前设，QPainter 画的东西怎么写回 SVG 文件。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QSvgRenderer
+  - QSvgWidget
+  - QSvgGenerator
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QSvgRenderer 与 QSvgWidget：矢量图的加载、比例和动画
 
-# QtSvg 矢量图形
+QtSvg 模块管的是 SVG 矢量图的解析和渲染，您在界面上显示一张 SVG，用的是 QSvgWidget，要把 SVG 画到 QImage、QPixmap 的画布上，用的是 QSvgRenderer，想把 QPainter 画出来的东西写成 SVG 文件，用的是 QSvgGenerator，三个类的分工是这样的。您在项目里用位图图标，高分屏上一放大就发糊了，换 SVG 的话一套文件就够，QIcon 挑尺寸的规律，教材的 [QImage、QPixmap、QIcon](/beginner/02-qtgui/03-image-pixmap) 一页讲过了。
 
-
-## 1. 前言：位图缩放的那道坎，SVG 帮你跨过去
-
-做 GUI 开发迟早会遇到图标模糊的问题。你画了一个 32x32 的 PNG 图标，在 1080p 屏幕上看着挺清晰，放到 4K 屏幕上或者高 DPI 缩放下就糊成马赛克了。换一张 128x128 的？在普通屏幕上又显得过大，还得写一堆缩放逻辑。这个问题的根本原因是位图的像素是固定的——放大就是插值，插值就是模糊，没有例外。
-
-SVG（Scalable Vector Graphics）从根本上解决了这个问题。矢量图存储的是绘制路径而不是像素点，不管放大到什么尺寸，渲染引擎都会重新计算路径，永远不会模糊。Qt 的 QtSvg 模块提供了对 SVG 的完整支持——从最简单的"显示一个 SVG 文件"到在 QPainter 中灵活渲染 SVG、动态修改 SVG 颜色、把 SVG 用作高 DPI 图标。这篇我们要做的是把 QtSvg 的核心 API 全部摸一遍，从 QSvgWidget 直显到 QSvgRenderer 深度渲染，一条线走到底。
-
-## 2. 环境说明
-
-本篇基于 Qt 6.9.1，需要引入 `Qt6::Svg`、`Qt6::SvgWidgets` 和 `Qt6::Widgets` 三个模块。CMake 配置需要 `find_package(Qt6 REQUIRED COMPONENTS Core Svg SvgWidgets Widgets)`。QtSvg 在 Qt 6 中被拆分成了两个模块：`Qt6::Svg` 提供核心的 `QSvgRenderer` 类（不依赖 Widgets），`Qt6::SvgWidgets` 提供 `QSvgWidget` 控件（依赖 Widgets）。如果你的项目只需要渲染 SVG 到自定义画布而不需要专门的 SVG 控件，只引入 `Qt6::Svg` 就够了。
-
-Qt 6 的 SVG 支持基于一个内置的 SVG 解析器，支持 SVG 1.1 规范的绝大部分特性，包括路径、渐变、裁剪、遮罩、滤镜等。对于 CSS 动画和 JavaScript 交互这类 Web 特性，QtSvg 不支持——它毕竟不是一个浏览器引擎。编译工具链方面，MSVC 2019+、GCC 11+ 均可，C++17 标准，CMake 3.26+ 构建系统。
-
-## 3. 核心概念讲解
-
-### 3.1 QSvgWidget——最简单的 SVG 显示方式
-
-如果你只需要在界面上显示一个 SVG 文件，什么都不用做，`QSvgWidget` 直接搞定。它是一个 QWidget 子类，内部封装了 `QSvgRenderer`，提供了加载和显示 SVG 的快捷接口：
+显示一张 SVG 您只要一行，文件路径和父对象一起传进去就行了：
 
 ```cpp
 #include <QSvgWidget>
 
-// 从文件加载
-QSvgWidget *svgWidget = new QSvgWidget(":/icons/logo.svg", this);
-svgWidget->setFixedSize(200, 200);
-
-// 或者运行时加载
-svgWidget->load(QString(":/icons/arrow.svg"));
-svgWidget->load(QByteArray(svgData));  // 也可以从 QByteArray 加载
+auto *view = new QSvgWidget(":/icons/logo.svg", this);
+view->renderer()->setAspectRatioMode(Qt::KeepAspectRatio);
 ```
 
-`QSvgWidget` 会自动缩放 SVG 内容以填满控件区域，保持宽高比。你不需要手动处理缩放逻辑——不管控件多大，SVG 都会重新渲染，不会模糊。`setFixedSize()` 固定控件尺寸，如果你希望 SVG 跟随窗口缩放，把它放到布局里就行。
+## QSvgWidget 拿整块控件当画布，比例默认是不保的
 
-`QSvgWidget` 还提供了 `renderer()` 方法，返回内部的 `QSvgRenderer` 指针。这意味着你可以先用 `QSvgWidget` 快速显示 SVG，然后通过 `renderer()` 获取底层渲染器来做更高级的操作（比如访问特定元素、查询尺寸等），不需要重新创建渲染器。
+您放一个 24×24 的图标进一个 200×100 的 QSvgWidget，看到的图形被横向拉宽了。控件的绘制只有一行，它把渲染器直接画在了整个控件上（`qsvgwidget.cpp:165–173`），没给您留白，也没替您居中。渲染器往目标上铺的时候走哪条路，`mapSourceToTarget` 里分了岔（`qsvgtinydocument.cpp:450–466`），比例没被要求保持的话，横竖两个方向就各自缩放了，图形拉变形了，比例被要求保持的话，缩放就按比例来了，塞进目标里再居中摆好了。
 
-有一点需要注意：`QSvgWidget` 默认的 sizeHint 是 SVG 文件的原始尺寸（viewBox 大小）。如果你不设置固定尺寸，它可能会撑得很大。在布局中使用时建议设置 sizePolicy 为 `Ignored` 或者手动设置最大尺寸，避免 SVG 把整个布局撑坏。
+默认走的是拉满的路，`aspectRatioMode()` 读出来的默认值是 `Qt::IgnoreAspectRatio`（`qsvgrenderer.cpp:303–309`）。您想保住比例，`load()` 以前您就调 `renderer()->setAspectRatioMode(Qt::KeepAspectRatio)`（`qsvgrenderer.cpp:312–320`），宽高差出来的地方就留成空白了。您把控件交给布局来缩放的话，窗口一变它就跟着变了，配上保比例的设置就是常用的做法。
 
-### 3.2 QSvgRenderer——在 QPainter 中灵活渲染 SVG
+## load() 成没成功，控件不告诉您，得问渲染器
 
-`QSvgWidget` 适合简单的"显示"场景，但如果你需要在自定义的绘图逻辑中使用 SVG——比如在 `QPainter` 画布上渲染 SVG、把 SVG 画到 `QPixmap` 或 `QImage` 上、或者在 `QPaintDevice` 的某个特定区域渲染 SVG——就需要直接使用 `QSvgRenderer`。
-
-`QSvgRenderer` 是 QtSvg 的核心引擎。它负责解析 SVG 文件并提供渲染接口：
+文件路径写错了，或者资源里根本没有该有的图标，QSvgWidget 的 `load()` 给您的返回值是 `void`（`qsvgwidget.cpp:178–184`），界面上留给您的就是一块空白，它不给您警告，也不给您弹窗。能问的地方在渲染器上，`QSvgRenderer::load()` 自己返回的是 `bool`（`qsvgrenderer.cpp:438–443`），解析失败的话它是 `false`，`isValid()` 查的是手里有没有解析成功的文档（`qsvgrenderer.cpp:175–179`）。所以路径加载您走渲染器上的重载：
 
 ```cpp
-#include <QSvgRenderer>
-#include <QPainter>
+auto *view = new QSvgWidget(this);
+const QString path = QStringLiteral(":/icons/logo.svg");
+if (!view->renderer()->load(path))
+    qWarning() << "SVG 解析失败" << path;
+```
 
-// 加载 SVG
-QSvgRenderer renderer(QString(":/icons/gear.svg"));
+加载失败还有一处看得见的后果在尺寸上。`sizeHint()` 在文档有效的时候返回 `defaultSize()`，无效的时候返回的是固定的 128×64（`qsvgwidget.cpp:120–127`），您把它放进布局而不做检查，失败时它就按这个默认尺寸占一块地方了，您看到的只是一个空盒子。
 
-if (!renderer.isValid()) {
-    qWarning() << "Failed to load SVG";
-    return;
-}
+## 画到 QImage 和 QPixmap 上的活归渲染器
 
-// 在 QImage 上渲染（用于生成高分辨率位图）
-QImage image(256, 256, QImage::Format_ARGB32);
+QSvgWidget 只能画自己控件上的一块，您要把 SVG 画成位图，比如给一枚图标准备几个尺寸的 pixmap 的话，用的就是 QSvgRenderer 了。`render()` 您能用的重载有三个（`qsvgrenderer.cpp:473–482`、`494–504`、`510–518`），不带边界的画满整个设备，带 QRectF 的把输出缩放进传入的矩形里去：
+
+```cpp
+QSvgRenderer renderer(":/icons/close.svg");
+QImage image(64, 64, QImage::Format_ARGB32);
 image.fill(Qt::transparent);
-
 QPainter painter(&image);
-renderer.render(&painter);  // 渲染到整个画布
+renderer.render(&painter);
 painter.end();
-
-image.save("gear_256.png");
 ```
 
-`render()` 有两个重载版本。无参版本渲染到整个 `QPaintDevice`，带 `QRectF` 参数的版本渲染到指定矩形区域：
+带矩形参数的重载有个要留意的点，文档写明了矩形非空的时候输出会缩放去填满它，SVG 自带的宽高比是被忽略的（`qsvgrenderer.cpp:505–516`）。您想保住比例的话，矩形就自己按比例算好了再传进去。渲染出来的位图交给 `QIcon::addPixmap()` 登记进图标，您几个尺寸各渲染一遍，高 DPI 屏上要哪个尺寸的话，QIcon 自己就替您挑了，做法和教材里对位图的做法是同一路。
+
+## 一张 SVG 里取一块来渲染，用 elementId
+
+SVG 文件里的元素可以带上 `id`，您把一套图标塞进同一个文件，每个图标用一个带 `id` 的 `<g>` 分组，就能用渲染器的按元素接口单独取了。`elementExists()` 查的是元素的 id 存不存在，文档注释里写明了它只认能渲染的元素，渐变定义也有自己的 id，不过它不参与渲染，查是查不到的（`qsvgrenderer.cpp:556–573`）。`boundsOnElement()` 给您元素的边界矩形（`qsvgrenderer.cpp:544–551`），`render()` 带 elementId 的重载只画该元素，边界您不传的话元素会被铺满整个设备（`qsvgtinydocument.cpp:274–291`）：
 
 ```cpp
-// 渲染到指定区域（自动缩放）
-renderer.render(&painter, QRectF(10, 10, 100, 100));
-```
-
-这种在 `QPainter` 中渲染 SVG 的方式非常灵活。你可以在同一个 `QPainter` 上画多个 SVG，可以和 `drawText()`、`drawRect()` 等其他绘图操作混用，还可以利用 QPainter 的变换矩阵（translate、rotate、scale）对 SVG 做旋转、缩放等操作。
-
-一个常见的用途是把 SVG 渲染到 `QPixmap` 上用作图标。这种方式结合了 SVG 的矢量优势和 `QPixmap` 的显示效率——渲染一次后，后续的显示操作使用缓存的位图，不需要每次都重新解析 SVG：
-
-```cpp
-QPixmap renderSvgToPixmap(const QString &svgPath, int size)
-{
-    QSvgRenderer renderer(svgPath);
-    QPixmap pixmap(size, size);
-    pixmap.fill(Qt::transparent);
-
-    QPainter painter(&pixmap);
-    renderer.render(&painter);
-    painter.end();
-
-    return pixmap;
-}
-
-// 使用
-QPixmap icon = renderSvgToPixmap(":/icons/close.svg", 32);
-button->setIcon(icon);
-```
-
-### 3.3 SVG 动态着色——修改 SVG 的颜色
-
-SVG 文件本质上是 XML 文本，里面的颜色是通过 `fill`、`stroke` 等 CSS 属性指定的。这意味着你可以通过修改 SVG 文本来实现动态着色——比如根据主题色动态改变图标的颜色。
-
-最直接的方式是字符串替换。假设你的 SVG 文件中使用了特定的占位色（比如 `#FF0000` 或者一个 CSS class），你可以加载 SVG 文本后替换颜色：
-
-```cpp
-QString recolorSvg(const QString &svgPath, const QColor &newColor)
-{
-    QFile file(svgPath);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        return {};
-    }
-    QString svgContent = QString::fromUtf8(file.readAll());
-
-    // 替换所有 fill="#FF0000" 为新颜色
-    QString colorHex = newColor.name();  // 如 "#00FF00"
-    svgContent.replace("fill=\"#FF0000\"", QString("fill=\"%1\"").arg(colorHex));
-
-    return svgContent;
-}
-
-// 使用
-QString coloredSvg = recolorSvg(":/icons/heart.svg", QColor("#E74C3C"));
-QSvgRenderer renderer(coloredSvg.toUtf8());
-```
-
-这种方式简单粗暴，但对简单的 SVG 够用了。如果你的 SVG 结构比较复杂（用了 CSS class、渐变、多个颜色），推荐使用 `QSvgRenderer` 的 `setViewBox()` 配合 `QPainter` 的 `setOpacity()` 或者使用 CSS class 来区分不同可着色区域。
-
-另一个更优雅的方案是在 SVG 中使用 `currentColor` 关键字。`currentColor` 是 CSS 规范中定义的特殊颜色值，它会继承父元素的 `color` 属性。QtSvg 支持通过 `QSvgRenderer` 设置默认的 CSS 样式。如果你的 SVG 图标设计时就使用了 `fill="currentColor"`，那么着色就变得非常简单：
-
-```xml
-<!-- icon.svg -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <path fill="currentColor" d="M12 2L2 7l10 5 10-5-10-5z"/>
-</svg>
-```
-
-不过 QtSvg 对 CSS 样式继承的支持有限，实际项目中更可靠的做法还是直接替换 SVG 文本中的颜色值。
-
-### 3.4 SVG 在图标系统中的使用——高 DPI 适配
-
-在高 DPI 屏幕上，位图图标需要提供多套分辨率（1x、2x、3x），维护成本很高。SVG 天然支持任意缩放，一套 SVG 文件就能适配所有分辨率。
-
-在 Qt 的图标系统中使用 SVG 有两种方式。第一种是直接把 SVG 文件加入 Qt 资源系统（.qrc），然后通过文件路径加载。第二种是把 SVG 渲染成 `QPixmap` 后设置到 `QIcon` 上。
-
-推荐的做法是为每个需要的尺寸渲染一次 SVG 并缓存：
-
-```cpp
-#include <QIcon>
-#include <QPixmapCache>
-
-QIcon createSvgIcon(const QString &svgPath)
-{
-    QIcon icon;
-
-    // 为常见 DPI 缩放因子渲染多个尺寸
-    const QList<int> sizes = {16, 24, 32, 48, 64};
-
-    QSvgRenderer renderer(svgPath);
-    if (!renderer.isValid()) {
-        return icon;
-    }
-
-    for (int size : sizes) {
-        QPixmap pixmap(size, size);
-        pixmap.fill(Qt::transparent);
-
-        QPainter painter(&pixmap);
-        renderer.render(&painter);
-        painter.end();
-
-        icon.addPixmap(pixmap);
-    }
-
-    return icon;
+QSvgRenderer renderer(":/icons/sprite.svg");
+if (renderer.elementExists("icon-home")) {
+    QRectF bounds = renderer.boundsOnElement("icon-home");
+    renderer.render(&painter, "icon-home",
+                    QRectF(QPointF(0, 0), bounds.size()));
 }
 ```
 
-Qt 的 `QIcon` 会根据当前控件的设备像素比（`devicePixelRatio`）自动选择最合适尺寸的 pixmap。在高 DPI 屏幕上，一个 32px 的控件实际需要 64px 的像素数据（2x 缩放），`QIcon` 会自动选择 64px 的那个 pixmap。如果你使用 SVG 渲染，所有的尺寸都是矢量计算出来的，不会有模糊的问题。
+id 写错了会怎样，渲染器不给您发警告，也不给您返回失败，它走的是一条调试日志，打印 `Couldn't find node` 就直接回来了（`qsvgtinydocument.cpp:276–278`），所以按元素渲染以前，您用 `elementExists()` 问一遍才是稳的。您把一套图标收进一个文件，省下来的是加载和解析的次数，SVG 全文只解析一遍就够了，每个图标各取各的，您的界面要图标很多的话，省下来的开销就看得见了。
 
-更高级的方案是结合 `QPixmapCache` 做全局缓存，避免重复渲染：
+## 动画是定时器推着 repaintNeeded 走的
 
-```cpp
-QPixmap renderCachedSvg(const QString &svgPath, int size)
-{
-    QString cacheKey = svgPath + QString("_%1").arg(size);
+SVG 文件里的 SMIL 动画，QtSvg 是支持的，推进的机制咱们值得看一眼。渲染器的内部有一个定时器，文档带动画、动画开关是打开的、帧率大于零，三个条件都成立它就启动了，间隔算的是 `1000 / fps`，超时发的是 `repaintNeeded()`（`qsvgrenderer.cpp:87–100`），出厂的帧率是 30（`qsvgrenderer.cpp:75`）。QSvgWidget 在构造的时候把这个信号连到了自己的 `update()`（`qsvgwidget.cpp:80–87`），每一帧到了就重绘一次控件，驱动代码您一行都不用写。
 
-    QPixmap cached;
-    if (QPixmapCache::find(cacheKey, &cached)) {
-        return cached;
-    }
+开关的归属有两层。渲染器上的 `animationEnabled` 属性，出厂默认是打开的（`qsvgrenderer.cpp:119`）。控件的层面另有一个事件过滤器，显示的时候打开动画，隐藏的时候关掉了，不给看不见的动画烧定时器（`qsvgwidget.cpp:60–67`）。还有一处容易让您困惑，`load()` 发现控件当时不可见的话，它顺手把动画关了（`qsvgwidget.cpp:178–184`），等控件显示时事件过滤器再替您打开。静态的 SVG 文件用不上它们，文件里真有动画而它不动了，您就一层一层地查。
 
-    QSvgRenderer renderer(svgPath);
-    QPixmap pixmap(size, size);
-    pixmap.fill(Qt::transparent);
+## 解析选项要在 load 以前设
 
-    QPainter painter(&pixmap);
-    renderer.render(&painter);
-    painter.end();
+您用 `setOptions()` 能给解析和渲染加限制，能选的项数得过来，它们的定义在 `QtSvg::Option` 枚举里（`qtsvgglobal.h:13–27`），`Tiny12FeaturesOnly` 只收 SVG Tiny 1.2 的一小套特性，`AssumeTrustedSource` 的意思是您信任手里的文件，`DisableSMILAnimations` 和 `DisableCSSAnimations` 管的就是两类动画的开关。关键的地方在时机，控件的文档写明了选项必须在 `load()` 以前设好才有作用（`qsvgwidget.cpp:145–160`），因为渲染树是在解析的时候建起来的，文件加载完了再改选项，对已经建好的树是不生效的。
 
-    pixmap.setDevicePixelRatio(1.0);  // 不让 Qt 二次缩放
-    QPixmapCache::insert(cacheKey, pixmap);
+全局的默认值也有一个口子，环境变量 `QT_SVG_DEFAULT_OPTIONS` 能在运行时改掉出厂的默认选项（`qsvgrenderer.cpp:108–112`），您不想改代码、只想给某个部署环境关掉动画的话，用它就合适了。您的 SVG 都是自己出的静态文件的话，选项您可以整个跳过去，要渲染来路不明的文件，`AssumeTrustedSource` 就别加了，动画的开关看您的场景来定。
 
-    return pixmap;
-}
-```
+## QSvgGenerator 把 QPainter 画出来的东西写成 SVG 文件
 
-这种缓存策略在图标密集的界面（工具栏、列表视图）中非常有效——首次渲染后，后续的图标加载基本是零开销的。
-
-### 3.5 访问 SVG 内部元素
-
-`QSvgRenderer` 提供了访问 SVG 内部 DOM 元素的能力。通过 `elementId`，你可以获取 SVG 中特定元素的边界矩形，或者只渲染 SVG 的某一部分：
+方向反过来走也是通的。QSvgGenerator 是 QPaintDevice 的子类（`qsvggenerator.h:22–24`），您拿 QPainter 往它上面画，画出来的每一条指令被写成了 SVG 文本，落进您指定的文件。标题、描述、文件名、输出设备、分辨率都是它的属性（`qsvggenerator.h:27–33`），格式您在 `SvgTiny12` 和 `Svg11` 两档里选（`qsvggenerator.h:35–38`），分辨率出厂值定的是 72（`qsvggenerator.cpp:61`）：
 
 ```cpp
-QSvgRenderer renderer(QString(":/icons/complex.svg"));
-
-// 检查元素是否存在
-if (renderer.elementExists("arrow-left")) {
-    // 获取元素的边界矩形（SVG 坐标系）
-    QRectF bounds = renderer.boundsOnElement("arrow-left");
-
-    // 只渲染指定元素
-    QImage image(64, 64, QImage::Format_ARGB32);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    renderer.render(&painter, "arrow-left");
-    painter.end();
-}
+QSvgGenerator generator;
+generator.setFileName("scene.svg");
+generator.setSize(QSize(200, 200));
+generator.setViewBox(QRect(0, 0, 200, 200));
+QPainter painter;
+painter.begin(&generator);
+painter.drawEllipse(50, 50, 100, 100);
+painter.end();   // end 之后文件里才有完整的内容
 ```
 
-这个功能在 SVG sprite sheet 中特别有用。你可以把多个图标放在同一个 SVG 文件中，每个图标用 `<g id="icon-name">` 分组，然后通过 `elementId` 单独渲染每一个。这样做的好处是只需要加载和解析一次 SVG 文件，就能获取里面所有图标，减少了文件 I/O 和解析开销。
-
-SVG 文件的结构如下：
-
-```xml
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <g id="icon-home">
-    <path d="M10 30 L30 10 L50 30 L50 50 L10 50 Z"/>
-  </g>
-  <g id="icon-settings">
-    <circle cx="30" cy="80" r="15"/>
-  </g>
-  <g id="icon-close">
-    <line x1="80" y1="10" x2="110" y2="40"/>
-    <line x1="110" y1="10" x2="80" y2="40"/>
-  </g>
-</svg>
-```
-
-加载后用 `renderer.render(&painter, "icon-home")` 就只渲染 home 图标。这种 sprite 技术在 Web 前端里很常见，在 Qt 里同样适用。
-
-## 4. 综合示例：SVG 查看器与着色工具
-
-把前面学的串起来，我们写一个 SVG 查看器，支持加载显示、缩放、动态着色和元素提取。程序使用 `QSvgWidget` 显示 SVG，通过 `QSvgRenderer` 实现着色和元素访问，提供缩放控制和颜色修改功能。
-
-完整代码见 `src/examples/beginner/05-other-modules/06-qtsvg-beginner/`，下面是关键部分的讲解。
-
-CMake 配置需要引入 Svg 和 SvgWidgets：
-
-```cmake
-find_package(Qt6 REQUIRED COMPONENTS Core Svg SvgWidgets Widgets)
-# ...
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE Qt6::Core Qt6::Svg Qt6::SvgWidgets Qt6::Widgets)
-```
-
-程序结构：中央是 `QSvgWidget` 显示 SVG，右侧面板包含缩放滑块、颜色选择器、元素列表、打开文件按钮。
-
-SVG 加载与显示的核心代码：
-
-```cpp
-// 打开文件
-connect(openButton, &QPushButton::clicked, this, [this, svgWidget]() {
-    QString file = QFileDialog::getOpenFileName(
-        this, "选择 SVG 文件", {},
-        "SVG Files (*.svg);;All Files (*)");
-    if (!file.isEmpty()) {
-        currentSvgPath_ = file;
-        svgWidget->load(file);
-        updateElementList();
-    }
-});
-```
-
-动态着色的实现——读取 SVG 文本，替换所有 `fill` 颜色：
-
-```cpp
-void applyColor(QSvgWidget *widget, const QString &svgPath, const QColor &color)
-{
-    QFile file(svgPath);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-    QString content = QString::fromUtf8(file.readAll());
-
-    // 使用正则替换 fill="..." 属性
-    QRegularExpression regex(R"(fill="[^"]*")");
-    content.replace(regex, QString("fill=\"%1\"").arg(color.name()));
-
-    widget->load(content.toUtf8());
-}
-```
-
-元素列表通过 `QSvgRenderer` 获取：
-
-```cpp
-void updateElementList()
-{
-    QSvgRenderer *renderer = svgWidget_->renderer();
-    // QSvgRenderer 没有直接列出所有元素 ID 的方法
-    // 可以通过解析 SVG 的 XML 结构来获取
-    QFile file(currentSvgPath_);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-
-    QXmlStreamReader xml(&file);
-    elementList->clear();
-    while (!xml.atEnd()) {
-        xml.readNext();
-        if (xml.isStartElement()) {
-            QString id = xml.attributes().value("id").toString();
-            if (!id.isEmpty()) {
-                elementList->addItem(id);
-            }
-        }
-    }
-}
-```
-
-缩放控制通过调整 `QSvgWidget` 的固定尺寸实现：
-
-```cpp
-connect(zoomSlider, &QSlider::valueChanged, this,
-    [this, svgWidget](int value) {
-        double scale = value / 100.0;
-        int w = static_cast<int>(svgWidget_->sizeHint().width() * scale);
-        int h = static_cast<int>(svgWidget_->sizeHint().height() * scale);
-        svgWidget_->setFixedSize(w, h);
-    });
-```
-
-运行程序后，点击"打开文件"选择一个 SVG 文件，它会在界面中央显示。拖动缩放滑块可以放大缩小——你会发现不管怎么放大，SVG 的线条始终清晰锐利，不会出现任何锯齿或模糊。使用颜色选择器可以动态修改 SVG 的填充色，点击元素列表中的条目可以查看 SVG 中各元素的 ID。
-
-## 5. 练习项目
-
-练习项目：SVG 图标管理器。
-
-我们要做一个 SVG 图标管理工具，支持加载一个包含多个图标的 SVG sprite 文件，自动提取所有带 `id` 的 `<g>` 元素，以网格形式展示所有图标，支持点击导出单个图标为 PNG。
-
-完成标准是这样的：使用 `QXmlStreamReader` 解析 SVG 文件，提取所有带 `id` 属性的元素；使用 `QSvgRenderer::render(painter, elementId)` 逐个渲染图标到 `QPixmap`；图标以 `QGridLayout` 网格排列，每个图标下方显示元素 ID；双击图标弹出对话框，可选择导出尺寸（16/24/32/48/64/128/256），导出为 PNG。
-
-几个实现提示：使用 `QSvgRenderer::boundsOnElement(elementId)` 获取每个图标的实际边界，渲染时根据边界计算正确的缩放比例；网格布局可以用 `QScrollArea` + `QGridLayout`，每格放一个 `QLabel`（显示图标）+ 一个 `QLabel`（显示名称）；导出时创建一个新的 `QImage`，用 `QSvgRenderer` 渲染指定元素到指定尺寸，然后 `QImage::save()` 保存为 PNG。
-
-## 6. 官方文档参考
-
-[Qt 文档 · QtSvg 模块](https://doc.qt.io/qt-6/qtsvg-index.html) -- SVG 模块总览
-
-[Qt 文档 · QSvgRenderer](https://doc.qt.io/qt-6/qsvgrenderer.html) -- SVG 渲染引擎
-
-[Qt 文档 · QSvgWidget](https://doc.qt.io/qt-6/qsvgwidget.html) -- SVG 显示控件
-
-*（链接已验证，2026-04-23 可访问）*
-
----
-
-到这里就大功告成了！QtSvg 模块虽然不大，但它的定位非常精准——解决矢量图形在 Qt 应用中的显示和渲染问题。QSvgWidget 负责简单场景的"打开就显示"，QSvgRenderer 负责深度场景的灵活渲染和元素访问。掌握了这两个类之后，在你的项目中使用 SVG 替代位图图标就不再是难事了。一套 SVG 走天下，不管屏幕分辨率怎么变，图标永远清晰锐利。
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-## 进阶：QtSvg 进阶：动态修改 SVG 元素属性
-
-
-### 1. 前言 / SVG 不只是一张图
-
-入门篇我们把 QSvgWidget 和 QSvgRenderer 的基本 SVG 加载显示跑通了——加载一个 .svg 文件，显示在界面上。做静态图标和矢量图形展示确实够用了。但 SVG 的真正威力在于它是可编程的——你可以用 XML DOM 操作动态修改 SVG 元素的属性：改变颜色、调整位置、隐藏/显示元素、甚至动态添加新的图形节点。
-
-这在工业 HMI 界面中特别有用。想象一个工厂的工艺流程图——管道和阀门用 SVG 绘制，PLC 实时更新阀门状态，你的应用根据状态修改 SVG 元素的颜色（开=绿色，关=红色）。不需要为每种状态画一张图，只需要修改几个属性值。
-
-Qt 6 把 QtSvg 的 DOM 操作能力放在了 `QDomDocument`（QtXml 模块）和 `QSvgRenderer` 的配合使用中。这篇我们一起来把 SVG 的 DOM 解析、属性修改、以及与 QSvgRenderer 的联动渲染拆干净。
-
-### 2. 环境说明
-
-本文档基于 Qt 6.2+ 编写，使用 C++17 标准和 CMake 3.26+ 构建系统。本篇依赖 Qt6::Svg 和 Qt6::Xml 模块，CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS Svg Xml)` 引入。
-
-### 3. 核心概念讲解
-
-#### 3.1 用 QDomDocument 解析和修改 SVG
-
-SVG 本质上是 XML 文件。Qt 的 QDomDocument 提供了完整的 XML DOM 操作能力——加载、查询、修改、保存。我们的策略是：用 QDomDocument 加载 SVG 文件 → 找到目标元素 → 修改属性 → 序列化回 QByteArray → 交给 QSvgRenderer 重新渲染。
-
-```cpp
-class DynamicSvgWidget : public QWidget
-{
-    Q_OBJECT
-public:
-    bool loadSvg(const QString &filePath)
-    {
-        QFile file(filePath);
-        if (!file.open(QIODevice::ReadOnly)) return false;
-
-        if (!domDocument_.setContent(&file)) {
-            file.close();
-            return false;
-        }
-        file.close();
-
-        updateRenderer();
-        return true;
-    }
-
-    /// 修改指定 ID 元素的 fill 颜色
-    void setElementFill(const QString &elementId, const QColor &color)
-    {
-        QDomElement elem = findElementById(elementId);
-        if (!elem.isNull()) {
-            elem.setAttribute("fill", color.name());
-            updateRenderer();
-            update();
-        }
-    }
-
-    /// 修改指定 ID 元素的可见性
-    void setElementVisible(const QString &elementId, bool visible)
-    {
-        QDomElement elem = findElementById(elementId);
-        if (!elem.isNull()) {
-            elem.setAttribute("visibility",
-                              visible ? "visible" : "hidden");
-            updateRenderer();
-            update();
-        }
-    }
-
-    /// 修改指定 ID 元素的变换（平移）
-    void setElementTransform(const QString &elementId,
-                              double dx, double dy)
-    {
-        QDomElement elem = findElementById(elementId);
-        if (!elem.isNull()) {
-            elem.setAttribute("transform",
-                              QString("translate(%1, %2)").arg(dx).arg(dy));
-            updateRenderer();
-            update();
-        }
-    }
-
-protected:
-    void paintEvent(QPaintEvent *) override
-    {
-        if (!renderer_.isValid()) return;
-
-        QPainter painter(this);
-        renderer_.render(&painter, rect());
-    }
-
-private:
-    QDomElement findElementById(const QString &id)
-    {
-        return findElementById(domDocument_.documentElement(), id);
-    }
-
-    QDomElement findElementById(const QDomElement &parent,
-                                 const QString &id)
-    {
-        if (parent.attribute("id") == id) {
-            return parent;
-        }
-        QDomElement child = parent.firstChildElement();
-        while (!child.isNull()) {
-            QDomElement result = findElementById(child, id);
-            if (!result.isNull()) return result;
-            child = child.nextSiblingElement();
-        }
-        return QDomElement();
-    }
-
-    void updateRenderer()
-    {
-        QByteArray svgData = domDocument_.toByteArray();
-        renderer_.load(svgData);
-    }
-
-    QDomDocument domDocument_;
-    QSvgRenderer renderer_;
-};
-```
-
-核心流程只有三步：`findElementById` 递归搜索 DOM 树找到目标元素；`setAttribute` 修改属性；`domDocument_.toByteArray()` 序列化回字节数组交给 `QSvgRenderer::load()` 重新解析。
-
-每次修改后调用 `update()` 触发重绘——`paintEvent` 里用 `QSvgRenderer::render()` 把修改后的 SVG 画到 Widget 上。
-
-#### 3.2 批量修改与动画驱动
-
-如果你要同时修改多个元素（比如仪表盘上多个指示灯的状态），逐个修改再逐个 `updateRenderer()` 效率很低。更好的做法是批量修改 DOM，最后只调一次 `updateRenderer()` + `update()`。
-
-```cpp
-// 批量更新 10 个阀门的状态
-void updateAllValves(const QMap<QString, bool> &valveStates)
-{
-    for (auto it = valveStates.constBegin();
-         it != valveStates.constEnd(); ++it) {
-        QDomElement elem = findElementById(it.key());
-        if (!elem.isNull()) {
-            QString color = it.value() ? "#00CC00" : "#CC0000";
-            elem.setAttribute("fill", color);
-        }
-    }
-    // 只更新一次渲染器
-    updateRenderer();
-    update();
-}
-```
-
-如果你想实现 SVG 动画（比如旋转的风扇叶片），可以用 QTimer 驱动：
-
-```cpp
-// 旋转动画
-connect(&animTimer_, &QTimer::timeout, this, [this]() {
-    QDomElement fan = findElementById("fan-blade");
-    if (!fan.isNull()) {
-        currentAngle_ = (currentAngle_ + 5) % 360;
-        fan.setAttribute("transform",
-            QString("rotate(%1, 100, 100)").arg(currentAngle_));
-        updateRenderer();
-        update();
-    }
-});
-animTimer_.start(33);  // ~30fps
-```
-
-这种方式的性能取决于 SVG 的复杂度。简单的图标（几百个元素）30fps 毫无压力；复杂的工艺流程图（上万个元素）每帧重新解析 DOM + 渲染可能要几十毫秒，帧率会下降。
-
-#### 3.3 动态添加和删除 SVG 元素
-
-除了修改现有元素，QDomDocument 还支持动态添加和删除节点。
-
-```cpp
-void addCircle(const QString &id, double cx, double cy,
-               double r, const QColor &fill)
-{
-    QDomElement circle = domDocument_.createElement("circle");
-    circle.setAttribute("id", id);
-    circle.setAttribute("cx", QString::number(cx));
-    circle.setAttribute("cy", QString::number(cy));
-    circle.setAttribute("r", QString::number(r));
-    circle.setAttribute("fill", fill.name());
-
-    // 添加到 SVG 的根 <g> 元素中
-    QDomElement rootGroup = domDocument_.documentElement()
-                                .firstChildElement("g");
-    if (!rootGroup.isNull()) {
-        rootGroup.appendChild(circle);
-    } else {
-        domDocument_.documentElement().appendChild(circle);
-    }
-    updateRenderer();
-    update();
-}
-
-void removeElement(const QString &id)
-{
-    QDomElement elem = findElementById(id);
-    if (!elem.isNull()) {
-        elem.parentNode().removeChild(elem);
-        updateRenderer();
-        update();
-    }
-}
-```
-
-现在有一道思考题。你的 SVG 动画在开发机上很流畅，但在嵌入式 ARM 板上只有 5fps。SVG 文件本身不大（约 200 个元素）。瓶颈在哪里？
-
-瓶颈在 `updateRenderer()`——它每次都把整个 DOM 序列化为字符串，然后让 QSvgRenderer 重新解析。解析 XML + 构建 SVG 渲染树的开销在 ARM 处理器上被放大了。解决方案有两个：第一，减少 `updateRenderer()` 的调用频率（只在视觉属性变化时调用，而不是每个动画帧都调用）；第二，对于频繁变化的元素（比如旋转的风扇），考虑用 QPainter 直接绘制而不是 SVG DOM 操作，把静态部分用 SVG 渲染一次缓存为 QPixmap，动态部分用 QPainter 叠加。
-
-### 4. 踩坑预防
-
-第一个坑是 SVG 命名空间。某些 SVG 编辑器（Inkscape）生成的 SVG 文件包含自定义命名空间（`inkscape:`、`sodipodi:` 等）。QDomDocument 解析时会保留这些命名空间，但 `findElementById` 的递归搜索需要正确处理命名空间前缀。如果你的搜索突然找不到元素，检查 DOM 中是否有命名空间前缀干扰。
-
-第二个坑是 `toByteArray()` 的编码问题。QDomDocument 默认用 UTF-8 编码输出。如果你的 SVG 文件包含中文文本并且用了 GBK 编码，加载时可能乱码。建议 SVG 文件统一使用 UTF-8 编码。
-
-### 5. 练习项目
-
-练习项目：SVG 工艺流程监控面板。加载一张简单的 SVG 工艺流程图（包含管道、阀门、泵等元素）。模拟 PLC 数据更新，每秒随机改变若干阀门和泵的状态（颜色变化）。管道的流动动画用虚线偏移（stroke-dashoffset）模拟。
-
-完成标准：至少 5 个阀门和 2 个泵的状态实时变化、管道流动动画平滑运行、SVG 元素通过 ID 正确定位和修改。
-
-提示几个关键点：SVG 元素必须有 `id` 属性才能被 `findElementById` 找到。管道流动动画用 `stroke-dasharray="10 5"` + 递增 `stroke-dashoffset` 实现。
-
-### 6. 官方文档参考链接
-
-[Qt 文档 · QSvgRenderer](https://doc.qt.io/qt-6/qsvgrenderer.html) -- SVG 渲染器，包含从 QByteArray 加载和渲染到 QPainter
-
-[Qt 文档 · QDomDocument](https://doc.qt.io/qt-6/qdomdocument.html) -- XML DOM 文档操作，包含加载、修改、保存
-
-[Qt 文档 · Qt SVG](https://doc.qt.io/qt-6/qtsvg-index.html) -- Qt SVG 模块总览
-
-*（链接已验证，2026-06-11 可访问）*
-
----
-
-到这里就大功告成了。SVG DOM 解析 + 动态属性修改 + 渲染器联动——有了这套能力，你就能用 SVG 构建动态的工业 HMI 界面了。
+它的用处是您画了一版矢量场景，想要一份能交付的 SVG 文件，或者把 QPainter 的绘制过程转存成矢量格式，交给别的工具接着用。文件要到 `painter.end()` 跑完才是完整的，中途您去读它，读到的就不是完整的 SVG 了。
+
+## 另见
+
+- [速查：QSvgRenderer 与 QSvgWidget](/cheatsheet/05-other-modules/06-qtsvg)，创建、加载、比例和逐元素渲染的速查卡。
+- [手册：QPainter：paintEvent、画笔画刷和重绘时机](/beginner/02-qtgui/01-qpainter-basic)，画笔的获取和重绘的时机。
+- [手册：QImage、QPixmap、QIcon：像素、显示和图标的分工](/beginner/02-qtgui/03-image-pixmap)，渲染出来的位图往哪里放。
+- [教程：给 QIcon 准备不同尺寸和状态的图像，比较位图与 Qt SVG](/gui/12-pixels-to-canvas/06-qicon-sizes-and-svg)，位图放大与 SVG 渲染的像素对照。
+- [教程：把图标编入 Qt 资源，决定哪些文件随程序单独分发](/gui/18-test-compat-deliver/09-qt-resources-vs-files)，SVG 路径和资源系统的搭配。
+- [文档：QSvgRenderer（Qt 6）](https://doc.qt.io/qt-6/qsvgrenderer.html)，[QSvgWidget](https://doc.qt.io/qt-6/qsvgwidget.html)，[QSvgGenerator](https://doc.qt.io/qt-6/qsvggenerator.html)，[Qt SVG 模块](https://doc.qt.io/qt-6/qtsvg-index.html)。

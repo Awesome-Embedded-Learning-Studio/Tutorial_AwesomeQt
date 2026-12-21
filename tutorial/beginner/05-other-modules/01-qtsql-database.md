@@ -1,340 +1,167 @@
 ---
-title: "QtSql 数据库连接与查询"
-description: "说实话，做应用开发做到一定程度，一定会撞上数据持久化这堵墙。你可以用文件、用 JSON、用 XML，但当你需要结构化查询、事务保证、并发读写的时候，这些方案统统不够看。"
+title: "QSqlDatabase 与 QSqlQuery：连接 SQLite、执行 SQL 和事务"
+description: "连接名被顶掉时旧连接去了哪，驱动名写错了报什么，value() 按列名取值认的是别名还是列名，prepare 和绑定怎么走，事务为什么挂在连接上，错误从哪里读。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QSqlDatabase
+  - QSqlQuery
+  - QSqlError
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QSqlDatabase 与 QSqlQuery：连接 SQLite、执行 SQL 和事务
 
-# QtSql 数据库连接与查询
+QtSql 模块管的是 SQL 数据库，您连库走 QSqlDatabase，执行语句和遍历结果的活归 QSqlQuery，出了错由 QSqlError 来描述，四者的分工是这样的。要让数据库表摆进界面里、由用户直接编辑的活是 QSqlTableModel 的，它的用法写在手册的下一页里。
 
-
-## 1. 前言：应用开发绕不开的那道坎
-
-说实话，做应用开发做到一定程度，一定会撞上数据持久化这堵墙。你可以用文件、用 JSON、用 XML，但当你需要结构化查询、事务保证、并发读写的时候，这些方案统统不够看。数据库不是什么高深的东西，它就是一个帮你管理结构化数据的工具，而 Qt 内置了对 SQLite 的完整支持，开箱即用，连驱动都不用装。
-
-这篇我们要做的是把 QtSql 模块的核心用法搞清楚——从连接数据库、执行 SQL、预编译防注入，到错误处理和事务管理，一条线走到底。你跟着走完一遍之后，在自己的项目里集成数据库操作就不会再有心理障碍了。
-
-## 2. 环境说明
-
-本篇基于 Qt 6.9.1，所有数据库相关类都在 QtSql 模块里，CMake 配置需要额外引入 `Qt6::Sql`。示例使用 SQLite 作为数据库引擎——它不需要安装任何服务端，数据库就是一个本地文件，非常适合嵌入式场景和桌面应用的本地存储。编译工具链方面，MSVC 2019+、GCC 11+、Clang 14+ 均可，C++17 标准，CMake 3.26+ 构建系统。
-
-## 3. 核心概念讲解
-
-### 3.1 连接数据库——QSqlDatabase 的基本用法
-
-Qt 里所有数据库操作的起点都是 `QSqlDatabase`。你可以把它理解为一个数据库连接的句柄，所有后续的查询、事务、错误处理都建立在这个连接之上。
-
-SQLite 是 Qt 内置驱动的数据库，连接方式非常简洁：
+SQLite 是您最常碰到的入门驱动，数据库就是本机的一个文件，您连上它只要几行：
 
 ```cpp
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QSqlError>
 
-// 添加一个 SQLite 数据库连接
 QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-db.setDatabaseName("myapp.db");  // 数据库文件名（相对或绝对路径）
-
+db.setDatabaseName("myapp.db");
 if (!db.open()) {
-    qDebug() << "数据库打开失败:" << db.lastError().text();
-    return;
-}
-qDebug() << "数据库连接成功";
-```
-
-这里有几个关键点需要说清楚。`QSqlDatabase::addDatabase("QSQLITE")` 的参数是驱动名，Qt 支持的驱动名包括 `"QSQLITE"`（SQLite）、`"QMYSQL"`（MySQL）、`"QPSQL"`（PostgreSQL）、`"QODBC"`（ODBC）等。驱动名是大小写敏感的，写错了会直接报驱动未找到的错误。
-
-`setDatabaseName()` 对 SQLite 来说就是数据库文件路径。如果文件不存在，SQLite 会自动创建一个新的空数据库文件。这意味着你不需要预先建库，第一次 `open()` 的时候一切都会自动就位。但注意，如果你传入的是一个绝对路径，确保目录存在——SQLite 不会帮你创建目录，只会在已有目录下创建文件。
-
-连接名这个概念也要提一下。当你调用 `addDatabase()` 时，Qt 会给这个连接分配一个默认名称 `"qt_sql_default_connection"`。如果你的应用只需要一个数据库连接，默认名称就够了。但如果需要同时连接多个数据库（比如一个本地 SQLite 加一个远程 MySQL），就需要给每个连接起个名字：
-
-```cpp
-// 第二个参数是连接名
-QSqlDatabase db1 = QSqlDatabase::addDatabase("QSQLITE", "local_db");
-QSqlDatabase db2 = QSqlDatabase::addDatabase("QMYSQL", "remote_db");
-```
-
-之后通过 `QSqlDatabase::database("local_db")` 来获取对应的连接。默认连接名的好处是 `QSqlQuery` 构造时不传 `QSqlDatabase` 参数就会自动使用默认连接，省事不少。
-
-数据库用完之后要关闭，但关闭之前需要确保所有 `QSqlQuery` 对象已经销毁或者不再持有引用，否则 `close()` 可能会失败或者产生警告。推荐的做法是让 `QSqlQuery` 的生命周期短于 `QSqlDatabase`——用完了就销毁，在程序退出前统一 `close()`。
-
-### 3.2 执行 SQL——QSqlQuery 的基本操作
-
-连接建好了，接下来就是执行 SQL 语句。Qt 提供了 `QSqlQuery` 类来完成这个任务，它既可以执行 DDL（建表、删表），也可以执行 DML（增删改查）。
-
-先来建一张表：
-
-```cpp
-QSqlQuery query;
-bool ok = query.exec(
-    "CREATE TABLE IF NOT EXISTS employees ("
-    "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
-    "  name TEXT NOT NULL,"
-    "  department TEXT,"
-    "  salary REAL,"
-    "  hire_date TEXT"
-    ")"
-);
-
-if (!ok) {
-    qDebug() << "建表失败:" << query.lastError().text();
+    qDebug() << db.lastError().text();
+    return 1;
 }
 ```
 
-`query.exec()` 接收一个 SQL 字符串并执行，返回 `bool` 表示成功或失败。失败的时候通过 `query.lastError()` 获取错误信息。这个模式在整个 QtSql 模块里是一致的——几乎每个操作都返回 `bool`，每个对象都有 `lastError()` 方法。
+## 连接名重复了，旧连接会被悄悄换掉
 
-插入数据：
+您只连一个数据库的时候，`addDatabase("QSQLITE")` 的第二个参数不用写，Qt 给它记的名字是 `qt_sql_default_connection`，这个名字的定义您能在 `qsqldatabase.cpp:39` 里找到。您要同时连两个库，比如本地连一个 SQLite 的，远端连一个 MySQL 的，就得给每个连接起自己的名字，取的时候用 `QSqlDatabase::database("local_db")`。
 
-```cpp
-query.exec("INSERT INTO employees (name, department, salary, hire_date) "
-           "VALUES ('Alice', 'Engineering', 85000.0, '2024-03-15')");
-query.exec("INSERT INTO employees (name, department, salary, hire_date) "
-           "VALUES ('Bob', 'Marketing', 65000.0, '2024-06-01')");
+要是您把同一个名字传给了 `addDatabase()` 两遍，旧连接就会被您的新连接直接拿走换掉，只给您留下一条警告（`qsqldatabase.cpp:162–173`）。您的代码手里要是还握着旧连接的 QSqlDatabase 对象，它从此就是个失效的句柄，再拿它去查就读不到东西了。所以连接名您要么起得清楚，要么复用以前用 `contains()` 查一下，这个名字管的是 Qt 内部的一张连接表，和数据库文件的名字是两回事。
+
+## 驱动名写错了，警告里会带着可用的驱动
+
+驱动名是大小写敏感的，`"QSQLITE"` 写成 `"qsqlite"` 就找不到了。Qt 找驱动的路是这样的，它在内部的一张注册表里查一遍，查不到的再按插件加载，两处都没有的话它就发一条警告，警告里把现在可用的驱动名列出来（`qsqldatabase.cpp:664`），然后把连接换成内部的空驱动。您这时调 `open()` 拿到的是 `false`，`lastError()` 里给您的说法是驱动没有加载。
+
+咱们写代码的时候，比较稳的做法是打印一遍 `QSqlDatabase::drivers()`，看看您要的名字在不在列表里，然后您往 `addDatabase()` 里传。构建里链接了 `Qt6::Sql` 不等于驱动插件也在，SQLite 的插件一般随 Qt 一起装，MySQL 和 PostgreSQL 的插件您得单独装开发包。
+
+## SQLite 的数据库就是一个文件，文件不存在它给您建一个
+
+`setDatabaseName()` 对 QSQLITE 驱动来说传的就是文件的路径，文件不存在的话，SQLite 在打开的时候给您新建一个空库，Qt 文档在 `setDatabaseName()` 的说明里也是这么写的（`qsqldatabase.cpp:848`），驱动底下走的是 `sqlite3_open_v2()`（`qsql_sqlite.cpp:826`）。所以您不需要提前建库，头一次 `open()` 就都就位了。
+
+不过目录的这一层 SQLite 是不管的，路径里的目录不存在它就报错，新建的只有文件本身。您的路径按程序运行时的工作目录展开，同一个程序从不同的目录启动，就会在两个地方各落一个库文件了，数据丢了的时候，多数的原因出在这里。所以发布的时候您把路径拼成绝对路径，或者放到用户的数据目录里去。
+
+## value() 按列名取值，认的是结果集里的名字
+
+查询出来的结果一行是一行的，您取值有两条路，按下标走的是 `value(0)`，按名字走的是 `value("salary")`。按名字走的实现是这样的，它在结果集的记录里查这个名字的下标，查到了再按下标取值（`qsqlquery.cpp:457–463`），名字查不到就给您一个空的 QVariant，还有一条警告提醒您字段名不存在。
+
+您查名字能不能查到，看的是查询结果里登记的名字，下标取值的路是不查名字的。您在 SQL 里写了 `SELECT salary * 12 AS annual_salary`，结果集里这个列就叫 `annual_salary` 了，原始的列名 `salary` 就查不到了。所以 `value()` 的参数跟着 SELECT 里实际出现的名字走，写了别名您就用别名，没有别名的话就用列名，按下标取值的路根本不查名字，咱们对着 `qsqlquery.cpp:438–445` 看一遍就清楚了。
+
+## prepare 加绑定，SQL 的骨架和值分开走
+
+把用户输入直接拼进 SQL 字符串是靠不住的，输入里带了一个单引号，SQL 的结构就散了，查询出错还是轻的，整张表被清掉了就严重了。您改用 `prepare()` 加 `bindValue()`，SQL 的骨架和值分开走，占位符是骨架上留的洞，值是后填进去的，单引号和特殊字符都由驱动层替您转义，填不进骨架里去的。
+
+两种占位符是等价的，命名占位符您写 `:name`，配的是 `bindValue(":name", v)`，位置占位符您写 `?`，配的是按顺序填的 `addBindValue()`。Qt 在准备语句的时候，把命名占位符改写成驱动认识的形式（`qsqlresult.cpp:81`），改写的过程对您是透明的。列多了之后命名占位符不容易填错顺序，位置占位符写起来是短一些的，咱们按口味选就好。
+
+预编译的好处还有一层，它是在批量写入的时候就兑现了。同一个 `prepare()` 您只编译一次，循环里换的只是绑定的值，数据库就不用把语句重新解析几十遍了，批量插入配合下面的事务一起用，速度的差别您跑一遍入门示例就能看出来了。
+
+## numRowsAffected 告诉您语句真的改到了几行
+
+`UPDATE` 和 `DELETE` 执行成功不等于改到了行，`WHERE` 条件没匹配上的时候语句照样返回 `true`，改动的行数是零。`numRowsAffected()` 返回上一条语句实际改动的行数（`qsqlquery.cpp:800–804`），咱们入门示例跑出来的是这样的：
+
+```text
+更新 Alice 薪资，受影响行数: 1
+删除 Bob，受影响行数: 1
 ```
 
-查询数据就需要遍历结果集了：
+您拿返回的数判断操作有没有命中预期，删了应当存在的记录、结果却是 0，多半是条件写偏了。`numRowsAffected()` 的用法只对不返回结果集的语句有意义，SELECT 走的是 `next()` 一行一行遍历，方向是不一样的。
 
-```cpp
-QSqlQuery query("SELECT name, department, salary FROM employees WHERE salary > 70000");
+## 事务挂在连接上，提交之前活跃的查询要收尾
 
-while (query.next()) {
-    QString name = query.value(0).toString();
-    QString dept = query.value(1).toString();
-    double salary = query.value(2).toDouble();
-    qDebug() << name << dept << salary;
-}
+事务的三个函数 `transaction()`、`commit()`、`rollback()` 都长在 QSqlDatabase 上，事务它没有长在 QSqlQuery 上的，因为事务是连接级别的状态，一个事务里混着执行很多条语句是可以的。三个函数都查的是驱动支不支持事务，不支持的就会直接返回 `false`（`qsqldatabase.cpp:789–793`、`qsqldatabase.cpp:810–814`、`qsqldatabase.cpp:831–835`），所以 `transaction()` 的返回值您要检查，别当它一定成功了。
+
+事务的价值在批量写入的时候就看得最直观了。50 条 INSERT 不开事务是 50 次独立的写，开了一个事务，它们就攒到 `commit()` 一次落定了，中途任何一条失败您调 `rollback()`，表就回到事务开始前的样子了。咱们入门示例里批量插入 50 条记录走的就是同样的流程，跑出来的输出在页尾的工程一节里。
+
+提交的时候还有一处细节，有些数据库在连接上还挂着活跃的 SELECT 时，`commit()` 是会失败的，Qt 文档在 `commit()` 的说明里替您写明了后果（`qsqldatabase.cpp:801–804`），咱们把查询遍历完、或者让 QSqlQuery 出了作用域，再去提交就稳了。SQLite 本身不支持真正的嵌套事务，事务没提交的时候您再调一次 `transaction()`，行为是没有保证的，需要分段控制的话，SAVEPOINT 的 SQL 您直接执行就行。
+
+## 错误都从 lastError() 走，类型和原生错误码分开看
+
+QtSql 里几乎每个操作给您返回的都是 `bool`，失败了不抛异常，错误的信息统一从 `lastError()` 读，两个类上都备了 `lastError()`。QSqlError 给您的有四样，`type()` 是 Qt 分好的类型，`nativeErrorCode()` 是数据库给的原生编号，`databaseText()` 是数据库的原始描述，`text()` 是拼好的完整句子，类型划分一共是四种的，定义写在 `qsqlerror.h:20–23` 里给您了
+
+咱们入门示例故意打了一条查不存在表的 SQL，跑出来的错误是这样的：
+
+```text
+错误类型: 2
+错误编号: "1"
+错误描述: "no such table: nonexistent_table Unable to execute statement"
 ```
 
-`query.next()` 把游标移动到下一行记录，在第一次调用时移动到第一行。`query.value(index)` 按列索引（从 0 开始）获取当前行的字段值，返回的是 `QVariant`，你需要调用 `.toString()`、`.toInt()`、`.toDouble()` 等方法转换成具体类型。
+类型 2 对上的是 `StatementError`，说明是语句的问题。同一节里还有一条违反 NOT NULL 约束的插入，跑出来的是 `"NOT NULL constraint failed: employees.name Unable to fetch row"`，从描述里就能看到是哪一列的约束。您把 `type()`、原生的编号、出问题的 SQL 一起记到日志里，回头排查的时候线索就全了，您要是只往日志里记一句“执行失败”，回头就什么都查不了了。
 
-你也可以用列名来获取值，这比用索引更清晰：
+## 跑一跑配套的工程
 
-```cpp
-QSqlQuery query("SELECT * FROM employees");
-while (query.next()) {
-    int id = query.value("id").toInt();
-    QString name = query.value("name").toString();
-    double salary = query.value("salary").toDouble();
-    qDebug() << id << name << salary;
-}
+咱们入门示例是个控制台程序，它建了库、建了表，您跑它走的是直接执行 SQL、预编译绑定、错误处理和事务的完整一条流程：
+
+```bash
+cmake -S src/examples/beginner/05-other-modules/01-qtsql-database-beginner -B build/qtsql-database-beginner
+cmake --build build/qtsql-database-beginner
+./build/qtsql-database-beginner/01-qtsql-database-beginner
 ```
 
-按列名获取的底层机制是 SQLite 驱动会维护列名到索引的映射。但要注意，如果你在 SQL 里用了别名（比如 `SELECT salary * 12 AS annual_salary`），那 `value()` 的参数必须用别名 `"annual_salary"` 而不是原始列名。
+您启动它，终端里出的输出是这样的：
 
-更新和删除操作同样通过 `exec()` 完成：
+```text
+=== 1. 数据库连接与建表 ===
+数据库连接成功
+驱动名称: "QSQLITE"
+支持事务: true
+employees 表就绪
 
-```cpp
-query.exec("UPDATE employees SET salary = 90000 WHERE name = 'Alice'");
-query.exec("DELETE FROM employees WHERE department = 'Marketing'");
+=== 2. 基础 SQL 操作 ===
+插入 3 条记录
+
+--- 所有员工 ---
+  # 3 "Carol" "Engineering" 92000
+  # 1 "Alice" "Engineering" 85000
+  # 2 "Bob" "Marketing" 65000
+
+更新 Alice 薪资，受影响行数: 1
+删除 Bob，受影响行数: 1
+
+=== 3. 预编译与参数绑定 ===
+命名占位符插入成功（含特殊字符 O'Brien）
+位置占位符插入成功
+
+--- Engineering 部门薪资 > 75000 ---
+   "Alice" salary: 88000
+   "Carol" salary: 92000
+   "O'Brien" salary: 78000
+
+=== 4. 错误处理 ===
+错误类型: 2
+错误编号: "1"
+错误描述: "no such table: nonexistent_table Unable to execute statement"
+
+约束冲突: "NOT NULL constraint failed: employees.name Unable to fetch row"
+
+=== 5. 事务管理（批量插入） ===
+事务提交成功，批量插入 50 条记录
 ```
 
-`exec()` 执行的是 INSERT、UPDATE、DELETE 这类不返回结果集的语句时，你可以通过 `query.numRowsAffected()` 获取受影响的行数。这个方法对判断操作是否真正生效很有用——比如你 UPDATE 了一行但实际上没有匹配到任何记录，`numRowsAffected()` 会返回 0。
+第 3 节里带单引号的名字 `O'Brien` 值得您看一眼，它靠绑定安全地进了库，换成拼字符串的话，这个名字能把 SQL 拆散了。示例在当前目录留下的是一个 `company.db` 文件，您删掉它再跑一遍，输出还是一样的，因为示例每次都把表清空了再写。
 
-### 3.3 预编译与参数绑定——SQL 注入的终结者
+进阶示例给咱们演示的是连接池和事务的提交、回滚：
 
-前面我们直接把值拼进了 SQL 字符串里，这在教学演示里没问题，但在实际工程中这是大忌。原因很简单——SQL 注入。如果用户输入的名字里包含单引号或者 SQL 关键字，拼出来的 SQL 语句结构就会被破坏，轻则查询结果错误，重则整个数据库被清空。
-
-Qt 提供了 `prepare()` + `bindValue()` 的预编译机制来彻底解决这个问题：
-
-```cpp
-QSqlQuery query;
-query.prepare("INSERT INTO employees (name, department, salary, hire_date) "
-              "VALUES (:name, :dept, :salary, :hire_date)");
-
-query.bindValue(":name", "Charlie");
-query.bindValue(":dept", "Engineering");
-query.bindValue(":salary", 95000.0);
-query.bindValue(":hire_date", "2024-09-01");
-
-if (!query.exec()) {
-    qDebug() << "插入失败:" << query.lastError().text();
-}
+```bash
+cmake -S src/examples/advanced/05-other-modules/01-qtsql-advanced -B build/qtsql-advanced
+cmake --build build/qtsql-advanced
+./build/qtsql-advanced/01-qtsql-advanced
 ```
 
-这里的 `:name`、`:dept` 等是命名占位符，`bindValue()` 把实际值绑定上去。Qt 的驱动层会负责正确的转义和类型转换，你传什么值它都能正确处理——字符串里的单引号、特殊字符、二进制数据，全部安全。
+三个演示是连着走的，您能看到连接池借出和归还连接的日志，看到事务提交之后 5 条记录进了表，再看到回滚的演示里假装业务规则不达标，表里的记录还是提交那次的 5 条，您数一数，没有多出来的一条。它的库开在了内存里，运行完不会留下任何文件的痕迹。
 
-除了命名占位符，Qt 也支持位置占位符：
+## 另见
 
-```cpp
-QSqlQuery query;
-query.prepare("INSERT INTO employees (name, department, salary) VALUES (?, ?, ?)");
-
-query.addBindValue("Diana");
-query.addBindValue("Sales");
-query.addBindValue(55000.0);
-
-query.exec();
-```
-
-位置占位符用 `?` 表示，通过 `addBindValue()` 按顺序绑定。两种方式功能完全等价，命名占位符可读性更好，位置占位符写起来更紧凑。个人偏好命名占位符，因为列多了之后你不会搞混第几个 `?` 对应哪个字段。
-
-预编译还有一个容易被忽略的好处：性能。当你需要批量插入大量数据时，同一个 `prepare()` 只需要编译一次 SQL 语句，后续每次只更换绑定值即可。比起每次 `exec()` 都传一个全新的 SQL 字符串让数据库重新解析，预编译方式能显著减少解析开销。后面讲到事务的时候我们会把这个优势发挥到极致。
-
-### 3.4 错误处理——QSqlError 的正确打开方式
-
-数据库操作出错是常态，不是异常。文件被占用、磁盘满了、SQL 语法写错了、约束冲突了，各种原因都可能导致操作失败。所以错误处理必须作为正常逻辑的一部分来写，而不是事后补救。
-
-`QSqlError` 是 QtSql 里统一的错误描述类。每个 `QSqlQuery` 和 `QSqlDatabase` 都有 `lastError()` 方法返回最近一次操作的错误信息：
-
-```cpp
-QSqlQuery query;
-if (!query.exec("SELECT * FROM nonexistent_table")) {
-    QSqlError error = query.lastError();
-
-    qDebug() << "错误类型:" << error.type();        // QSqlError::StatementError
-    qDebug() << "错误编号:" << error.nativeErrorCode();  // SQLite 的错误码
-    qDebug() << "错误描述:" << error.databaseText();     // 数据库返回的原始文本
-    qDebug() << "驱动描述:" << error.driverText();       // 驱动层面的描述
-    qDebug() << "完整信息:" << error.text();             // 综合描述
-}
-```
-
-`QSqlError::type()` 返回的错误类型有四种：`NoError`（没有错误）、`ConnectionError`（连接失败）、`StatementError`（SQL 语句错误）、`TransactionError`（事务操作失败）。根据类型你可以大致判断问题出在哪个环节。
-
-在实际工程里，建议把数据库错误统一记录到日志系统，而不是只在控制台打印：
-
-```cpp
-bool executeQuery(QSqlQuery &query, const QString &sql)
-{
-    if (!query.exec(sql)) {
-        QSqlError err = query.lastError();
-        qWarning() << "SQL 执行失败:"
-                    << "type=" << err.type()
-                    << "text=" << err.text()
-                    << "sql=" << sql;
-        return false;
-    }
-    return true;
-}
-```
-
-这样你能在生产环境里回溯问题。光有错误描述还不够，把出问题的 SQL 语句一起记录下来，调试效率会高很多。
-
-### 3.5 事务管理——要么全成功，要么全回滚
-
-事务是数据库保证数据一致性的核心机制。简单来说，事务把一组操作捆绑在一起，要么全部成功，要么全部撤销，不存在"一半成功一半失败"的中间状态。
-
-典型的场景是批量插入。假设你要插入 1000 条记录，如果没有事务，每条 INSERT 都是一次独立的写操作，数据库要写 1000 次磁盘。如果第 500 条失败了，前 499 条已经写进去了，你还得想办法清理。用了事务之后，1000 条 INSERT 在内存中累积，最后一次 COMMIT 写入磁盘——性能提升巨大，而且一旦失败自动 ROLLBACK，数据回到事务开始前的状态。
-
-```cpp
-QSqlDatabase db = QSqlDatabase::database();  // 获取默认连接
-QSqlQuery query;
-
-if (!db.transaction()) {
-    qDebug() << "事务启动失败:" << db.lastError().text();
-    return;
-}
-
-query.prepare("INSERT INTO employees (name, department, salary) VALUES (?, ?, ?)");
-
-bool success = true;
-for (int i = 0; i < 1000; ++i) {
-    query.addBindValue(QString("Employee_%1").arg(i));
-    query.addBindValue("Batch");
-    query.addBindValue(50000.0 + i * 10);
-
-    if (!query.exec()) {
-        qDebug() << "批量插入失败，第" << i << "条:" << query.lastError().text();
-        success = false;
-        break;
-    }
-}
-
-if (success) {
-    db.commit();     // 全部成功，提交事务
-    qDebug() << "批量插入完成";
-} else {
-    db.rollback();   // 有失败，回滚事务
-    qDebug() << "批量插入已回滚";
-}
-```
-
-这里有一个非常重要的细节：`transaction()`、`commit()`、`rollback()` 都是 `QSqlDatabase` 的方法，不是 `QSqlQuery` 的。事务是绑定在连接级别的，不是语句级别的。一个事务里可以执行多条不同的 SQL 语句——INSERT、UPDATE、DELETE 混着来都行，只要它们使用的是同一个数据库连接。
-
-事务还有一个容易踩的坑：嵌套事务。SQLite 本身不支持真正的嵌套事务，如果你在未提交的事务里又调了 `transaction()`，行为是未定义的。如果确实需要嵌套操作，SQLite 提供了 SAVEPOINT 机制，可以通过直接执行 `SAVEPOINT sp1` 和 `RELEASE sp1` 这样的 SQL 语句来模拟，但这已经超出了入门篇的范围。
-
-## 4. 综合示例：一个完整的数据库操作流程
-
-把前面学的串起来，我们写一个完整的流程——建库、建表、批量插入、条件查询、更新、删除，每一步都做错误检查：
-
-```cpp
-void databaseDemo()
-{
-    // 1. 连接数据库
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName("company.db");
-
-    if (!db.open()) {
-        qWarning() << "无法打开数据库:" << db.lastError().text();
-        return;
-    }
-
-    // 2. 建表
-    QSqlQuery query;
-    query.exec("CREATE TABLE IF NOT EXISTS employees ("
-               "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
-               "  name TEXT NOT NULL,"
-               "  department TEXT,"
-               "  salary REAL)");
-
-    // 3. 批量插入（事务 + 预编译）
-    db.transaction();
-    query.prepare("INSERT INTO employees (name, department, salary) "
-                  "VALUES (:name, :dept, :salary)");
-
-    QStringList names = {"Alice", "Bob", "Charlie", "Diana", "Eve"};
-    for (int i = 0; i < names.size(); ++i) {
-        query.bindValue(":name", names[i]);
-        query.bindValue(":dept", i % 2 == 0 ? "Engineering" : "Marketing");
-        query.bindValue(":salary", 60000.0 + i * 5000);
-        query.exec();
-    }
-    db.commit();
-
-    // 4. 查询
-    QSqlQuery selectQuery("SELECT name, department, salary FROM employees "
-                          "WHERE salary > 65000 ORDER BY salary DESC");
-    while (selectQuery.next()) {
-        qDebug() << selectQuery.value("name").toString()
-                 << selectQuery.value("department").toString()
-                 << selectQuery.value("salary").toDouble();
-    }
-
-    // 5. 关闭连接
-    db.close();
-}
-```
-
-这段代码覆盖了日常开发中最常见的数据库操作模式。你可以把它作为模板，根据实际需求增删修改。
-
-## 5. 练习项目
-
-练习项目：简易通讯录管理程序。
-
-我们要做一个基于 SQLite 的命令行通讯录，支持添加联系人、按姓名搜索、显示所有联系人、删除联系人这几个核心操作。每个联系人包含姓名、电话号码、邮箱和分组四个字段。
-
-完成标准是这样的：程序启动时自动创建数据库和表（如果不存在）；支持 `add` 命令添加联系人（使用预编译参数绑定）；支持 `search` 命令按姓名模糊搜索（SQL LIKE 语句）；支持 `list` 命令列出所有联系人并按姓名排序；支持 `delete` 命令按 ID 删除联系人；批量导入功能使用事务保证原子性。
-
-几个实现提示：建表 SQL 用 `CREATE TABLE IF NOT EXISTS` 确保幂等性；搜索时用 `query.prepare("SELECT * FROM contacts WHERE name LIKE :pattern")` 配合 `bindValue(":pattern", "%" + keyword + "%")` 实现模糊匹配；删除操作前先查询确认记录存在，避免静默失败。
-
-## 6. 官方文档参考
-
-[Qt 文档 · QSqlDatabase](https://doc.qt.io/qt-6/qsqldatabase.html) -- 数据库连接管理
-
-[Qt 文档 · QSqlQuery](https://doc.qt.io/qt-6/qsqlquery.html) -- SQL 语句执行与结果遍历
-
-[Qt 文档 · QSqlError](https://doc.qt.io/qt-6/qsqlerror.html) -- 数据库错误信息
-
-[Qt 文档 · SQL Driver](https://doc.qt.io/qt-6/sql-driver.html) -- Qt 支持的数据库驱动列表
-
-*（链接已验证，2026-04-23 可访问）*
-
----
-
-到这里就大功告成了！QtSql 模块的核心并不复杂——`QSqlDatabase` 管连接、`QSqlQuery` 管执行、`QSqlError` 管错误、事务管一致性。掌握了这四个核心组件，日常的数据库操作基本都能覆盖。下一篇我们看看 `QSqlTableModel`，它把数据库表直接映射成了 Qt 的 Model，配合 `QTableView` 可以实现零代码的数据库浏览与编辑。
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
+- [速查：QSqlDatabase 与 QSqlQuery](/cheatsheet/05-other-modules/01-qtsql-database)，连接、执行和事务的速查卡。
+- [手册：QSqlTableModel 数据库表与界面](/beginner/05-other-modules/02-qtsql-tablemodel)，把数据库表直接摆进界面的用法。
+- [教程：让桌面程序第一次打开 SQLite 数据库：Qt SQL 驱动与连接](/gui/21-database-report-print/01-first-sqlite-open)，从驱动列表认起，看三种打开失败长什么样。
+- [教程：带参数的查询、批量写入和失败回滚](/gui/21-database-report-print/02-parameterized-queries-transaction)，拼接 SQL 的散架现场和事务的对照实验。
+- [教程：在另一线程查询数据，处理连接寿命和过期的查询结果](/gui/21-database-report-print/04-query-in-another-thread)，连接跨线程的用法。
+- [文档：QSqlDatabase（Qt 6）](https://doc.qt.io/qt-6/qsqldatabase.html)，[QSqlQuery](https://doc.qt.io/qt-6/qsqlquery.html)，[QSqlError](https://doc.qt.io/qt-6/qsqlerror.html)，[SQL Driver](https://doc.qt.io/qt-6/sql-driver.html)。
