@@ -125,6 +125,12 @@ export function buildSidebar(): DefaultTheme.Sidebar {
     }
   }
 
+  // journey 线：做项目、做控件，按主题组织，控件当载体
+  const journeyRoot = join(DOCS_ROOT, 'journey')
+  if (hasContent(journeyRoot)) {
+    sidebar['/journey/'] = scanDir(journeyRoot, '/journey')
+  }
+
   // 旧版教程归档在 tutorial/legacy/ 下（issue #35），侧栏与网址统一带 legacy 前缀
   const legacyRoot = join(DOCS_ROOT, 'legacy')
 

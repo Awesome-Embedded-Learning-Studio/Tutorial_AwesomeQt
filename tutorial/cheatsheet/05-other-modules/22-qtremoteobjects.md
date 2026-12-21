@@ -19,7 +19,7 @@ Qt Remote Objects 让您把一个 QObject 共享给别的进程，您在一头�
 
 接口由您写在 `.rep` 文件里，PROP 声明了属性，SIGNAL 声明了信号，SLOT 声明的是副本端可以远程调用的方法：
 
-```rep
+```cpp
 class SensorData
 {
     PROP(double temperature READONLY);

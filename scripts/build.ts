@@ -24,6 +24,7 @@ interface Volume {
 
 const VOLUMES: Volume[] = [
   { name: 'gui', srcDir: 'gui', urlPrefix: '/gui' },
+  { name: 'journey', srcDir: 'journey', urlPrefix: '/journey' },
   { name: 'new-beginner-00-env', srcDir: 'beginner/00-environment-setup', urlPrefix: '/beginner/00-environment-setup' },
   { name: 'new-beginner-01-base', srcDir: 'beginner/01-qtbase', urlPrefix: '/beginner/01-qtbase' },
   { name: 'new-beginner-02-gui', srcDir: 'beginner/02-qtgui', urlPrefix: '/beginner/02-qtgui' },
@@ -498,8 +499,8 @@ async function main() {
     const s = join(DOCUMENTS, f)
     if (existsSync(s)) cpSync(s, join(rootSrcDir, f))
   }
-  // Copy layer index pages（新版 beginner/expert 入口页 + 旧版 legacy 各层入口页，路径与 VOLUMES 的前缀一致）
-  for (const layer of ['beginner', 'expert', 'legacy', 'legacy/beginner', 'legacy/engineering', 'legacy/advanced', 'legacy/expert']) {
+  // Copy layer index pages（新版 beginner/expert/journey 入口页 + 旧版 legacy 各层入口页，路径与 VOLUMES 的前缀一致）
+  for (const layer of ['beginner', 'expert', 'journey', 'legacy', 'legacy/beginner', 'legacy/engineering', 'legacy/advanced', 'legacy/expert']) {
     const s = join(DOCUMENTS, `${layer}/index.md`)
     if (existsSync(s)) {
       mkdirSync(join(rootSrcDir, layer), { recursive: true })
