@@ -1,259 +1,143 @@
 ---
-title: "变体与类型系统"
-description: "说实话，第一次见到 QVariant 的时候，我心里是拒绝的。C++ 是强类型语言，搞个什么都能装的容器，这不是开历史倒车吗？"
+title: "QVariant：装值、取值和转换失败时拿到什么"
+description: "字符串转数失败时 toInt 悄悄给 0，canConvert 说能转不代表转得成，value<T>() 拿到的是默认构造的值，自定义类型在 Qt 6 里还要不要 Q_DECLARE_METATYPE，枚举和字面量的几条编译不过的写法，值装在 24 字节里还是堆上。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QVariant
+  - QMetaType
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QVariant：装值、取值和转换失败时拿到什么
 
-# 变体与类型系统
+QVariant 是一个带着类型标签的值容器，您往里面装 int、QString 或者自定义类型，它都是装得下的，而取的时候要按类型取。JSON 解析的结果、属性系统里的值、模型的 `data()` 返回值，咱们常用的这些通道走的都是它。它和 QMetaType 的分工是这样的，QMetaType 描述的是类型本身，而 QVariant 拿着一份 QMetaType 加一块内存装值。
 
-
-## 前言：为什么需要"万能类型"
-
-说实话，第一次见到 QVariant 的时候，我心里是拒绝的。C++ 是强类型语言，搞个什么都能装的容器，这不是开历史倒车吗？但等到你要写一个能同时存储 int、double、string 甚至自定义类型的配置系统时，你会发现 QVariant 真香。
-
-QVariant 是 Qt 的万能容器，它可以存储绝大多数 Qt 支持的类型。这在很多场景下非常有用：比如解析 JSON 时你根本不知道下一个值是什么类型、比如做一个属性编辑器要支持各种数据类型、比如写一个通用的消息传递系统。这些问题用传统 C++ 方案要么写一堆 overload，要么上模板把代码搞得像迷宫，而 QVariant 提供了一个相对优雅的解决方案。
-
-不过，这个"万能"是有代价的。类型安全检查只能到运行时，用错了要等到程序跑起来才会炸。所以我们用 QVariant 的时候要格外小心，该检查类型的时候千万别偷懒。
-
-## 环境说明
-
-本文代码基于 Qt 6.5+ 版本，QVariant 在 Qt 6 中有一些行为变化（主要是隐式转换被禁用），这一点后面会专门说。如果你还在用 Qt 5，某些写法可能需要调整。
-
-## 核心概念讲解
-
-### QVariant 是什么
-
-从底层看，QVariant 就是一个带了类型标签的值容器。它内部维护一个类型 ID 和一块内存，内存里存着实际的数据。你可以往里面塞 int，塞 QString，塞自定义类型，只要你告诉 QVariant 这是什么类型，它就能正确地存和取。
-
-先看个最简单的例子：
+存值您只要一个赋值就了事，取值就要调对应的转换函数，或者走 `value<T>()` 的路子：
 
 ```cpp
-// 存储不同类型的值
-QVariant v1 = 42;                           // 存储 int
-QVariant v2 = 3.14;                         // 存储 double
-QVariant v3 = QString("Hello Qt");          // 存储 QString
-QVariant v4 = QColor(255, 0, 0);            // 存储 QColor
+#include <QVariant>
 
-// 取出值（注意要指定类型）
+QVariant v1 = 42;                    // int
+QVariant v2 = QString("Hello Qt");   // QString
+QVariant v3 = QColor(255, 0, 0);     // QColor
+
 int i = v1.toInt();                  // 42
-double d = v2.toDouble();            // 3.14
-QString s = v3.toString();           // "Hello Qt"
-QColor c = v4.value<QColor>();       // QColor(255, 0, 0)
+QString s = v2.toString();           // "Hello Qt"
+QColor c = v3.value<QColor>();       // QColor(255, 0, 0)
 ```
 
-你会发现存值很简单，直接赋值就行。取值的时候要调用对应的转换函数，或者用 `value<T>()` 模板方法。这里有个关键点：如果类型不匹配会怎样？比如 v1 里存的是 int，你调用 `toDouble()` 会怎样？答案是 QVariant 会尝试做类型转换，int 可以转成 double，没问题。但如果 v3 存的是字符串，你调用 `toInt()` 会怎样？如果字符串内容不是数字，转换失败会返回 0。
+存进去是容易的，麻烦都在取值上：类型对不上的时候转换并不报错，它给您的是一个默认值，或者一个转换出来的近似值。笔者在本页把取值的各条路顺着走一遍，您看完就知道哪一步会拿到意外的结果。
 
-这就是 QVariant 的坑点之一：类型转换失败时你得不到明确的错误，只能得到一个默认值。所以当你不确定类型时，一定要先检查。
+## 字符串转数失败时，toInt 悄悄给 0
 
-### 常用类型的存储与提取
+您从 JSON 或者用户输入里拿到一个 QString 类型的 QVariant，拿过来直接就调了 `toInt()`，里面存的是 `"123"` 就得到 123，存的是 `"hello"` 就得到 0，两种情况的返回值都是 int，程序也就照常往下跑了。`toInt()` 内部走的是 `qNumVariantToHelper`（`qvariant.cpp:1867–1879`）：类型正好匹配就直接取，不匹配就调了 `QMetaType::convert` 去转，转成了就返回转换的结果，转不成了就返回 0。
 
-Qt 已经为大多数内置类型注册了元类型，可以直接用 QVariant 存储。基本数值类型（int、double、float 等）直接赋值，用 toInt()、toDouble()、toFloat() 提取；QString 直接赋值，toString() 提取；bool 直接赋值，toBool() 提取；QList 和 QMap 直接赋值，toList() 和 toMap() 提取；而像 QColor、QFont、QSize 这类 GUI 类型以及自定义类型，则需要用 `value<T>()` 模板方法提取，自定义类型还要配合 `QVariant::fromValue()` 来存储。
+不传参数的话，您是区分不出 0 是真值还是失败值的。`toInt()` 还带了一个 `bool *ok` 参数，转成了置 true，转不成了置 false（`qvariant.cpp:1900–1902`），咱们实测的结果是这样的：
 
-下面是一个稍微完整点的例子，展示几种典型用法：
-
-```cpp
-// 基本类型
-QVariant v1 = 42;
-QVariant v2 = true;
-QVariant v3 = 3.14;
-qDebug() << v1.toInt() << v2.toBool() << v3.toDouble();
-
-// 字符串
-QVariant v4 = QString("Hello");
-qDebug() << v4.toString();
-
-// 列表和映射
-QList<QVariant> list = {1, "two", 3.0};
-QVariant v5 = QVariant::fromValue(list);
-
-QMap<QString, QVariant> map;
-map["name"] = "Qt";
-map["version"] = 6.5;
-QVariant v6 = QVariant::fromValue(map);
+```text
+QVariant("123").toInt(&ok)   → 123，ok = true
+QVariant("hello").toInt(&ok) → 0，ok = false
 ```
 
-注意这里的 `QVariant::fromValue()`，对于像 QList、QMap 这样的模板类型，直接赋值可能有问题，用 `fromValue()` 更保险。Qt 6 里这个问题更明显，因为它禁用了一些隐式转换。
+所以外面进来的 QVariant 要转数的话，您就把 `ok` 带上，转不成了走您自己的默认值分支。字符串的转换是拿 `QString::toLongLong` 做的（`qmetatype.cpp:1082–1090`），所以失败的判法和 `QString::toInt` 是一致的。
 
-### 类型检查的重要性
+## canConvert 说能转，不代表转得成
 
-刚才说到类型转换失败会返回默认值，这可能导致你得到错误的结果而不自知。所以每次取值前，最好先检查一下类型：
+您可能想到，转数以前拿 `canConvert<int>()` 问一句能不能转的。咱们的实测是，`QVariant("hello").canConvert<int>()` 返回的是 true，可转出来的还是 0。
 
-```cpp
-QVariant v = "123";
+`canConvert` 查的是类型之间装没装转换函数，它并不看具体的内容（`qmetatype.cpp:2611–2626`）。QString 到 int 的转换函数是注册过的（`qmetatype.cpp:1141`），所以任何字符串问它都是 true，至于 `"hello"` 转不转得成的结果，它就答不了了。`canConvert` 的正当用法是问类型之间通不通，比如您问 `QVariant(42).canConvert<QString>()`，而内容合不合法，要靠带 `ok` 的转换来判。
 
-// 不安全的做法：直接转换
-int num = v.toInt();  // 可能得到 123，也可能得到别的
+## toBool 对字符串的判法比想象的宽
 
-// 安全的做法：先检查类型
-if (v.type() == QVariant::Int) {
-    int num = v.toInt();
-    // 使用 num
-} else if (v.type() == QVariant::String) {
-    QString s = v.toString();
-    bool ok;
-    int num = s.toInt(&ok);
-    if (ok) {
-        // 使用 num
-    }
-}
+`toBool()` 是没有带 `ok` 的重载的，字符串进来的判法是源码里写死的：转成小写以后，空串给的是 false，“0” 给的也是 false，“false” 给的也是 false，其余的非空串就一律给 true（`qmetatype.cpp:978–984`）。咱们实测的结果是这样的：
 
-// 或者用 typeId（Qt 6 推荐）
-if (v.typeId() == QMetaType::Int) {
-    // ...
-}
+```text
+QVariant("0").toBool()     → false
+QVariant("false").toBool() → false
+QVariant("true").toBool()  → true
+QVariant("yes").toBool()   → true
+QVariant("hello").toBool() → true
 ```
 
-`type()` 返回的是 `QVariant::Type` 枚举，这个在 Qt 6 里已经被标记为废弃，推荐用 `typeId()` 配合 `QMetaType`。但为了兼容性，很多代码还在用 `type()`。
+用户往布尔配置项里填了 `"yes"`，或者随手填了别的什么词，程序就都当成开了。开关类的字符串配置，您要严格一点的话，就得自己动手做字符串的比对，比对通过了才认，别把它交给 `toBool()` 了事。整数那边倒是干脆的，非 0 的值给 true，而 true 给的是 1。
 
-还有一个 `canConvert()` 方法，它可以告诉你 QVariant 能否转换成目标类型：
+## value<T>() 拿到的是默认构造的值，不是报错
 
-```cpp
-QVariant v = "123";
+类型对不上的时候，`value<T>()` 也不报错的。`qvariant_cast` 的写法是这样的（`qvariant.h:752–768`）：类型正好匹配就直接取出里面存的值，不匹配就构造一个默认的 T，再走一遍转换的路，转换没有对应的函数，返回的就是那个默认构造的值。咱们拿装着 42 的 QVariant 去调 `value<QColor>()`，拿到的是一个 `isValid()` 为 false 的无效 QColor，程序是不会炸的，可颜色就什么都不显示了。
 
-if (v.canConvert<int>()) {
-    int num = v.toInt();  // 转换成功
-}
+所以 `value<T>()` 取出来的东西，您在用以前要查一下有效性，QColor 您就查 `isValid()`，指针您就查空，自定义类型给它留一个能看出来的默认状态。类型在编译期就定死了的代码不需要查，而运行期才拿到 QVariant 的地方（JSON、模型的 `data()`、属性系统），才是您要查的位置。
 
-QVariant v2 = "hello";
-if (v2.canConvert<int>()) {
-    int num = v2.toInt();  // 返回 0，但 canConvert 可能说可以
-}
-```
+## 自定义类型在 Qt 6 里还要不要 Q_DECLARE_METATYPE
 
-这里有个坑：`canConvert<int>()` 对字符串来说总是返回 true，因为字符串理论上可以转成 int（即使是 "hello"）。所以 `canConvert` 只是一个粗略的检查，真正关键还是要看转换后的值是否合理。
-
-### QMetaType 类型注册
-
-如果你想用 QVariant 存储自定义类型，需要先把这个类型注册到 Qt 的元对象系统中。注册很简单，用 `Q_DECLARE_METATYPE()` 宏：
+您拿 `QVariant::fromValue(p)` 存自定义类型，取回来用的是 `v.value<Person>()`。Qt 5 的老代码里这以前要配一个 `Q_DECLARE_METATYPE(Person)`，少了它，存进去的就是一个无效的 QVariant。Qt 6 的 `fromValue` 内部调了 `QMetaType::fromType` 之后又自己调了 `registerType()`（`qvariant.h:553–554`），类型在头一次存值的时候就注册进了元类型系统，宏不写也是能存能取的。
 
 ```cpp
-// 在头文件中声明自定义类型
 struct Person {
     QString name;
     int age;
 };
+// Qt 6 里不写 Q_DECLARE_METATYPE(Person) 也能装
 
-// 注册类型（放在头文件中，类定义之后）
-Q_DECLARE_METATYPE(Person)
-
-// 现在可以用 QVariant 存储 Person
 Person p{"Alice", 30};
 QVariant v = QVariant::fromValue(p);
-
-// 取出时也要用 value<T>()
 Person p2 = v.value<Person>();
 ```
 
-注册要放在头文件中，因为所有用到这个类型的地方都需要看到这个声明。如果你的类型在 cpp 文件中定义，那就在 cpp 文件中注册。
+老工程里留着宏也没有害处的，跨动态库边界传类型、按名字查类型的场合，您写上它是稳妥的。示例工程里的两个类型就都留着宏，咱们不为省一行而去改它。
 
-## 踩坑预警
+## 从枚举直接装值，有的写法编译不过
 
-用 QVariant 最容易踩的三个坑，我们逐个过一遍。
+`QVariant v = Qt::red;` 这一句在 Qt 6 里是编译不过的。枚举的构造函数被显式删掉了（`qvariant.h:698–702`），源码的注释里写了原因：枚举会掉进 `QVariant(int)` 里，存进去的是一个整数，您取的时候是拿不到颜色的。您想装颜色，写的就该是 `QVariant v = QColor(Qt::red);`，让装进去的是 QColor。同样被删的还有 `void *` 的构造（`qvariant.h:678–679`），挡的是指针悄悄转成 bool 存进去。
 
-第一个是忘记检查类型就转换。你拿到一个不知道是什么类型的 QVariant，直接调 toInt() 就用，如果里面存的是字符串 "hello"，toInt() 会返回 0，你可能以为用户输入的就是 0，实际上是转换失败的默认值。所以取出 QVariant 的值前，先问自己一句"这真的对吗？"，然后检查类型。
+字符串字面量是另一番情形了。`QVariant(const char *)` 只在定义了 `QT_NO_CAST_FROM_ASCII` 的时候才被删（`qvariant.h:704–706`），默认的配置下，字面量是经由 QString 的隐式转换装成字符串的，咱们实测 `QList<QVariant> list = {1, "two", 3.0};` 编译得过，第二项的类型是 QString。项目里定义了 `QT_NO_CAST_FROM_ASCII` 的话，您就要写成 `QString("two")` 了。
+
+## 查类型用 typeId()，type() 已经废弃
+
+老代码里常见的 `v.type() == QVariant::Int` 还是能编译的，只是带着废弃的警告：`type()` 从 Qt 6.0 起就标了废弃（`qvariant.h:431–436`），头文件让您改用 `typeId()` 或者 `metaType()`。`typeId()` 返回的是 `QMetaType` 的编号（`qvariant.h:339`），判断咱们是这么写的：
 
 ```cpp
-// 危险：不知道类型就直接转换
-QVariant v = getUserInput();
-int num = v.toInt();  // 如果 v 里是字符串 "hello"，你会拿到 0
-
-// 正确：先检查类型
-QVariant v2 = getUserInput();
-if (v2.type() == QVariant::Int || v2.type() == QVariant::Double) {
-    int num = v2.toInt();
-    // 使用 num...
-} else {
-    // 处理类型不匹配的情况
+if (v.typeId() == QMetaType::Int) {
+    // 是 int
 }
 ```
 
-第二个坑是 Qt 6 的隐式转换问题。Qt 5 的时候你可以用 `<<` 运算符往 QList<QVariant> 里塞不同类型的值，Qt 6 禁用了某些隐式转换，这种写法可能直接编译失败。Qt 6 里类型转换要显式一点，别指望编译器帮你猜。
+空构造的 QVariant 里是没有类型的，`isValid()` 给的是 false（`qvariant.h:713–715`）。JSON 里读出来的 null 值和缺字段是两种情况，您拿 `isValid()` 加 `isNull()` 分开判，缺的字段就不会和合法的空值混在一起了。
 
-```cpp
-// Qt 5 可以这样写，Qt 6 可能编译不过
-QList<QVariant> list;
-list << 1 << "two" << 3.0;
+## 值装在哪：24 字节以内内联，再大进堆
 
-// Qt 6 推荐写法
-QList<QVariant> list2 = {1, "two", 3.0};
-// 或者显式转换
-QList<QVariant> list3;
-list3.append(QVariant(1));
-list3.append(QVariant("two"));
-list3.append(QVariant(3.0));
+QVariant 自己的内存布局在头文件的 `Private` 结构里：一块 `3 * sizeof(void *)` 大小的联合体（`qvariant.h:101–102`），您在 64 位平台上数出来就是 24 字节。类型是可重定位的、大小和对齐也都装得下这个联合体的，值就直接内联在里面了（`qvariant.h:103–105`），所以 int、double、QColor 这类小类型是不产生堆分配的。装不下的大类型就进了堆上的共享块，QVariant 里留的就是一个指针。从 Qt 5 升上来还有几处行为的变化，isNull 和 equals 的改法在源码分析篇里拆过了，咱们这里就不展开了。
+
+## 跑一跑配套的工程
+
+入门示例把基础存取、类型检查、容器、自定义类型、配置系统和转换的意外结果排成了六段演示，您运行它，一路看到的是 `qDebug` 打出来的输出。
+
+```bash
+cmake -S src/examples/beginner/01-qtbase/05-variant-type-beginner -B build/05-variant-type-beginner
+cmake --build build/05-variant-type-beginner
+./build/05-variant-type-beginner/05-variant-type-beginner
 ```
 
-第三个坑是自定义类型没注册就往 QVariant 里塞。没注册的类型存进 QVariant 会得到一个无效的 QVariant，取出来也是垃圾值，而且这种错误编译器不会帮你拦住，只有运行时才会暴露。所以自定义类型想进 QVariant，先去 `Q_DECLARE_METATYPE` 报个到。
+- 演示 1 和 4：您能看到 int、double、QString、QColor 的存取输出，还有一个 `isValid()` 为 false 的空 QVariant，以及装进了 QVariant 又取回来的 Person。
+- 演示 2 和 6：`"hello"` 转出 0，`"abc"` 带 `ok` 的转换报失败。3.99 转成 int 打出来的是 4，示例注释里写的 3 是老行为，而 Qt 6 的转换走的是四舍五入（`qmetatype.cpp:1078–1080`），您以终端打出来的数为准。整数 2 转成 bool 是 true，true 转回 int 就是 1。
+- 演示 3 和 5：`QVariantList`、`QVariantMap` 的异构存储，还有一份用 `QMap<QString, QVariant>` 搭起来的小配置系统。
 
-```cpp
-// 忘记注册
-struct Point { int x, y; };
-// Q_DECLARE_METATYPE(Point)  <-- 漏了这行
+进阶示例演示的是自定义类型的注册与存取、带 `ok` 的转换检查、QMetaType 按名字构造类型的反射能力和容器存储，咱们逐段说：
 
-Point p{1, 2};
-QVariant v = QVariant::fromValue(p);  // 返回无效的 QVariant
-
-// 正确：注册后再用
-struct Point2 { int x, y; };
-Q_DECLARE_METATYPE(Point2)
-
-Point2 p2{1, 2};
-QVariant v2 = QVariant::fromValue(p2);  // 正常工作
-Point2 p3 = v2.value<Point2>();
+```bash
+cmake -S src/examples/advanced/01-qtbase/05-qvariant-metatype-advanced -B build/05-qvariant-metatype-advanced
+cmake --build build/05-qvariant-metatype-advanced
+./build/05-qvariant-metatype-advanced/05-qvariant-metatype-advanced
 ```
 
-## 随堂测验
+您跑起来，终端里就按演示编号分了五段打出来，头一段是 `Q_DECLARE_METATYPE` 写法的注册输出，第三段是转换检查的正反两例，您对着本页的小节看就行。
 
-先想一个问题：QVariant 和 C++ 的 std::any 有什么区别？为什么 Qt 要搞自己的万能类型而不是用标准库的？简单来说，QVariant 在 C++17 的 std::any 出现之前就存在了，而且 QVariant 和 Qt 的元对象系统深度集成——信号槽可以传 QVariant、JSON 解析返回 QVariant、属性系统也基于 QVariant，这是 std::any 做不到的。
+## 另见
 
-再来一个代码填空题：下面这段代码想把一个 QVariant 里的值转换成字符串输出，但有时转换会失败，补全错误处理部分。
-
-```cpp
-QVariant v = getSomeValue();
-QString str;
-
-if (v.type() == QVariant::String) {
-    str = v.toString();
-} else if (v.canConvert<QString>()) {
-    str = v.toString();
-} else {
-    str = "(unknown type)";
-}
-
-qDebug() << "Value:" << str;
-```
-
-最后是一个调试题：这段代码想从用户输入读取一个数字，但有一个 bug，问题在哪里？
-
-```cpp
-QVariant input = QLineEdit::text();  // 假设这是用户输入
-int number = input.toInt();  // 转换成数字
-if (number > 100) {
-    qDebug() << "数字太大";
-}
-```
-
-问题在于 `QLineEdit::text()` 返回的是 QString，不是 QVariant。即使你把它塞进了 QVariant，如果用户输入的是非数字字符串，`toInt()` 会返回 0 而不是报错，你可能把无效输入当成合法的 0 来处理了。正确做法是用 `QString::toInt(&ok)` 检查转换是否成功。
-
-## 练习项目
-
-练习项目：简易配置编辑器。
-
-实现一个配置文件编辑器，可以读取、修改、保存配置项。每个配置项都有一个名称和一个 QVariant 值，支持 int、double、bool、string 等类型。
-
-完成标准是定义一个 `Config` 类，内部用 `QMap<QString, QVariant>` 存储配置项，实现 `set()`、`get()`、`save()`、`load()` 方法。`get()` 方法要支持默认值，如果配置项不存在返回默认值；`save()` 把配置保存到 JSON 文件；`load()` 从 JSON 文件加载配置；最后写一个 main 函数演示如何使用这个 Config 类。
-
-两个思路：用 QJsonDocument 处理 JSON 读写，从 JSON 读值时得到的直接就是 QVariant，存取很方便；保存时注意处理不同类型，QJsonObject 支持大多数 QVariant 类型。
-
-## 官方文档参考链接
-
-[Qt 文档 - QVariant](https://doc.qt.io/qt-6/qvariant.html) - QVariant 完整 API 参考，必查文档
-
-[Qt 文档 - QMetaType](https://doc.qt.io/qt-6/qmetatype.html) - 了解 Qt 的类型系统和元类型注册机制
-
-[Qt 文档 - Container Classes](https://doc.qt.io/qt-6/containers.html) - Qt 容器类与 QVariant 配合使用的说明
-
+- [速查：QVariant](/cheatsheet/01-qtbase/05-variant-type)，存值、取值和转换判断的速查卡。
+- [源码分析：QVariant 源码拆解](/expert/01-qtbase/05-qvariant-expert)，packedType 位域、内联存储和转换查找链的完整拆解。
+- [手册：容器](/beginner/01-qtbase/04-container)，QList 和 QMap 的用法，QVariantList、QVariantMap 是它们的别名。
+- [教程：一条记录怎样提供文字、图标和排序值：数据角色与 QVariant](/gui/11-views-of-one-dataset/04-roles-and-qvariant)，模型 data() 里装的都是什么。
+- [教程：用 JSON 保存阅读进度，遇到旧字段和坏数据时怎样恢复](/gui/09-documents-and-files/06-save-progress-as-json)，JSON 读出来的 QVariant 怎么判空和兜底。
+- [文档：QVariant（Qt 6）](https://doc.qt.io/qt-6/qvariant.html)，[QMetaType（Qt 6）](https://doc.qt.io/qt-6/qmetatype.html)。

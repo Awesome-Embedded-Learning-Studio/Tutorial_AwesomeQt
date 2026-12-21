@@ -1,263 +1,180 @@
 ---
-title: "TCP 通信"
-description: "说实话，如果你写过任何跟网络有关的程序——哪怕只是大学课设里那种简陋的聊天室——你大概率已经和 TCP 打过交道了。TCP 是整个互联网的脊梁，HTTP 建在它上面，数据库连接建在它上面，你手机里几乎每一个 App 的后台通信都建在它上面。"
+title: "QTcpSocket：连接、缓冲和断线"
+description: "connectToHost 为什么马上就返回，write 写到了哪一层，readyRead 报的是什么，对端断开时信号谁早谁晚，服务端接进来的 socket 归谁管。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QTcpSocket
+  - QTcpServer
+  - QAbstractSocket
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QTcpSocket：连接、缓冲和断线
 
-# TCP 通信
+QTcpSocket 给您的是一条连到服务器的 TCP 字节流，您往里写、从里读，底层的 socket 描述符和事件循环它都替您管了。监听端口、把进来的连接变成 QTcpSocket 的活归 QTcpServer 管，要无连接的数据报就用 QUdpSocket，它写在手册的 [UDP 通信](/beginner/04-qtnetwork/02-udp-socket) 一页。
 
-
-## 1. 前言：为什么需要 TCP
-
-说实话，如果你写过任何跟网络有关的程序——哪怕只是大学课设里那种简陋的聊天室——你大概率已经和 TCP 打过交道了。TCP 是整个互联网的脊梁，HTTP 建在它上面，数据库连接建在它上面，你手机里几乎每一个 App 的后台通信都建在它上面。所以学会用 Qt 做 TCP 通信，基本上等于拿到了网络编程的入场券。
-
-但如果你跟我一样，当初学网络编程的时候用的是原生 Socket API，那你一定记得那段痛苦的经历：`socket()`、`bind()`、`listen()`、`accept()`，一套组合拳打下来，光是处理地址结构体和字节序就能把人折腾得半死。更要命的是，原生 API 是阻塞的，要想不卡界面还得自己搞多线程或者 select/epoll，代码量直接爆炸。
-
-Qt 给我们提供了 QTcpSocket 和 QTcpServer 两个类，把上面那一坨东西全部封装成了信号槽驱动的异步模型。你不需要手动管理文件描述符，不需要关心 `EAGAIN` 和 `EINTR`，不需要自己写事件循环——Qt 的事件循环帮你搞定了这一切。你只需要连几个信号、写几个槽函数，就能实现一个完整的 TCP 客户端和服务端。
-
-这一篇我们从零开始，把客户端的连接/发送/接收、服务端的监听/接受连接、断线检测与重连策略全部走一遍。不玩虚的，看完就能用。
-
-## 2. 环境说明
-
-本教程基于 Qt 6.9.1，适用于 Windows 10/11（MSVC 2019+ 或 MinGW 11.2+）、Linux（GCC 11+）、WSL2 + WSLg（GUI 支持）。所有示例代码均使用 C++17 标准和 CMake 3.26+ 构建系统。本篇需要链接 Qt6::Network 模块，CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS Network)` 引入。
-
-## 3. 核心概念讲解
-
-### 3.1 TCP 通信的基本模型
-
-TCP 通信的核心模型其实就是一个「打电话」的过程：服务端先开机等待（listen），客户端拨号过去（connect），双方建立连接后可以双向通话（read/write），聊完了挂电话（close）。这个比喻虽然老套，但它确实精确地描述了 TCP 三次握手和四次挥手的本质。
-
-在 Qt 中，这个模型被映射到了两个类上面：QTcpServer 负责监听和接受连接，QTcpSocket 负责实际的数据传输。服务端每接受一个新连接，就会产生一个新的 QTcpSocket 对象来和客户端一对一通信。这意味着一个服务端可以同时和多个客户端通信，每个客户端都有自己独立的 Socket。
-
-这里有一个很关键的设计决策：QTcpSocket 是异步的。所有的网络操作（连接、读取、写入）都不会阻塞调用线程，而是通过信号通知你结果。这正是 Qt 网络编程的核心优势——你不需要在主线程里 `recv()` 卡半天等数据，也不需要为每个连接开一个线程。事件循环帮你管理一切。
-
-### 3.2 客户端：connectToHost / write / readAll
-
-先从客户端说起。一个 TCP 客户端的生命周期非常简单：创建 Socket，连接服务器，发送数据，接收数据，断开连接。
+创建它您只要给一个父对象，再连上几个您要的信号，收发的骨架就搭起来了：
 
 ```cpp
-QTcpSocket *socket = new QTcpSocket(this);
+#include <QTcpSocket>
 
-// 连接服务器
-socket->connectToHost(QHostAddress("127.0.0.1"), 12345);
-
-// 等待连接建立（异步方式推荐用信号，这里先用同步做演示）
-if (socket->waitForConnected(3000)) {
-    qDebug() << "Connected to server!";
-
-    // 发送数据
-    socket->write("Hello, TCP Server!");
-    socket->flush();
-} else {
-    qDebug() << "Connection failed:" << socket->errorString();
-}
-```
-
-上面这段代码用了 `waitForConnected()` 来同步等待连接，在实际项目中我们更推荐用信号槽的方式，不过这里先用它把基本流程跑通。
-
-`connectToHost()` 的两个参数分别是目标地址和端口号。QHostAddress 可以接受 IP 地址字符串，也可以用 `QHostAddress::LocalHost` 表示本机。端口号是一个 16 位无符号整数，范围是 0-65535，其中 0-1023 是系统保留的知名端口（比如 80 给 HTTP、443 给 HTTPS），我们的示例程序应该使用 1024 以上的端口。
-
-发送数据用 `write()` 方法，它接受一个 QByteArray 或者 `const char*`，返回实际写入的字节数。需要注意，`write()` 并不保证数据立刻被发送到网络上——它只是把数据放到了 Qt 的发送缓冲区里。如果你希望数据尽快发出去，可以调用 `flush()`。
-
-接下来是读取数据。在异步模型下，我们通过 `readyRead` 信号来获知有新数据到达：
-
-```cpp
-connect(socket, &QTcpSocket::readyRead, [=]() {
-    QByteArray data = socket->readAll();
-    qDebug() << "Received:" << data;
+auto *socket = new QTcpSocket(this);
+socket->connectToHost(QHostAddress::LocalHost, 12345);
+connect(socket, &QTcpSocket::connected, [] { qDebug() << "已连接"; });
+connect(socket, &QTcpSocket::readyRead, [=] {
+    qDebug() << "收到:" << socket->readAll();
 });
+socket->write("hello\n");
 ```
 
-`readAll()` 会一次性读取缓冲区中所有可用的数据并返回一个 QByteArray。你可能需要注意一个细节：TCP 是字节流协议，不保证消息边界。也就是说，发送端调用一次 `write("Hello")` 再调用一次 `write("World")`，接收端可能只收到一次 `readyRead` 信号，内容是 `"HelloWorld"`。这就意味着如果你需要按消息来解析数据，必须在应用层自己实现消息分帧——比如用固定长度的消息头标记消息体长度，或者用特定的分隔符。
+## connectToHost 不等连接建立就返回
 
-### 3.3 服务端：QTcpServer::listen + newConnection 信号
+您调了 `connectToHost()` 之后紧接着写一句 `write()`，容易以为数据是连上了才发的。其实这个函数只把机器名和端口记下来就返回了（`qabstractsocket.cpp:1627–1633`），socket 这时的状态是 `HostLookupState`（`qabstractsocket.cpp:1681–1682`），域名查完了它发 `hostFound`（`qabstractsocket.cpp:980`），三次握手做完了状态才到 `ConnectedState`，`connected` 也是那时才发的（`qabstractsocket.cpp:1276–1285`）。所以 write 进去的字节是在缓冲里等着的，连接建好了它们才走上网络。
 
-现在我们来看服务端。QTcpServer 的职责是监听某个端口，等待客户端连上来。每当有新客户端连接时，它会发出 `newConnection` 信号，你在槽函数里调用 `nextPendingConnection()` 拿到和这个客户端通信的 QTcpSocket。
+连接到底成功了没有，您看的不是 `connectToHost()` 的返回值，它压根没有返回值给您看，您等的是 `connected` 或者 `errorOccurred`：
 
 ```cpp
-QTcpServer *server = new QTcpServer(this);
-
-// 监听本机的 12345 端口
-if (!server->listen(QHostAddress::Any, 12345)) {
-    qDebug() << "Server could not start:" << server->errorString();
-    return;
-}
-
-qDebug() << "Server listening on port 12345...";
-
-// 有新连接时触发
-connect(server, &QTcpServer::newConnection, [=]() {
-    QTcpSocket *client = server->nextPendingConnection();
-    qDebug() << "New client connected:"
-             << client->peerAddress().toString()
-             << ":" << client->peerPort();
-
-    // 读取客户端发来的数据
-    connect(client, &QTcpSocket::readyRead, [=]() {
-        QByteArray data = client->readAll();
-        qDebug() << "From client:" << data;
-
-        // 回一条消息
-        client->write("Message received.");
-        client->flush();
-    });
-
-    // 客户端断开时清理
-    connect(client, &QTcpSocket::disconnected, [=]() {
-        qDebug() << "Client disconnected.";
-        client->deleteLater();
-    });
-});
+connect(socket, &QTcpSocket::connected, this, &ChatWindow::onConnected);
+connect(socket, &QAbstractSocket::errorOccurred,
+        this, &ChatWindow::onSocketError);
 ```
 
-`listen()` 的第一个参数是监听地址，`QHostAddress::Any` 表示监听所有网卡接口（包括 localhost 和局域网 IP）。如果你只想本机访问，可以用 `QHostAddress::LocalHost`。第二个参数是端口号。
+还有一个咱们容易碰上的写法：连接还在进行的时候您又调了一次 `connectToHost()`，源码在这里直接给了警告并且发一个错误（`qabstractsocket.cpp:1634–1641`），但是连接并不重新发起。您要换目标的话，`abort()` 一下再连新的，或者等这轮有了结果再说。
 
-这里有一个特别容易踩的坑：`nextPendingConnection()` 返回的 QTcpSocket 的所有权归你。如果你不接管它（不设 parent、不调用 deleteLater），它就会一直存在造成内存泄漏。所以务必在 `disconnected` 信号的处理函数里调用 `deleteLater()`。
+类似的等待函数还有 `waitForConnected(3000)`，它把您的事件循环卡住，干等到超时了才回来（`qabstractsocket.cpp:2089–2106`）。命令行小工具里您用它图省事是可以的，不过界面程序里用了它，主线程就冻在那一秒上了，您还是连信号。
 
-另外，你可能会问，如果同时有大量客户端连接怎么办？QTcpServer 内部会维护一个待处理连接的队列，`newConnection` 信号会在队列中有新连接时触发。如果你处理得不够快，队列满了之后新的连接可能会被系统拒绝。默认队列大小取决于操作系统的 `SOMAXCONN` 参数，Linux 下通常是 128。如果需要更大的并发量，可以在 listen 之后通过操作系统的 API 调整。
+## write 写进的是缓冲，不是网络
 
-### 3.4 readyRead 异步读取的细节
+您以为 `write()` 把字节送上网络了，其实走的是缓冲的路径：字节进了内部的 write buffer，写通知是打开着的，等系统说能写了它们才真正发出去（`qabstractsocket.cpp:2467–2474`）。函数返回的那个数是您给出去的字节数，网络收没收下它是看不出来的，所以您拿它当发送成功的凭证是数不着的。
 
-`readyRead` 信号是 Qt 网络编程中你打交道最多的信号之一。它在新数据可读时被触发，但它的触发行为有一些微妙之处值得深入了解。
+`flush()` 是您能催的一把，它把缓冲里攒着的字节尽量交给系统（`qabstractsocket.cpp:2378–2379`）。一般情形您不调它也行的，您的事件循环是转着的，所以字节照样出得去。
 
-首先，`readyRead` 不一定每次只对应一条「消息」。前面说过 TCP 是字节流，所以 `readyRead` 触发时缓冲区里可能有一整条消息，也可能有半条消息，还可能有多条消息拼接在一起。你的读取逻辑必须能处理这些情况。
+写完就断开反而是咱们不用愁的。`disconnectFromHost()` 见到缓冲里还有没发完的字节时并不马上断，它把写通知给您留着，等缓冲空了才走断开的流程，结果是不丢字的（`qabstractsocket.cpp:2660–2674`）。所以您 `write()` 完接一句 `disconnectFromHost()`，最后那个字节是不会丢在路上的。
 
-其次，`readyRead` 不会在缓冲区有数据时连续触发。它是边缘触发（edge-triggered）的——当有新数据到达时触发一次，之后如果你不把数据读完，它不会再触发，直到又有新数据进来。这听起来有点反直觉，但实际上 Qt 在实现上做了一些处理：在事件循环中，只要缓冲区里还有未读数据且没有被 read 操作中断过，Qt 会持续发出 `readyRead`。不过最安全的做法还是在槽函数里用循环把缓冲区读干净：
+## readyRead 报的是新数据，不报您读完没有
+
+新数据从网络到了，Qt 把它从 socket 读进内部的接收缓冲，然后给您发一次 `readyRead`（`qabstractsocket.cpp:605–624`）。发的动作带着一层防重入的保护，所以您的槽函数还在跑的时候，它是不肯把同一个信号再砸进来的（`qabstractsocket.cpp:1213–1223`）。
+
+容易误解的是触发时机。您在槽里没把缓冲读完，剩下的字节就留在缓冲里，咱们不读它就不发，`readyRead` 是不会再响的。等到又有新的数据从网络进来，它读了缓冲才再发一次，旧数据和新数据一起在缓冲里等着您。所以接收逻辑您别写成“一条 `readyRead` 对应一条消息”，咱们把缓冲读干净才稳：
 
 ```cpp
-connect(socket, &QTcpSocket::readyRead, [=]() {
+connect(socket, &QTcpSocket::readyRead, [=] {
     while (socket->bytesAvailable() > 0) {
-        QByteArray data = socket->read(1024);  // 每次最多读 1024 字节
-        // 处理数据...
+        QByteArray chunk = socket->read(4096);
+        buffer.append(chunk);
     }
+    // 到这里缓冲空了，再去解析 buffer 里的完整消息
 });
 ```
 
-这种写法比 `readAll()` 更可控，特别是当数据量很大的时候，可以分块处理，避免一次性分配一大块内存。
+消息边界 Qt 是不给的。发端写了三次 `write()`，收端可能收到的却是三次 `readyRead` 各带一条，也可能是咱们一次收到带齐三条的，也可能头一条就被切成了两截。您要按消息解析的话，长度前缀或者分隔符的帧格式得咱们自己放进字节流里去，教材的《TCP 字节流里的消息边界与半条记录》把帧格式和解析循环整个写了一遍，您照着搭就行。
 
-### 3.5 disconnected 信号与重连策略
+## 对端断开，errorOccurred 和 disconnected 谁早谁晚
 
-网络连接断开是正常现象——可能是用户主动断开，可能是网络波动，也可能是服务端崩了。QTcpSocket 提供了 `disconnected` 信号来通知你连接已断开，同时还有 `errorOccurred` 信号来通知你发生了错误。
+对端把连接关了，您的 socket 这边出的两个信号是有顺序的。咱们跑配套工程的回声服务端，客户端断开时它打出来是这样的：
 
-```cpp
-connect(socket, &QTcpSocket::disconnected, [=]() {
-    qDebug() << "Connection closed.";
-});
-
-connect(socket, &QAbstractSocket::errorOccurred, [=](QAbstractSocket::SocketError error) {
-    qDebug() << "Socket error:" << error << socket->errorString();
-});
+```text
+[Server] Client error: QAbstractSocket::RemoteHostClosedError "The remote host closed the connection"
+[Server] Client disconnected: "::ffff:127.0.0.1"
 ```
 
-在实际项目中，客户端通常需要实现自动重连机制。一个简单的做法是在检测到断开后，启动一个定时器延迟几秒后尝试重连。之所以要延迟而不是立刻重连，是因为如果服务端确实挂了，立刻重连只会白白消耗资源。
+咱们看到的顺序里，`RemoteHostClosedError` 是排在前面的，`disconnected` 排在了它的后面。错误是归 `errorOccurred` 报的（`qabstractsocket.h:193`），断开是归 `disconnected` 报的（`qabstractsocket.h:191`），两个您都连上，日志和清理的逻辑就都在了。所以对端关闭的情形，咱们是可以把它当成“不算错误”的，您在 `errorOccurred` 里对 `RemoteHostClosedError` 单独放行就好，它只是对面走了正常流程挂断。
+
+`disconnected` 还有一个咱们要记的讲究，它只在咱们的前一状态是 `ConnectedState` 或者 `ClosingState` 时才发（`qabstractsocket.cpp:2683–2686`）。连接压根没成功过就散掉的 socket，`disconnected` 是不响的，所以您的重连逻辑挂在它上面的话，连不上的情形您得从 `errorOccurred` 那头接管。
+
+断开之后 socket 的状态已经是 `UnconnectedState` 了（`qabstractsocket.cpp:2676–2677`），但是对象本身还活着，同一个对象您直接再 `connectToHost()` 就能重连，不用重新去 new 一个的。您用 `QTimer::singleShot()` 延迟几秒再连，比睡死等待的写法舒服，您的事件循环还转着呢。
+
+## 服务端接进来的 socket 归 QTcpServer 管
+
+服务端这边咱们看源码，新连接进来时 `incomingConnection()` 用服务器当父对象造了一个 QTcpSocket，把它放进待处理的队列（`qtcpserver.cpp:592–594`），然后才把 `newConnection` 信号发到您这边来（`qtcpserver.cpp:198–201`）。您在槽里调 `nextPendingConnection()`，它就从队列头上取一个给您（`qtcpserver.cpp:544–556`）。
+
+所以那个 socket 不是没人管的孩子，它的父对象是 QTcpServer，服务器销毁时它们是一起没的。真要留意的场景是长期运行的服务器：客户端来一个您接一个，断开的 socket 您不删，它们就全挂在服务器名下攒着了，跑上几天您的内存就见涨。您在 `disconnected` 的槽里补一句 `deleteLater()`，攒就攒不起来了：
 
 ```cpp
-void reconnect(QTcpSocket *socket) {
-    qDebug() << "Attempting to reconnect in 3 seconds...";
-    QTimer::singleShot(3000, [=]() {
-        socket->connectToHost(QHostAddress("127.0.0.1"), 12345);
-        if (!socket->waitForConnected(5000)) {
-            qDebug() << "Reconnect failed, retrying...";
-            reconnect(socket);  // 递归重试
-        } else {
-            qDebug() << "Reconnected successfully!";
-        }
-    });
-}
-```
-
-这里用 `QTimer::singleShot` 做延迟重连，比 `QThread::sleep()` 好得多——它不会阻塞事件循环。当然，在生产环境中你可能还需要加上最大重试次数限制、指数退避策略（每次重连间隔加倍）等，避免无限重连把系统搞崩。
-
-另一个需要注意的点是：当 `disconnected` 信号触发时，Socket 的状态变成了 `UnconnectedState`，但 Socket 对象本身还没被销毁。如果你想复用这个 Socket 进行重连，直接调用 `connectToHost()` 就行，不需要重新 new 一个。但如果你要彻底放弃这个连接，记得调用 `deleteLater()` 清理资源。
-
-## 4. 踩坑预防清单
-
-关于 Socket 状态的问题：QTcpSocket 有一个 `state()` 方法返回当前状态，在调试的时候特别有用。状态值包括 `UnconnectedState`、`HostLookupState`、`ConnectingState`、`ConnectedState`、`ClosingState` 等。如果你发现某个操作失败了，先检查当前状态——比如在 `UnconnectedState` 下调用 `write()` 是不会成功的。
-
-关于缓冲区的问题：发送端连续调用多次 `write()`，接收端不一定能通过 `readyRead` 的次数来对应。TCP 是流式的，它不维护消息边界。如果你需要按消息来处理，必须在应用层实现分帧，比如在每条消息前面加一个固定长度的 header 标记消息体长度，或者用换行符作为消息分隔。
-
-关于 QTcpServer 的线程模型：默认情况下，QTcpServer 在主线程监听和发出 `newConnection` 信号，通过 `nextPendingConnection()` 拿到的 QTcpSocket 也在主线程。这意味着所有的 I/O 回调（`readyRead`、`disconnected` 等）都在主线程执行。对于大多数应用来说这没问题，因为 Qt 的异步 I/O 本身不会阻塞主线程。但如果你的单客户端数据处理逻辑特别重（比如大数据量的解析和计算），可能会影响界面响应。这时候可以考虑把 QTcpSocket 通过 `moveToThread()` 移到工作线程，或者用 `QTcpServer::incomingConnection()` 的重写来自己管理线程分配。
-
-还有一个很多人忽略的事情是处理 `connectToHost()` 失败的情况。如果目标主机不可达或者端口没开放，`connectToHost()` 不会立刻失败——它会进入 `ConnectingState`，然后在超时或收到拒绝后触发 `errorOccurred` 信号。所以你必须监听这个信号来判断连接是否成功，不能只看 `waitForConnected()` 的返回值就完事了。
-
-现在我们来做一个小的代码填空练习，检验一下前面的内容。补全以下代码，实现一个 TCP 客户端连接到服务器并发送一条消息：
-
-```cpp
-QTcpSocket *socket = new QTcpSocket(this);
-socket->__________(QHostAddress("127.0.0.1"), 12345);
-
-connect(socket, &QTcpSocket::readyRead, [=]() {
-    QByteArray data = socket->__________();
-    qDebug() << "Server response:" << data;
-});
-
-connect(socket, &QTcpSocket::__________, [=]() {
-    qDebug() << "Connection lost.";
-    socket->deleteLater();
-});
-```
-
-提示：需要填入的方法分别是 `connectToHost`、`readAll`、`disconnected`。
-
-参考答案如下：
-
-```cpp
-QTcpSocket *socket = new QTcpSocket(this);
-socket->connectToHost(QHostAddress("127.0.0.1"), 12345);
-
-connect(socket, &QTcpSocket::readyRead, [=]() {
-    QByteArray data = socket->readAll();
-    qDebug() << "Server response:" << data;
-});
-
-connect(socket, &QTcpSocket::disconnected, [=]() {
-    qDebug() << "Connection lost.";
-    socket->deleteLater();
-});
-```
-
-## 5. 练习项目
-
-我们来做一个简易回声服务器（Echo Server），把这一节学的东西串起来。服务端监听端口，客户端连上去发什么，服务端就原样发回来。
-
-完成标准：服务端能同时处理多个客户端连接，每个客户端发送的消息都被原样回传。客户端发送 "quit" 后服务端主动断开该连接。断线的客户端被正确清理，不会内存泄漏。
-
-提示几个方向：服务端在 `newConnection` 的槽函数里为每个客户端设置 `readyRead` 和 `disconnected` 的信号连接，`readyRead` 里读取数据并原样 `write` 回去，`disconnected` 里调用 `deleteLater()`。客户端可以做一个简单的命令行交互循环，用 `QSocketNotifier` 或者 `QCoreApplication::processEvents()` 来同时处理标准输入和 Socket 事件。
-
-再看一个调试挑战：以下服务端代码有什么问题？
-
-```cpp
-QTcpServer server;
-server.listen(QHostAddress::Any, 12345);
-
-connect(&server, &QTcpServer::newConnection, [&]() {
-    QTcpSocket *client = server.nextPendingConnection();
-    connect(client, &QTcpSocket::readyRead, [=]() {
-        QByteArray data = client->readAll();
-        qDebug() << "Received:" << data;
+connect(server, &QTcpServer::newConnection, this, [=] {
+    auto *client = server->nextPendingConnection();
+    connect(client, &QTcpSocket::disconnected,
+            client, &QObject::deleteLater);
+    connect(client, &QTcpSocket::readyRead, this, [this, client] {
+        client->write(client->readAll());  // 回声
     });
 });
 ```
 
-这里面有几个隐患。首先，没有处理 `disconnected` 信号，客户端断开后 client 对象永远不会被删除，造成内存泄漏。其次，如果同一个客户端多次触发 `readyRead`，读取的数据可能会粘在一起或者不完整，因为 TCP 不保证消息边界。另外，没有对 `listen()` 的返回值做检查，如果端口被占用程序会静默失败。还缺少对 `errorOccurred` 信号的处理，网络异常时无法感知。
+`listen()` 的返回值您要看一眼，端口被占了它就返回 false，`errorString()` 会告诉您为什么。`QHostAddress::Any` 监听的是所有网卡，您只想本机自用的话，写的就换成 `QHostAddress::LocalHost`。
 
-## 6. 完整示例代码
+## 跑一跑配套的工程
 
-本篇的完整示例代码在 `src/examples/beginner/04-qtnetwork/01-tcp-socket-beginner/` 目录下，包含一个控制台程序，演示了 TCP 服务端和客户端的基本通信流程，包括连接建立、数据收发和断线检测。
+入门示例咱们跑的是一个回声演示，咱们在一个进程里起了服务端和客户端，客户端连上之后它发了三条消息，服务端也就一条条地给您原样发回，随后客户端主动地断开了，程序也就自己退出了：
 
-## 7. 官方文档参考
+```bash
+cmake -S src/examples/beginner/04-qtnetwork/01-tcp-socket-beginner -B build/tcp-socket-beginner
+cmake --build build/tcp-socket-beginner
+./build/tcp-socket-beginner/tcp_socket_beginner
+```
 
-- [Qt 文档 · QTcpSocket 类](https://doc.qt.io/qt-6/qtcpsocket.html) -- TCP 客户端的完整 API 参考，包含所有信号和状态说明
-- [Qt 文档 · QTcpServer 类](https://doc.qt.io/qt-6/qtcpserver.html) -- TCP 服务端的 API 参考，包含监听和连接管理
-- [Qt 文档 · QAbstractSocket 类](https://doc.qt.io/qt-6/qabstractsocket.html) -- QTcpSocket 的基类，定义了 Socket 状态和错误枚举
+您跑出来的样子是这样的（临时端口号您机器上打出来是几就是几）：
 
-*（链接已验证，2026-04-23 可访问）*
+```text
+=== Qt TCP Socket Basic Example ===
 
----
+[Server] Listening on port 12345 ...
+[Client] Connecting to "127.0.0.1" : 12345 ...
+[Client] Connected to server!
+[Client] Sent: Hello from Qt TCP Client!
+[Server] Client connected: "::ffff:127.0.0.1" : 45710 (total: 1 )
+[Server] Received from "::ffff:127.0.0.1" : "Hello from Qt TCP Client!"
+[Client] Server replied: "Hello from Qt TCP Client!"
+[Client] Sent: "This is the second message."
+[Server] Received from "::ffff:127.0.0.1" : "This is the second message."
+[Client] Server replied: "This is the second message."
+[Client] Sent: "Third message coming through."
+[Server] Received from "::ffff:127.0.0.1" : "Third message coming through."
+[Client] Server replied: "Third message coming through."
 
-到这里就大功告成了。掌握了 QTcpSocket 和 QTcpServer，你就有了在 Qt 里做任何 TCP 网络通信的基础。不管是自定义协议的服务端、还是接第三方 TCP 服务，这套模型都是通用的。下一节我们会讲 UDP 通信，看看无连接的数据报传输又是怎么一回事。
+[Client] Disconnecting gracefully...
+[Client] Disconnected from server.
+[Server] Client error: QAbstractSocket::RemoteHostClosedError "The remote host closed the connection"
+[Server] Client disconnected: "::ffff:127.0.0.1"
 
+=== Summary ===
+Server handled connections: 0 active
+Demo finished.
+```
+
+有两处您看输出时可以对一对。对端断开的那一组里，`Client error` 排在了 `Client disconnected` 的前面，和前面讲过的顺序对上了。收尾的 `Server handled connections: 0 active` 看着奇怪，其实客户端断开时服务端已经把它从计数里挪走了，所以 3 秒后的汇总再查就是 0 了，连接它其实是接过的。
+
+进阶示例演示的是长度前缀的帧和心跳定时，服务端把每个客户端都编上了号，收到的帧带着编号打出来，咱们看看它长什么样：
+
+```bash
+cmake -S src/examples/advanced/04-qtnetwork/01-tcp-advanced -B build/tcp-advanced
+cmake --build build/tcp-advanced
+./build/tcp-advanced/01-tcp-advanced
+```
+
+```text
+TcpServer listening on port 12345
+Demo client connected to server
+Client 1 connected (::ffff:127.0.0.1:43610)
+[Server] clientConnected(id=1)
+Client sent: Hello from demo client!
+[Server] frameReceived(id=1, payload="Hello from demo client!")
+Client sent: Second message: 42
+[Server] frameReceived(id=1, payload="Second message: 42")
+Client sent: Final message: goodbye
+[Server] frameReceived(id=1, payload="Final message: goodbye")
+All demo messages sent, waiting for heartbeat...
+```
+
+有一处和代码里的注释对不上，您看 `waiting for heartbeat...` 之后就没有下文了，程序直接退了。发心跳的定时是 5 秒一跳（示例里 `tcp_server.h` 的 103 行），而演示收尾的退出定时器定的是 3 秒（`main.cpp` 的 85 行），所以退出跑在了头一次心跳的前面，心跳那一行咱们永远等不到。心跳的超时检测逻辑在 `tcp_server.cpp` 里是有的，您想亲眼看它跳，把退出那句话的延迟改到 6 秒以上再跑就行。示例咱们不替您改，改法您顺手就能做。
+
+## 另见
+
+- [速查：QTcpSocket](/cheatsheet/04-qtnetwork/01-tcp-socket)，连接、读写和服务端的速查卡。
+- [手册：UDP 通信](/beginner/04-qtnetwork/02-udp-socket)，无连接的数据报怎么收发。
+- [手册：HTTP 通信](/beginner/04-qtnetwork/03-network-access-manager)，请求网址用的 QNetworkAccessManager。
+- [教程：TCP 字节流里的消息边界与半条记录](/gui/19-network-and-web/04-tcp-message-boundaries)，长度前缀和缓冲解析的完整写法。
+- [教程：HTTPS 连接失败时，怎样向用户解释 TLS 证书错误](/gui/19-network-and-web/03-tls-certificate-errors)，TCP 之上套 TLS 之后的证书问题。
+- [文档：QTcpSocket（Qt 6）](https://doc.qt.io/qt-6/qtcpsocket.html)，[QTcpServer](https://doc.qt.io/qt-6/qtcpserver.html)，[QAbstractSocket](https://doc.qt.io/qt-6/qabstractsocket.html)。

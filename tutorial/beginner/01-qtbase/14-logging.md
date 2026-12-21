@@ -1,441 +1,160 @@
 ---
-title: "日志"
-description: "说实话，我刚开始学 Qt 的时候，真的不喜欢写日志。那时候我总觉得「反正有断点可以调试，为什么要费劲打日志？」。直到有一天，我在现场调试一个客户的随机崩溃问题，那个崩溃在开发环境死活复现不出来，而客户环境又不能随便断点调试。"
+title: "日志：级别、类别与消息处理器"
+description: "qCDebug 关掉时参数还执行不执行，QT_NO_DEBUG_OUTPUT 在编译期做了什么，发布构建里文件名和行号为什么是空的，类别名和过滤规则的写法，消息处理器怎么装。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QLoggingCategory
+  - QMessageLogger
+  - QMessageLogContext
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# 日志：级别、类别与消息处理器
 
-# 日志
+日志是您在程序外面看程序里面的一扇窗，Qt 把它分成了两层：`qDebug`、`qInfo`、`qWarning`、`qCritical`、`qFatal` 这组宏管级别，`QLoggingCategory` 管的是类别，您给每个模块起一个名字，就能单独开关它的输出。咱们的示例里两个层是叠着用的，您也可以只用级别这一层。
 
-
-## 1. 前言 - 调试离不开日志
-
-说实话，我刚开始学 Qt 的时候，真的不喜欢写日志。那时候我总觉得「反正有断点可以调试，为什么要费劲打日志？」。直到有一天，我在现场调试一个客户的随机崩溃问题，那个崩溃在开发环境死活复现不出来，而客户环境又不能随便断点调试。那一刻我才真正明白，日志是程序员的「黑匣子」。
-
-Qt 提供了一套完整的日志系统，从最简单的 `qDebug()` 到工程级的 `QLoggingCategory`，可以满足从快速调试到生产环境监控的所有需求。而且 Qt 的日志系统设计得很聪明——它可以在编译时完全移除调试输出，不占用任何运行时开销。这一点对发布版本的性能优化来说太重要了。
-
-我们在实际开发中，日志不仅仅是调试工具，更是系统运行状态的「心电图」。良好的日志习惯可以在问题发生时帮助你快速定位，也能让你在分析用户问题时多一份底气。
-
-## 2. 环境说明
-
-本文档基于 Qt 6.x 编写，所有示例代码和 API 调用都已验证兼容 Qt 6.2+ 版本。Qt 6 在日志系统上与 Qt 5 基本保持兼容，但有一些细微改进，比如 `QLoggingCategory` 的默认行为有所调整，日志规则文件的解析也更加严格。不过如果你从 Qt 5 迁移过来，几乎不需要修改任何代码。另外，Qt 的日志系统在所有平台上都是一致的，无论是 Windows、Linux 还是 macOS，日志 API 的行为完全相同，你写一次代码就能在所有平台上用同样的方式调试。
-
-## 3. 核心概念讲解
-
-### 3.1 基础日志宏 - qDebug/qWarning/qCritical
-
-Qt 提供了一组简单的宏用于输出不同级别的日志信息。这些宏的设计初衷是让你快速输出调试信息，而不需要任何复杂的配置。
-
-最基础的是 `qDebug()`，用于输出调试信息：
+您建一个类别用 `Q_LOGGING_CATEGORY`，输出的时候在普通宏的前面加一个 `C` 就行：
 
 ```cpp
-qDebug() << "用户登录成功，用户ID:" << userId;
-qDebug() << "当前配置项数量:" << configList.size();
+#include <QDebug>
+#include <QLoggingCategory>
+
+Q_LOGGING_CATEGORY(networkLog, "app.network")
+
+void connectToServer(const QUrl &url) {
+    qCDebug(networkLog) << "开始连接服务器" << url;
+    qCWarning(networkLog) << "连接失败，重试第" << retryCount << "次";
+}
 ```
 
-`qDebug()` 的使用方式和 C++ 的 `std::cout` 非常相似，支持链式调用和多种类型的自动转换。Qt 内置的大部分类型都可以直接输出，包括 `QString`、`QByteArray`、`QList` 等容器。
+## qCDebug 关掉时，参数一行都不执行
 
-当你需要输出警告信息时，使用 `qWarning()`：
+您在一段性能敏感的循环里写了 `qCDebug(perfLog) << item.id << item.name`，它在发布版里被规则关掉了，您可能担心参数还是会被求值。咱们展开宏看，`qCDebug` 其实是一个 for 循环，循环头里做的头一件事就是检查类别开没开（`qloggingcategory.h:153–155`），类别关着的时候循环体一次也不进，所以 `<<` 后面的参数整个不执行。文档在 `qCDebug` 的说明里也写了同一句话，输出关闭时您的参数就不会被处理（`qloggingcategory.cpp:400–401`）。
 
 ```cpp
-qWarning() << "配置文件不存在，将使用默认配置";
-qWarning() << "网络请求超时，URL:" << url;
+#define QT_MESSAGE_LOGGER_COMMON(category, level) \
+    for (QLoggingCategoryMacroHolder<level> qt_category((category)()); qt_category; \
+         qt_category.control = false) \
+        QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, \
+                       QT_MESSAGELOG_FUNC, qt_category.name())
 ```
 
-`qWarning()` 会输出带有「warning」标识的日志，通常用于那些程序可以继续执行但需要关注的情况。对于更严重的错误，使用 `qCritical()`：
+`qt_category` 的真假来自成员 `control`，您构造它的时候，它按级别调 `isDebugEnabled()` 一类的检查把自己设好（`qloggingcategory.h:63–67`、`qloggingcategory.h:74–86`）。它是假的话 `operator bool` 返回 false，循环就被跳过了（`qloggingcategory.h:89`）。
+
+不带类别的 `qDebug` 不一样，它没有循环头可以拦您的参数，求值的过程也躲不开。您写下的 `qDebug` 展开成 `QMessageLogger(...).debug`（`qlogging.h:165–169`），流对象是照建不误的，`<<` 后面的参数每一次都会求值。所以昂贵的日志参数，您要么搬进带类别的宏，要么自己用 `if` 把它包起来：
 
 ```cpp
-qCritical() << "数据库连接失败，程序无法继续";
-qCritical() << "内存不足，无法分配" << size << "字节";
+if (mainLog().isDebugEnabled()) {
+    qCDebug(mainLog) << "当前所有订单:" << getAllOrders();
+}
 ```
 
-`qCritical()` 表示严重的错误情况，但程序仍然可以继续运行（如果选择的话）。如果错误严重到程序必须立即终止，使用 `qFatal()`：
+## 编译期把日志整句去掉
 
-```cpp
-qFatal("检测到关键数据损坏，程序必须终止");
-// qFatal 会调用 abort()，程序不会继续执行
-```
-
-### 3.2 日志级别与编译时控制
-
-Qt 日志系统的一个强大特性是可以在编译时完全移除特定级别的日志。这对于发布版本的性能优化非常重要——你可以在开发时启用详细的调试日志，而在发布时完全移除它们，不占用任何 CPU 或存储资源。
-
-在 `.pro` 文件中：
-
-```text
-DEFINES += QT_NO_DEBUG_OUTPUT   # 移除所有 qDebug
-DEFINES += QT_NO_WARNING_OUTPUT # 移除所有 qWarning
-DEFINES += QT_NO_INFO_OUTPUT    # 移除所有 qInfo
-```
-
-在 CMake 中：
+运行时关掉只是不输出而已，您想让这些代码干脆不进二进制，不过要在编译时定义宏。定义了 `QT_NO_DEBUG_OUTPUT` 之后，您的 `qDebug` 被重新定义成 `while (false) QMessageLogger().noDebug`（`qlogging.h:171–176`），整个语句就永远不执行了。而 `qInfo` 和 `qWarning` 分别归 `QT_NO_INFO_OUTPUT` 和 `QT_NO_WARNING_OUTPUT` 管（`qlogging.h:177–184`），带类别的宏走的是另一条路，对应级别的模板常量被特化成了 `false`，您的循环头同样进不去（`qloggingcategory.h:92–101`）。
 
 ```cmake
-target_compile_definitions(MyApp PRIVATE
-    QT_NO_DEBUG_OUTPUT   # 发布版本通常会定义这个
-)
+target_compile_definitions(MyApp PRIVATE QT_NO_DEBUG_OUTPUT)
 ```
 
-定义这些宏后，相应的日志调用会在编译时被完全移除，就像它们从未存在过一样。这一点比传统的 `#ifdef DEBUG` 包裹日志要优雅得多，因为你的代码保持干净，不需要到处是预处理器指令。
+`qCritical` 和 `qFatal` 没有对应的宏，因为程序要靠它们报无法继续的错误，所以它们在任何配置里都给您保留着。
 
-### 3.3 QLoggingCategory - 分类日志
+## 发布构建里，文件名和行号是空的
 
-当项目变得复杂之后，所有日志混在一起会很难阅读。你可能想只看网络模块的日志，或者暂时忽略某个模块的冗余输出。这时候就需要 `QLoggingCategory` 登场了。它允许你为不同模块或子系统定义独立的日志类别，每个类别可以单独控制开关和级别。
+您在发布版里写了个自定义处理器，读 `context.file` 想打出日志的位置，读到的是空指针，行号也成了 0。原因在于位置信息是由三个宏提供的，而且默认只有在调试构建里才打开，咱们没定义 `QT_NO_DEBUG` 的时候 `QT_MESSAGELOGCONTEXT` 生效，三个宏会把 `__FILE__`、`__LINE__` 和函数名填进您的上下文，定义了 `QT_NO_DEBUG` 的话，这些值在您的程序里全变成空指针和 0（`qlogging.h:147–163`）。
 
-首先声明一个日志类别：
+您想在发布版里保留位置，就要显式把 `QT_MESSAGELOGCONTEXT` 定义回您的构建里，代价是您的二进制里多出一堆路径字符串：
 
-```cpp
-// 在头文件或源文件顶部
-Q_LOGGING_CATEGORY(networkLog, "network")
-Q_LOGGING_CATEGORY(databaseLog, "app.database")
-Q_LOGGING_CATEGORY(uiLog, "ui.performance")
+```cmake
+target_compile_definitions(MyApp PRIVATE QT_MESSAGELOGCONTEXT)
 ```
 
-`Q_LOGGING_CATEGORY` 宏会创建一个 `QLoggingCategory` 对象，第一个参数是变量名，第二个参数是类别的字符串标识。建议类别名用点号分层，比如 `app.database` 表示应用层的数据库模块。
+## 类别出厂全开，qt 打头的调试默认关
 
-然后使用这个类别输出日志：
+咱们用 `Q_LOGGING_CATEGORY` 建的类别，出厂的状态就是 debug、warning、critical 全开（`qloggingcategory.cpp:172–185`），构造函数里那个 `0x01010101` 就是把三个开关位一起置真的写法。所以您的示例程序一行规则不设，`qCDebug` 的输出也照出。
 
-```cpp
-qCDebug(networkLog) << "开始连接服务器" << serverUrl;
-qCWarning(networkLog) << "连接失败，重试第" << retryCount << "次";
-qCCritical(databaseLog) << "数据库查询失败:" << query.lastError();
+Qt 自己内部的类别是另一个待遇：名字叫 `qt` 或者以 `qt.` 开头的类别，它的 debug 位在默认过滤器里被硬性关掉（`qloggingregistry.cpp:444–463`），您要用 `QT_LOGGING_RULES` 才能把它重新打开。给自己的类别起名时，您要避开 `debug`、`info`、`warning`、`critical` 这些词（`qloggingcategory.cpp:51` 的说明里点了名），用您的应用名加模块名分层，您会得到 `app.network`、`app.database` 这样的名字。
+
+## 过滤规则从哪来，分号只有环境变量认
+
+您想不重编译就开关某一类日志，Qt 给了四条路，它们都汇进同一套规则：`QT_LOGGING_RULES` 环境变量、`QT_LOGGING_CONF` 指到的配置文件、Qt 安装和应用数据目录下的 `qtlogging.ini`，还有代码里的 `QLoggingCategory::setFilterRules()`。规则的写法您照 `类别.级别=true/false` 来，`*` 在您的规则里当通配符用。多条规则并用的时候，只有环境变量那一路是认分号的，因为环境变量在解析前把分号统一换成了换行（`qloggingregistry.cpp:292`），而 `setFilterRules()` 交给一个按行解析的解析器（`qloggingregistry.cpp:373–380`），分号留在里面就坏了，您的整串规则一条也进不去。
+
+咱们在 6.12 上把一串带分号的规则交给 `setFilterRules()`，输出里多了一行提示，您的整串规则一条都没生效：
+
+```text
+[qt.core.logging][WARN] Ignoring malformed logging rule: '*.debug=false;app.database.debug=true'
 ```
 
-`qCDebug`、`qCWarning`、`qCCritical` 是带类别的日志宏，它们的使用方式和普通日志宏完全一样。
-
-现在回头想想 `qDebug()` 和 `qCDebug(category)` 的本质区别：前者是全局的、无差别的日志输出，后者则把日志绑定到一个命名类别上，让你可以按模块精确控制哪些日志输出、哪些静默。如果你在开发一个有网络、数据库、UI 三个模块的应用，合理的做法是为每个模块定义一个日志类别（比如 `app.network`、`app.database`、`app.ui`），这样在调试网络问题时可以只开网络模块的日志，不会被其他模块的输出淹没。
-
-### 3.4 日志规则与运行时控制
-
-定义了日志类别后，你可以通过多种方式控制它们的输出行为，而不需要重新编译程序。
-
-通过环境变量控制是最直接的方式：
+您把同一个字符串交给环境变量就没有这个问题了，类别开关按您的预期生效：
 
 ```bash
-# 启用所有调试日志
-QT_LOGGING_RULES="*.debug=true"
-
-# 只启用 network 模块的调试日志
-QT_LOGGING_RULES="network.debug=true;*.debug=false"
-
-# 禁用特定警告
-QT_LOGGING_RULES="app.database.warning=false"
+QT_LOGGING_RULES='*.debug=false;app.database.debug=true'
 ```
 
-规则语法是 `类别名.级别=true/false`，其中 `*` 通配符可以匹配所有类别。级别包括 `debug`、`info`、`warning`、`critical`。
+规则和类别的匹配是逐条过一遍的，后面匹配上的规则会推翻前面的结果（`qloggingregistry.cpp:468–476`），所以您把宽的 `*.debug=false` 放在前，窄的 `app.database.debug=true` 放在后，窄的规则说了算。多个来源的规则也叠着算，环境变量里的排在最后。
 
-也可以通过代码控制：
+## 消息处理器要装一次，也要防自己递归
+
+日志的去向归消息处理器管，默认的那个按您的操作系统把消息送进不同的出口（`qlogging.cpp:2216–2221`）。您调 `qInstallMessageHandler()` 换成自己的函数，它能拿到级别、类别和您的消息全文，返回值是前一个处理器的指针，您传 `nullptr` 就恢复了默认（`qlogging.cpp:2357–2363`）：
 
 ```cpp
-// 启用特定类别的调试输出
-QLoggingCategory::setFilterRules("network.debug=true");
-
-// 或者直接操作类别对象
-if (networkLog().isDebugEnabled()) {
-    // 做一些耗时但只在调试时需要的事情
-}
+QtMessageHandler old = qInstallMessageHandler(fileHandler); // 换上自己的
+// ...
+qInstallMessageHandler(old); // 或者传 nullptr 回默认
 ```
 
-这种运行时控制能力让你在现场调试时可以临时启用某些模块的详细日志，而不需要重新编译或重启整个系统。对于一些难以复现的 bug，这种能力是救命稻草。
+处理器可能同时被您的多个线程调用，文档要求它是可重入的，所以写文件这样的共享出口您要自己加锁（`qlogging.cpp:2229–2232`）。处理器里再调 Qt 的日志函数也不怕无限递归，`qt_message_print` 进来时拿了把重入锁，拿不到就把您的消息降级写到标准错误（`qlogging.cpp:2108–2120`）。不过您在处理器里别调任何可能再打日志的 Qt 函数，只用 `fprintf`、`fwrite` 这类 C 标准库函数对您最稳。
 
-### 3.5 自定义日志格式
+`qFatal` 走完了处理器之后才终止程序：`qt_message_output` 把消息交给处理器，随后发现了 fatal 级别就调 `qt_message_fatal` 结束（`qlogging.cpp:2153–2159`），所以您能在崩溃前把最后一条日志写进文件。咱们示例的处理器里自己调了一次 `abort()`，那是为了演示，您的处理器不写这句，Qt 也会替您终止。
 
-Qt 默认的日志格式已经很好用了，但有时候你可能想要自定义，比如添加时间戳、线程 ID，或者改变输出颜色。Qt 6 允许你安装自定义的消息处理器：
+## 不换处理器也能改格式，qSetMessagePattern
+
+您只是嫌默认的格式缺了时间戳，而您又不想写整个处理器，用 `qSetMessagePattern()` 就够了，它改的是默认处理器的输出，占位符支持您要的时间、类别、文件、行号这些字段。运行时您也能用 `QT_MESSAGE_PATTERN` 环境变量改（`qlogging.cpp:2340–2342`），环境变量的设置压过代码里的：
 
 ```cpp
-// 自定义消息处理器
-void myMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg) {
-    QByteArray localMsg = msg.toLocal8Bit();
-    const char *file = context.file ? context.file : "";
-    const char *function = context.function ? context.function : "";
-
-    QString timestamp = QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
-    QString threadId = QString::number(quintptr(QThread::currentThreadId()));
-
-    switch (type) {
-    case QtDebugMsg:
-        fprintf(stderr, "[%s][%s][DEBUG] %s (%s:%u, %s)\n",
-                timestamp.toUtf8().constData(),
-                threadId.toUtf8().constData(),
-                localMsg.constData(), file, context.line, function);
-        break;
-    case QtWarningMsg:
-        fprintf(stderr, "[%s][%s][WARN] %s (%s:%u)\n",
-                timestamp.toUtf8().constData(),
-                threadId.toUtf8().constData(),
-                localMsg.constData(), file, context.line);
-        break;
-    case QtCriticalMsg:
-        fprintf(stderr, "[%s][%s][CRITICAL] %s\n",
-                timestamp.toUtf8().constData(),
-                threadId.toUtf8().constData(),
-                localMsg.constData());
-        break;
-    case QtFatalMsg:
-        fprintf(stderr, "[%s][%s][FATAL] %s\n",
-                timestamp.toUtf8().constData(),
-                threadId.toUtf8().constData(),
-                localMsg.constData());
-        break;
-    }
-}
-
-int main(int argc, char *argv[]) {
-    // 安装自定义消息处理器
-    qInstallMessageHandler(myMessageHandler);
-
-    // ... 其他代码
-}
+qSetMessagePattern("[%{time hh:mm:ss.zzz}][%{category}] %{message}");
 ```
 
-这个自定义处理器会在每个日志输出时被调用，让你完全控制日志的格式和去向。
+装了自己的处理器之后，格式就归您自己定了，想用回默认的拼装逻辑，您在处理器里调 `qFormatLogMessage()` 就行（`qlogging.cpp:2234–2235` 的说明）。
 
-### 3.6 日志输出到文件
+## 跑一跑配套的工程
 
-在实际应用中，你可能想要把日志保存到文件而不仅仅是控制台。这同样可以通过自定义消息处理器实现：
-
-```cpp
- QFile *logFile = nullptr;
-
-void fileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg) {
-    if (!logFile) return;
-
-    QString timestamp = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz");
-    QString level;
-
-    switch (type) {
-    case QtDebugMsg:    level = "DEBUG"; break;
-    case QtInfoMsg:     level = "INFO"; break;
-    case QtWarningMsg:  level = "WARN"; break;
-    case QtCriticalMsg: level = "CRITICAL"; break;
-    case QtFatalMsg:    level = "FATAL"; break;
-    }
-
-    QString category = context.category ? context.category : "default";
-
-    QTextStream stream(logFile);
-    stream << QString("[%1][%2][%3] %4\n")
-                  .arg(timestamp)
-                  .arg(category)
-                  .arg(level)
-                  .arg(msg);
-    stream.flush();
-}
-
-int main(int argc, char *argv[]) {
-    logFile = new QFile("app.log");
-    logFile->open(QIODevice::Append | QIODevice::Text);
-    qInstallMessageHandler(fileMessageHandler);
-
-    // ...
-}
-```
-
-这样你就有了一个持久化的日志文件，可以用于事后分析和问题追踪。
-
-### 3.7 使用 QLoggingCategory 的代码填空
-
-下面是一个使用 `QLoggingCategory` 的代码片段，补全关键部分就能跑：
-
-```cpp
-// 声明一个名为 "app.network" 的日志类别
-Q_LOGGING_CATEGORY(networkLog, "app.network");
-
-void NetworkManager::connectToServer(const QUrl &url) {
-    qCDebug(networkLog) << "正在连接服务器:" << url;
-
-    bool success = doConnect(url);
-
-    if (!success) {
-        qCWarning(networkLog) << "连接失败，将在" << retryInterval << "毫秒后重试";
-    }
-}
-```
-
-第一个空填类别变量名 `networkLog`，第二个空填类别字符串标识 `"app.network"`，后续引用时统一使用变量名。
-
-## 4. 踩坑预防
-
-日志系统虽然用起来简单，但实际工程中有几个性能相关的坑值得注意。
-
-第一个是性能敏感路径的日志输出。如果你在一个循环里每条记录都打一条 debug 日志，即使发布版本通过宏移除了调试输出，字符串构造和类型转换的代码仍然会被编译进去——`qCDebug(perfLog) << "处理项目:" << item.id << item.name << item.data` 这行代码里，`item.id`、`item.name` 这些参数的求值是逃不掉的。所以频繁调用的地方要慎重，日志应该打在循环外面，记录一下总数和耗时就够了。
-
-第二个坑更隐蔽：如果你在日志语句里放了一个有副作用的表达式，比如 `qCDebug(dbLog) << "当前所有订单:" << getAllOrders()`，即使日志被禁用，`getAllOrders()` 仍然会被调用。这个函数可能触发一次数据库查询，白白浪费性能。正确的做法是先检查日志级别：
-
-```cpp
-if (dbLog().isDebugEnabled()) {
-    qCDebug(dbLog) << "当前所有订单:" << getAllOrders();
-}
-```
-
-这样当日志禁用时，`getAllOrders()` 根本不会执行。
-
-第三个坑是信号槽里的日志。高频场景下，如果你在数据接收回调里把整个数据包转成 hex 字符串然后输出，大块数据的 hex 转换和输出会阻塞线程，可能导致消息队列积压甚至死锁。大数据要截断，只输出必要信息——比如只打印前 128 字节的 hex 和总长度，既够调试用又不会拖垮性能。
-
-最后一个容易被忽略的细节是日志类别命名。不要用 `debug`、`info`、`warning`、`critical` 这种保留名作为类别名，也不要用 `qt` 前缀，这些会和 Qt 内部的类别冲突，导致日志规则无法正确生效或产生意外行为。用你自己的应用名作为前缀是最安全的做法，比如 `app.network`、`myapp.database`。
-
-## 5. 练习项目
-
-我们要做一个小型的日志管理系统，既有实用性又能练手。功能是创建一个命令行程序，程序启动时创建日志文件（文件名包含当前日期），定义至少三个不同的日志类别（如 `main`、`worker`、`network`），支持通过命令行参数控制不同模块的日志级别（如 `--verbose=network,worker`），日志输出同时写入控制台和文件，并实现日志文件轮转（单个文件不超过 1MB，自动创建新文件）。
-
-完成标准：你的程序应该能正确解析命令行参数、按类别输出不同级别的日志、日志文件格式统一清晰、文件轮转逻辑正确，代码结构良好，没有内存泄漏或性能问题。
-
-几个提示：使用 `qInstallMessageHandler` 实现同时输出到控制台和文件，命令行参数可以用 `QCommandLineParser` 解析，文件轮转可以在写入前检查当前文件大小超过限制就关闭当前文件并创建新文件，考虑使用 `QElapsedTimer` 在每条日志中加入时间戳，日志规则可以通过 `QLoggingCategory::setFilterRules` 设置。
-
-## 6. 官方文档参考
-
-- [Qt 文档 · QLoggingCategory](https://doc.qt.io/qt-6/qloggingcategory.html) —— QLoggingCategory 类的完整 API 文档，包含所有方法和枚举
-- [Qt 文档 · QtGlobal (QtLogging)](https://doc.qt.io/qt-6/qtglobal.html#qtlogging) —— Qt 日志相关的全局宏和函数定义
-- [Qt 文档 · QMessageLogger](https://doc.qt.io/qt-6/qmessagelogger.html) —— 消息日志记录器的详细说明
-- [Qt 文档 · QDebug](https://doc.qt.io/qt-6/qdebug.html) —— QDebug 类的使用方法和流式输出
-- [Qt 文档 · Debugging Techniques](https://doc.qt.io/qt-6/debug.html) —— Qt 调试技术的综合指南，包含日志和其他调试工具
-
----
-
-到这里，Qt 日志系统的基础你应该已经掌握了。记住几个核心点：用 `QLoggingCategory` 做好日志分类、性能敏感路径慎用日志、发布版本通过宏移除调试输出。这些足够你应对绝大多数开发场景了。接下来我们可以去看看 Qt 的正则表达式和文本处理，或者继续深入国际化和插件系统。你决定。
-
-## 进阶：日志进阶：自定义处理器与分类过滤
-
-
-### 1. 前言 / 日志系统是生产环境的眼睛
-
-入门篇我们聊了 qDebug/qWarning/qCritical 的基本用法和 QLoggingCategory 的概念。说实话，开发阶段 `qDebug() << "value:" << x` 确实够用了。但到了生产环境，你需要的是：日志写入文件而不是控制台、按模块分类过滤日志级别、日志文件自动轮转防止撑爆磁盘、关键操作的审计日志单独存储——这些入门篇一个都没提到。
-
-我之前在一个 7x24 运行的数据采集系统里踩过一个坑：qDebug 输出全部写到 stdout，被 systemd 收集到了 journal 里，一个月后 journal 文件占了 50GB。更离谱的是排查问题时发现关键错误信息被大量调试日志淹没了，grep 了半天才找到。后来实现了分级日志 + 文件轮转 + 分类过滤，问题才彻底解决。
-
-### 2. 环境说明
-
-本篇基于 Qt 6.5+，CMake 3.26+，C++17 标准。日志相关类（QLoggingCategory）和函数（qDebug/qInstallMessageHandler）属于 QtCore 模块。示例只依赖 QtCore，控制台程序即可验证。
-
-### 3. 核心概念讲解
-
-#### 3.1 qInstallMessageHandler——接管所有日志输出
-
-`qInstallMessageHandler` 允许你安装一个自定义的消息处理函数，接管 Qt 所有日志通道（qDebug、qWarning、qCritical、qFatal）的输出。这是实现自定义日志系统的入口点。
-
-```cpp
-void customMessageHandler(QtMsgType type, const QMessageLogContext& context,
-                           const QString& msg)
-{
-    // 根据 type 决定日志级别
-    const char* level = "UNKNOWN";
-    switch (type) {
-    case QtDebugMsg:    level = "DEBUG"; break;
-    case QtInfoMsg:     level = "INFO"; break;
-    case QtWarningMsg:  level = "WARN"; break;
-    case QtCriticalMsg: level = "ERROR"; break;
-    case QtFatalMsg:    level = "FATAL"; break;
-    }
-
-    // context 包含文件名、行号、函数名
-    fprintf(stderr, "[%s] [%s:%u] %s\n",
-            level, context.file, context.line,
-            msg.toLocal8Bit().constData());
-}
-
-// 安装自定义处理器
-qInstallMessageHandler(customMessageHandler);
-```
-
-QMessageLogContext 提供了日志调用的位置信息：file（文件名）、line（行号）、function（函数名）、category（日志分类）。这些信息在 Release 构建中默认不可用——需要定义 `QT_MESSAGELOGCONTEXT` 宏才能在 Release 中保留位置信息。
-
-#### 3.2 QLoggingCategory——按模块分类控制日志级别
-
-QLoggingCategory 允许你为不同的模块或子系统定义独立的日志分类，每个分类可以独立控制是否输出 Debug/Info/Warning/Critical 级别的日志。
-
-```cpp
-// 在头文件中声明分类
-Q_DECLARE_LOGGING_CATEGORY(networkLog)
-Q_DECLARE_LOGGING_CATEGORY(databaseLog)
-
-// 在 cpp 文件中定义分类
-Q_LOGGING_CATEGORY(networkLog, "network")
-Q_LOGGING_CATEGORY(databaseLog, "database")
-
-// 使用分类日志
-qCDebug(networkLog) << "Sending request to" << url;
-qCInfo(databaseLog) << "Query executed in" << elapsed << "ms";
-```
-
-日志分类的级别可以在运行时通过环境变量或配置文件控制：
+入门示例是咱们准备的控制台程序，它建了四个类别，把基础宏、分类日志、级别检查、网络与数据库的模拟模块、两个工作线程依次过了一遍，日志同时进终端和一个按日期命名的文件。
 
 ```bash
-# 只输出 network 分类的 debug 及以上级别
-QT_LOGGING_RULES="network.debug=true"
-# 关闭所有 debug 级别
-QT_LOGGING_RULES="*.debug=false"
-# 组合规则
-QT_LOGGING_RULES="network.debug=true;database.warning=true"
+cmake -S src/examples/beginner/01-qtbase/14-logging-beginner -B build/14-logging-beginner
+cmake --build build/14-logging-beginner
+./build/14-logging-beginner/14-logging-beginner
 ```
 
-#### 3.3 日志文件轮转——防止日志撑爆磁盘
+您会看到每行的日志都带着时间戳、线程号、类别和级别：
 
-生产环境中日志文件必须自动轮转——当文件大小或时间达到阈值时，关闭当前文件，创建新文件继续写入。Qt 本身不提供日志轮转功能，你需要在自定义消息处理器中实现。
-
-常见的轮转策略有两种：按大小轮转（单文件超过指定大小后切换）和按时间轮转（每天一个文件）。按大小轮转适合日志量不确定的场景，按时间轮转适合需要按日期查找日志的场景。
-
-#### 3.4 结构化日志——方便日志分析工具解析
-
-结构化日志将日志信息格式化为机器可解析的格式（如 JSON），方便 ELK Stack、Splunk 等日志分析工具索引和检索。
-
-```cpp
-void structuredLogHandler(QtMsgType type, const QMessageLogContext& context,
-                           const QString& msg)
-{
-    QJsonObject log;
-    log["level"] = levelToString(type);
-    log["message"] = msg;
-    log["file"] = QString(context.file);
-    log["line"] = context.line;
-    log["function"] = QString(context.function);
-    log["timestamp"] = QDateTime::currentDateTime().toIso8601String();
-
-    QJsonDocument doc(log);
-    fprintf(stderr, "%s\n", doc.toJson(QJsonDocument::Compact).constData());
-}
+```text
+[2026-12-17 16:07:21.419][76d85eed3a40][app.network][DEBUG] 开始连接服务器: "https://example.com/api"
+[2026-12-17 16:07:21.419][76d85eed3a40][app.network][WARN ] 连接失败，这是第 1 次重试
+[2026-12-17 16:07:21.519][76d85b73a6c0][app.main][DEBUG] 工作线程 "Worker-1" 处理任务 1
 ```
 
-现在有一道调试题。下面这段日志处理器代码有什么问题？
+时间戳是您跑的那一刻，线程号您机器上打出来是几就是几，日期能对上是因为示例的处理器的格式是固定的。
 
-```cpp
-void myHandler(QtMsgType type, const QMessageLogContext& ctx, const QString& msg)
-{
-    QFile file("app.log");
-    file.open(QIODevice::Append);
-    file.write(msg.toUtf8());
-    file.close();
-}
+有两个现象值得您留意。头一个是启动时的警告 `QCommandLineParser: option already added: "v"`：示例用 `addVersionOption()` 注册了 `-v`，随后又给自己的 `--verbose` 也注册了一个 `v`，短名遇上了重复，Qt 提醒了一声，您的两个长选项照常能用。另一个是日志文件默认落在您运行命令的目录里，名字带当天的日期，您换一天跑就会多出一个新文件。
+
+您带上规则再跑一次，就能看到上一节的过滤生效：
+
+```bash
+QT_LOGGING_RULES='*.debug=false;app.database.debug=true' \
+./build/14-logging-beginner/14-logging-beginner
 ```
 
-问题在于：每次日志调用都打开和关闭文件，性能极差。如果每秒 1000 条日志，就是每秒 1000 次 open/write/close 系统调用。解决方案是保持文件打开状态（用静态变量或 RAII 包装），只在轮转时关闭旧文件打开新文件。
+debug 级别的行全没了，只剩 `app.database` 的 debug 还在，示例里两处 `isDebugEnabled()` 的检查也分别走进了禁用的分支，您对着输出一眼就能对上。
 
-### 4. 踩坑预防
+## 另见
 
-第一个坑是 Release 构建中 QMessageLogContext 的文件名和行号为空。默认情况下 Release 构建会移除这些信息以减少二进制体积。后果是生产日志没有位置信息，排查问题时无法定位到具体代码行。解决方案是在 CMake 中为目标添加 `QT_MESSAGELOGCONTEXT` 定义：`target_compile_definitions(myapp PRIVATE QT_MESSAGELOGCONTEXT)`。
-
-第二个坑是日志处理器中的死循环。如果你在自定义消息处理器中调用了任何可能触发 Qt 日志的函数（比如 QString 的 arg() 在某些错误情况下会触发 qWarning），就会形成无限递归。后果是栈溢出崩溃。解决方案是在消息处理器中只使用 C 标准库函数（fprintf、fwrite）和原始字节数组，不要调用任何 Qt 函数。
-
-第三个坑是日志文件权限问题。在 Linux 上，如果你的程序以 systemd 服务运行，日志文件需要正确的权限设置。如果文件由 root 创建但你的程序以非 root 用户运行，后续写入会失败。后果是日志静默丢失。解决方案是在程序启动时检查日志文件的权限和所有者，或者用 umask 控制文件创建权限。
-
-### 5. 练习项目
-
-练习项目：分级日志框架。实现一个支持文件输出、分类过滤和大小轮转的日志框架。
-
-具体要求是：LogManager 类在程序启动时安装自定义消息处理器，日志按级别写入不同文件（debug.log、error.log），支持 QLoggingCategory 按模块过滤，单个文件超过 10MB 自动轮转（保留最近 5 个文件）。完成标准是日志格式统一（时间戳 + 级别 + 位置 + 消息）、轮转不丢日志、分类过滤可通过环境变量控制。
-
-提示几个关键点：用静态变量保持文件打开状态，轮转时用 rename 而不是 copy+truncate，QLoggingCategory 的规则可以用 QLoggingCategory::setFilterRules 在代码中设置。
-
-### 6. 官方文档参考链接
-
-[Qt 文档 · QLoggingCategory](https://doc.qt.io/qt-6/qloggingcategory.html) -- 日志分类类参考
-
-[Qt 文档 · qInstallMessageHandler](https://doc.qt.io/qt-6/qtglobal.html#qInstallMessageHandler) -- 消息处理器安装函数
-
-[Qt 文档 · Debugging Techniques](https://doc.qt.io/qt-6/debug.html) -- Qt 调试技术总览
-
----
-
-到这里，日志系统的进阶知识就拆完了。自定义消息处理器、分类过滤、文件轮转、结构化输出——这些是让日志系统从「能用」变成「好用」的关键。下一篇我们来看正则表达式进阶。
+- [速查：日志](/cheatsheet/01-qtbase/14-logging)，各级别宏、分类日志和过滤规则的速查卡。
+- [手册：多线程](/beginner/01-qtbase/09-multithreading)，QThread、线程池和 QtConcurrent 的分工，示例里两个工作线程的来历。
+- [教程：用分类日志追查只在一台电脑上出现的故障](/gui/18-test-compat-deliver/03-categorized-logging)，QLoggingCategory 在现场排查里的用法。
+- [教程：现场报警的确认、恢复与记录，别把确认当成故障消失](/gui/20-devices-and-field-data/08-alarm-ack-restore-log)，把日志当记录用时的状态处理。
+- [源码分析：qDebug 与 QLoggingCategory 源码拆解](/expert/01-qtbase/14-logging-expert)，本页几处行为的完整源码走读。
+- [文档：QLoggingCategory（Qt 6）](https://doc.qt.io/qt-6/qloggingcategory.html)，[QDebug](https://doc.qt.io/qt-6/qdebug.html)，[QMessageLogger](https://doc.qt.io/qt-6/qmessagelogger.html)，[Qt 调试技术](https://doc.qt.io/qt-6/debug.html)。

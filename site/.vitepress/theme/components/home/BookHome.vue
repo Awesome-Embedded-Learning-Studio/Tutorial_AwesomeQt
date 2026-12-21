@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 const books = [
   { title: '图形界面编程', description: '从第一个窗口到完整的桌面应用', href: '/gui/' },
   { title: 'Qt 使用手册', description: '按模块查找类、函数与示例', href: '/beginner/' },
+  { title: 'Qt 速查', description: '按类名查信号、属性与常用函数', href: '/cheatsheet/' },
   { title: 'Qt 源码分析', description: '对照 Qt 6.9.1 阅读实现', href: '/expert/' },
 ]
 </script>
@@ -46,11 +47,15 @@ a { font-weight: 600; }
 a:hover { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 5px; }
 .start { background: var(--vp-c-brand-1); color: var(--vp-c-bg); display: inline-block; padding: 13px 24px; margin-right: 26px; border-radius: 6px; }
 .start:hover { background: var(--vp-c-brand-2); color: var(--vp-c-bg); text-decoration: none; }
-nav { border-block: 1px solid var(--vp-c-divider); display: grid; grid-template-columns: repeat(3, 1fr); }
+nav { border-block: 1px solid var(--vp-c-divider); display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 24px; }
 nav a { padding: 32px 0; font-size: clamp(19px, 1.8vw, 24px); }
 i { color: var(--vp-c-brand-1); font: italic 22px Georgia, serif; margin-right: 16px; }
 span { display: block; font-size: 15px; font-weight: 400; color: var(--vp-c-text-2); margin-top: 12px; }
 .resources { display: flex; justify-content: flex-end; gap: 24px; padding: 24px 0 48px; color: var(--vp-c-text-2); font-size: 14px; }
+@media (max-width: 1020px) {
+  nav { grid-template-columns: repeat(2, 1fr); }
+  nav a:nth-child(n+3) { border-top: 1px solid var(--vp-c-divider); }
+}
 @media (max-width: 760px) {
   .cover { display: flex; flex-direction: column; gap: 24px; text-align: center; padding: 24px 0 40px; }
   img { width: min(82%, 320px); }

@@ -1,278 +1,150 @@
 ---
-title: "QtSerialPort 串口通信"
-description: "说实话，在 2026 年还在讲串口（Serial Port）多少有点穿越的味道——这玩意儿的起源可以追溯到上世纪 60 年代的 RS-232 标准。但现实情况是，串口在嵌入式开发和工业控制领域依然是绝对的刚需。"
+title: "QSerialPort：打开、readyRead 和拔线"
+description: "参数写在 open 之前为什么会替您应用到硬件上，端口名怎么变成设备路径，readyRead 一次能带多少数据，write 返回了字节走到哪一步，USB 线拔掉之后错误码是什么。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QSerialPort
+  - QSerialPortInfo
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# QSerialPort：打开、readyRead 和拔线
 
-# QtSerialPort 串口通信
+QSerialPort 管的是一块串口设备的打开、配置和收发，咱们写它的时候走的是和 QTcpSocket 同一套路数，数据到了发 `readyRead`，发送的时候走 `write`。设备列表的枚举归 QSerialPortInfo 管，网络那边的用法写在手册的 [QTcpSocket](/beginner/04-qtnetwork/01-tcp-socket) 一页。
 
-
-## 1. 前言：为什么还要学串口通信
-
-说实话，在 2026 年还在讲串口（Serial Port）多少有点穿越的味道——这玩意儿的起源可以追溯到上世纪 60 年代的 RS-232 标准。但现实情况是，串口在嵌入式开发和工业控制领域依然是绝对的刚需。你买的每一块开发板（STM32、ESP32、树莓派 Pico）出厂调试靠串口，各种传感器模块（GPS、蓝牙、LoRa）和上位机通信靠串口，工厂里的 PLC 和工控机之间通信还是靠串口。如果你做的是和硬件打交道的工作，串口通信是你绕不过去的基本功。
-
-串口通信的核心特征非常简单：它是点对点的、全双工的、逐字节传输的。通信双方各有一条发送线和一条接收线，各自独立工作。传输参数包括波特率（每秒传输的比特数）、数据位（通常是 8 位）、校验位（None/Even/Odd）和停止位（1 或 2 位），双方必须配置完全一致才能正确通信。
-
-Qt 提供了 QtSerialPort 模块来处理串口通信，核心类是 QSerialPort 和 QSerialPortInfo。QSerialPort 封装了串口的打开、配置、读写操作，接口设计和 QTcpSocket 保持一致——同样是信号槽驱动的异步模型，同样通过 `readyRead` 信号通知数据到达。QSerialPortInfo 则提供了枚举系统中所有可用串口的能力，可以获取端口号、厂商信息、产品描述等元数据。
-
-这一篇我们把串口的配置与打开、异步读写、系统串口枚举这些核心操作全部过一遍。
-
-## 2. 环境说明
-
-本教程基于 Qt 6.9.1，适用于 Windows 10/11（MSVC 2019+ 或 MinGW 11.2+）、Linux（GCC 11+）、WSL2 + WSLg（GUI 支持）。所有示例代码均使用 C++17 标准和 CMake 3.26+ 构建系统。本篇需要链接 Qt6::SerialPort 模块，CMake 中通过 `find_package(Qt6 REQUIRED COMPONENTS Core SerialPort)` 引入。
-
-关于平台差异：Windows 上串口设备的名称是 `COM1`、`COM2` 等；Linux 上是 `/dev/ttyS0`（硬件串口）、`/dev/ttyUSB0`（USB 转串口）或 `/dev/ttyACM0`（USB CDC 虚拟串口）；macOS 上是 `/dev/tty.usbserial-xxx`。另外，在 Linux 上访问串口设备需要当前用户属于 `dialout` 用户组，否则会提示权限不足。你可以通过 `sudo usermod -aG dialout $USER` 把自己加入该组，然后注销重新登录生效。
-
-## 3. 核心概念讲解
-
-### 3.1 串口通信的基本参数
-
-在打开串口之前，你需要理解四个核心参数，它们决定了通信双方如何编码和解码每一个字节。
-
-波特率（Baud Rate）表示每秒传输的比特数，常见值有 9600、19200、38400、57600、115200。波特率越高，传输速度越快，但对线路质量和时钟同步精度的要求也越高。在实际项目中，115200 是最常用的默认值——速度够快，又不会太挑剔线路质量。两端设备的波特率必须完全一致，否则接收到的数据就是乱码。
-
-数据位（Data Bits）表示每个字节实际传输的有效数据位数，可选 5、6、7、8 位。现代应用几乎全部使用 8 位数据位，因为一个字节就是 8 比特。如果你看到 7 位数据位，那通常是很老的协议或者需要在校验位上多留一位空间的场景。
-
-校验位（Parity）用于检测传输过程中的单比特错误。可选 None（无校验）、Even（偶校验）、Odd（奇校验）、Space（校验位始终为 0）、Mark（校验位始终为 1）。绝大多数现代应用使用 None——因为校验位的检错能力非常有限，如果你真的需要可靠传输，应该在应用层使用 CRC 或者校验和。如果使用 None 校验，那一个完整的字符帧就是：起始位（1 位）+ 数据位（8 位）+ 停止位（1 位）= 10 位。
-
-停止位（Stop Bits）标志一个字符帧的结束，可选 1 或 2 位。几乎所有场景都用 1 位停止位。2 位停止位是给老式低速设备预留的，现在基本见不到了。
-
-### 3.2 QSerialPortInfo 枚举系统串口
-
-在连接串口设备之前，我们通常需要先知道系统里有哪些可用的串口。QSerialPortInfo 提供了静态方法 `availablePorts()` 来枚举系统中所有被识别到的串口设备。
+咱们摆出一个能用的串口，参数在打开之前就配好了，打开失败的时候 `errorString()` 会给您一个原因：
 
 ```cpp
-const QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
-
-for (const QSerialPortInfo &info : ports) {
-    qDebug() << "Port:" << info.portName();
-    qDebug() << "  Description:" << info.description();
-    qDebug() << "  Manufacturer:" << info.manufacturer();
-    qDebug() << "  System location:" << info.systemLocation();
-    qDebug() << "  Vendor ID:" << Qt::hex << info.vendorIdentifier();
-    qDebug() << "  Product ID:" << Qt::hex << info.productIdentifier();
-    qDebug() << "  Has product identifier:" << info.hasProductIdentifier();
-    qDebug() << "";
-}
-```
-
-`portName()` 返回的是平台的串口名称（比如 `COM3` 或 `ttyUSB0`），这个名称就是后续传给 `QSerialPort::setPortName()` 的参数。`description()` 和 `manufacturer()` 是设备在系统中注册的描述信息和厂商名称，对于 USB 转串口设备，这两个字段通常能帮你识别出设备的型号和品牌。`vendorIdentifier()` 和 `productIdentifier()` 是 USB 设备的 VID 和 PID，如果你需要自动识别特定型号的设备，可以匹配这两个值。
-
-在 Linux 上，如果你插拔了 USB 转串口设备，`availablePorts()` 的返回值会实时变化。不过在某些情况下，你可能需要等待几秒钟让 udev 规则处理完毕后再查询。在 Windows 上，设备管理器里的变化会立即反映到这个列表中。
-
-### 3.3 QSerialPort 配置与打开
-
-获取到串口名称之后，就可以创建 QSerialPort 实例、配置参数、打开串口了。
-
-```cpp
-QSerialPort *serial = new QSerialPort(this);
-
-// 设置串口名称
-serial->setPortName("COM3");       // Windows
-// serial->setPortName("ttyUSB0"); // Linux
-
-// 配置通信参数
+auto *serial = new QSerialPort(this);
+serial->setPortName("/dev/ttyUSB0");    // Windows 上写 "COM3"
 serial->setBaudRate(QSerialPort::Baud115200);
 serial->setDataBits(QSerialPort::Data8);
 serial->setParity(QSerialPort::NoParity);
 serial->setStopBits(QSerialPort::OneStop);
 serial->setFlowControl(QSerialPort::NoFlowControl);
-
-// 以读写模式打开串口
-if (!serial->open(QIODevice::ReadWrite)) {
-    qDebug() << "Failed to open serial port:" << serial->errorString();
-    return;
-}
-
-qDebug() << "Serial port opened successfully!";
+if (!serial->open(QIODevice::ReadWrite))
+    qWarning() << serial->errorString();
 ```
 
-`setBaudRate()` 除了接受预定义的枚举值，也可以直接传整数（比如 `setBaudRate(256000)`）来设置非标准波特率——前提是你的硬件和驱动支持这个速率。
+## 参数写在 open 之前，open 会替您应用到硬件上
 
-`setFlowControl()` 设置流控模式。可选 `NoFlowControl`（无流控）、`HardwareControl`（RTS/CTS 硬件流控）和 `SoftwareControl`（XON/XOFF 软件流控）。硬件流控需要串口线上有额外的 RTS 和 CTS 信号线，在短距离、低波特率的场景下通常不需要。软件流控通过在数据流中插入特殊的控制字符（XON = 0x11，XOFF = 0x13）来控制传输节奏，如果你的数据中包含这些字节值，软件流控会出问题。
+您在打开之前调 `setBaudRate()` 这几个函数，它们其实没有去碰设备，数值只是存进了对象里，源码里的判断是“没有打开就直接收下”（`qserialport.cpp` 的 518、579 行），真正的应用发生在 `open()` 里。落到硬件上的是 `open()` 里的 `initialize()`，它把 termios 的公共属性、数据位、校验位、停止位、流控一样一样设了过去，波特率放在了末尾（`qserialport_unix.cpp:854–864`）。
 
-`open()` 的参数指定打开模式——`ReadOnly`、`WriteOnly` 或 `ReadWrite`。大多数场景使用 `ReadWrite`。打开失败时 `errorString()` 会给出具体的错误原因，比如「设备不存在」「权限不足」「设备已被占用」等。
+四项参数的出厂值写在 `qserialport.cpp` 的 512、572、623、678 行，咱们看到的是 9600 波特、8 位数据位、无校验和 1 位停止位。所以 `setBaudRate()` 您要是漏写了，打开是能成功的，只是速率停在了 9600，您收到的就是乱码。
 
-### 3.4 readyRead 异步读取与 write 发送
+## 端口名怎么变成系统里的设备路径
 
-QSerialPort 的读写接口和 QTcpSocket 完全一致——通过 `readyRead` 信号异步接收数据，通过 `write()` 方法发送数据。
+`setPortName("ttyUSB0")` 您写的是短名，打开的时候走的是长路径。转换的规则在 `portNameToSystemLocation()` 里，以 `/`、`./`、`../` 开头的名字照原样用，其余的都被补上了 `/dev/` 前缀（`qserialportinfo_unix.cpp:441–445`）。Windows 那边的 `\\.\COM3` 前缀是系统 API 要的，`portName()` 的注释表里写了它的来历（`qserialport.cpp:410–414`）。
 
-```cpp
-// 异步读取：有新数据到达时触发
-connect(serial, &QSerialPort::readyRead, [=]() {
-    QByteArray data = serial->readAll();
-    qDebug() << "Received" << data.size() << "bytes:" << data.toHex(' ');
-});
+所以您想打开 `/dev` 之外的路径，写全路径就行了，短名的落点永远在 `/dev` 底下。`portName()` 读回来的就是去了前缀的短名（`qserialport.cpp:423–427`）。
 
-// 发送数据
-QByteArray sendData = "Hello, Serial Device!";
-qint64 bytesWritten = serial->write(sendData);
-if (bytesWritten == -1) {
-    qDebug() << "Write failed:" << serial->errorString();
-} else {
-    qDebug() << "Written" << bytesWritten << "bytes";
-}
-```
+## 打开成功，errorOccurred 也会响一次
 
-`write()` 方法是非阻塞的，它把数据放到 Qt 的发送缓冲区后立刻返回。返回值是实际放入缓冲区的字节数。如果你想确保数据已经从串口硬件发出去了（而不只是在缓冲区里），可以调用 `waitForBytesWritten()` 进行同步等待，或者连接 `bytesWritten(qint64 bytes)` 信号来异步获知发送进度。在实际项目中，由于串口波特率通常不高（115200 波特率下实际吞吐量大约 11.5 KB/s），大数据量发送时需要考虑分块和流控。
+您连了 `errorOccurred` 之后打开端口，打开成功的时候它也会给您发一次，带的错误码是 `NoError`。文档在 `open()` 的注释里写明了这是历史原因留下的，为了兼容一直保留着（`qserialport.cpp:442–444`）。来路是这样的：`open()` 的开头调了 `clearError()`（`qserialport.cpp:464`），而 `clearError()` 把 `NoError` 交给了 `setError()`（`qserialport.cpp:971–975`），真正的发射者是 `setError()`（`qserialport.cpp:62–70`）。
 
-`readyRead` 信号的触发行为和 QTcpSocket 类似：当串口接收缓冲区有新数据时触发。它不保证每次触发对应一个完整的「消息」或者「命令帧」——如果你在下位机端每次发送 10 字节，上位机可能会在一次 `readyRead` 中收到 10 字节，也可能收到 5 字节然后在下一次收到 5 字节。所以你的读取逻辑必须能够处理数据分片的情况。
+所以咱们在槽里要滤掉 `NoError`，成功的信号就不算报错了。
 
-串口数据的完整帧解析通常需要在应用层实现。最常见的方案是定义帧格式：帧头（固定的 1-2 字节标识）+ 长度字段 + 数据体 + 校验和（CRC）。你在 `readyRead` 的槽函数里把数据追加到一个缓冲区中，然后检查缓冲区里是否包含完整的帧，如果有就提取出来处理，不完整就等下一次 `readyRead` 继续拼接。
+## 同一时间只有一个进程能打开串口
+
+别的串口工具占着端口的时候，您的 `open()` 会失败。您调 `open()` 的时候，Qt 替您在锁文件上试着加锁，锁失败了就报 `PermissionError`（`qserialport_unix.cpp:283–298`）。文件开了之后还有一步 `TIOCEXCL`，它告诉驱动这块设备被独占了（`qserialport_unix.cpp:838–841`），类文档里也写明了串口是独占访问的（`qserialport.cpp:92–93`）。
+
+`EBUSY` 在错误码映射里归进了 `PermissionError`（`qserialport_unix.cpp:923–925`），`errorString()` 给您的就是系统的那句提示，意思是设备被占用了。打开失败的时候您照错误码查就行，设备不存在对应的是 `DeviceNotFoundError`，权限不足和被占用都落在了 `PermissionError` 上（`qserialport_unix.cpp:911–925`）。把 minicom 之类的工具关掉，端口就还给您了。
+
+## readyRead 来了，一次能读多少
+
+数据到了内核缓冲，Qt 的读通知就被触发了，咱们从 `readNotification()` 里看到一次搬运的上限是 32768 字节（`qserialport_unix.cpp:740–759`，块大小定义在 `qserialport_p.h` 的 68–70 行），搬到了新数据它才发 `readyRead`（`qserialport_unix.cpp:777–784`）。
+
+咱们按下位机的意思发了 10 字节，`readAll()` 读到的未必是完整的 10 个，有的回合只有 3 个，剩下的留给下一次。串口给您的只是一段段的字节流，消息的边界不存在，切帧的活归您的代码。常见的做法是收进缓冲区攒着，凑够了一帧就取走一帧：
 
 ```cpp
-QByteArray m_rxBuffer;  // 接收缓冲区
-
-connect(serial, &QSerialPort::readyRead, [=]() {
-    m_rxBuffer.append(serial->readAll());
-
-    // 循环解析完整的帧（假设帧格式：0xAA 0x55 + 1字节长度 + 数据 + 1字节校验）
-    while (m_rxBuffer.size() >= 4) {  // 最小帧长度：帧头(2) + 长度(1) + 校验(1)
-        if (static_cast<quint8>(m_rxBuffer[0]) != 0xAA
-            || static_cast<quint8>(m_rxBuffer[1]) != 0x55) {
-            // 帧头不匹配，丢弃一个字节继续找
-            m_rxBuffer.remove(0, 1);
-            continue;
-        }
-
-        quint8 dataLen = static_cast<quint8>(m_rxBuffer[2]);
-        int frameLen = 2 + 1 + dataLen + 1;  // 帧头 + 长度 + 数据 + 校验
-
-        if (m_rxBuffer.size() < frameLen) {
-            break;  // 数据不完整，等下一次 readyRead
-        }
-
-        // 提取一帧数据
-        QByteArray frame = m_rxBuffer.left(frameLen);
-        m_rxBuffer.remove(0, frameLen);
-
-        // 验证校验和并处理帧数据
-        processFrame(frame);
+m_rxBuffer.append(serial->readAll());
+// 帧格式：0xAA 0x55 + 1 字节长度 + 数据 + 1 字节校验
+while (m_rxBuffer.size() >= 4) {
+    if (quint8(m_rxBuffer[0]) != 0xAA || quint8(m_rxBuffer[1]) != 0x55) {
+        m_rxBuffer.remove(0, 1);   // 帧头不对，丢一个字节接着找
+        continue;
     }
-});
-```
-
-这种「缓冲区追加 + 循环解析」的模式是串口通信中最常见的数据接收范式。实际的帧格式会因协议不同而不同，但核心思路都是一样的。
-
-### 3.5 错误处理与串口状态监控
-
-QSerialPort 继承自 QIODevice，和 QTcpSocket 一样有 `errorOccurred` 信号来报告错误。
-
-```cpp
-connect(serial, &QSerialPort::errorOccurred,
-        [](QSerialPort::SerialPortError error) {
-    if (error != QSerialPort::NoError) {
-        qDebug() << "Serial port error:" << error;
-    }
-});
-```
-
-常见的错误类型包括 `DeviceNotFoundError`（设备不存在）、`PermissionError`（权限不足）、`OpenError`（打开失败）、`ResourceError`（设备意外断开，比如 USB 转串口线被拔了）。其中 `ResourceError` 在实际使用中非常常见——用户不小心碰到了 USB 线，设备就断开了。你需要在检测到这个错误后关闭串口，清理缓冲区，然后可以选择定期尝试重新打开。
-
-另外，对于 USB 转串口设备的热插拔监控，Qt 没有直接提供信号通知。如果你需要实时监控设备的插入和拔出，在 Linux 上可以监听 udev 事件（通过 QSocketNotifier 监听 netlink socket），在 Windows 上可以使用 WM_DEVICECHANGE 消息。这属于进阶话题，这里就不展开了。
-
-## 4. 踩坑预防清单
-
-关于 Linux 权限的问题：如果你的程序在 Linux 上打开串口时提示权限不足，99% 的原因是当前用户不在 `dialout` 用户组里。解决方法前面已经提过了：`sudo usermod -aG dialout $USER`，然后注销重新登录。如果你不想重启会话，也可以临时用 `sudo chmod 666 /dev/ttyUSB0` 修改设备权限（不推荐用于生产环境）。
-
-关于串口独占的问题：串口设备在同一时间只能被一个进程打开。如果你已经有一个串口调试工具（比如 minicom、PuTTY、Arduino IDE 的串口监视器）占用了这个端口，你的 Qt 程序调用 `open()` 会失败。确保在使用前关闭其他正在占用串口的程序。
-
-关于波特率的匹配问题：两端的波特率必须完全一致，这是串口通信最基本的前提。如果你收到的是乱码（可打印字符但内容不对），首先检查波特率是否匹配。如果你收到的是不可读的二进制数据或者什么都没收到，还应该检查数据位、校验位、停止位是否一致。
-
-关于 `readyRead` 的触发时机：在某些操作系统上，串口驱动会在接收到一定量的数据后才通知上层。这意味着即使下位机只发了 1 个字节，你的 `readyRead` 也可能不会立刻触发。如果你需要尽快响应每一个字节（比如响应某个按键命令），可以在打开串口后设置底层缓冲区策略。在某些 Linux 驱动中可以通过 `termios` 的 `VMIN` 和 `VTIME` 参数控制，不过 Qt 没有直接暴露这个接口。
-
-现在我们来做一个小的代码填空练习，检验一下前面的内容。补全以下代码，实现一个串口的配置、打开和基本收发：
-
-```cpp
-QSerialPort *serial = new QSerialPort(this);
-
-serial->setPortName("COM3");
-serial->__________(QSerialPort::Baud115200);
-serial->__________(QSerialPort::Data8);
-serial->setParity(QSerialPort::NoParity);
-serial->setStopBits(QSerialPort::OneStop);
-
-if (serial->__________(QIODevice::ReadWrite)) {
-    qDebug() << "Serial port opened!";
-
-    connect(serial, &QSerialPort::__________, [=]() {
-        QByteArray data = serial->readAll();
-        qDebug() << "Received:" << data.toHex(' ');
-    });
-
-    serial->__________("Hello, device!");
+    const int frameLen = 2 + 1 + quint8(m_rxBuffer[2]) + 1;
+    if (m_rxBuffer.size() < frameLen)
+        break;                     // 还不齐，等下一次 readyRead
+    processFrame(m_rxBuffer.left(frameLen));
+    m_rxBuffer.remove(0, frameLen);
 }
 ```
 
-提示：需要填入的分别是 `setBaudRate`、`setDataBits`、`open`、`readyRead`、`write`。
+读缓冲的默认大小是 0，意思是无限的，数据攒在里面丢不了（`qserialport.cpp:992–998`）。您长时间不去读又不限大小，缓冲里的积压就一直涨，怕内存的话 `setReadBufferSize()` 给它一个上限，满了之后 Qt 暂停读端口。等您取走了数据，它就接着读（`qserialport.cpp` 的 1008–1030 行和 `qserialport_unix.cpp` 的 748–756 行）。
 
-参考答案如下：
+## write 返回了，字节还没有出门
 
-```cpp
-QSerialPort *serial = new QSerialPort(this);
+咱们把要发的数据交给 `write()`，它把数据追加进了发送缓冲，马上就把字节数返回了（`qserialport_unix.cpp:876–882`）。真正的写出发生在控制权交回事件循环之后，`startAsyncWrite()` 把缓冲里的内容往外搬（`qserialport_unix.cpp:789–811`）。所以 `write()` 返回的时候，字节还留在 Qt 的缓冲里，线路上的还没有它们的份。
 
-serial->setPortName("COM3");
-serial->setBaudRate(QSerialPort::Baud115200);
-serial->setDataBits(QSerialPort::Data8);
-serial->setParity(QSerialPort::NoParity);
-serial->setStopBits(QSerialPort::OneStop);
+多数的时候您不用管，所以事件循环自己就把数据送了出去。要确认字节出了门，您可以连 `bytesWritten` 看进度，或者调 `flush()` 把缓冲里的数据立刻往外挤一把（`qserialport.cpp:898–926`）。没有事件循环的程序里，`waitForBytesWritten()` 就是给您阻塞等待用的（`qserialport.cpp:1117–1132`）。
 
-if (serial->open(QIODevice::ReadWrite)) {
-    qDebug() << "Serial port opened!";
+115200 波特下每秒出门的字节大概一万出头，大批量发送的时候您分块发、看着 `bytesToWrite()` 的存量，缓冲里的积压才不会越堆越高。
 
-    connect(serial, &QSerialPort::readyRead, [=]() {
-        QByteArray data = serial->readAll();
-        qDebug() << "Received:" << data.toHex(' ');
-    });
+## USB 线拔掉之后，错误码是 ResourceError
 
-    serial->write("Hello, device!");
-}
+USB 转串口的线被碰掉，设备就从系统里消失了，文件描述符上接下来的读会出错。咱们在错误映射里看到的，是 `EIO`、`EBADF`、`EAGAIN` 都归进了 `ResourceError`（`qserialport_unix.cpp:926–937`），读和写走的两条路都会报它（`qserialport_unix.cpp` 的 763–770、796–801 行）。
+
+读通知在这个错误上是被关掉的（`qserialport_unix.cpp:765–768`），所以端口不会自己缓过来，线插回去了也不会自己恢复。您的槽里见到 `ResourceError`，要做的是 `close()`、清掉接收缓冲，再按您的策略重试打开，退避重连的完整路，在教材的《从端口枚举到拔线重连：QSerialPort 与连接状态提示》一篇里，咱们照着它接就能用。
+
+## close 的时候，端口设置会被还原
+
+咱们打开端口的时候，Qt 把当时的 termios 存了一份（`qserialport_unix.cpp:843–847`）。6.9 加了一个 `settingsRestoredOnClose` 属性，它的默认值是 `true`，`close()` 的时候，会把存下的设置设回去（`qserialport.cpp` 的 1192–1226 行，还原的实现写在 `qserialport_unix.cpp` 的 331–334 行）。
+
+咱们改过的波特率、校验位，关了串口之后就还给了系统，别的程序接着开同一个口，看到的还是打开之前的设置，您设的 115200 不会留到下一次。您想把自己的参数留在端口上，`setSettingsRestoredOnClose(false)` 一句就够了，macOS 上的行为不一样，系统关口的时候总会还原（`qserialport.cpp:1207–1209`）。
+
+## 跑一跑配套的工程
+
+入门示例是笔者跑的控制台程序，里面装了三段演示，第一段把系统串口枚举了出来，第二段配置了一个端口并打开它，第三段在一块攒起来的字节流上切帧。
+
+```bash
+cmake -S src/examples/beginner/04-qtnetwork/06-serial-port-beginner -B build/serial-port-beginner
+cmake --build build/serial-port-beginner
+./build/serial-port-beginner/serial_port_beginner
 ```
 
-## 5. 练习项目
+串口有几个、叫什么，您跑一遍就知道了，打出来的是几就是几。笔者的机器上没有可用的设备，枚举列出的是一排板载串口，打开的演示照实报了失败，帧解析的一段不需要硬件，收进来的字节流被切成了三帧：
 
-我们来做一个串口信息查询和回声测试工具。程序首先列出系统中所有可用的串口设备及其详细信息，然后尝试打开指定的串口（通过命令行参数传入），进入回声模式：从串口读取的所有数据原样回发。
-
-完成标准：程序无参数运行时列出所有可用串口信息（名称、描述、厂商、VID/PID）；带参数运行时打开指定串口（默认 115200/8N1），显示连接信息后进入回声模式；支持通过命令行参数自定义波特率；串口断开时打印错误信息并自动退出；所有收发数据以十六进制和 ASCII 两种格式同时显示。
-
-提示几个方向：用 `QSerialPortInfo::availablePorts()` 枚举串口，在 `readyRead` 的槽函数里读取数据并原样 `write()` 回去。十六进制显示用 `QByteArray::toHex(' ')`，ASCII 显示可以直接用 `qDebug() << QString::fromUtf8(data)` 但要注意非打印字符的过滤。错误处理连接 `errorOccurred` 信号，检测到 `ResourceError` 时退出。
-
-再看一个调试挑战：以下串口读取代码有什么问题？
-
-```cpp
-QSerialPort serial;
-serial.setPortName("ttyUSB0");
-serial.setBaudRate(QSerialPort::Baud115200);
-serial.open(QIODevice::ReadWrite);
-
-connect(&serial, &QSerialPort::readyRead, [&]() {
-    QByteArray data = serial.readAll();
-    if (data.size() == 10) {
-        processCommand(data);
-    }
-});
+```text
+=== Demo 3: Frame Parsing Simulation ===
+  Frame format: AA 55 [len] [data...] [xor_checksum]
+  Parsing frames from buffer:
+  [Frame 1 ] Valid - Payload: "48 65 6c 6c 6f" ASCII: "Hello"
+  [Frame 2 ] Valid - Payload: "51 74 53 65 72 69 61 6c 50 6f 72 74" ASCII: "QtSerialPort"
+  [Frame 3 ] Valid - Payload: "01 02 03 04 05" ASCII: "\x01\x02\x03\x04\x05"
+  Parsed 3 frame(s), 0 bytes remaining in buffer.
 ```
 
-这里面有几个隐患。首先，没有检查 `open()` 的返回值，如果串口不存在或被占用，后续操作全部无效。其次，假设每次 `readyRead` 恰好返回 10 字节——这是错误的，串口数据到达是随机的，`readyRead` 可能触发时缓冲区里有 3 字节，也可能有 15 字节。必须使用缓冲区累积 + 帧解析的方式。另外，没有设置数据位、校验位、停止位，使用的是系统默认值，不同平台默认值可能不同。还缺少对 `errorOccurred` 信号的处理，串口断开时无法感知。
+进阶示例演示的是一个状态机式的协议解析器，咱们喂单字节、喂连发、喂坏校验，各跑了一遍，末尾还附了一段串口枚举：
 
-## 6. 完整示例代码
+```bash
+cmake -S src/examples/advanced/04-qtnetwork/06-serialport-advanced -B build/serialport-advanced
+cmake --build build/serialport-advanced
+./build/serialport-advanced/06-serialport-advanced
+```
 
-本篇的完整示例代码在 `src/examples/beginner/04-qtnetwork/06-serial-port-beginner/` 目录下，包含一个控制台程序，演示了串口枚举、配置打开、异步收发、错误处理等完整流程。由于串口需要硬件设备配合，示例代码包含了模拟模式，可以在没有真实串口设备的情况下验证逻辑正确性。
+前三个演示不碰设备也跑完了，笔者跑出来的关键几行是这样的：
 
-## 7. 官方文档参考
+```text
+=== Demo 1: Single frame, byte-by-byte feeding ===
+  Frame parsed: cmd=0x10, payload="Hello"
+=== Demo 2: Multiple frames, burst feeding ===
+  Frames parsed: 3
+=== Demo 3: Corrupted frame detection ===
+  Errors detected: 1
+  Error type: kChecksumMismatch
+```
 
-- [Qt 文档 · QSerialPort 类](https://doc.qt.io/qt-6/qserialport.html) -- 串口读写和配置的完整 API
-- [Qt 文档 · QSerialPortInfo 类](https://doc.qt.io/qt-6/qserialportinfo.html) -- 串口设备枚举和信息查询
-- [Qt 文档 · QtSerialPort 模块概述](https://doc.qt.io/qt-6/qtserialport-index.html) -- 模块总览和编程指南
-- [Qt 示例 · Terminal](https://doc.qt.io/qt-6/qtserialport-terminal-example.html) -- Qt 官方的串口终端示例
+咱们换着法子喂它，逐字节地喂和一把喂进去，解析出的帧数是一样的，这正是 `readyRead` 切帧要撑住的两头。
 
-*（链接已验证，2026-04-23 可访问）*
+## 另见
 
----
-
-到这里就大功告成了。串口通信虽然看起来很「老」，但在嵌入式和工业领域它是不可替代的基础设施。QSerialPort 的接口设计非常干净，如果你已经熟悉了 QTcpSocket 的异步读写模式，上手串口编程也就是配置几个参数的事。真正的难点不在于 Qt 的 API，而在于理解各种硬件协议的帧格式——这部分就需要你在实际项目中积累了。
-
+- [速查：QSerialPort](/cheatsheet/04-qtnetwork/06-serial-port)，创建、枚举、配置、收发的速查卡。
+- [手册：QTcpSocket](/beginner/04-qtnetwork/01-tcp-socket)，同一套异步读写在网络那边的样子。
+- [教程：从端口枚举到拔线重连：QSerialPort 与连接状态提示](/gui/20-devices-and-field-data/01-serialport-enumerate-reconnect)，打开失败的错误码和退避重连。
+- [教程：从串口字节流中辨认数据帧，保存一段可重放的样本](/gui/20-devices-and-field-data/02-serial-frame-parsing-replay)，帧解析器怎么脱离设备单独测。
+- [教程：当采样速度超过屏幕刷新速度，怎样保留异常峰值](/gui/20-devices-and-field-data/07-overshoot-sampling-keep-peaks)，串口采样进来之后的数据处理。
+- [文档：QSerialPort（Qt 6）](https://doc.qt.io/qt-6/qserialport.html)，[QSerialPortInfo](https://doc.qt.io/qt-6/qserialportinfo.html)，[QtSerialPort 模块](https://doc.qt.io/qt-6/qtserialport-index.html)，[Terminal 官方示例](https://doc.qt.io/qt-6/qtserialport-terminal-example.html)。

@@ -1,502 +1,162 @@
 ---
-title: "文件与IO"
-description: "说实话，我第一次在 C++ 里写文件读写的时候，满脑子都是 \"为什么不直接用 fopen\"。"
+title: "文件与 IO：读写、编码和断电安全的保存"
+description: "这一页讲 QFile 打开文件时 Text 标志管的换行，QTextStream 与 QDataStream 两条流的分工，QDataStream 的版本号，QSaveFile 的原子保存，QFileSystemWatcher 丢路径的时刻，QFile::map 的大文件读法，还有 QDir 与 QFileInfo。行为对照 Qt 6.9.1 源码。"
+classes:
+  - QFile
+  - QTextStream
+  - QDataStream
+  - QSaveFile
+  - QFileSystemWatcher
+  - QDir
+  - QFileInfo
 current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
+  title: 手册试稿待审
+  detail: 笔者已按手册格式改写，正在打磨。
+  variant: polishing
 ---
 
+# 文件与 IO：读写、编码和断电安全的保存
 
-# 文件与IO
+QFile 管单个文件的打开和字节的进出，目录的创建与遍历归 QDir，文件的大小和时间这些元信息归 QFileInfo。字节本身不带任何的含义，您把它当文字用的时候架一层 QTextStream，把它当二进制格式用的时候架一层 QDataStream。这些类的声明都在 QtCore 里，您不用多链一个模块。
 
-
-## 1. 前言：跨平台文件操作的痛
-
-说实话，我第一次在 C++ 里写文件读写的时候，满脑子都是 "为什么不直接用 fopen"。后来真上了项目，在 Windows 和 Linux 之间来回切，才发现标准库的那些东西有多难用——路径分隔符不一样、编码不一样、连文件系统 API 都不一样。
-
-Qt 把这些破事全包了。同样的代码，Windows 上跑完直接扔 Linux，连改都不用改。你不用担心路径是 `/` 还是 `\`，不用管文件名是 GBK 还是 UTF-8，Qt 都帮你处理好了。
-
-这一篇我们要做的是：把 Qt 的文件 IO 体系摸透，从最简单的读写到一个完整的文件浏览器雏形，都能搞定。
-
-## 2. 环境说明
-
-本篇基于 Qt 6.9.1，所有文件 IO 类都在 QtCore 模块里——`QFile`、`QDir`、`QFileInfo`、`QTextStream`、`QDataStream` 都在 `Qt6::Core` 下面，不需要额外链接其他模块。
-
-## 3. 核心概念讲解
-
-### 3.1 QFile —— 文件读写的瑞士军刀
-
-QFile 是 Qt 里最基本的文件操作类，继承自 QIODevice。它可以读写文本文件、二进制文件，还能直接通过路径操作。
-
-先看一个最基本的写文件：
+写日志文件是它们最常见的组合，您照下面这几行就能摆出来：
 
 ```cpp
-// 创建文件对象
-QFile file("output.txt");
+#include <QFile>
+#include <QTextStream>
 
-// 打开文件：只写 | 文本模式
-if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    // 写入数据
-    file.write("Hello, Qt!\n");
-
-    // 记得关闭
-    file.close();
+QFile file("log.txt");
+if (!file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
+    qWarning() << "打开失败:" << file.errorString();
+    return;
 }
+QTextStream out(&file);
+out << QDateTime::currentDateTime().toString("hh:mm:ss") << " 启动\n";
+file.close();
 ```
 
-这里有几个细节需要说清楚。`open()` 的参数是标志位（flag）的组合，用 `|` 连接。常用的标志位包括：`QIODevice::ReadOnly` 只读、`QIODevice::WriteOnly` 只写、`QIODevice::ReadWrite` 读写、`QIODevice::Append` 追加模式、`QIODevice::Truncate` 打开时清空文件、以及 `QIODevice::Text` 文本模式。其中 `Text` 标志在跨平台时特别重要——Windows 用 `\r\n` 换行，Linux 用 `\n`，开了 Text 模式 Qt 会自动转换。
+## 打开失败时，open 的返回值就是您的第一手线索
 
-你可以想一下：`QIODevice::WriteOnly | QIODevice::Append` 和 `QIODevice::WriteOnly | QIODevice::Truncate` 有什么区别？答案是 `Append` 会在文件末尾追加内容，不删除原有内容，而 `Truncate` 会清空文件后再写入，原有内容全部丢失。这两个模式的行为完全相反，用错了就是一场灾难。
+`open()` 返回的值是 `bool`，文件不存在、没有写权限、路径里有缺掉的目录，这些情况下的打开都返回 `false`。您不查返回值就往里写，写的数据哪儿去了没人告诉您，程序还在别的分支里接着跑。所以打开之后您就判一次返回值，失败了把 `errorString()` 打出来，失败的原因就写在它的里面。
 
-读取文件也很简单：
+常用的打开标志也值得您认一遍。`ReadOnly` 是只读的打开，`WriteOnly` 是只写的打开，`ReadWrite` 是读写都要的打开，`Append` 把写入接到文件的末尾，旧的内容保留着，`Truncate` 一打开就把旧的内容清空。`Append` 和 `Truncate` 的结果完全相反，您写配置文件的保存路径时要挑对，挑错了就是整份文件没了。
 
-```cpp
-QFile file("input.txt");
+## 换行符，Text 标志替您管的那一半
 
-if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    // 一次性读取全部内容
-    QByteArray allData = file.readAll();
+Windows 的文本文件用 `\r\n` 换行，Linux 用的是 `\n`。您用记事本打开 Linux 下的文件，行都挤成了一行。用 Linux 的工具读 Windows 下的文件，行尾多出一个看不见的 `\r`。打开的时候带上 `QIODevice::Text`，读的方向 Qt 替您处理了，读的快速通道里遇到 `\r` 就跳过（`qiodevice.cpp:1014–1016`），逐行读的路径里也一样做了（`qiodevice.cpp:1432`）。
 
-    // 或者逐行读取
-    while (!file.atEnd()) {
-        QByteArray line = file.readLine();
-        qDebug() << line.trimmed();  // 去掉末尾的换行符
-    }
+写的方向您要留意，转换只在 Windows 的写入路径上做了（`qiodevice.cpp:1774–1776`），Linux 上您写进去的 `\n` 原样就是 `\n`。所以咱们在 Linux 上写的文件拿到 Windows 的记事本里看，还是要靠读的一方开 `Text` 标志。两个平台都能稳的写法，是您打开时带上 `QIODevice::Text`，内容里的换行统一写 `\n`，让读的那一侧自己归一。
 
-    file.close();
-}
-```
+## 文本流和二进制流，分工在编码上
 
-`readAll()` 会把整个文件塞进内存，适合小文件。大文件建议用 `readLine()` 或者定长 `read()`。
+QFile 的 `write()` 和 `read()` 收发的都是 `QByteArray`，也就是裸的字节。文字经过了编码才变成字节，这一步 QTextStream 替您做了，它的默认编码就是 UTF-8（`qtextstream.cpp:313`），您想换就调 `setEncoding()`（`qtextstream.cpp:2933`）。读写结构化的值时它还替您做数字到文字的转换，`out << 8080` 写进去的是四个可见的字符，二进制的整数它是不写的。
 
-这里要特别强调一件事：永远检查 `open()` 的返回值，它是 `bool`，不是 void。文件不存在或权限不足的时候 `open()` 会返回 `false`，如果你不检查就直接读，拿到的就是空数据，后面的代码可能一脸懵逼地报错，你还不知道问题出在哪里。正确的做法是在 `open()` 之后判断返回值，失败了就打印 `file.errorString()` 看看到底怎么回事。
+QDataStream 走的是另一条路，它把值按固定的二进制格式直接搬。整型的默认字节序是大端（`qdatastream.h:229`），本机字节序和它不一致时写入和读出都做了翻转（`qdatastream.cpp:822–823`），所以您在 x86 上写的文件，拿到大端的机器上读回来，数值还是不变的。人类要看的文件您用 QTextStream，程序自己要读回来的记录您用 QDataStream，两边各干各的活。
 
-### 3.2 QTextStream —— 文本流的优雅
+## QDataStream 的版本号，读写两边要对上
 
-QFile 直接操作 `QByteArray` 有点原始，读写文本文件推荐用 `QTextStream`。它支持流式操作，还能自动处理编码。
+QDataStream 的二进制格式在不同 Qt 版本之间变过，所以它带一个版本号，默认的值是编译时的 Qt 版本（`qdatastream.h:230`）。6.9.1 里各版本的取值列在 `qdatastream.h:82–92`，6.0 到 6.5 的值都是 20，6.6 升到了 21，6.7 起的值是 22。您用 Qt 6.5 的默认设置写了数据，升级到 6.7 之后再用默认的设置去读，两边的版本号一个是 20 一个是 22，格式就对不上了，读回来的值错得悄无声息。
+
+办法是您从头一版就把版本号定下来，您的程序里读写两边都用 `setVersion()` 写同一个常量（`qdatastream.h:459–460`）：
 
 ```cpp
-QFile file("config.txt");
+constexpr int kDataVersion = QDataStream::Qt_6_0;
 
-if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    QTextStream out(&file);
-
-    // 设置编码（默认是系统编码）
-    out.setEncoding(QStringConverter::Utf8);
-
-    // 流式写入
-    out << "Server = 192.168.1.1\n";
-    out << "Port = " << 8080 << "\n";
-    out << "Debug = " << true << "\n";
-
-    // 可以直接写 QString
-    QString message = "Hello, 世界";
-    out << message << "\n";
-
-    file.close();
-}
-```
-
-读取同样方便：
-
-```cpp
-QFile file("config.txt");
-
-if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    QTextStream in(&file);
-    in.setEncoding(QStringConverter::Utf8);
-
-    // 逐行读取
-    while (!in.atEnd()) {
-        QString line = in.readLine();
-        qDebug() << line;
-    }
-
-    file.close();
-}
-```
-
-`QTextStream` 的强大之处在于它像 C++ 的 `iostream` 一样支持 `<<` 和 `>>` 操作符，并且能正确处理 Unicode。
-
-这里有个细节要注意：Qt 6 里编码设置用 `setEncoding()`，而 Qt 5 用的是 `setCodec()`。如果你在旧教程里看到 `setCodec()`，那是 Qt 5 的写法。
-
-跨平台开发的时候，换行符混乱是另一个经典坑。在 Windows 下写入 `"Line1\nLine2\n"`，然后到 Linux 下读取，发现多了 `\r`。解决办法就是打开文件时加上 `QIODevice::Text` 标志让 Qt 自动处理换行符，或者写入时用 `Qt::endl` 代替硬编码的 `\n`。别自己硬编码换行符，跨平台一定会出问题。
-
-### 3.3 QDir —— 目录操作的指挥官
-
-QDir 用于目录操作：创建、删除、遍历、过滤。
-
-```cpp
-// 创建目录
-QDir dir;
-if (!dir.exists("data")) {
-    dir.mkpath("data/subdir");  // mkpath 会创建所有必要的父目录
-}
-
-// 遍历目录
-QDir dataDir("data");
-dataDir.setFilter(QDir::Files | QDir::NoDotAndDotDot);  // 只要文件，不要 . 和 ..
-dataDir.setSorting(QDir::Name | QDir::Reversed);       // 按名称倒序
-
-QFileInfoList fileList = dataDir.entryInfoList();
-for (const QFileInfo &fileInfo : fileList) {
-    qDebug() << fileInfo.fileName() << fileInfo.size();
-}
-
-// 用通配符过滤
-dataDir.setNameFilters(QStringList() << "*.txt" << "*.md");
-QStringList textFiles = dataDir.entryList();
-```
-
-`mkpath()` 和 `mkdir()` 的区别是：`mkpath()` 会递归创建父目录，`mkdir()` 只创建最后一级。所以当你需要创建 `data/subdir/deep` 这种多层目录时，用 `mkpath()` 一步到位，`mkdir()` 只能一级一级创建。
-
-你可以试着想一下：如果要递归删除一个目录及其所有内容，QDir 的哪个方法能做到？提示一下，三个字母——答案是 `removeRecursively()`，比如 `dir.removeRecursively()` 就能把整个 `temp` 目录连带里面的所有文件和子目录一起删掉。
-
-### 3.4 QFileInfo —— 文件元数据的百科全书
-
-QFileInfo 不是一个用来读写的类，而是用来获取文件信息的：大小、修改时间、权限、路径等。
-
-```cpp
-QFileInfo fileInfo("data/config.txt");
-
-// 基本信息
-qDebug() << "文件名:" << fileInfo.fileName();        // config.txt
-qDebug() << "完整路径:" << fileInfo.absoluteFilePath();
-qDebug() << "大小:" << fileInfo.size() << "字节";
-qDebug() << "是否可读:" << fileInfo.isReadable();
-qDebug() << "是否可写:" << fileInfo.isWritable();
-qDebug() << "创建时间:" << fileInfo.birthTime().toString();
-qDebug() << "修改时间:" << fileInfo.lastModified().toString();
-
-// 路径操作
-qDebug() << "目录名:" << fileInfo.path();            // data
-qDebug() << "后缀名:" << fileInfo.suffix();          // txt
-qDebug() << "完整后缀:" << fileInfo.completeSuffix(); // 对于 tar.gz 会是 tar.gz
-```
-
-QFileInfo 会缓存文件信息，如果你需要实时更新的信息，要调用 `refresh()`。
-
-```cpp
-QFileInfo fileInfo("data.txt");
-qint64 size1 = fileInfo.size();
-
-// ... 文件可能被外部修改 ...
-
-fileInfo.refresh();  // 刷新缓存
-qint64 size2 = fileInfo.size();
-```
-
-### 3.5 QDataStream —— 二进制数据的序列化利器
-
-QTextStream 适合人类阅读的文本，QDataStream 适合机器读写二进制数据。它最大的优势是能直接序列化 Qt 的基本类型和容器。
-
-```cpp
-// 写入二进制数据
-QFile file("data.bin");
-if (file.open(QIODevice::WriteOnly)) {
-    QDataStream out(&file);
-
-    // 写入各种类型
-    out << 42;                    // int
-    out << 3.14;                  // double
-    out << QString("Hello");      // QString
-    out << QByteArray("ABC");     // QByteArray
-
-    // 也可以写容器
-    QList<int> numbers = {1, 2, 3, 4, 5};
-    out << numbers;
-
-    file.close();
-}
-
-// 读取二进制数据
-QFile file2("data.bin");
-if (file2.open(QIODevice::ReadOnly)) {
-    QDataStream in(&file2);
-
-    int intValue;
-    double doubleValue;
-    QString stringValue;
-    QByteArray byteArrayValue;
-    QList<int> numbers;
-
-    // 按写入顺序读取
-    in >> intValue;
-    in >> doubleValue;
-    in >> stringValue;
-    in >> byteArrayValue;
-    in >> numbers;
-
-    qDebug() << intValue << doubleValue << stringValue << numbers;
-
-    file2.close();
-}
-```
-
-QDataStream 会自动处理字节序（大端/小端），你不用担心跨平台的问题。
-
-但这里有个非常关键的点：QDataStream 的读写顺序必须严格一致。写入时 `out << a << b << c;`，读取时必须一模一样地 `in >> a >> b >> c;`，顺序不能乱。如果顺序搞反了，读出来的数据全是错的，程序可能崩溃或产生莫名其妙的结果。QDataStream 是强类型、强顺序的，写什么读什么，这条规则没有例外。
-
-### 3.6 跨平台路径处理
-
-Qt 6 里已经统一用 `QString` 处理路径，推荐使用以下方式拼接路径：
-
-```cpp
-// Qt 6 推荐方式
-QString path = QDir::homePath() + "/data/config.txt";
-
-// 或者用 QDir::separator()
-QString path2 = "data" + QDir::separator() + "config.txt";
-
-// 最干净的方式 —— 静态函数
-QString path3 = QDir::cleanPath("data/../data/config.txt");  // 会变成 data/config.txt
-```
-
-获取系统标准路径：
-
-```cpp
-qDebug() << "当前工作目录:" << QDir::currentPath();
-qDebug() << "用户主目录:" << QDir::homePath();
-qDebug() << "临时目录:" << QDir::tempPath();
-qDebug() << "根目录:" << QDir::rootPath();
-```
-
-来看一段有点意思的代码。下面这段代码假设在 Linux 上运行，你觉得会发生什么？
-
-```cpp
-QFile file("C:/data/config.txt");
-if (file.open(QIODevice::ReadOnly)) {
-    qDebug() << "打开成功";
-}
-```
-
-问题在于硬编码了 Windows 路径风格。在 Linux 上，`"C:/data/config.txt"` 实际上是一个合法的相对路径文件名——Linux 不认识 `C:` 盘符，所以它会尝试在当前目录下找名为 `C:` 的目录下面的文件。大概率找不到。正确的做法是使用 `QDir::homePath()` 或相对路径，避免硬编码绝对路径，让 Qt 帮你处理跨平台的路径差异。
-
-## 4. 综合示例：简单的日志文件管理
-
-把前面学的串起来，做一个简单的日志文件管理：
-
-```cpp
-class LogManager {
-public:
-    LogManager(const QString &logDir) {
-        QDir dir;
-        if (!dir.exists(logDir)) {
-            dir.mkpath(logDir);
-        }
-        m_logDir = logDir;
-    }
-
-    void writeLog(const QString &message) {
-        QString fileName = m_logDir + "/log_" +
-                          QDate::currentDate().toString("yyyy-MM-dd") + ".txt";
-
-        QFile file(fileName);
-        if (file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
-            QTextStream out(&file);
-            out << QDateTime::currentDateTime().toString("hh:mm:ss")
-                << " - " << message << "\n";
-            file.close();
-        }
-    }
-
-    QStringList readTodayLogs() {
-        QString fileName = m_logDir + "/log_" +
-                          QDate::currentDate().toString("yyyy-MM-dd") + ".txt";
-
-        QFile file(fileName);
-        QStringList logs;
-
-        if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            QTextStream in(&file);
-            while (!in.atEnd()) {
-                logs << in.readLine();
-            }
-            file.close();
-        }
-
-        return logs;
-    }
-
-private:
-    QString m_logDir;
-};
-```
-
-## 5. 练习项目
-
-练习项目：简易文件浏览器。
-
-我们要做一个命令行文件浏览器，用户输入路径后，程序列出该目录下的所有文件和子目录，并显示每个文件的大小和修改时间。用户可以选择进入子目录或返回上级目录。
-
-完成标准是这样的：程序启动时显示当前目录；支持命令 `cd 目录名` 进入目录、`cd ..` 返回上级、`ls` 列出当前目录、`exit` 退出；列表显示文件名、大小（字节）和修改时间；目录和文件用不同的标识符区分（比如 `[DIR]` 和 `[FILE]`）；同时要处理错误输入，比如目录不存在的情况。
-
-几个实现提示：用 `QDir::entryInfoList()` 获取文件信息列表，用 `QFileInfo::isDir()` 区分目录和文件，用 `QDir::setCurrent()` 改变当前目录，主循环用 `while (true)` 读取用户输入，遇到 `exit` 跳出。
-
-## 6. 官方文档参考
-
-[Qt 文档 · QFile](https://doc.qt.io/qt-6/qfile.html) -- 文件读写的核心类
-
-[Qt 文档 · QTextStream](https://doc.qt.io/qt-6/qtextstream.html) -- 文本流操作
-
-[Qt 文档 · QDataStream](https://doc.qt.io/qt-6/qdatastream.html) -- 二进制序列化
-
-[Qt 文档 · QDir](https://doc.qt.io/qt-6/qdir.html) -- 目录操作与遍历
-
-[Qt 文档 · QFileInfo](https://doc.qt.io/qt-6/qfileinfo.html) -- 文件元信息查询
-
-*（链接已验证，2026-03-17 可访问）*
-
----
-
-到这里就大功告成了！Qt 的文件 IO 体系其实不复杂，关键是用对工具：文本用 QTextStream，二进制用 QDataStream，目录操作用 QDir，信息查询用 QFileInfo。下一篇我们进入多线程的世界，看看 Qt 是如何优雅地处理并发编程的。
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-## 进阶：文件IO进阶：序列化与文件监控
-
-
-### 1. 前言 / 会读写文件只是起点
-
-说实话，入门篇里我们聊了 QFile 读写、QTextStream 文本流、QDir 目录操作这些基本功，日常写个小工具已经够用了。但真正到了正经项目里，光会读写文本文件是远远不够的。你需要把一堆自定义结构体存到磁盘上再读回来——这叫序列化；你需要监控某个配置文件被外部修改了然后自动重载——这叫文件监控；你需要在写入文件时保证哪怕突然断电也不会损坏数据——这叫原子写入；你还需要处理几个 GB 的大文件而内存只有几百 MB——这时候内存映射文件就是救命稻草。这些进阶能力，就是我们今天要啃的骨头。
-
-笔者之前做一个数据分析工具的时候踩了一堆让人血压拉满的坑：用 QDataStream 存了一堆数据，Qt 升级之后格式变了，老数据全读不出来了；用 QFileSystemWatcher 监控日志目录，Windows 上好好的到了 Linux 上疯狂触发重复信号；写文件写一半程序崩了，配置文件变成零字节，下次启动直接读了个寂寞。这些坑，一个比一个阴险，我们今天一个一个填上。
-
-### 2. 环境说明
-
-本篇基于 Qt 6.5+、CMake 3.26+、C++17 标准。所有文件 IO 相关类都在 QtCore 模块中，不需要额外链接其他模块。QDataStream 的版本策略在 Qt 5 到 Qt 6 的迁移中发生了一些变化，如果你的项目还停留在 Qt 5，版本兼容的处理方式有所不同但核心思路相通。
-
-### 3. 核心概念讲解
-
-#### 3.1 QDataStream 二进制序列化——版本兼容策略
-
-入门篇我们演示了 QDataStream 的基本读写，但没展开讨论一个极其关键的问题：你写入的数据格式和你读取的数据格式必须完全匹配，不只是字段顺序，还包括 Qt 内部的序列化编码方式。而 Qt 的序列化编码在不同大版本之间是会变的——比如 Qt 5.6 中 QString 的序列化方式和 Qt 5.15 不一样，Qt 6.x 又有新的调整。如果你的程序用 Qt 5.15 写了数据，升级到 Qt 6 之后用默认设置去读，大概率读到一堆乱码。
-
-解决方案就是 `QDataStream::setVersion()`。这个方法指定序列化时使用的二进制协议版本，确保读写两端使用相同的编码规则。
-
-```cpp
-// 写入端
-QFile file("data.bin");
-file.open(QIODevice::WriteOnly);
 QDataStream out(&file);
-out.setVersion(QDataStream::Qt_6_0);  // 锁定版本
-out << QString("hello") << 42 << 3.14;
+out.setVersion(kDataVersion);
+out << QString("标题") << 42;
 
-// 读取端（即使 Qt 版本升级，只要 setVersion 相同就能正确读取）
-QFile file("data.bin");
-file.open(QIODevice::ReadOnly);
 QDataStream in(&file);
-in.setVersion(QDataStream::Qt_6_0);  // 必须与写入时相同
-QString s;
-int i;
-double d;
-in >> s >> i >> d;
+in.setVersion(kDataVersion);   // 必须和写入时相同
+QString title;
+int count;
+in >> title >> count;
 ```
 
-工程实践中的最佳做法是：在程序的第一版就确定 QDataStream 版本号，然后用常量定义它。后续版本即使 Qt 升级了，只要 setVersion 不变，旧数据永远能正确读取。如果确实需要变更数据格式，可以新增一个文件头标识来区分新旧格式。
+写和读的顺序也要一模一样，写的时候是 `out << a << b`，读的时候就照同一个次序 `in >> a >> b`。咱们只要错了一位，后面的数据就全错位，而且没有任何的报错。咱们给文件的开头写一段自定义的文件头，里面放一个魔数加格式的版本号，读之前咱们校验它，错位的文件在门口就被拦下了。
 
-更进一步，建议在文件开头写入一个自定义的魔数和版本号，这样即使文件被误用其他程序打开，也能在读取前检测出来。
+## 配置文件要断电安全，保存用 QSaveFile
 
-#### 3.2 QFileSystemWatcher——文件监控的跨平台陷阱
-
-QFileSystemWatcher 提供了跨平台的文件和目录变更监控能力。它的 API 非常简单：`addPath()` 添加监控路径，`fileChanged()` 和 `directoryChanged()` 信号通知变更。但这个看似简单的接口背后藏着大量的跨平台差异。
-
-在 Linux 上，QFileSystemWatcher 底层使用 inotify。inotify 的事件粒度很细，一个文件的修改可能触发多次 fileChanged 信号（写入数据是一次，更新文件元数据是一次，关闭文件又是一次）。如果你在槽函数里直接重新读取文件内容，可能会读到写入了一半的不完整数据。
-
-在 Windows 上，底层使用 ReadDirectoryChangesW。Windows 对文件修改通常只触发一次通知，但如果修改是由某些编辑器（比如 Vim）完成的，Vim 可能采用「写入新文件 + 删除旧文件 + 重命名」的策略，这会导致 QFileSystemWatcher 认为旧文件被删除了，停止监控——然后你再修改文件就收不到通知了。
-
-在 macOS 上，底层使用 kqueue。kqueue 的行为和 inotify 类似，但对某些文件系统（特别是网络挂载的卷）可能不触发通知。
-
-解决方案是：收到 fileChanged 信号后，不要立即处理，而是启动一个短延迟定时器（比如 300ms），把同一文件的多次通知合并为一次处理。处理完后重新调用 `addPath()` 确保监控没有被取消。
-
-#### 3.3 原子写入——断电安全的数据保存
-
-当你用普通的 QFile 写入文件时，如果在写入过程中程序崩溃或断电，文件可能处于不一致的状态——旧数据已经被截断但新数据还没写完。对于配置文件来说，这意味着下次启动时读到的是一个损坏的文件，程序无法正常工作。
-
-原子写入的核心思路是：不直接写入目标文件，而是先写入一个临时文件，写入完成后用 rename 操作替换目标文件。rename 在 POSIX 系统上是原子的——要么成功替换，要么保持原样，不存在中间状态。
+您直接用 QFile 覆盖写配置文件的话，写一半断电或者程序崩了，留下的文件就是残缺的，旧的内容已经被截断，新的内容还没写完，下次启动您读到的就是一份坏掉的配置。QSaveFile 把中间状态去掉了，它的 `write()` 进的是临时文件，您调 `commit()` 的时候它把数据同步到磁盘（`qsavefile.cpp:304`），再用覆盖式的改名换掉旧的文件（`qsavefile.cpp:318–323`），中途出了任何的写入错误它就把临时的文件删掉（`qsavefile.cpp:313–316`），旧的文件一动不动。
 
 ```cpp
-bool atomic_write(const QString& targetPath, const QByteArray& data)
-{
-    QString tempPath = targetPath + ".tmp";
-
-    // 第一步：写入临时文件
-    QFile tempFile(tempPath);
-    if (!tempFile.open(QIODevice::WriteOnly)) {
-        return false;
-    }
-    if (tempFile.write(data) != data.size()) {
-        tempFile.remove();
-        return false;
-    }
-    tempFile.close();
-
-    // 第二步：确保数据刷到磁盘
-    // fsync 保证即使断电，临时文件的数据也不会丢失
-    #ifdef Q_OS_UNIX
-    int fd = open(tempPath.toUtf8().constData(), O_RDONLY);
-    if (fd >= 0) {
-        fsync(fd);
-        close(fd);
-    }
-    #endif
-
-    // 第三步：原子替换
-    QFile::remove(targetPath);
-    return QFile::rename(tempPath, targetPath);
+QSaveFile save(path);
+if (!save.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    qWarning() << save.errorString();
+    return;
 }
+QTextStream out(&save);
+out << content;
+save.commit();   // 不调它，旧文件就不会被碰
 ```
 
-现在有一道思考题。上面的代码在 Windows 上有什么问题？提示：Windows 上如果目标文件正在被其他进程使用，`QFile::remove()` 会失败。如何改进？
+写的过程里您改变了主意，调 `cancelWriting()` 就丢掉新的内容，或者您干脆就不调 `commit()`，析构的时候它自己收拾掉临时的文件。
 
-答案是：Windows 上需要用 `MoveFileEx` 配合 `MOVEFILE_REPLACE_EXISTING` 标志来原子替换文件。Qt 6 的 `QFile::rename()` 在 Windows 上已经使用了这个标志，所以如果你用的是 Qt 6，直接用 `QFile::rename()` 即可。但 Qt 5 的行为不同，需要手动处理。
+## 监控外部修改，fileChanged 之后要把路径加回去
 
-#### 3.4 内存映射文件——大文件处理的利器
+QFileSystemWatcher 告诉您某个文件或者目录被外部改了。Linux 上它用的引擎是内核的 inotify，内核不支持的时候退回轮询的引擎（`qfilesystemwatcher.cpp:13–17`、`qfilesystemwatcher.cpp:42–44`）。它的用法看着简单，您用 `addPath()` 加上路径，连上 `fileChanged` 和 `directoryChanged` 两个信号就够了。
 
-当你需要处理几个 GB 的大文件时，逐行读取可能太慢，一次性 readAll 内存又撑不住。这时候内存映射文件（mmap）就是最佳选择。QFile 提供了 `map()` 和 `unmap()` 方法，直接把文件内容映射到进程的虚拟地址空间中。映射后你就可以像访问内存数组一样访问文件内容，操作系统负责按需加载页面，不需要你手动管理缓冲区。
+有个时刻您会丢监控。很多编辑器保存文件的做法是写一个新文件再改名顶掉旧的文件，文件被这样换掉了之后，QFileSystemWatcher 的内部列表就把该路径移除了（`qfilesystemwatcher.cpp:97–108`），下一次修改您再也收不到信号。Qt 的文档把处理办法写在了 `fileChanged` 的说明里（`qfilesystemwatcher.cpp:407–419`），您在槽里查 `files().contains(path)`，返回 `false` 而文件还在磁盘上时，您再调一次 `addPath()` 把监控加回去。
 
 ```cpp
-QFile file("large_data.bin");
+auto *watcher = new QFileSystemWatcher(this);
+watcher->addPath(path);
+connect(watcher, &QFileSystemWatcher::fileChanged,
+        this, [this, watcher](const QString &p) {
+    if (!watcher->files().contains(p) && QFile::exists(p))
+        watcher->addPath(p);   // 编辑器改名顶替后把监控加回去
+    reloadIfChanged(p);
+});
+```
+
+同一个文件在短时间内变化了好几次的时候，信号就可能来了好几次，您读到的可能是写了一半的内容。咱们在槽里挂一个短延迟的定时器，把几次的通知合并成一次，读到的内容就完整了。
+
+## 大文件映射进地址空间，map 和 unmap
+
+几个 GB 的文件您用 `readAll()` 一次读，内存是装不下的。一行一行地读，又是您不需要的搬运。QFileDevice 的 `map()` 把文件的一段映射进进程的地址空间（`qfiledevice.cpp:715–727`），您拿着返回的指针像访问数组一样访问文件的内容，需要的页面由系统按需搬进来，用完之后您调 `unmap()` 释放（`qfiledevice.cpp:736–745`）。
+
+```cpp
+QFile file("large.bin");
 file.open(QIODevice::ReadOnly);
-
-// 映射前 1GB（或者全部）
-uchar* data = file.map(0, qMin(file.size(), qint64(1024 * 1024 * 1024)));
+uchar *data = file.map(0, file.size());
 if (data) {
-    // 直接用指针访问文件内容，零拷贝
-    // 操作系统按需加载页面，不需要手动 read()
-    quint32 value = *reinterpret_cast<quint32*>(data + offset);
-
+    quint32 magic = qFromBigEndian<quint32>(data);
     file.unmap(data);
 }
 ```
 
-内存映射的限制是：32 位进程的地址空间只有 2-3 GB，无法映射超过这个大小的文件。64 位进程没有这个限制，但映射过大的文件可能导致虚拟内存耗尽。工程实践中的建议是：按区域映射（每次映射几百 MB），处理完后 unmap 再映射下一个区域。
+映射存在期间文件被其他的进程改动，您指针里看到的内容就没有统一的保证，只读的场景您就按只读打开。映射不需要留在磁盘上的句柄，文件关了映射照样有效（`qfiledevice.cpp:700–703`）。
 
-### 4. 踩坑预防
+## 目录和文件信息，QDir 与 QFileInfo
 
-第一个坑是 QDataStream 版本号不一致导致数据损坏。前面详细讲过了，但后果必须强调——不是读到乱码那么简单，而是可能读到「看起来正常但实际是错误的数据」。比如一个 double 值的字节序被错误解析，你可能得到一个「合理」的数值但完全不正确。解决方案是在文件头写入魔数和版本号，读取时先校验再解析。
+`QDir::mkpath()` 会把缺的父目录一层层都建出来（`qdir.cpp:1606–1618`），`mkdir()` 只建最后的一级（`qdir.cpp:1519`）。您要建像 `logs/2026/12` 这样的多层路径，`mkpath()` 一句就够用了，父目录已存在时它安静地返回成功，您不用自己判。
 
-第二个坑是 QFileSystemWatcher 在某些编辑器下丢失监控。前面也讲过了。后果是配置文件被修改了但程序没有收到通知，用户以为配置已生效但实际还是旧值。解决方案是收到 fileChanged 后总是重新 addPath，并用延迟合并策略避免处理不完整的写入。
+QFileInfo 查的是单个文件的大小、时间、权限和路径的各个部分。它把查询的结果缓存起来了，文件在您查询之后被外部改动，您再查到的还是旧的值，需要新鲜的结果时您调一次 `refresh()`（`qfileinfo.cpp:764`）。一个要留意的边界是 `suffix()`，`archive.tar.gz` 的 `suffix()` 是 `gz`，连着最后两段的是 `completeSuffix()`。
 
-第三个坑是内存映射文件忘记 unmap 导致文件被锁定。在 Windows 上，被映射的文件无法被其他进程删除或修改。如果你的程序映射了一个文件但忘记 unmap，这个文件就会一直被锁定，直到程序退出。后果是用户无法删除或替换该文件，程序也无法再次写入同一个文件。解决方案是用 RAII 模式管理映射——构造时 map，析构时 unmap，或者使用 `std::unique_ptr` 配合自定义 deleter。
+## 跑一跑配套的工程
 
-### 5. 练习项目
+配套的进阶工程把本页的四处机制各演示了一段，咱们启动之后按着顺序能看到版本化的序列化，QSaveFile 的原子写入，`map()` 的内存映射，还有 QFileSystemWatcher 的监控。
 
-练习项目：断电安全的配置管理器。我们要实现一个配置文件管理类，支持原子写入、版本化序列化和文件变更监控。
+```bash
+cmake -S src/examples/advanced/01-qtbase/08-file-io-advanced -B build/08-file-io-advanced
+cmake --build build/08-file-io-advanced
+./build/08-file-io-advanced/08-file-io-advanced
+```
 
-具体要求是：ConfigManager 类提供 load() 和 save() 方法，内部使用 QDataStream 序列化，文件头包含魔数和版本号。save() 使用原子写入策略（写临时文件 + rename）。启动 QFileSystemWatcher 监控配置文件，外部修改时自动重载并用信号通知调用方。完成标准是：写入过程中 kill 程序后配置文件不损坏、Qt 升级后旧配置文件仍可正确读取、外部编辑器修改配置后程序自动检测到变更。
+您启动它之后，终端里按着顺序打出四段的演示，每段的末尾有一条要点小结：
 
-提示几个关键点：魔数用自定义的 4 字节标记（比如 "ACFG"），QDataStream 版本用常量定义，原子写入用临时文件 + rename，文件监控用延迟合并策略。
+- 第一段写两本书的记录再读回来，书名、评分和出版日期都对上了，验证的是 `setVersion()` 两边一致的写法。
+- 第二段用 QSaveFile 成功保存了一次，又演示了不调 `commit()` 的取消路径，取消之后旧的文件内容原样还在。
+- 第三段创建一个 256 字节的文件，映射之后打出头 16 字节和末 16 字节的十六进制，`unmap()` 释放成功了。
+- 第四段监控一个目录和一个文件，修改文件之后 `directoryChanged` 和 `fileChanged` 各来了一次。
 
-### 6. 官方文档参考链接
+## 另见
 
-[Qt 文档 · QDataStream](https://doc.qt.io/qt-6/qdatastream.html) -- 二进制序列化类参考
-
-[Qt 文档 · QFileSystemWatcher](https://doc.qt.io/qt-6/qfilesystemwatcher.html) -- 文件系统监控
-
-[Qt 文档 · QFile](https://doc.qt.io/qt-6/qfile.html) -- 文件操作类（含 map/unmap）
-
----
-
-到这里，文件 IO 的进阶知识就全部拆完了。版本化序列化、跨平台文件监控、原子写入、内存映射——这些是处理工程级文件操作的必备技能。下一篇我们来看 JSON 和 XML 的进阶处理：流式解析大文件和 CBOR 二进制格式。
+- [速查：文件与 IO](/cheatsheet/01-qtbase/08-file-io)，本页这些类的创建、打开模式和常用函数的速查卡。
+- [手册：QString：字面量编码、字符串视图和编码转换](/beginner/01-qtbase/03-string-encoding)，文字和字节之间转换的细节。
+- [教程：大文本按行读，二进制按格式读：QFile 与两种数据流](/gui/09-documents-and-files/05-read-lines-and-binary)，两条数据流在一个程序里各走了一遍。
+- [教程：保存中途磁盘满了：用 QSaveFile 保护原来的文档](/gui/09-documents-and-files/08-save-file-when-disk-is-full)，磁盘写满时 QSaveFile 的表现。
+- [教程：检测外部修改，保留用户还没保存的内容](/gui/09-documents-and-files/10-detect-external-modification)，文件监控在编辑器里的用法。
+- [教程：用 QDir 和 QFileInfo 整理一批照片的文件名](/gui/09-documents-and-files/03-organize-photo-names-with-qdir)，目录遍历和改名的一个完整例子。
+- [源码分析：QIODevice 与 QFile 源码拆解](/expert/01-qtbase/08-file-io-iodevice-expert)，打开、读写和缓冲的底层调用链。
+- [文档：QFile（Qt 6）](https://doc.qt.io/qt-6/qfile.html)，[QTextStream](https://doc.qt.io/qt-6/qtextstream.html)，[QDataStream](https://doc.qt.io/qt-6/qdatastream.html)，[QSaveFile](https://doc.qt.io/qt-6/qsavefile.html)，[QFileSystemWatcher](https://doc.qt.io/qt-6/qfilesystemwatcher.html)，[QDir](https://doc.qt.io/qt-6/qdir.html)，[QFileInfo](https://doc.qt.io/qt-6/qfileinfo.html)。

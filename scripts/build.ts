@@ -32,6 +32,7 @@ const VOLUMES: Volume[] = [
   { name: 'new-beginner-05-other', srcDir: 'beginner/05-other-modules', urlPrefix: '/beginner/05-other-modules' },
   { name: 'new-beginner-06-qml', srcDir: 'beginner/06-qml', urlPrefix: '/beginner/06-qml' },
   { name: 'new-expert', srcDir: 'expert', urlPrefix: '/expert' },
+  { name: 'cheatsheet', srcDir: 'cheatsheet', urlPrefix: '/cheatsheet' },
   // 旧版教程归档在 tutorial/legacy/ 下：原样保留、停止维护，只改路径不改内容。
   // 卷名不变，缓存目录沿用；目录哈希变了，首次构建会全量重建一次。
   { name: 'beginner-00-env', srcDir: 'legacy/beginner/00-environment-setup', urlPrefix: '/legacy/beginner/00-environment-setup' },
