@@ -3,7 +3,7 @@ title: "一改字号，预览就变：第一次连接信号与槽"
 description: "用 connect 的函数指针语法把 QSpinBox 的 valueChanged 连到 applyFontSize：信号槽此刻必需的概念，Q_OBJECT 与 moc 只讲用得上的部分。"
 current_status:
   title: 示例有试跑记录
-  detail: 第 1 章 · 第 5 节 · Qt 6.12.0
+  detail: 第 1 章 · 第 2 节 · Qt 6.12.0
   variant: verified
 ---
 

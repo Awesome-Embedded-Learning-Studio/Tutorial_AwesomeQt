@@ -1,10 +1,6 @@
 ---
 title: "IDE 配置"
 description: "VS Code、CLion、Qt Creator 三家 IDE 接上 Qt 工具链的方法。真正的配置只有两件事：告诉 IDE 用哪套编译器（VS Code 的 Kit / CLion 的 Toolchain / Qt Creator 的 Kit 三件套），再告诉它 Qt 装在哪（CMAKE_PREFIX_PATH，三家入口不同、填的是同一个值）。含智能提示自动注入、launch.json 调试配置、QString 的 pretty-printer、connect 日志开关与断点落点。"
-current_status:
-  title: 待改编为手册
-  detail: 您读到的是原教程合并版，尚未按手册格式改写。
-  variant: draft
 ---
 
 
@@ -13,7 +9,7 @@ current_status:
 
 同一个 Qt 工程，命令行里 `cmake -B build` 一把通过，进了 VS Code 满屏红色波浪线，`#include <QApplication>` 底下还画着"找不到头文件"。第一次见这场面的朋友多半会怀疑 IDE 坏了。IDE 没坏，它只是被蒙在鼓里：不知道 Qt 的头文件在哪，也不知道该用哪套编译器。把这两样告诉它，波浪线自己会退。这一篇咱们就干这件事，VS Code、CLion、Qt Creator 三家，各把工具链接上。
 
-动 IDE 之前有个顺序要立住：命令行先通。上一篇装好的 Qt 6.9.1，`qmake --version` 有输出、`cmake --version` 可用，随便一个小工程能配置成功，再进 IDE。这么排序的道理很实际——命令行通了，IDE 里再出报错，咱们就能断定问题在配置；命令行没通就先折腾 IDE，两边的报错混在一起，谁也说不清。
+请您按[公共安装指南](/develop/01-install-qt)装好 Qt 6，在终端里编译并运行[第一个 CMake 工程](/develop/02-cmake-first-project)。同一个工程要是只在 IDE 里找不到 Qt，咱们就能对照终端里用的编译器和 Qt 安装路径，看看 IDE 里哪一项选得不一样。
 
 ## VS Code：两个插件，一条路径
 
@@ -124,5 +120,4 @@ QLoggingCategory::setFilterRules("qt.core.qobject.connect=true");
 
 ---
 
-配置是不是真在工作，做个破坏性实验最放心：把 settings.json 里的 CMAKE_PREFIX_PATH 故意改错，重新配置，"Could not find Qt6" 应声而出；改回去再配，报错消失。能亲手把错造出来再消掉，这套配置就归您了。下一篇 [0.2 第一个 CMake Qt6 工程](02-cmake-first-project) 从零建第一个工程，CMakeLists.txt 每一行为什么在那，讲清楚。
-
+配好以后，请您在 IDE 里打开刚才的工程，重新构建并运行。窗口里也显示出 `Hello, Qt 6!` 了吗？

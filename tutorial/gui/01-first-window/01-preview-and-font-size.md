@@ -3,13 +3,32 @@ title: "给阅读器摆上预览文字和字号输入框"
 description: "把裸窗口改造成 SettingsWindow 类：预览文字和字号输入框各自的职责，QVBoxLayout 与 QHBoxLayout 怎么分工，改了输入框预览为什么还不动。"
 current_status:
   title: 示例有试跑记录
-  detail: 第 1 章 · 第 4 节 · Qt 6.12.0
+  detail: 第 1 章 · 第 1 节 · Qt 6.12.0
   variant: verified
 ---
 
 # 给阅读器摆上预览文字和字号输入框
 
-前两篇的窗口还是空的，这一篇咱们动手布置它。咱们把窗口代码从 main.cpp 里拆出来，放进一个叫 SettingsWindow 的类里，然后咱们摆上一行预览文字和一个字号输入框，排版的事交给布局类去管。这一篇结束的时候，您有一个有自己的类的工程，窗口里显示着预览文字了，输入框您也能调数值了，不过预览还不会跟着字号变，那一步是下一篇信号槽的事。程序行为笔者按 Qt 6.9.1 的文档核对，本篇的代码笔者在 Qt 6.12.0、CMake 4.4.4、GCC 16.2.1 上编译并运行过。
+这一篇需要您手里有一个能跑的 reader-settings 工程。还没有的话，您照 [develop 的 CMake 教程](/develop/02-cmake-first-project)的办法建一个：工程名叫 reader-settings，把 main.cpp 里的 QLabel 换成一个 QWidget 窗口，标题设成“阅读器设置”，再给它 resize(360, 200)。main.cpp 是下面这样：
+
+```cpp
+#include <QApplication>
+#include <QWidget>
+
+int main(int argc, char* argv[])
+{
+    QApplication app(argc, argv);
+
+    QWidget window;
+    window.setWindowTitle(QStringLiteral("阅读器设置"));
+    window.resize(360, 200);
+    window.show();
+
+    return app.exec();
+}
+```
+
+窗口跑起来之后，咱们把窗口代码从 main.cpp 里拆出来，放进一个叫 SettingsWindow 的类里，然后咱们摆上一行预览文字和一个字号输入框，排版的事交给布局类去管。这一篇结束的时候，您有一个有自己的类的工程，窗口里显示着预览文字了，输入框您也能调数值了，不过预览还不会跟着字号变，那一步是下一篇信号槽的事。程序行为笔者按 Qt 6.9.1 的文档核对，本篇的代码笔者在 Qt 6.12.0、CMake 4.4.4、GCC 16.2.1 上编译并运行过。
 
 ## 把窗口代码搬进 SettingsWindow 类
 
@@ -41,7 +60,7 @@ private:
 };
 ```
 
-类声明里有几处值得咱们停下来看。`Q_OBJECT` 是 Qt 的宏，带它的类才接受元对象编译器（moc）的加工，信号槽那一套的家底都记在 moc 生成的代码里。眼下这个类还没有自己的信号，不过下一篇咱们就要连接信号了，这个宏咱们按习惯带上，第五篇再细说它此刻起的作用。头文件顶上那两行前向声明（`class QLabel;` 和 `class QSpinBox;`）是咱们给编译器的预告，咱们在这里只需要告诉编译器类型是存在的，指针占个位置就够了的，完整的头文件留给 .cpp 去 include，编译也就能快一点了。两个成员变量咱们用尾下划线命名，一眼就能认出它们是类的成员，跟函数里的局部变量区分得开的。咱们把 `applyFontSize` 放在 `public slots:` 底下，此刻您把它当成一个普通成员函数读就行，slots 的含义到下一篇连接信号时才兑现。
+类声明里有几处值得咱们停下来看。`Q_OBJECT` 是 Qt 的宏，带它的类才接受元对象编译器（moc）的加工，信号槽那一套的家底都记在 moc 生成的代码里。眼下这个类还没有自己的信号，不过下一篇咱们就要连接信号了，这个宏咱们按习惯带上，第二篇再细说它此刻起的作用。头文件顶上那两行前向声明（`class QLabel;` 和 `class QSpinBox;`）是咱们给编译器的预告，咱们在这里只需要告诉编译器类型是存在的，指针占个位置就够了的，完整的头文件留给 .cpp 去 include，编译也就能快一点了。两个成员变量咱们用尾下划线命名，一眼就能认出它们是类的成员，跟函数里的局部变量区分得开的。咱们把 `applyFontSize` 放在 `public slots:` 底下，此刻您把它当成一个普通成员函数读就行，slots 的含义到下一篇连接信号时才兑现。
 
 main.cpp 咱们换成了这个样子：
 
@@ -124,7 +143,7 @@ qt_add_executable(reader-settings
 )
 ```
 
-AUTOMOC 咱们上一篇已经打开了，CMakeLists.txt 的其他行不用动。咱们照旧构建：
+AUTOMOC 咱们在 develop 的 CMake 教程里已经打开了，CMakeLists.txt 的其他行不用动。咱们照旧构建：
 
 ```bash
 cmake -B build

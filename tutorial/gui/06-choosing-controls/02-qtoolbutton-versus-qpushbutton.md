@@ -9,7 +9,7 @@ current_status:
 
 # 工具栏里的 QToolButton 和表单底部的 QPushButton
 
-咱们给 reader-settings 的设置窗口收过一次尾，窗口底部的“增大字号”按钮用的是 `QPushButton`，它的来历您在第一卷第 6 篇里亲手接过了。这一篇咱们把 `QToolButton` 请到它隔壁，把两颗按钮的默认值一项一项打出来对着看，看完您会拿到一份能复现的默认值清单，也会有一条简单的划分依据，知道工具栏的活该交给谁，表单底部的活该交给谁。本篇的默认值说法笔者对着 Qt 6.9.1 的源码核过，外观相关的说法以 [Qt 文档 · QToolButton](https://doc.qt.io/qt-6/qtoolbutton.html) 为准（Qt 6 文档当前版本），示例程序笔者在 Qt 6.12.0、CMake 4.4.4 的 Linux 机器上编译并运行过。
+咱们给 reader-settings 的设置窗口收过一次尾，窗口底部的“增大字号”按钮用的是 `QPushButton`，它的来历您在第一卷第 3 篇里亲手接过了。这一篇咱们把 `QToolButton` 请到它隔壁，把两颗按钮的默认值一项一项打出来对着看，看完您会拿到一份能复现的默认值清单，也会有一条简单的划分依据，知道工具栏的活该交给谁，表单底部的活该交给谁。本篇的默认值说法笔者对着 Qt 6.9.1 的源码核过，外观相关的说法以 [Qt 文档 · QToolButton](https://doc.qt.io/qt-6/qtoolbutton.html) 为准（Qt 6 文档当前版本），示例程序笔者在 Qt 6.12.0、CMake 4.4.4 的 Linux 机器上编译并运行过。
 
 ## 默认值清单，一颗一颗打出来看
 
@@ -95,4 +95,4 @@ styled: popupMode = 2, toolButtonStyle = 2, menu actions = 2
 
 - [Qt 文档 · QToolButton](https://doc.qt.io/qt-6/qtoolbutton.html)：autoRaise、popupMode、toolButtonStyle 的说明，笔者核对的是 Qt 6 文档当前版本。
 - [Qt 文档 · QToolBar](https://doc.qt.io/qt-6/qtoolbar.html)：工具栏的图标尺寸与按钮的自动收编。
-- [给字号输入框加一个增大按钮，用断点和 qDebug 日志追踪数值变化](/gui/01-first-window/06-increase-button-and-logs)：表单底部那颗按钮的来历在这一篇里。
+- [给字号输入框加一个增大按钮，用断点和 qDebug 日志追踪数值变化](/gui/01-first-window/03-increase-button-and-logs)：表单底部那颗按钮的来历在这一篇里。

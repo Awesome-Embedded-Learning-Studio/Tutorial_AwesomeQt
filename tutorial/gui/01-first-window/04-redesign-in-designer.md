@@ -3,7 +3,7 @@ title: "用 Qt Widgets Designer 重新排一次设置窗口"
 description: "把设置窗口搬进 Designer 画一版 .ui 文件：控件和 objectName 怎么摆，CMAKE_AUTOUIC 怎么把 XML 变成 ui_ 头文件，生成的 Ui::SettingsWindow 怎么用，最后咱们对比手写版和 Designer 版各自的代价，说明这本书后面继续用手写版。"
 current_status:
   title: 示例有试跑记录
-  detail: 第 1 章 · 第 7 节 · Qt 6.12.0
+  detail: 第 1 章 · 第 4 节 · Qt 6.12.0
   variant: verified
 ---
 
@@ -209,7 +209,7 @@ void SettingsWindow::increaseFontSize()
 
 手写版咱们反过来掂量：它的每一行属性都是代码，评审、查找、改动都在一个地方，成员指针在头文件里一目了然，咱们读自己的窗口不用开画布。它的代价是布局代码啰嗦，咱们摆一版界面就比拖控件慢。
 
-所以咱们给这一篇安排的收尾是这样的：手写版的三个文件您留在工程里别删，咱们把 Designer 那套另存成 `settings_window.designer.ui` 放在旁边当对照。构建清单里咱们把 `.ui` 摘掉，`CMAKE_AUTOUIC` 咱们也关掉，`settings_window.h` 和 `settings_window.cpp` 您恢复成第 6 篇的手写版。08、09 两篇咱们都站在手写版上继续讲，您恢复完咱们再往下走。这本书后面接着用手写版的话，咱们为什么这么定？咱们想让您看清每一个对象是谁、什么时候生的、归谁管，这些事咱们第二卷整卷都在讲，手写版就把它们摆在咱们眼前。Designer 咱们留着画原型用，您哪天拿到一张界面草图想快点看效果，画一版 `.ui` 是最快的路。窗口关了之后 `ui_` 和控件各自归谁管，您回到手写版之后，第二卷开篇的[《窗口关了，控件归谁管》](/gui/02-object-collaboration/01-who-owns-the-widgets)的开头就接着讲这个尾巴。
+所以咱们给这一篇安排的收尾是这样的：手写版的三个文件您留在工程里别删，咱们把 Designer 那套另存成 `settings_window.designer.ui` 放在旁边当对照。构建清单里咱们把 `.ui` 摘掉，`CMAKE_AUTOUIC` 咱们也关掉，`settings_window.h` 和 `settings_window.cpp` 您恢复成第 3 篇的手写版。05、06 两篇咱们都站在手写版上继续讲，您恢复完咱们再往下走。这本书后面接着用手写版的话，咱们为什么这么定？咱们想让您看清每一个对象是谁、什么时候生的、归谁管，这些事咱们第二卷整卷都在讲，手写版就把它们摆在咱们眼前。Designer 咱们留着画原型用，您哪天拿到一张界面草图想快点看效果，画一版 `.ui` 是最快的路。窗口关了之后 `ui_` 和控件各自归谁管，您回到手写版之后，第二卷开篇的[《窗口关了，控件归谁管》](/gui/02-object-collaboration/01-who-owns-the-widgets)的开头就接着讲这个尾巴。
 
 ## 官方文档参考
 

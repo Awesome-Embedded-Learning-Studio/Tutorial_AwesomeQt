@@ -8,7 +8,8 @@ const chapters = computed(() => {
   const sidebar = theme.value.sidebar
   if (!sidebar || Array.isArray(sidebar)) return []
   const book = sidebar['/gui/']
-  return Array.isArray(book) ? book : book?.items ?? []
+  const entries = Array.isArray(book) ? book : book?.items ?? []
+  return entries.filter(entry => entry.items?.length)
 })
 </script>
 

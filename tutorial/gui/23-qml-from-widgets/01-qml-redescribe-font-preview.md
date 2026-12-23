@@ -9,7 +9,7 @@ current_status:
 
 # 用 QML 重新描述字号预览窗，辨认对象、属性和作用域
 
-您在[给阅读器摆上预览文字和字号输入框](/gui/01-first-window/04-preview-and-font-size)那篇里用 Widgets 摆过同一扇窗，笔者假设您还记得 `SettingsWindow` 里那两行控件和布局的写法。这一卷咱们换一种语言，把同样的界面用 QML 说出来，学完您能辨认对象、属性、id 和作用域各自对应到 C++ 世界的什么，也能亲手跑一个 QQuickWidget 里的最小场景，把属性值的打印对一遍。
+您在[给阅读器摆上预览文字和字号输入框](/gui/01-first-window/01-preview-and-font-size)那篇里用 Widgets 摆过同一扇窗，笔者假设您还记得 `SettingsWindow` 里那两行控件和布局的写法。这一卷咱们换一种语言，把同样的界面用 QML 说出来，学完您能辨认对象、属性、id 和作用域各自对应到 C++ 世界的什么，也能亲手跑一个 QQuickWidget 里的最小场景，把属性值的打印对一遍。
 
 ## 同一扇窗，换 QML 来说
 

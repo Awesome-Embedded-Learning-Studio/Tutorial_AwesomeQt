@@ -87,8 +87,24 @@ function hasContent(dir: string): boolean {
 
 export function buildSidebar(): DefaultTheme.Sidebar {
   const sidebar: DefaultTheme.Sidebar = {}
+  const developPage = (slug: string, fallback: string) => ({
+    text: extractTitle(join(DOCS_ROOT, 'develop', `${slug}.md`)) ?? fallback,
+    link: `/develop/${slug}`,
+  })
+  const installLink = developPage('01-install-qt', '安装 Qt 6')
+  sidebar['/develop/'] = [{
+    text: 'Qt 开发环境与工具',
+    link: '/develop/',
+    items: [
+      installLink,
+      developPage('02-cmake-first-project', '第一个 CMake Qt 6 工程'),
+      developPage('04-debug-in-qt-creator', '在 Qt Creator 里调试'),
+      developPage('05-ide-setup', 'IDE 配置'),
+    ],
+  }]
 
   const chapterNames: Record<string, string> = {
+    '00': '初识图形界面程序设计',
     '01': '第一个窗口', '02': '对象之间的协作', '03': '任务与程序结构',
     '04': '字体、颜色与层次', '05': '可伸缩的窗口', '06': '选择控件',
     '07': '输入与无障碍', '08': '窗口命令与对话框', '09': '文档与文件',
@@ -101,6 +117,8 @@ export function buildSidebar(): DefaultTheme.Sidebar {
   sidebar['/gui/'] = scanDir(join(DOCS_ROOT, 'gui'), '/gui').map(chapter => {
     const number = chapter.items?.[0]?.link?.match(/^\/gui\/(\d+)-/)?.[1]
     if (!number) return chapter
+    // 第一节引用公共安装指南，让后续节号与正文里的引用保持一致。
+    if (number === '01') chapter.items?.unshift(installLink)
     return { ...chapter, text: `${number}　${chapterNames[number] ?? chapter.text}`, collapsed: true }
   })
 

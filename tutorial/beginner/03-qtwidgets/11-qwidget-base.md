@@ -108,7 +108,7 @@ cmake --build build/qwidget-base-beginner
 - [手册：布局系统](/beginner/03-qtwidgets/01-layout-system)，子控件的几何归谁管。
 - [手册：QAbstractButton 基类](/beginner/03-qtwidgets/12-qabstractbutton-base)，几种按钮的分工。
 - [手册：对话框系统](/beginner/03-qtwidgets/06-dialog-system)，QDialog 的用法。
-- [教程：用 CMake 构建第一个窗口：从 QApplication 到 QWidget](/gui/01-first-window/02-first-window-with-cmake)，第一个窗口怎么建。
+- [教程：用 CMake 构建第一个窗口：从 QApplication 到 QWidget](/develop/02-cmake-first-project)，第一个窗口怎么建。
 - [教程：窗口关了，控件归谁管：QObject 对象树和 C++ 对象寿命](/gui/02-object-collaboration/01-who-owns-the-widgets)，父对象和释放。
 - [教程：建议尺寸、最小尺寸和 QSizePolicy 如何共同约束布局](/gui/05-stretchable-window/04-sizehint-minimum-and-sizepolicy)，三个尺寸数的配合。
 - [文档：QWidget（Qt 6）](https://doc.qt.io/qt-6/qwidget.html)，[QSizePolicy](https://doc.qt.io/qt-6/qsizepolicy.html)，[窗口与对话框](https://doc.qt.io/qt-6/application-windows.html)。

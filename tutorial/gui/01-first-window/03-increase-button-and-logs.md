@@ -3,7 +3,7 @@ title: "给字号输入框加一个增大按钮，用断点和 qDebug 日志追�
 description: "给阅读器设置窗口加“增大字号”按钮：槽函数怎么写、connect 怎么连，qDebug 日志在终端里没动静时咱们去哪找，在 Qt Creator 里打断点看调用栈，再做一个到上限值的实验，弄清 valueChanged 为什么不响。"
 current_status:
   title: 示例有试跑记录
-  detail: 第 1 章 · 第 6 节 · Qt 6.12.0
+  detail: 第 1 章 · 第 3 节 · Qt 6.12.0
   variant: verified
 ---
 
@@ -11,11 +11,11 @@ current_status:
 
 您多半已经嫌输入框右侧的上箭头不顺手了：一次只走一磅，您想从 12 磅到 20 磅得点八下。咱们在这一篇里给它配一个专门的按钮，咱们点它一步就加两磅，然后咱们在 Qt Creator 里用日志和断点，看清一次点击在程序里走过的路。等您把字号一路点到 48 再点按钮，咱们看到预览一动不动，这个看起来很怪的现象，咱们读完就能解释了。
 
-上一篇的工程您照第 4 篇搭到今天，手里的 `SettingsWindow` 是这个样子：三个控件成员挂在类上，`size_label` 和输入框摆进了 `size_row`，咱们构造函数的末尾还留着一句 `applyFontSize(font_size_spin_->value())`，所以窗口一出来，您看到的预览就已经是 12 磅。咱们要动的东西不多，咱们逐样加。
+上一篇的工程您照第 1 篇搭到今天，手里的 `SettingsWindow` 是这个样子：三个控件成员挂在类上，`size_label` 和输入框摆进了 `size_row`，咱们构造函数的末尾还留着一句 `applyFontSize(font_size_spin_->value())`，所以窗口一出来，您看到的预览就已经是 12 磅。咱们要动的东西不多，咱们逐样加。
 
 ## 点一下，加两磅
 
-按钮咱们从头文件加起。咱们打开 `settings_window.h`，在第 4 篇声明 `applyFontSize` 的那个 `public slots:` 底下，咱们再加一个槽：
+按钮咱们从头文件加起。咱们打开 `settings_window.h`，在第 1 篇声明 `applyFontSize` 的那个 `public slots:` 底下，咱们再加一个槽：
 
 ```cpp
 public slots:
@@ -23,9 +23,9 @@ public slots:
     void increaseFontSize();
 ```
 
-`public slots:` 这个位置咱们跟第 4 篇保持一致，您别把它挪到 `private slots:` 底下，挪了的话临时脚本调用它会报“函数是私有的”。成员 `increase_button_` 咱们也写进类声明，`QPushButton` 是 Qt 的按钮控件，头文件里您要多包含一行 `#include <QPushButton>`。
+`public slots:` 这个位置咱们跟第 1 篇保持一致，您别把它挪到 `private slots:` 底下，挪了的话临时脚本调用它会报“函数是私有的”。成员 `increase_button_` 咱们也写进类声明，`QPushButton` 是 Qt 的按钮控件，头文件里您要多包含一行 `#include <QPushButton>`。
 
-构造函数里咱们把它建出来，加进 `size_row` 那一排（`size_label` 和输入框第 4 篇已经摆好了）：
+构造函数里咱们把它建出来，加进 `size_row` 那一排（`size_label` 和输入框第 1 篇已经摆好了）：
 
 ```cpp
 increase_button_ = new QPushButton(QStringLiteral("增大字号"), this);

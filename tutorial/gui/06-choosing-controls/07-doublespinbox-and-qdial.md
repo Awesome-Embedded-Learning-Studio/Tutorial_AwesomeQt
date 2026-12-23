@@ -137,4 +137,4 @@ singleStep=10, notchTarget=20, notchSize=40
 - [Qt 文档 · QDial](https://doc.qt.io/qt-6/qdial.html)：wrapping、notchesVisible 与 notchTarget 的定义。
 
 - [字号要能精确输入，音量要能来回试：QSpinBox 和 QSlider](/gui/06-choosing-controls/06-spinbox-versus-slider)：整数微调框和滑杆的分工在那一篇里，本篇接着它往下走。
-- [给阅读器摆上预览文字和字号输入框](/gui/01-first-window/04-preview-and-font-size)：设置窗口的字号行住在那一篇里。
+- [给阅读器摆上预览文字和字号输入框](/gui/01-first-window/01-preview-and-font-size)：设置窗口的字号行住在那一篇里。

@@ -9,7 +9,7 @@ current_status:
 
 # 字号要能精确输入，音量要能来回试：QSpinBox 和 QSlider
 
-本篇是初读路线上的必读篇，您把第一卷的六篇都读完，又照[第四卷第 1 篇](/gui/04-type-color-order/01-whitespace-and-alignment)给窗口排过留白和间距的话，手里的 reader-settings 工程就够了。本篇用的那一版 SettingsWindow，就是[第一卷第 6 篇](/gui/01-first-window/06-increase-button-and-logs)之后又经[第四卷第 1 篇](/gui/04-type-color-order/01-whitespace-and-alignment)排过版的样子。咱们现在用的字号控件是 `QSpinBox`，您敲一个数，它就认下了这个数，一副又准又死板的脾气。这一篇咱们把 `QSlider` 请到它的旁边，同样的 8 到 48 磅，换成一趟拖动就滑到位的玩法，您读完会明白滑杆和输入框伺候的是两种意图，也会拿到一个能复现的小工程，看清 `sliderMoved` 和 `tracking` 这两样东西的脾气。行为核对的是 Qt 6.9.1 的源码与文档，示例程序笔者在 Qt 6.12.0、CMake 4.4.4 的 Linux 机器上编译并运行过。
+本篇是初读路线上的必读篇，您跟着第一卷做到[增大按钮那一篇](/gui/01-first-window/03-increase-button-and-logs)，又照[第四卷第 1 篇](/gui/04-type-color-order/01-whitespace-and-alignment)给窗口排过留白和间距的话，手里的 reader-settings 工程就够了，本篇用的那一版 SettingsWindow 就是这个样子。咱们现在用的字号控件是 `QSpinBox`，您敲一个数，它就认下了这个数，一副又准又死板的脾气。这一篇咱们把 `QSlider` 请到它的旁边，同样的 8 到 48 磅，换成一趟拖动就滑到位的玩法，您读完会明白滑杆和输入框伺候的是两种意图，也会拿到一个能复现的小工程，看清 `sliderMoved` 和 `tracking` 这两样东西的脾气。行为核对的是 Qt 6.9.1 的源码与文档，示例程序笔者在 Qt 6.12.0、CMake 4.4.4 的 Linux 机器上编译并运行过。
 
 ## 两种意图，两种控件
 
@@ -19,7 +19,7 @@ current_status:
 
 ## 把滑杆接进设置窗口
 
-咱们的 `SettingsWindow` 现在的样子，您照第 4 篇搭到第 6 篇就齐了，`preview_label_`（预览文字）、`font_size_spin_`（字号输入框）和 `increase_button_`（增大按钮）三个成员都是挂在类上的，`size_row` 这一行里摆着的就有输入框和增大按钮。滑杆的加法咱们分两步，头一步在头文件的成员区添一行：
+咱们的 `SettingsWindow` 现在的样子，您照第 1 篇搭到第 3 篇就齐了，`preview_label_`（预览文字）、`font_size_spin_`（字号输入框）和 `increase_button_`（增大按钮）三个成员都是挂在类上的，`size_row` 这一行里摆着的就有输入框和增大按钮。滑杆的加法咱们分两步，头一步在头文件的成员区添一行：
 
 ```cpp
 QSlider* font_size_slider_; // 字号滑杆
@@ -37,7 +37,7 @@ connect(font_size_slider_, &QSlider::valueChanged,
         this, &SettingsWindow::applyFontSize);
 ```
 
-咱们留心三处。范围用的是 8 到 48，跟输入框的 `setRange(8, 48)` 一字不差，两个控件显的才是同一个刻度。起步的值从输入框的当前值取，窗口一开两边就是一致的。连接用的是四参数写法，接收者填了 `this`，跟第一卷第 5 篇讲的道理是同一个。改字号的两条路这就都通了，敲框的路数也好，拖杆的路数也好，最后都是 `applyFontSize` 把预览给刷了一遍。
+咱们留心三处。范围用的是 8 到 48，跟输入框的 `setRange(8, 48)` 一字不差，两个控件显的才是同一个刻度。起步的值从输入框的当前值取，窗口一开两边就是一致的。连接用的是四参数写法，接收者填了 `this`，跟第一卷第 2 篇讲的道理是同一个。改字号的两条路这就都通了，敲框的路数也好，拖杆的路数也好，最后都是 `applyFontSize` 把预览给刷了一遍。
 
 两个控件互相同步的做法，双向连接、等值闸门和 `QSignalBlocker` 的分工，第二卷的 [《两个控件互相改值，怎样避免一轮又一轮通知》](/gui/02-object-collaboration/10-avoid-notification-loops) 里已经连实验带源码讲过了，咱们这里不重讲，要接双向的读者照那一篇办就行。
 
