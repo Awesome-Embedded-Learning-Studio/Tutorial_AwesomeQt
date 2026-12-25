@@ -112,4 +112,4 @@ hei_ti: toggled, checked = 1
 
 - [Qt 文档 · QAbstractButton](https://doc.qt.io/qt-6/qabstractbutton.html)：checkable、autoExclusive 和四条信号的说明，笔者核对的是 Qt 6 文档当前版本。
 - [Qt 文档 · QButtonGroup](https://doc.qt.io/qt-6/qbuttongroup.html)：互斥分组的纯逻辑方案。
-- [给字号输入框加一个增大按钮，用断点和 qDebug 日志追踪数值变化](/gui/01-first-window/06-increase-button-and-logs)：增大按钮的来历在这一篇里。
+- [给字号输入框加一个增大按钮，用断点和 qDebug 日志追踪数值变化](/gui/01-first-window/03-increase-button-and-logs)：增大按钮的来历在这一篇里。

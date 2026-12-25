@@ -214,7 +214,7 @@ cmake --build build/signalslot-advanced
 - [手册：QObject 与元对象系统](/beginner/01-qtbase/01-qobject-meta-system)，`Q_OBJECT` 和 moc 做了什么。
 - [手册：事件系统](/beginner/01-qtbase/07-event-system)，排队连接靠的事件循环。
 - [手册：多线程](/beginner/01-qtbase/09-multithreading)，线程和对象的归属。
-- [教程：一改字号，预览就变：第一次连接信号与槽](/gui/01-first-window/05-first-signal-slot)，`connect` 的头一个例子。
+- [教程：一改字号，预览就变：第一次连接信号与槽](/gui/01-first-window/02-first-signal-slot)，`connect` 的头一个例子。
 - [教程：连接成员函数和 Lambda 时，谁还在引用局部变量](/gui/02-object-collaboration/06-lambda-captures)，捕获的寿命。
 - [教程：换一份文档，怎样撤掉旧连接又不影响其他窗口](/gui/02-object-collaboration/07-replace-connection-safely)，断开一条连接。
 - [教程：临时窗口的最后一次回调：QPointer 与延迟删除](/gui/02-object-collaboration/08-last-callback-after-delete)，回调赶上对象销毁。

@@ -4,7 +4,7 @@ import {
   readdirSync, readFileSync, existsSync,
   symlinkSync, statSync,
 } from 'fs'
-import { join, resolve, relative, basename } from 'path'
+import { join, resolve, relative, basename, dirname } from 'path'
 import { createHash } from 'crypto'
 import { pathToFileURL } from 'node:url'
 import MiniSearch from 'minisearch'
@@ -24,7 +24,8 @@ interface Volume {
 
 const VOLUMES: Volume[] = [
   { name: 'gui', srcDir: 'gui', urlPrefix: '/gui' },
-  { name: 'new-beginner-00-env', srcDir: 'beginner/00-environment-setup', urlPrefix: '/beginner/00-environment-setup' },
+  { name: 'journey', srcDir: 'journey', urlPrefix: '/journey' },
+  { name: 'develop', srcDir: 'develop', urlPrefix: '/develop' },
   { name: 'new-beginner-01-base', srcDir: 'beginner/01-qtbase', urlPrefix: '/beginner/01-qtbase' },
   { name: 'new-beginner-02-gui', srcDir: 'beginner/02-qtgui', urlPrefix: '/beginner/02-qtgui' },
   { name: 'new-beginner-03-widgets', srcDir: 'beginner/03-qtwidgets', urlPrefix: '/beginner/03-qtwidgets' },
@@ -493,13 +494,13 @@ async function main() {
 
   const rootSrcDir = join(BUILD_TMP, 'root-src')
   mkdirSync(rootSrcDir, { recursive: true })
-  // Copy root-level index and layer-level index files
-  for (const f of ['index.md']) {
+  // 没有独立分卷的路线页随首页构建。
+  for (const f of ['index.md', 'meta/roadmap.md', 'beginner/roadmap.md']) {
     const s = join(DOCUMENTS, f)
     if (existsSync(s)) cpSync(s, join(rootSrcDir, f))
   }
-  // Copy layer index pages（新版 beginner/expert 入口页 + 旧版 legacy 各层入口页，路径与 VOLUMES 的前缀一致）
-  for (const layer of ['beginner', 'expert', 'legacy', 'legacy/beginner', 'legacy/engineering', 'legacy/advanced', 'legacy/expert']) {
+  // Copy layer index pages（新版 beginner/expert/journey 入口页 + 旧版 legacy 各层入口页，路径与 VOLUMES 的前缀一致）
+  for (const layer of ['beginner', 'expert', 'journey', 'legacy', 'legacy/beginner', 'legacy/engineering', 'legacy/advanced', 'legacy/expert']) {
     const s = join(DOCUMENTS, `${layer}/index.md`)
     if (existsSync(s)) {
       mkdirSync(join(rootSrcDir, layer), { recursive: true })
@@ -562,6 +563,42 @@ async function main() {
 
   // ── Step 3.6: Generate sitemap (多卷合并后统一生成) ─────
   generateSitemap(DIST_FINAL)
+
+  // 旧书签用相对地址跳转，保留部署前缀。跳转页不加入站点地图或搜索索引。
+  const redirects = {
+    'beginner/00-environment-setup/index.html': '../../develop/',
+    'beginner/00-environment-setup/00-qt6-install.html': '../../develop/01-install-qt',
+    'beginner/00-environment-setup/01-ide-setup.html': '../../develop/05-ide-setup',
+    'beginner/00-environment-setup/02-cmake-first-project.html': '../../develop/02-cmake-first-project',
+    'gui/01-first-window/01-install-qt.html': '../../develop/01-install-qt',
+    'develop/install-qt.html': '01-install-qt',
+    'develop/cmake-first-project.html': '02-cmake-first-project',
+    'develop/ide-setup.html': '05-ide-setup',
+    'develop/03-ide-setup.html': '05-ide-setup',
+    'gui/01-first-window/01-first-window-with-cmake.html': '../../develop/02-cmake-first-project',
+    'gui/01-first-window/02-debug-in-qt-creator.html': '../../develop/04-debug-in-qt-creator',
+    'gui/01-first-window/02-first-window-with-cmake.html': '../../develop/02-cmake-first-project',
+    'gui/01-first-window/03-debug-in-qt-creator.html': '../../develop/04-debug-in-qt-creator',
+    'gui/01-first-window/03-preview-and-font-size.html': '01-preview-and-font-size',
+    'gui/01-first-window/04-first-signal-slot.html': '02-first-signal-slot',
+    'gui/01-first-window/05-increase-button-and-logs.html': '03-increase-button-and-logs',
+    'gui/01-first-window/06-redesign-in-designer.html': '04-redesign-in-designer',
+    'gui/01-first-window/07-from-compile-error-to-docs.html': '05-from-compile-error-to-docs',
+    'gui/01-first-window/08-objects-in-debugger.html': '06-objects-in-debugger',
+    'gui/01-first-window/04-preview-and-font-size.html': '01-preview-and-font-size',
+    'gui/01-first-window/05-first-signal-slot.html': '02-first-signal-slot',
+    'gui/01-first-window/06-increase-button-and-logs.html': '03-increase-button-and-logs',
+    'gui/01-first-window/07-redesign-in-designer.html': '04-redesign-in-designer',
+    'gui/01-first-window/08-from-compile-error-to-docs.html': '05-from-compile-error-to-docs',
+    'gui/01-first-window/09-objects-in-debugger.html': '06-objects-in-debugger',
+  }
+  for (const [oldPage, target] of Object.entries(redirects)) {
+    const output = join(DIST_FINAL, oldPage)
+    mkdirSync(dirname(output), { recursive: true })
+    writeFileSync(output, `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url=${target}">
+<title>Qt 开发环境与工具</title><a href="${target}">打开新页面</a></html>`)
+  }
 
   // ── Step 4: Finalize ────────────────────────────────────
   logStep('Step 4/4: Finalizing')

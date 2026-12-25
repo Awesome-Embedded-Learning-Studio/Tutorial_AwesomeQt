@@ -14,6 +14,8 @@ import ModuleCard from './components/ModuleCard.vue'
 import ChapterHero from './components/ChapterHero.vue'
 import MermaidLightbox from './components/MermaidLightbox.vue'
 import SignalFlow from './components/SignalFlow.vue'
+import GrayscaleCompare from './components/GrayscaleCompare.vue'
+import AdditionWindow from './components/AdditionWindow.vue'
 import { setupMermaid } from './mermaid-client'
 import './custom.css'
 import './article-code.css'
@@ -47,5 +49,8 @@ export default {
     app.component('ChapterHero', ChapterHero)
     // 文章内嵌交互图例：信号投递路径演示（beginner/01-qtbase/02-signal-slot 首用）
     app.component('SignalFlow', SignalFlow)
+    // 文章内嵌交互图例：颜色与灰度亮度对比，拖 RGB 看灰度下还分不分得开（journey/status-led 首用）
+    app.component('GrayscaleCompare', GrayscaleCompare)
+    app.component('AdditionWindow', AdditionWindow)
   },
 } satisfies Theme

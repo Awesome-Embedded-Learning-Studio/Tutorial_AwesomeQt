@@ -18,7 +18,7 @@ const books = [
         <small>AWESOME QT　/　技术丛书</small>
         <h1>Qt 6<br /> 图形界面编程</h1>
         <p>用 C++ 和 Qt Widgets<br />为 PC 和嵌入式设备开发图形界面。</p>
-        <a class="start" :href="withBase('/gui/01-first-window/01-install-qt')">开始阅读　→</a>
+        <a class="start" :href="withBase('/develop/01-install-qt')">开始阅读　→</a>
         <a :href="withBase('/gui/')">浏览目录</a>
       </div>
     </section>

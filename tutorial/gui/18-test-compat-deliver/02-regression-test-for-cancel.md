@@ -28,7 +28,7 @@ current_status:
 #include "settings_window.h"
 ```
 
-正文窗口里的 `font_size_spin_`，咱们给它的 objectName 有着落，全书的约定是 objectName 写成变量名本身，成员的尾下划线也进了名字，所以咱们把名字写成了 font_size_spin_，出处是咱们第一卷第 9 篇的[《在调试器里辨认窗口、子控件和布局对象》](/gui/01-first-window/09-objects-in-debugger)，findChild 按名字找控件的路子从那里来：
+正文窗口里的 `font_size_spin_`，咱们给它的 objectName 有着落，全书的约定是 objectName 写成变量名本身，成员的尾下划线也进了名字，所以咱们把名字写成了 font_size_spin_，出处是咱们第一卷第 6 篇的[《在调试器里辨认窗口、子控件和布局对象》](/gui/01-first-window/06-objects-in-debugger)，findChild 按名字找控件的路子从那里来：
 
 ```cpp
 // 回归测试：应用 16，改到 20，取消，回到 16。

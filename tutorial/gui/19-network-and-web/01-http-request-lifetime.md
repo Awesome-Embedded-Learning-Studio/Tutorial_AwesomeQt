@@ -9,7 +9,7 @@ current_status:
 
 # 从一次 HTTP 请求到结果页：QNetworkAccessManager 与请求寿命
 
-您在界面上放一个下载按钮，点下去之后程序里发生了什么？`QNetworkAccessManager` 收下了请求，返回的是一个 `QNetworkReply`，数据流、错误和完成时刻都是从它身上上报出来的。真正的麻烦在收尾：`reply` 归谁管、什么时候释放、窗口关了它还没跑完又怎么办，这些留给咱们逐个看。这一篇笔者带您把整条寿命打印出来看。您需要跟着第一卷[装好 Qt 6 的开发环境](/gui/01-first-window/02-first-window-with-cmake)，并且见过第二卷[对象树的所有权规则](/gui/02-object-collaboration/01-who-owns-the-widgets)。等您读完，一次请求从发出到对象销毁之间的每一站您都说得清，窗口关闭时的体面收尾您也写得出来。
+您在界面上放一个下载按钮，点下去之后程序里发生了什么？`QNetworkAccessManager` 收下了请求，返回的是一个 `QNetworkReply`，数据流、错误和完成时刻都是从它身上上报出来的。真正的麻烦在收尾：`reply` 归谁管、什么时候释放、窗口关了它还没跑完又怎么办，这些留给咱们逐个看。这一篇笔者带您把整条寿命打印出来看。您需要先照[安装指南](/develop/01-install-qt)装好 Qt 6 的开发环境，再照[构建第一个工程的指南](/develop/02-cmake-first-project)编出过一个工程，并且见过第二卷[对象树的所有权规则](/gui/02-object-collaboration/01-who-owns-the-widgets)。等您读完，一次请求从发出到对象销毁之间的每一站您都说得清，窗口关闭时的体面收尾您也写得出来。
 
 ## 对端从哪里来
 

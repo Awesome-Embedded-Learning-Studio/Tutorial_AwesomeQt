@@ -103,5 +103,5 @@ cmake --build build/29-qspinbox-advanced
 - [手册：QDateEdit / QTimeEdit / QDateTimeEdit](/beginner/03-qtwidgets/30-qdatetimeedit-dateedit-timeedit)，日期和时间的步进输入。
 - [教程：拆分一段带前缀的数值输入，认识 QAbstractSpinBox 的编辑过程](/gui/06-choosing-controls/08-qabstractspinbox-editing)，编辑状态拆成一步一步看。
 - [教程：两个控件互相改值，怎样避免一轮又一轮通知](/gui/02-object-collaboration/10-avoid-notification-loops)，联动更新里挡住循环的办法。
-- [教程：给阅读器摆上预览文字和字号输入框](/gui/01-first-window/04-preview-and-font-size)，步进框联动预览的实例。
+- [教程：给阅读器摆上预览文字和字号输入框](/gui/01-first-window/01-preview-and-font-size)，步进框联动预览的实例。
 - 文档：[QSpinBox（Qt 6）](https://doc.qt.io/qt-6/qspinbox.html)，[QDoubleSpinBox](https://doc.qt.io/qt-6/qdoublespinbox.html)，[QAbstractSpinBox](https://doc.qt.io/qt-6/qabstractspinbox.html)。
