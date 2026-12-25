@@ -17,20 +17,19 @@
 int add(int left, int right);
 
 /// @brief 输入一改就重算的加法窗口。
-class LiveAddWindow : public QWidget
-{
+class LiveAddWindow : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，摆好控件并把两个输入框的改动都连到重算。
     /// @param[in] parent 父控件指针，顶层窗口传 nullptr。
     explicit LiveAddWindow(QWidget* parent = nullptr);
 
-public slots:
+  public slots:
     /// @brief 两个输入框里任何一个文字变了都会调用。
     void recalculate();
 
-private:
+  private:
     QLineEdit* left_edit_ = nullptr;  ///< 第一个数的输入框
     QLineEdit* right_edit_ = nullptr; ///< 第二个数的输入框
     QLabel* result_label_ = nullptr;  ///< 显示结果或提示的标签

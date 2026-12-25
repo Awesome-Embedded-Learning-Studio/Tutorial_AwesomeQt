@@ -6,13 +6,11 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 
-int add(int left, int right)
-{
+int add(int left, int right) {
     return left + right;
 }
 
-LiveAddWindow::LiveAddWindow(QWidget* parent) : QWidget(parent)
-{
+LiveAddWindow::LiveAddWindow(QWidget* parent) : QWidget(parent) {
     setWindowTitle(QStringLiteral("加法（边输入边算）"));
 
     left_edit_ = new QLineEdit(this);
@@ -40,8 +38,7 @@ LiveAddWindow::LiveAddWindow(QWidget* parent) : QWidget(parent)
     right_edit_->setText(QStringLiteral("5"));
 }
 
-void LiveAddWindow::recalculate()
-{
+void LiveAddWindow::recalculate() {
     bool left_ok = false;
     bool right_ok = false;
     const int left = left_edit_->text().toInt(&left_ok);

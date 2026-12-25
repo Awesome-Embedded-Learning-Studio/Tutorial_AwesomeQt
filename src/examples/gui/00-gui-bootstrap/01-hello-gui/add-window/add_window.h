@@ -17,21 +17,20 @@
 int add(int left, int right);
 
 /// @brief 两个整数相加的窗口，按下按钮才读取输入并更新结果。
-class AddWindow : public QWidget
-{
+class AddWindow : public QWidget {
     Q_OBJECT
 
-public:
+  public:
     /// @brief 构造函数，摆好控件并连接按钮的点击信号。
     /// @param[in] parent 父控件指针，顶层窗口传 nullptr。
     explicit AddWindow(QWidget* parent = nullptr);
 
-public slots:
+  public slots:
     /// @brief 读取两个输入框的文字，算出和写到标签上。
     /// @note 只有按钮被点击时才会调用，输入框改动本身不会触发它。
     void recalculate();
 
-private:
+  private:
     QLineEdit* left_edit_ = nullptr;          ///< 第一个数的输入框
     QLineEdit* right_edit_ = nullptr;         ///< 第二个数的输入框
     QPushButton* calculate_button_ = nullptr; ///< 「计算」按钮
