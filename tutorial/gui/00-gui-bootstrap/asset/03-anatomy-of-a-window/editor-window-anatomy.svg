@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 1042" role="img" aria-labelledby="aw-title aw-desc">
+  <title id="aw-title">一个文本编辑器窗口里的各个部件</title>
+  <desc id="aw-desc">窗口最外面是一圈边框，顶上的标题栏由窗口系统画出来，标成橙色。标题栏下面依次是菜单栏、工具栏、编辑区和状态栏，编辑区右侧有一根滚动条，这些都属于客户区，归程序支配，标成墨绿色。图下方按编号逐个说明。</desc>
+  <style>
+    text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', 'Source Han Sans SC', 'Segoe UI', system-ui, sans-serif; }
+    .win { fill: #1f2937; }
+    .dim { fill: #6b7280; }
+    .name { font-size: 18px; font-weight: 700; fill: #111827; }
+    .desc { font-size: 17px; fill: #374151; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    .legend { font-size: 15px; fill: #374151; }
+    .icon { fill: none; stroke: #4b5563; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect width="820" height="1042" rx="16" fill="#f3f4f6"/>
+
+  <!-- 图例 -->
+  <rect x="50" y="36" width="14" height="14" rx="3" fill="#e8913a"/>
+  <text x="72" y="48" class="legend">边框和标题栏：窗口系统画的</text>
+  <rect x="50" y="60" width="14" height="14" rx="3" fill="#1f6b5b"/>
+  <text x="72" y="72" class="legend">客户区：归程序支配，在 Qt 眼里每一块都是控件</text>
+
+  <!-- 窗口 -->
+  <clipPath id="aw-win"><rect x="50" y="92" width="740" height="440" rx="10"/></clipPath>
+  <g clip-path="url(#aw-win)">
+    <rect x="50" y="92" width="740" height="440" fill="#ffffff"/>
+
+    <!-- 标题栏 -->
+    <rect x="50" y="92" width="740" height="44" fill="#fdeacc"/>
+    <rect x="70" y="104" width="16" height="16" rx="3" fill="#9ca3af"/>
+    <text x="96" y="120" font-size="15" class="win">笔记.txt - 文本编辑器</text>
+    <line x1="665" y1="118" x2="681" y2="118" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="714" y="112" width="12" height="12" class="icon"/>
+    <path d="M761,111 l12,12 M773,111 l-12,12" class="icon"/>
+
+    <!-- 菜单栏 -->
+    <rect x="50" y="136" width="740" height="32" fill="#f9fafb"/>
+    <text x="72" y="157" font-size="15" class="win">文件</text>
+    <text x="128" y="157" font-size="15" class="win">编辑</text>
+    <text x="184" y="157" font-size="15" class="win">查看</text>
+    <text x="240" y="157" font-size="15" class="win">帮助</text>
+
+    <!-- 工具栏 -->
+    <rect x="50" y="168" width="740" height="40" fill="#f3f4f6"/>
+    <rect x="64" y="174" width="28" height="28" rx="5" fill="#ffffff" stroke="#d1d5db"/>
+    <path d="M72,179 h6 l4,4 v10 h-10 z" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M78,179 v4 h4" class="icon" stroke-width="1.3"/>
+    <rect x="100" y="174" width="28" height="28" rx="5" fill="#ffffff" stroke="#d1d5db"/>
+    <path d="M106,192 v-10 h5 l2,2 h7 v8 z" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" stroke-linejoin="round"/>
+    <rect x="136" y="174" width="28" height="28" rx="5" fill="#ffffff" stroke="#d1d5db"/>
+    <path d="M142,179 h10 l4,4 v10 h-14 z" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" stroke-linejoin="round"/>
+    <rect x="145" y="179" width="8" height="5" fill="#4b5563"/>
+    <rect x="145" y="188" width="8" height="5" fill="none" stroke="#4b5563" stroke-width="1.3"/>
+    <line x1="172" y1="176" x2="172" y2="200" stroke="#d1d5db"/>
+    <rect x="184" y="174" width="28" height="28" rx="5" fill="#ffffff" stroke="#d1d5db"/>
+    <path d="M189,181 a6,6 0 1 0 7,-1" class="icon"/>
+    <path d="M193,176 l3,4 l-4,2" class="icon"/>
+    <rect x="220" y="174" width="28" height="28" rx="5" fill="#ffffff" stroke="#d1d5db"/>
+    <path d="M231,181 a6,6 0 1 1 -7,-1" class="icon"/>
+    <path d="M227,176 l-3,4 l4,2" class="icon"/>
+    <line x1="256" y1="176" x2="256" y2="200" stroke="#d1d5db"/>
+    <rect x="268" y="174" width="28" height="28" rx="5" fill="#ffffff" stroke="#d1d5db"/>
+    <circle cx="279" cy="185" r="4.5" class="icon"/>
+    <line x1="282.5" y1="188.5" x2="287" y2="193" class="icon"/>
+
+    <!-- 编辑区 -->
+    <rect x="50" y="208" width="44" height="288" fill="#f3f4f6"/>
+    <g font-size="14" fill="#9ca3af" text-anchor="middle">
+      <text x="72" y="236">1</text>
+      <text x="72" y="264">2</text>
+      <text x="72" y="292">3</text>
+      <text x="72" y="320">4</text>
+      <text x="72" y="348">5</text>
+      <text x="72" y="376">6</text>
+      <text x="72" y="404">7</text>
+      <text x="72" y="432">8</text>
+      <text x="72" y="460">9</text>
+    </g>
+    <g font-size="16" fill="#111827">
+      <text x="94" y="236">今天把窗口拆开认了一遍。</text>
+      <text x="94" y="264">边框和标题栏是窗口系统画的，</text>
+      <text x="94" y="292" textLength="208">剩下的那一整块归程序支配。</text>
+    </g>
+    <line x1="304" y1="279" x2="304" y2="297" stroke="#111827" stroke-width="2"/>
+
+    <!-- 滚动条 -->
+    <rect x="764" y="208" width="24" height="288" fill="#e5e7eb"/>
+    <rect x="768" y="232" width="16" height="90" rx="4" fill="#b8bec7"/>
+
+    <!-- 状态栏 -->
+    <rect x="50" y="496" width="740" height="36" fill="#f3f4f6"/>
+    <g font-size="13" fill="#4b5563">
+      <text x="72" y="519">第 3 行，第 15 列</text>
+      <text x="580" y="519">UTF-8</text>
+      <text x="672" y="519">CRLF</text>
+      <text x="768" y="519" text-anchor="end">100%</text>
+    </g>
+  </g>
+
+  <!-- 边框 -->
+  <rect x="50" y="92" width="740" height="440" rx="10" fill="none" stroke="#e8913a" stroke-width="3"/>
+
+  <!-- 编号 -->
+  <g>
+    <circle cx="28" cy="400" r="13" fill="#e8913a"/><text x="28" y="405" class="num">1</text>
+    <line x1="41" y1="400" x2="48" y2="400" stroke="#e8913a" stroke-width="2"/>
+    <circle cx="460" cy="114" r="13" fill="#e8913a"/><text x="460" y="119" class="num">2</text>
+    <circle cx="460" cy="152" r="13" fill="#1f6b5b"/><text x="460" y="157" class="num">3</text>
+    <circle cx="460" cy="188" r="13" fill="#1f6b5b"/><text x="460" y="193" class="num">4</text>
+    <circle cx="460" cy="400" r="13" fill="#1f6b5b"/><text x="460" y="405" class="num">5</text>
+    <circle cx="746" cy="430" r="13" fill="#1f6b5b"/><text x="746" y="435" class="num">6</text>
+    <line x1="759" y1="430" x2="764" y2="430" stroke="#1f6b5b" stroke-width="2"/>
+    <circle cx="460" cy="514" r="13" fill="#1f6b5b"/><text x="460" y="519" class="num">7</text>
+  </g>
+
+  <text x="410" y="552" text-anchor="middle" font-size="14" class="dim">示意图，按 Windows 上常见的摆法画。macOS 的菜单栏横在屏幕顶部，不在窗口里。</text>
+
+  <!-- 说明卡片 -->
+  <g>
+    <rect x="50" y="566" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="594" r="13" fill="#e8913a"/><text x="82" y="599" class="num">1</text>
+    <text x="108" y="601" class="name">边框</text>
+    <text x="190" y="601" class="desc">窗口最外面的一圈细线，和标题栏一样由窗口系统画出来。</text>
+
+    <rect x="50" y="632" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="660" r="13" fill="#e8913a"/><text x="82" y="665" class="num">2</text>
+    <text x="108" y="667" class="name">标题栏</text>
+    <text x="190" y="667" class="desc">左边是图标和标题文字，右边是最小化、最大化、关闭三个按钮。</text>
+
+    <rect x="50" y="698" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="726" r="13" fill="#1f6b5b"/><text x="82" y="731" class="num">3</text>
+    <text x="108" y="733" class="name">菜单栏</text>
+    <text x="190" y="733" class="desc">一排菜单名，点开一个，下面垂下一列菜单项，一项对应一条命令。</text>
+
+    <rect x="50" y="764" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="792" r="13" fill="#1f6b5b"/><text x="82" y="797" class="num">4</text>
+    <text x="108" y="799" class="name">工具栏</text>
+    <text x="190" y="799" class="desc">把最常用的命令做成图标摆在手边，保存在这里往往也有一份。</text>
+
+    <rect x="50" y="830" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="858" r="13" fill="#1f6b5b"/><text x="82" y="863" class="num">5</text>
+    <text x="108" y="865" class="name">编辑区</text>
+    <text x="190" y="865" class="desc">您敲的字落在这里，字后面那根竖线是光标。</text>
+
+    <rect x="50" y="896" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="924" r="13" fill="#1f6b5b"/><text x="82" y="929" class="num">6</text>
+    <text x="108" y="931" class="name">滚动条</text>
+    <text x="190" y="931" class="desc">内容比窗口长的时候，拖它翻看前后的内容。</text>
+
+    <rect x="50" y="962" width="740" height="56" rx="10" fill="#ffffff"/>
+    <circle cx="82" cy="990" r="13" fill="#1f6b5b"/><text x="82" y="995" class="num">7</text>
+    <text x="108" y="997" class="name">状态栏</text>
+    <text x="190" y="997" class="desc">最底下的一条，这里显示光标在第几行第几列。</text>
+  </g>
+</svg>
