@@ -16,6 +16,7 @@ import MermaidLightbox from './components/MermaidLightbox.vue'
 import SignalFlow from './components/SignalFlow.vue'
 import GrayscaleCompare from './components/GrayscaleCompare.vue'
 import AdditionWindow from './components/AdditionWindow.vue'
+import EditorWindow from './components/EditorWindow.vue'
 import { setupMermaid } from './mermaid-client'
 import './custom.css'
 import './article-code.css'
@@ -52,5 +53,7 @@ export default {
     // 文章内嵌交互图例：颜色与灰度亮度对比，拖 RGB 看灰度下还分不分得开（journey/status-led 首用）
     app.component('GrayscaleCompare', GrayscaleCompare)
     app.component('AdditionWindow', AdditionWindow)
+    // 文章内嵌交互图例：编辑器窗口的七个部件，移到部件上看名称和归属（gui/00-gui-bootstrap/03-anatomy-of-a-window 首用）
+    app.component('EditorWindow', EditorWindow)
   },
 } satisfies Theme

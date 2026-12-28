@@ -27,24 +27,29 @@ function savedWidth(): number | null {
 }
 
 /**
- * 自适应默认宽度:实测当前 sidebar 最宽条目文字右缘(含嵌套缩进;text 带
- * 省略号截断,scrollWidth-clientWidth 补回被截掉的部分)+ 右侧留白 32 + buffer 14
- * (字体渲染差异/滚动条余量),夹在 [min,动态上限]。测不到回退 272。
- * 动态上限 = min(320, max(272, 视口/6)):超长标题靠 ellipsis 收口，避免侧栏
- * 为单个标题吞掉正文空间。拖拽/存储范围仍是固定 [200,480]，用户明确偏好优先。
+ * 自适应默认宽度:实测当前 sidebar 最宽条目的单行文字右缘(含嵌套缩进)+ 右侧留白 32
+ * + buffer 14(字体渲染差异/滚动条余量),夹在 [min,动态上限]。测不到回退 272。
+ * 条目标题平时按容器宽度折行(overflow-wrap: anywhere),折行后右缘只量到折行处,
+ * 越量越窄;所以量之前先把全部 .text 临时改成 nowrap,量完立刻还原
+ * (写-读-写,中间只触发两次重排)。scrollWidth-clientWidth 补回挤出盒子的那截。
+ * 动态上限 = min(400, max(272, 视口/5)):超长标题靠折行收口,避免侧栏为单个标题
+ * 吞掉正文空间。拖拽/存储范围仍是固定 [200,480],用户明确偏好优先。
  * 换卷 sidebar 内容不同,路由变化后要重测。
  */
 function measureLeftDefault(): number {
   const sb = document.querySelector('.VPSidebar') as HTMLElement | null
   if (!sb) return CONF.def
   const base = sb.getBoundingClientRect().left
+  const texts = Array.from(sb.querySelectorAll<HTMLElement>('.VPSidebarItem .text'))
+  texts.forEach((t) => { t.style.whiteSpace = 'nowrap' })
   let maxRight = 0
-  sb.querySelectorAll<HTMLElement>('.VPSidebarItem .text').forEach((t) => {
+  texts.forEach((t) => {
     const w = t.getBoundingClientRect().right + (t.scrollWidth - t.clientWidth) - base
     if (w > maxRight) maxRight = w
   })
+  texts.forEach((t) => { t.style.whiteSpace = '' })
   if (maxRight <= 0) return CONF.def
-  const dynamicMax = Math.min(320, Math.max(CONF.def, Math.floor(window.innerWidth / 6)))
+  const dynamicMax = Math.min(400, Math.max(CONF.def, Math.floor(window.innerWidth / 5)))
   return clamp(Math.ceil(maxRight + 32 + 14), CONF.min, dynamicMax)
 }
 

@@ -151,10 +151,12 @@
 }
 
 /* Content Width
-   文章布局以「剩余可用视口」为中心，而不是围绕整个屏幕的旧 VitePress
-   公式对称。宽屏下正文保持 约 800px，大纲只占导航所需宽度。 */
+   文章页用满视口，不再围绕整个屏幕居中留白（2026-12-28 对齐 tamcpp 的三栏布局）：
+   左栏在 ≥1560px 时是贴左缘的浮动面板（见下方「可拖拽抽屉侧栏」段），
+   正文列最宽 68rem，默认字号下每行约 60 个汉字，大纲贴右缘。
+   1280px 以下没有大纲，沿用 840px 单列。 */
 :root {
-  --vp-layout-max-width: 1440px;
+  --vp-layout-max-width: 1560px;
 }
 
 .VPDoc .content-container.content-container,
@@ -163,8 +165,13 @@
 }
 
 @media (min-width: 1280px) {
-  .VPDoc .container.container {
-    max-width: 1320px;
+  .VPDoc.has-sidebar.has-aside > .container > .content > .content-container {
+    max-width: 68rem;
+  }
+
+  /* 关了大纲的页面（如 GUI 教材目录）正文可用整行。 */
+  .VPDoc:not(.has-aside) > .container > .content > .content-container {
+    max-width: 1380px;
   }
 }
 
@@ -586,6 +593,40 @@ body.rs-resizing * {
   .Layout:has(.VPSidebar) .rs-handle { display: block !important; }
 }
 
+/* 1440–1559px：VitePress 从 1440px 起按 (100vw - layout-max) / 2 给侧栏与正文加居中留白，
+   layout-max 抬到 1560px 后这段算出负值，侧栏被压窄、正文压到侧栏底下。
+   这里按 1280–1439px 的贴边方式写回固定值。 */
+@media (min-width: 1440px) and (max-width: 1559.98px) {
+  .VPSidebar.VPSidebar { padding-left: 32px; width: var(--vp-sidebar-width); }
+
+  .VPContent.VPContent.has-sidebar { padding-right: 0; padding-left: var(--vp-sidebar-width); }
+}
+
+/* ≥1560px：侧栏改为贴左缘的浮动面板，不再随 layout-max 居中；正文从面板右侧起，
+   剩余宽度全给正文和大纲。面板宽 = 侧栏变量 - 左右各 12px 边距。 */
+@media (min-width: 1560px) {
+  .Layout .VPSidebar.VPSidebar {
+    top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height) + 12px);
+    bottom: 12px;
+    left: 12px;
+    width: calc(var(--vp-sidebar-width) - 24px);
+    padding: 20px 16px 40px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(22, 28, 24, 0.08);
+  }
+
+  .VPContent.VPContent.has-sidebar { padding-right: 0; padding-left: var(--vp-sidebar-width); }
+
+  /* 拖拽手柄跟着面板的上下边走。 */
+  .rs-handle {
+    top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height) + 12px);
+    bottom: 12px;
+  }
+
+  .dark .Layout .VPSidebar.VPSidebar { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+}
+
 /* 站名与导航在同一行，目录位于导航下方。 */
 @media (min-width: 960px) {
   .VPNavBar.VPNavBar:not(.home) {
@@ -600,8 +641,9 @@ body.rs-resizing * {
     padding: 0 32px;
   }
 
+  /* 导航横贯整个视口：站名在最左，菜单和图标在最右，不再跟 layout-max 居中。 */
   .VPNavBar.VPNavBar.has-sidebar .container.container {
-    max-width: calc(var(--vp-layout-max-width) - 64px);
+    max-width: 100%;
   }
 
   .VPNavBar.VPNavBar.has-sidebar .container > .title {

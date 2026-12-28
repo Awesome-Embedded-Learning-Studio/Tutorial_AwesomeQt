@@ -28,7 +28,7 @@ const HTML_TAGS = new Set([
 ])
 
 const VUE_COMPONENTS = new Set([
-  'CardGrid', 'CardLink', 'AdditionWindow',
+  'CardGrid', 'CardLink', 'AdditionWindow', 'EditorWindow',
 ])
 
 function looksLikeCppTemplate(inner: string): boolean {
